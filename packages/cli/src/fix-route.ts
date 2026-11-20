@@ -6,7 +6,7 @@
  *
  * A route is a file `~/.bisellium-evidence/<folder>/<seat>.route.md` (`isRoutePath`): its lines `opus:`, `phase:` and
  * `round:` are written by the dispatching script from its arguments, its fourth, `cause:`, is the seat's first line of
- * stdout, and the rest is the seat's route. The main thread does not write one (guard.ts refuses a main-thread write whose
+ * stdout, and the rest is the seat's route, which the dispatch's prompt carries verbatim. The main thread does not write one (guard.ts refuses a main-thread write whose
  * path `isRoutePath` holds).
  */
 import { lstatSync, readdirSync, realpathSync } from "node:fs";
@@ -134,8 +134,12 @@ function deciderOf(manifest: Manifest, c: string, spec: boolean): { seat: string
 /** A route's declaration line `key: <value>`'s value, or undefined. */
 const declared = (line: string | undefined, key: string): string | undefined => new RegExp(`^${key}:[ \\t]*(\\S+)[ \\t]*$`).exec(line ?? "")?.[1];
 
+/** Text with each run of whitespace read as one space, trimmed. */
+const folded = (text: string): string => text.replace(/\s+/g, " ").trim();
+
 /** Why the cited route at `written` does not hold for `opus`'s failed phases, or undefined when it holds. */
 function routeProblem(
+  prompt: string,
   written: string,
   opus: string,
   failed: { phase: string; round: number }[],
@@ -179,7 +183,11 @@ function routeProblem(
   const decider = deciderOf(manifest, owner, cause === "spec");
   if (decider === undefined) return `the ${owner} collegium names no decider for a ${cause} cause`;
   if (resolved.seat.id !== decider.seat) return `a ${cause} cause of ${opus} is routed by ${decider.seat} (the ${owner} collegium's ${decider.role}), not ${resolved.seat.id}`;
-  return undefined;
+  const body = lines.slice(4);
+  const carried = folded(prompt);
+  if (carried.includes(folded(body.join("\n")))) return undefined;
+  const lacking = body.find((l) => folded(l) !== "" && !carried.includes(folded(l)));
+  return lacking === undefined ? "the prompt does not carry its text as one run" : `the prompt does not carry its text verbatim: it lacks ${JSON.stringify(folded(lacking))}`;
 }
 
 /** W-546: why the prompt's cited routes (`ROUTE_LINE`) do not route `opus`'s failed phases, or undefined when one does. */
@@ -198,7 +206,7 @@ export function routeRefusal(
   if (written.length === 0) return refuse("it cites no route (no `Route: <path>` line)");
   const problems: string[] = [];
   for (const w of written) {
-    const why = routeProblem(w, opus, failed, collegium, studio, home);
+    const why = routeProblem(prompt, w, opus, failed, collegium, studio, home);
     if (why === undefined) return undefined;
     problems.push(`${w}: ${why}`);
   }
