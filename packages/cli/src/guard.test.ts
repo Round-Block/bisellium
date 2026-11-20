@@ -8,6 +8,7 @@
  * W-227 row b4 (studio/briefs/W-227.md): the guard refuses the main thread's cd into a folder under .worktrees/.
  * W-542 row b1 (studio/briefs/W-542.md): a dispatched clerk's Write, Edit and NotebookEdit stay under its roots.
  * W-542 row b2: the clerk agent's tools and text (it reads the real `.claude/agents/clerk.md`).
+ * W-546 rows b1-b6 (studio/briefs/W-546.md): the Patron owns the guard fence, and a fix after a failed verdict carries the causal lead's route.
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -1146,4 +1147,371 @@ test("W-227-b4 behaviour 4 fix 1: a cd the shell runs is refused wherever the sc
   }
   for (const c of [`echo "$(printf ')' ; cd /tmp && pwd)"`, `while cd ${root}; do break; done`, "builtin cd /tmp"])
     assert.equal((await guard(bash(c, { cwd: root }))).code, 0, `main thread runs: ${c}`);
+});
+
+/* W-546 rows b1-b6 (studio/briefs/W-546.md): the Patron owns the guard fence, and a main-thread fix dispatch after a
+   failed verdict carries the causal lead's route. Fixture officinae and evidence roots live under the OS tmp dir; the
+   home is set for the guard call only. */
+const W546_FENCE = [
+  "/packages/cli/src/guard.ts",
+  "/packages/cli/src/guard.test.ts",
+  "/packages/cli/src/hooks.ts",
+  "/packages/cli/src/fix-route.ts",
+  "/packages/cli/src/rules/guard-fence.ts",
+  "/packages/cli/src/rules/hook-guard.ts",
+];
+
+/** The CODEOWNERS line GitHub applies to `path` (the last matching one): its pattern and owners. Patterns are read as
+ *  GitHub reads them for the forms this file uses: a leading `/` anchors, a trailing `/` names a directory, `*` one
+ *  segment's characters, `**` any. */
+function w546Owner(text: string, path: string): { pattern: string; owners: string[] } | undefined {
+  let found: { pattern: string; owners: string[] } | undefined;
+  for (const line of text.split(/\r?\n/)) {
+    const [pattern, ...owners] = line.trim().split(/\s+/);
+    if (pattern === undefined || pattern === "" || pattern.startsWith("#")) continue;
+    const body = pattern
+      .replace(/^\//, "")
+      .replace(/\/$/, "")
+      .split("**")
+      .map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*"))
+      .join(".*");
+    const re = new RegExp(`${pattern.startsWith("/") ? "^/" : "(?:^|/)"}${body}(?:/|$)`);
+    if (re.test(path)) found = { pattern, owners };
+  }
+  return found;
+}
+
+test("W-546-b1 behaviour 1: the Patron owns the fence", () => {
+  const text = readFileSync(join(REPO, ".github", "CODEOWNERS"), "utf8");
+  const unowned = W546_FENCE.filter((p) => {
+    const at = w546Owner(text, p);
+    return at?.pattern !== p || at.owners.join(" ") !== "@edckt";
+  });
+  assert.deepEqual(unowned, [], "the Patron owns the fence: CODEOWNERS names each fence path for @edckt");
+});
+
+const W546_MATCHER = "Bash|Write|Edit|NotebookEdit|AskUserQuestion|Agent|Task";
+/** The real settings with the PreToolUse guard group's matcher set to W546_MATCHER less `drop`. */
+function w546Matcher(drop: string): string {
+  const s = realSettings();
+  (s["hooks"] as Record<string, { matcher: string }[]>)["PreToolUse"]![0]!.matcher = W546_MATCHER.split("|")
+    .filter((t) => t !== drop)
+    .join("|");
+  return JSON.stringify(s);
+}
+
+test("W-546-b2 behaviour 2: the guard is wired for subagent dispatches", () => {
+  const msg = (f: { message: string }[]): string[] => f.map((x) => x.message);
+  assert.deepEqual(
+    msg(hookGuard(w546Matcher("Agent"))),
+    ["the guard is not wired: PreToolUse Agent -> bisellium hook-event guard --studio studio (type command, timeout 2) (W-310)"],
+    "the guard is wired for subagent dispatches: a matcher without Agent blocks hook.guard",
+  );
+  assert.deepEqual(
+    msg(hookGuard(w546Matcher("Task"))),
+    ["the guard is not wired: PreToolUse Task -> bisellium hook-event guard --studio studio (type command, timeout 2) (W-310)"],
+    "the guard is wired for subagent dispatches: a matcher without Task blocks hook.guard",
+  );
+  const matcher = ((realSettings()["hooks"] as Record<string, { matcher: string }[]>)["PreToolUse"]![0]!.matcher ?? "").split("|");
+  assert.ok(matcher.includes("Agent") && matcher.includes("Task") && hookGuard(readFileSync(SETTINGS_PATH, "utf8")).length === 0, "the guard is wired for subagent dispatches: the real repo's settings wire Agent and Task");
+});
+
+/** A fixture manifest: four collegia, their leads, the production magister `producer`, and spec signers. */
+const W546_MANIFEST = `bisellium: 1
+studio: w546
+collegia:
+  - { id: production, name: Production, magister: producer }
+  - { id: engineering, name: Engineering, magister: eng-lead }
+  - { id: qa, name: QA, magister: qa-lead }
+  - { id: ops, name: Ops, magister: ops-lead }
+sellae:
+  - { id: producer, collegium: production, kind: orchestrator }
+  - { id: ladder-lead, collegium: production, kind: agent }
+  - { id: eng-lead, collegium: engineering, kind: agent }
+  - { id: architect, collegium: engineering, kind: agent }
+  - { id: builder, collegium: engineering, kind: agent }
+  - { id: qa-lead, collegium: qa, kind: agent }
+  - { id: ops-lead, collegium: ops, kind: agent }
+spec_seats:
+  since: 2026-11-01T00:00:00.000Z
+  collegia:
+    engineering: { signer: architect, reviewer: qa-lead }
+    ops: { signer: ops-lead, reviewer: qa-lead }
+    qa: { signer: qa-lead, reviewer: qa-lead }
+    production: { signer: ladder-lead, reviewer: qa-lead }
+`;
+
+interface W546World {
+  repo: string;
+  studio: string;
+  home: string;
+}
+/** A repo holding an officina (`studio/`, with `manifest` as its bisellium.yml and one opus record per collegium named in
+ *  `opera`) and a home with an empty evidence root. */
+function w546World(manifest = W546_MANIFEST, opera: Record<string, string> = {}): W546World {
+  const repo = tmp();
+  const studio = join(repo, "studio");
+  const home = tmp();
+  mkdirSync(join(studio, "ci"), { recursive: true });
+  mkdirSync(join(studio, "opera"), { recursive: true });
+  mkdirSync(join(home, ".bisellium-evidence"), { recursive: true });
+  writeFileSync(join(studio, "bisellium.yml"), manifest);
+  for (const [id, collegium] of Object.entries(opera))
+    writeFileSync(join(studio, "opera", `${id}.md`), `---\nid: "${id}"\ntitle: "w546 fixture"\nkind: "feature"\ncollegium: "${collegium}"\nstate: building\n---\nfixture\n`);
+  return { repo, studio, home };
+}
+/** A verdict log in `dir` (the officina's ci/ or a worktree's), its header's outcome `outcome` (none when undefined). */
+function w546Log(dir: string, id: string, phase: string, round: number, outcome: string | undefined): void {
+  mkdirSync(dir, { recursive: true });
+  const header = outcome === undefined ? "" : `# opus: ${id}\n# phase: ${phase}\n# round: ${round}\n# sella: qa-lead\n# outcome: ${outcome}\n# at: 2026-11-20T00:00:00.000Z\n\n`;
+  writeFileSync(join(dir, `${id}-${phase}-${round}.log`), `${header}review text\n`);
+}
+/** A route file `<folder>/<seat>.route.md` under the world's evidence root: the three lines its dispatching script writes,
+ *  the seat's cause line, then `body`. Returns its path as a prompt writes it (`~/…`). */
+function w546Route(w: W546World, seat: string, decl: { opus: string; phase: string; round: number; cause: string }, body: string, folder = "w546-route"): string {
+  mkdirSync(join(w.home, ".bisellium-evidence", folder), { recursive: true });
+  writeFileSync(join(w.home, ".bisellium-evidence", folder, `${seat}.route.md`), `opus: ${decl.opus}\nphase: ${decl.phase}\nround: ${decl.round}\ncause: ${decl.cause}\n${body}`);
+  return `~/.bisellium-evidence/${folder}/${seat}.route.md`;
+}
+const W546_BODY = "1. Read packages/cli/src/x.ts and its row.\n2. Change the bound from 2 to 3 and keep the row.\n3. Rerun the row, then report.\n";
+/** A main-thread Agent dispatch from the world's repo. */
+const w546Agent = (w: W546World, prompt: unknown, extra: Record<string, unknown> = {}, type: unknown = "builder") => ({
+  hook_event_name: "PreToolUse",
+  tool_name: "Agent",
+  tool_input: { description: "fix", prompt, ...(type === undefined ? {} : { subagent_type: type }) },
+  cwd: w.repo,
+  ...extra,
+});
+/** The guard on one input, with `--studio` (the world's officina by default) and HOME set to the world's home. */
+async function w546Guard(w: W546World, input: unknown, studio: string = w.studio): Promise<{ code: number; err: string }> {
+  const home = process.env["HOME"];
+  process.env["HOME"] = w.home;
+  try {
+    const r = await capture(() => runHookEvent(["guard", "--studio", studio], { stdin: Readable.from([JSON.stringify(input)]), stdinTimeoutMs: 1000 }));
+    return { code: r.value.exitCode, err: r.err };
+  } finally {
+    if (home === undefined) delete process.env["HOME"];
+    else process.env["HOME"] = home;
+  }
+}
+const w546Fix = (id: string, route: string | undefined, body = W546_BODY): string => `Opus: ${id}\n${route === undefined ? "" : `Route: ${route}\n`}\n${body}`;
+
+test("W-546-b3 behaviour 3: a fix after a failed verdict needs a route", async () => {
+  const p = "a fix after a failed verdict needs a route: ";
+  const w = w546World(W546_MANIFEST, { "W-9001": "engineering" });
+  const ci = join(w.studio, "ci");
+  w546Log(ci, "W-9001", "review", 1, "failed");
+  const routeless = await w546Guard(w, w546Agent(w, w546Fix("W-9001", undefined)));
+  assert.ok(routeless.code === 2 && /W-9001/.test(routeless.err) && /Route:/.test(routeless.err), `${p}a builder dispatch naming a failed opus with no route is refused`);
+  for (const prompt of [`Work in ${w.repo}/.worktrees/W-9001/ and fix the row.`, "Meet: ~/.bisellium-evidence/w546-meet/\nOpus: W-9001\nAnswer the seat's question.", "Opus: W-9001"])
+    assert.equal((await w546Guard(w, w546Agent(w, prompt))).code, 2, `${p}a builder dispatch naming a failed opus with no route is refused: ${prompt}`);
+  assert.equal((await w546Guard(w, { ...w546Agent(w, ""), tool_input: { description: "fix", prompt: "Opus: W-9001" } })).code, 2, `${p}a dispatch with no subagent_type is judged`);
+
+  const planned = [w546Agent(w, w546Fix("W-9002", undefined)), w546Agent(w, w546Fix("W-9001", undefined), {}, "clerk"), w546Agent(w, w546Fix("W-9001", undefined), {}, "ladder-runner"), w546Agent(w, w546Fix("W-9001", undefined), { agent_id: "a1", agent_type: "builder" }), w546Agent(w, 42)];
+  for (const input of planned) assert.equal((await w546Guard(w, input)).code, 0, `${p}a planned build, a clerk, a ladder-runner and a subagent's dispatch run: ${JSON.stringify(input.tool_input)}`);
+
+  for (const prompt of ["Opus: W-9002\nW-9001 failed its review last week; do not touch its files.", `Read ${w.repo}/.worktrees/W-9001-gate/studio/ci/ for context.\nOpus: W-9002`, "  Opus: W-9001 (quoted in passing)"])
+    assert.equal((await w546Guard(w, w546Agent(w, prompt))).code, 0, `${p}an opus named in passing refuses nothing: ${prompt}`);
+
+  w546Log(ci, "W-9003", "review", 1, "failed");
+  w546Log(ci, "W-9003", "review", 2, "passed");
+  w546Log(ci, "W-9004", "review", 1, "failed");
+  w546Log(ci, "W-9004", "handoff", 1, "passed");
+  w546Log(ci, "W-9014", "handoff", 1, "failed");
+  assert.ok(
+    (await w546Guard(w, w546Agent(w, "Opus: W-9003"))).code === 0 && (await w546Guard(w, w546Agent(w, "Opus: W-9004"))).code === 2 && (await w546Guard(w, w546Agent(w, "Opus: W-9014"))).code === 2,
+    `${p}a later passing round clears the failure, a passing round of another phase does not`,
+  );
+
+  w546Log(ci, "W-9005", "review", 1, "revise needs two rows");
+  w546Log(ci, "W-9006", "spec", 1, "failed");
+  assert.ok((await w546Guard(w, w546Agent(w, "Opus: W-9005"))).code === 2 && (await w546Guard(w, w546Agent(w, "Opus: W-9006"))).code === 0, `${p}a revise outcome counts as failed, a failed spec round refuses nothing`);
+
+  const wt = (id: string): string => join(w.repo, ".worktrees", id, "studio", "ci");
+  w546Log(ci, "W-9007", "review", 1, "passed");
+  w546Log(wt("W-9007"), "W-9007", "review", 1, "failed");
+  w546Log(ci, "W-9008", "review", 1, "passed");
+  w546Log(wt("W-9008"), "W-9008", "review", 2, "failed");
+  w546Log(ci, "W-9017", "review", 1, "failed");
+  w546Log(wt("W-9017"), "W-9017", "review", 1, "passed");
+  w546Log(join(w.repo, ".worktrees", "W-9018-gate", "studio", "ci"), "W-9018", "review", 1, "failed");
+  assert.ok(
+    (await w546Guard(w, w546Agent(w, "Opus: W-9007"))).code === 2 &&
+      (await w546Guard(w, w546Agent(w, "Opus: W-9008"))).code === 2 &&
+      (await w546Guard(w, w546Agent(w, "Opus: W-9017"))).code === 0 &&
+      (await w546Guard(w, w546Agent(w, "Opus: W-9018"))).code === 0,
+    `${p}a failed log in the opus's worktree is read, and its round wins over the main checkout's copy`,
+  );
+
+  mkdirSync(join(ci, "W-9009-review-1.log"));
+  w546Log(ci, "W-9010", "review", 1, undefined);
+  w546Log(ci, "W-9011", "review", 1, "FAIL");
+  for (const id of ["W-9009", "W-9010", "W-9011"]) assert.equal((await w546Guard(w, w546Agent(w, `Opus: ${id}`))).code, 0, `${p}an unreadable log or one with no header reads as not failed: ${id}`);
+
+  const decl = { opus: "W-9001", phase: "review", round: 1, cause: "code" };
+  const good = w546Route(w, "eng-lead", decl, W546_BODY);
+  const outside = join(tmp(), "eng-lead.route.md");
+  writeFileSync(outside, `opus: W-9001\nphase: review\nround: 1\ncause: code\n${W546_BODY}`);
+  const misnamed = w546Route(w, "eng-lead", decl, W546_BODY, "w546-misnamed").replace(".route.md", ".md");
+  writeFileSync(join(w.home, misnamed.slice(2)), `opus: W-9001\nphase: review\nround: 1\ncause: code\n${W546_BODY}`);
+  mkdirSync(join(w.home, ".bisellium-evidence", "w546-link"));
+  symlinkSync(join(w.home, good.slice(2)), join(w.home, ".bisellium-evidence", "w546-link", "eng-lead.route.md"));
+  mkdirSync(join(w.home, ".bisellium-evidence", "w546-dir", "eng-lead.route.md"), { recursive: true });
+  const big = w546Route(w, "eng-lead", decl, W546_BODY + "x".repeat(64 * 1024), "w546-big");
+  const deep = w546Route(w, "eng-lead", decl, W546_BODY, "w546-deep/inner");
+  const bad = [outside, misnamed, "~/.bisellium-evidence/w546-link/eng-lead.route.md", "~/.bisellium-evidence/w546-dir/eng-lead.route.md", big, deep, "~/.bisellium-evidence/w546-route/missing.route.md", "w546-route/eng-lead.route.md"];
+  for (const r of bad) {
+    const got = await w546Guard(w, w546Agent(w, w546Fix("W-9001", r)));
+    assert.ok(got.code === 2 && got.err.includes(r), `${p}a route outside the root, not named .route.md, a symlink, a directory and an oversized route are refused: ${r}`);
+  }
+  assert.equal((await w546Guard(w, w546Agent(w, w546Fix("W-9001", good)))).code, 0, `${p}a route outside the root, not named .route.md, a symlink, a directory and an oversized route are refused: the well-formed route runs`);
+
+  assert.equal((await w546Guard(w, { ...w546Agent(w, w546Fix("W-9001", undefined)), tool_name: "Task" })).code, 2, `${p}a Task dispatch is judged as an Agent one`);
+
+  const rel = await w546Guard(w, w546Agent(w, w546Fix("W-9001", undefined)), "studio");
+  assert.ok(rel.code === 2 && /W-9001/.test(rel.err), `${p}the hook path with --studio refuses`);
+
+  const real = w546World(readFileSync(join(REPO, "studio", "bisellium.yml"), "utf8"), { "W-9012": "engineering" });
+  w546Log(join(real.repo, ".worktrees", "W-9012", "studio", "ci"), "W-9012", "review", 1, "failed");
+  const realRoute = w546Route(real, "eng-lead", { opus: "W-9012", phase: "review", round: 1, cause: "code" }, W546_BODY);
+  assert.ok(
+    (await w546Guard(real, w546Agent(real, w546Fix("W-9012", undefined)), "studio")).code === 2 && (await w546Guard(real, w546Agent(real, w546Fix("W-9012", realRoute)), "studio")).code === 0,
+    `${p}the real studio's manifest refuses a routeless fix whose failed log sits only in the worktree`,
+  );
+});
+
+test("W-546-b4 behaviour 4: the route is the causal lead's", async () => {
+  const p = "the route is the causal lead's: ";
+  const w = w546World(W546_MANIFEST, { "W-9001": "engineering", "W-9002": "qa" });
+  const ci = join(w.studio, "ci");
+  w546Log(ci, "W-9001", "review", 1, "failed");
+  w546Log(ci, "W-9001", "review", 2, "failed");
+  w546Log(ci, "W-9002", "handoff", 1, "failed");
+  const at = (seat: string, cause: string, d: Partial<{ opus: string; phase: string; round: number }> = {}, folder = `w546-${seat}-${cause}`) =>
+    w546Route(w, seat, { opus: "W-9001", phase: "review", round: 2, cause, ...d }, W546_BODY, folder);
+  const code = async (id: string, route: string): Promise<number> => (await w546Guard(w, w546Agent(w, w546Fix(id, route)))).code;
+
+  assert.equal(await code("W-9001", at("qa-lead", "code")), 2, `${p}a route by the wrong collegium's lead is refused`);
+  assert.ok((await code("W-9001", at("ops-lead", "code"))) === 2 && (await code("W-9001", at("builder", "code"))) === 2, `${p}a route by the wrong collegium's lead is refused: ops-lead, and a non-decider of the right collegium`);
+  assert.equal(await code("W-9001", at("producer", "code")), 2, `${p}a producer's route for a code cause is refused`);
+  assert.ok((await code("W-9001", at("producer", "flow"))) === 2 && (await code("W-9001", at("ladder-lead", "flow"))) === 0, `${p}the producer's own flow route is refused, ladder-lead's runs`);
+  assert.ok(
+    (await code("W-9001", at("architect", "spec"))) === 0 && (await code("W-9001", at("architect", "code", {}, "w546-architect-code"))) === 2 && (await code("W-9001", at("eng-lead", "spec"))) === 2,
+    `${p}a spec signer's route runs for a spec cause, not for a code cause`,
+  );
+  assert.equal(await code("W-9001", at("eng-lead", "code", { opus: "W-9002" }, "w546-other")), 2, `${p}a route for another opus is refused`);
+  assert.ok(
+    (await code("W-9001", at("eng-lead", "code", { round: 1 }, "w546-earlier"))) === 2 && (await code("W-9001", at("eng-lead", "code", { phase: "handoff" }, "w546-phase"))) === 2,
+    `${p}a route for an earlier round or another phase is refused`,
+  );
+  assert.ok(
+    (await code("W-9001", at("eng-lead", "vibes"))) === 2 && (await code("W-9001", at("fabri", "code"))) === 2,
+    `${p}an unknown cause or an unknown seat is refused`,
+  );
+  assert.ok(
+    (await code("W-9001", at("eng-lead", "code"))) === 0 &&
+      (await code("W-9001", at("eng-lead", "test"))) === 0 &&
+      (await code("W-9001", at("ops-lead", "ci"))) === 0 &&
+      (await code("W-9002", at("qa-lead", "code", { opus: "W-9002", phase: "handoff", round: 1 }, "w546-qa"))) === 0,
+    `${p}the right lead's route runs`,
+  );
+
+  const route = join(w.home, ".bisellium-evidence", "w546-new", "eng-lead.route.md");
+  const writes = [
+    { tool_name: "Write", tool_input: { file_path: route, content: "x" } },
+    { tool_name: "Edit", tool_input: { file_path: join(w.home, ".bisellium-evidence", "w546-new", "..", "w546-new", "eng-lead.route.md"), old_string: "a", new_string: "b" } },
+    { tool_name: "NotebookEdit", tool_input: { notebook_path: route, new_source: "x" } },
+  ].map((x) => ({ hook_event_name: "PreToolUse", cwd: w.home, ...x }));
+  const refused: number[] = [];
+  for (const x of writes) refused.push((await w546Guard(w, x)).code);
+  const sub = await w546Guard(w, { ...writes[0]!, agent_id: "a1", agent_type: "builder" });
+  const notes = await w546Guard(w, { ...writes[0]!, tool_input: { file_path: join(w.home, ".bisellium-evidence", "w546-new", "notes.md"), content: "x" } });
+  assert.ok(refused.every((c) => c === 2) && sub.code === 0 && notes.code === 0, `${p}a main-thread Write or Edit of a route path is refused, a subagent's runs`);
+
+  const script = join(w.home, "dispatch.sh");
+  writeFileSync(script, `#!/usr/bin/env bash\nprintf 'cause: code\\n' > ${route}\n`);
+  const varScript = join(w.home, "dispatch-var.sh");
+  writeFileSync(varScript, `#!/usr/bin/env bash\nd=~/.bisellium-evidence/w546-new\nprintf 'cause: code\\n' > "$d/eng-lead.route.md"\n`);
+  const sh = (command: string) => ({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, cwd: w.home });
+  const shellRefused = [
+    "printf 'cause: code\\n' > ~/.bisellium-evidence/w546-new/eng-lead.route.md",
+    "echo x | tee -a ~/.bisellium-evidence/w546-new/eng-lead.route.md",
+    `cp /tmp/r.md ${route}`,
+    "sed -i s/a/b/ $HOME/.bisellium-evidence/w546-new/eng-lead.route.md",
+    `bash ${script}`,
+  ];
+  const shellRun = [`bash ${varScript}`, "d=~/.bisellium-evidence/w546-new; echo x > \"$d/eng-lead.route.md\"", `cat ${route}`];
+  const sr: number[] = [];
+  const sp: number[] = [];
+  for (const c of shellRefused) sr.push((await w546Guard(w, sh(c))).code);
+  for (const c of shellRun) sp.push((await w546Guard(w, sh(c))).code);
+  assert.ok(sr.every((c) => c === 2) && sp.every((c) => c === 0), `${p}a main-thread shell write of a route path is refused, a script naming it by variable runs: ${JSON.stringify({ sr, sp })}`);
+
+  const real = w546World(readFileSync(join(REPO, "studio", "bisellium.yml"), "utf8"), { "W-9012": "engineering", "W-9013": "ops" });
+  w546Log(join(real.studio, "ci"), "W-9012", "review", 1, "failed");
+  w546Log(join(real.studio, "ci"), "W-9013", "review", 1, "failed");
+  const rc = async (id: string, seat: string, cause: string): Promise<number> =>
+    (await w546Guard(real, w546Agent(real, w546Fix(id, w546Route(real, seat, { opus: id, phase: "review", round: 1, cause }, W546_BODY, `w546-${id}-${seat}-${cause}`))))).code;
+  assert.deepEqual(
+    [await rc("W-9012", "eng-lead", "code"), await rc("W-9012", "architect", "spec"), await rc("W-9012", "ops-lead", "runner"), await rc("W-9012", "ladder-lead", "flow"), await rc("W-9013", "ops-lead", "code"), await rc("W-9013", "ops-lead", "spec"), await rc("W-9012", "producer", "flow"), await rc("W-9012", "eng-lead", "spec")],
+    [0, 0, 0, 0, 0, 0, 2, 2],
+    `${p}the real manifest's deciders: eng-lead for code, the architect for spec, ops-lead for runner, ladder-lead for flow, ops-lead for an ops opus, never the producer`,
+  );
+});
+
+test("W-546-b5 behaviour 5: the prompt carries the route verbatim", async () => {
+  const p = "the prompt carries the route verbatim: ";
+  const w = w546World(W546_MANIFEST, { "W-9001": "engineering" });
+  w546Log(join(w.studio, "ci"), "W-9001", "review", 1, "failed");
+  const route = w546Route(w, "eng-lead", { opus: "W-9001", phase: "review", round: 1, cause: "code" }, W546_BODY);
+  const paraphrased = W546_BODY.replace("Change the bound from 2 to 3", "Raise the bound to 3");
+  const got = await w546Guard(w, w546Agent(w, w546Fix("W-9001", route, paraphrased)));
+  assert.ok(got.code === 2 && got.err.includes("2. Change the bound from 2 to 3 and keep the row."), `${p}a paraphrased step is refused`);
+  const dropped = W546_BODY.split("\n").filter((l) => !l.startsWith("3.")).join("\n");
+  assert.equal((await w546Guard(w, w546Agent(w, w546Fix("W-9001", route, dropped)))).code, 2, `${p}a dropped step is refused`);
+  const rewrapped = W546_BODY.replace(/\n/g, "  \n\t").replace("and its row.", "and\n   its row.");
+  assert.ok(
+    (await w546Guard(w, w546Agent(w, w546Fix("W-9001", route, rewrapped)))).code === 0 && (await w546Guard(w, w546Agent(w, w546Fix("W-9001", route, `${W546_BODY}\n4. Also run the lint.\n`)))).code === 0,
+    `${p}the route's text, rewrapped, runs`,
+  );
+});
+
+/** A repo holding fence module sources (`files`, path → text) and an officina; its guard.imports findings. */
+function w546Imports(files: Record<string, string>): { where: string; message: string; level: string }[] {
+  const t = tmp();
+  const studio = join(t, "studio");
+  assert.ok(initStudio(studio, { now: NOW }).root);
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(t, path)), { recursive: true });
+    writeFileSync(join(t, path), text);
+  }
+  return checkStudio(studio, NOW, { repo: t }).findings.filter((f) => f.rule === "guard.imports");
+}
+const W546_GUARD = 'import { readFileSync } from "node:fs";\nimport { takeNotices } from "./review-notice.js";\nimport { takeReading, type Reading } from "./usage-reading.js";\nimport { fixDispatchRefusal } from "./fix-route.js";\n';
+const W546_FIX = 'import { readdirSync } from "node:fs";\nimport { readManifest, resolveSeat } from "@bisellium/adapter-native";\nimport { readContainedRegularFile } from "@bisellium/commands/opus-model.js";\n';
+const W546_G = "packages/cli/src/guard.ts";
+const W546_F = "packages/cli/src/fix-route.ts";
+
+test("W-546-b6 behaviour 6: an unlisted import in the fence blocks", () => {
+  const p = "an unlisted import in the fence blocks: ";
+  const where = (f: { where: string; message: string }[]): string[] => f.map((x) => `${x.where}: ${/ imports (.+?), not on its list/.exec(x.message)?.[1] ?? x.message}`);
+  assert.deepEqual(where(w546Imports({ [W546_G]: `${W546_GUARD}import { loosen } from "./loosen.js";\n`, [W546_F]: W546_FIX })), [`${W546_G}: ./loosen.js`], `${p}a local helper not on the list blocks`);
+  assert.deepEqual(
+    where(w546Imports({ [W546_G]: `${W546_GUARD}import {\n  readFront,\n} from "@bisellium/adapter-native";\n`, [W546_F]: `${W546_FIX}import { appendEvents } from "@bisellium/core";\n` })),
+    [`${W546_G}: @bisellium/adapter-native`, `${W546_F}: @bisellium/core`],
+    `${p}a package import not on the list blocks`,
+  );
+  const forms = `${W546_GUARD}import "./side.js";\nexport { x } from "./reexport.js";\nexport * from "./star.js";\nconst a = await import("./dyn.js");\nconst b = await import("node:fs");\nconst c = await import(name);\nconst d = require("./req.js");\n`;
+  assert.deepEqual(
+    where(w546Imports({ [W546_G]: forms, [W546_F]: W546_FIX })),
+    [`${W546_G}: ./side.js`, `${W546_G}: ./reexport.js`, `${W546_G}: ./star.js`, `${W546_G}: ./dyn.js`, `${W546_G}: import(<not a string literal>)`, `${W546_G}: require(`],
+    `${p}side-effect, export-from, dynamic and require forms are read`,
+  );
+  assert.ok(
+    w546Imports({ [W546_G]: W546_GUARD }).length === 1 && w546Imports({ "packages/cli/src/other.ts": "export {};\n" }).length === 0,
+    `${p}an absent fence module blocks once, a repo with no guard.ts is not judged`,
+  );
+  const studio = join(tmp(), "studio");
+  assert.ok(initStudio(studio, { now: NOW }).root);
+  assert.deepEqual(checkStudio(studio, NOW, { repo: REPO }).findings.filter((f) => f.rule === "guard.imports"), [], `${p}the real repo's fence imports only its list`);
 });
