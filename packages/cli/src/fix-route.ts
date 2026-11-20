@@ -1,0 +1,187 @@
+/**
+ * packages/cli/src/fix-route.ts — W-546 (D-241 item 3, D-189): a main-thread subagent dispatch that fixes an opus after a
+ * failed or revised review or handoff verdict cites the causal lead's recorded route. The guard (guard.ts) asks
+ * `fixDispatchRefusal` at a main-thread PreToolUse `Agent` or `Task` call; deny-only and fail-open as the guard is (W-310):
+ * a throw here lets the call run.
+ *
+ * A route is a file `~/.bisellium-evidence/<folder>/<seat>.route.md` (`isRoutePath`): its lines `opus:`, `phase:` and
+ * `round:` are written by the dispatching script from its arguments, its fourth, `cause:`, is the seat's first line of
+ * stdout, and the rest is the seat's route. The main thread does not write one (guard.ts refuses a main-thread write whose
+ * path `isRoutePath` holds).
+ */
+import { lstatSync, readdirSync, realpathSync } from "node:fs";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { readContainedRegularFile } from "@bisellium/commands/opus-model.js";
+
+type Dict = Record<string, unknown>;
+
+/** W-546: the collegium that owns each cause class; `own` is the failed opus's own collegium, whichever it is. */
+export const CAUSE_OWNER = {
+  code: "own",
+  spec: "own",
+  test: "own",
+  ci: "ops",
+  runner: "ops",
+  hook: "ops",
+  sandbox: "ops",
+  flow: "production",
+} as const satisfies Record<string, "own" | "ops" | "production">;
+
+/** W-546: the evidence root under the home, where a route lives one folder deep. */
+const EVIDENCE_ROOT = ".bisellium-evidence";
+/** W-546: a route file's name: a seat id, then `.route.md`. */
+const ROUTE_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.route\.md$/;
+const ROUTE_SUFFIX = ".route.md";
+/** W-546: the most bytes a route may hold. */
+const ROUTE_MAX = 64 * 1024;
+/** W-546: the most bytes of a verdict log the guard reads for its header. */
+const HEADER_MAX = 4096;
+/** W-546: a verdict log the fix rule reads: review and handoff only (a spec round's redraft is the spec signer's own). */
+const VERDICT_LOG = /^(W-\d+)-(review|handoff)-(\d{1,9})\.log$/;
+const FAILED = new Set(["failed", "revise"]);
+/** W-546: an opus a prompt names: a line opening `Opus: W-<n>`, or a `.worktrees/W-<n>` path (not a side worktree). */
+const OPUS_LINE = /^Opus:[ \t]*(W-\d+)(?![\w-])/gm; // one-sided: an opus id is ASCII (W- and digits); a non-ASCII letter right after one is a stated limit
+const WORKTREE_PATH = /\.worktrees\/(W-\d+)(?![\w-])/g; // one-sided: an opus id is ASCII (W- and digits); a non-ASCII letter right after one is a stated limit
+/** W-546: a route a prompt cites: a line `Route: <path>`. */
+const ROUTE_LINE = /^Route:[ \t]*(\S+)[ \t]*$/gm;
+
+/** W-546: whether `path` (absolute, resolved) is `<home>/.bisellium-evidence/<folder>/<name>.route.md`, one folder deep,
+ *  read against the root as written and through its symlinks (as W-572's `notCollation` reads it). */
+export function isRoutePath(path: string, home: string): boolean {
+  const roots = [resolve(home, EVIDENCE_ROOT)];
+  try {
+    roots.push(realpathSync(roots[0]!));
+  } catch {
+    /* no root yet: the lexical one */
+  }
+  return roots.some((root) => {
+    const rel = relative(root, path);
+    const parts = rel.split(sep);
+    return !isAbsolute(rel) && parts.length === 2 && parts[0] !== ".." && parts[0] !== "" && ROUTE_FILE.test(parts[1]!);
+  });
+}
+
+/** The officina's path relative to `cwd`, when it lies under it ("" when it is `cwd`); undefined otherwise. */
+function under(cwd: string, studio: string): string | undefined {
+  const rel = relative(resolve(cwd), resolve(studio));
+  return isAbsolute(rel) || rel.split(sep)[0] === ".." ? undefined : rel;
+}
+
+/** Whether a verdict log `ci/<name>` of the officina `root`, read through the shared contained reader, records a failed
+ *  or revised outcome in its header (the lines before its first blank line, within its first `HEADER_MAX` bytes): the first
+ *  word after `# outcome:` is one of `FAILED`. An unreadable log or one with no header is not. */
+function failedLog(root: string, name: string): boolean {
+  const file = readContainedRegularFile(root, "ci/" + name, "ci");
+  if ("error" in file) return false;
+  const header = file.bytes.subarray(0, HEADER_MAX).toString("utf8").split(/\r?\n\r?\n/)[0]!;
+  const word = /^# outcome:[ \t]*(\S+)/m.exec(header)?.[1];
+  return word !== undefined && FAILED.has(word);
+}
+
+/** W-546: the phases (review, handoff) whose highest round for `opus` failed, with that round. The logs are read in the
+ *  officina's `ci/` and, when the officina lies under `cwd`, in the same place under `<cwd>/.worktrees/<opus>/` (where an
+ *  in-flight opus keeps them on its branch); per phase the highest round of either wins, and a round in both is read from
+ *  the worktree. */
+export function failedPhases(studio: string, opus: string, cwd: string): { phase: "review" | "handoff"; round: number }[] {
+  const roots = [studio];
+  const rel = under(cwd, studio);
+  if (rel !== undefined) roots.push(join(cwd, ".worktrees", opus, rel));
+  const latest = new Map<"review" | "handoff", { round: number; root: string; name: string }>();
+  for (const root of roots) {
+    let names: string[];
+    try {
+      names = readdirSync(join(root, "ci"));
+    } catch {
+      continue;
+    }
+    for (const name of names) {
+      if (!name.startsWith(`${opus}-`)) continue;
+      const m = VERDICT_LOG.exec(name);
+      if (!m || m[1] !== opus) continue;
+      const phase = m[2] as "review" | "handoff";
+      const round = Number(m[3]);
+      const held = latest.get(phase);
+      if (held === undefined || round >= held.round) latest.set(phase, { round, root, name });
+    }
+  }
+  return [...latest].filter(([, at]) => failedLog(at.root, at.name)).map(([phase, at]) => ({ phase, round: at.round }));
+}
+
+/** The opus's collegium from its record's front matter, read in the officina, then in the opus's worktree. */
+function collegiumOf(studio: string, opus: string, cwd: string): string | undefined {
+  const rel = under(cwd, studio);
+  for (const root of [studio, ...(rel === undefined ? [] : [join(cwd, ".worktrees", opus, rel)])]) {
+    const file = readContainedRegularFile(root, "opera/" + opus + ".md", "opera");
+    if ("error" in file) continue;
+    const front = file.bytes.toString("utf8").split(/^---[ \t]*$/m)[1] ?? "";
+    const id = /^collegium:[ \t]*["']?([A-Za-z0-9_-]+)["']?[ \t]*$/m.exec(front)?.[1];
+    if (id !== undefined) return id;
+  }
+  return undefined;
+}
+
+/** Why the cited route at `written` does not hold for `opus`'s failed phases, or undefined when it holds. */
+function routeProblem(written: string, home: string): string | undefined {
+  if (!written.startsWith("~/") && !isAbsolute(written)) return "not an absolute or ~/ path";
+  const path = resolve(written.startsWith("~/") ? join(home, written.slice(2)) : written);
+  const st = lstatSync(path, { throwIfNoEntry: false });
+  if (!st) return "no such file";
+  if (st.isSymbolicLink()) return "a symlink";
+  if (!st.isFile()) return "not a regular file";
+  if (st.size > ROUTE_MAX) return `larger than ${ROUTE_MAX / 1024} KiB`;
+  let real: string;
+  let root: string;
+  try {
+    real = realpathSync(path);
+    root = realpathSync(join(home, EVIDENCE_ROOT));
+  } catch {
+    return "unreadable";
+  }
+  if (!isRoutePath(real, home)) return `not ~/${EVIDENCE_ROOT}/<folder>/<seat>${ROUTE_SUFFIX}`;
+  const [folder, file] = relative(root, real).split(sep);
+  const read = folder !== undefined && file !== undefined ? readContainedRegularFile(root, `${folder}/${file}`, folder, ROUTE_MAX) : { error: "not under the evidence root's real path" };
+  if ("error" in read) return `unreadable (${read.error})`;
+  return undefined;
+}
+
+/** W-546: why the prompt's cited routes (`ROUTE_LINE`) do not route `opus`'s failed phases, or undefined when one does. */
+export function routeRefusal(
+  prompt: string,
+  opus: string,
+  failed: { phase: string; round: number }[],
+  collegium: string | undefined,
+  studio: string,
+  home: string,
+): string | undefined {
+  const at = failed.map((f) => `${f.phase} round ${f.round}`).join(" and ");
+  const refuse = (why: string): string =>
+    `refused: this dispatch fixes ${opus}, whose latest ${at} failed (D-241, W-546): ${why}; a fix after a failed verdict cites the causal lead's route by a \`Route: ~/${EVIDENCE_ROOT}/<folder>/<seat>${ROUTE_SUFFIX}\` line and carries its text verbatim: ask the lead the cause names (the owning collegium's magister, or its spec signer for a spec cause; never the producer) by its dispatching script, then dispatch with its route`;
+  const written = [...prompt.matchAll(ROUTE_LINE)].map((m) => m[1]!);
+  if (written.length === 0) return refuse("it cites no route (no `Route: <path>` line)");
+  const problems: string[] = [];
+  for (const w of written) {
+    const why = routeProblem(w, home);
+    if (why === undefined) return undefined;
+    problems.push(`${w}: ${why}`);
+  }
+  void collegium;
+  void studio;
+  return refuse(`no cited route holds (${problems.join("; ")})`);
+}
+
+/** W-546: the refusal of a main-thread `Agent` or `Task` dispatch (`args`, its tool input) that names an opus whose latest
+ *  review or handoff round failed (`failedPhases`) and cites no route that holds for it (`routeRefusal`); undefined to let
+ *  it run. A clerk or a ladder-runner runs; any other `subagent_type`, absent or unknown, is judged. */
+export function fixDispatchRefusal(args: Dict, studio: string, cwd: string, home: string): string | undefined {
+  const type = args["subagent_type"];
+  if (type === "clerk" || type === "ladder-runner") return undefined;
+  const prompt = typeof args["prompt"] === "string" ? args["prompt"] : "";
+  const named = new Set([...prompt.matchAll(OPUS_LINE), ...prompt.matchAll(WORKTREE_PATH)].map((m) => m[1]!));
+  for (const opus of named) {
+    const failed = failedPhases(studio, opus, cwd);
+    if (failed.length === 0) continue;
+    const why = routeRefusal(prompt, opus, failed, collegiumOf(studio, opus, cwd), studio, home);
+    if (why !== undefined) return why;
+  }
+  return undefined;
+}

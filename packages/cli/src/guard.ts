@@ -20,10 +20,15 @@
  *
  * W-572 (D-189): a main-thread AskUserQuestion is refused unless each question cites a leads' meet collation by its path or
  * opens with a Patron-only tag (`questionRefusal`); a subagent's question is not judged.
+ *
+ * W-546 (D-241): given the officina, a main-thread `Agent` or `Task` dispatch that names an opus whose latest review or
+ * handoff verdict failed is refused unless it cites and carries the causal lead's route (fix-route.ts); a subagent's
+ * dispatch is not judged.
  */
 import { accessSync, constants, existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { fixDispatchRefusal } from "./fix-route.js";
 import { takeNotices } from "./review-notice.js";
 import { claudeFresh, CONTEXT_WIND_DOWN, takeReading, windDown, type Reading } from "./usage-reading.js";
 
@@ -1167,8 +1172,9 @@ export function questionRefusal(args: Dict, home: string): string | undefined {
   return undefined;
 }
 
-/** The guard's one entry: a refusal line for the hook input, or undefined to let the call run. */
-export function guardRefusal(input: Dict): string | undefined {
+/** The guard's one entry: a refusal line for the hook input, or undefined to let the call run. `studio` is the officina
+ *  (W-546: without it a subagent dispatch is not judged). */
+export function guardRefusal(input: Dict, studio?: string): string | undefined {
   const event = input["hook_event_name"];
   // W-542: a claimed clerk (`agent_type` clerk, a string `agent_id`, the empty one included) is never the main thread
   const clerk = input["agent_type"] === "clerk" && typeof input["agent_id"] === "string";
@@ -1202,6 +1208,8 @@ export function guardRefusal(input: Dict): string | undefined {
   const args = isDict(input["tool_input"]) ? input["tool_input"] : {};
   // W-572 (D-189): a main-thread question to the Patron rests on a leads' meet or carries a Patron-only tag; a subagent's is not judged
   if (tool === "AskUserQuestion") return main ? questionRefusal(args, homedir()) : undefined;
+  // W-546 (D-241): a main-thread fix dispatch after a failed verdict carries the causal lead's route; a subagent's is not judged
+  if (tool === "Agent" || tool === "Task") return main && studio !== undefined ? fixDispatchRefusal(args, studio, cwd ?? process.cwd(), homedir()) : undefined;
   if (tool === "Bash") {
     const command = str(args["command"]);
     if (!command) return undefined;
