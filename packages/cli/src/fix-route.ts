@@ -10,7 +10,8 @@
  * path `isRoutePath` holds).
  */
 import { lstatSync, readdirSync, realpathSync } from "node:fs";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { readManifest, resolveSeat, type Manifest } from "@bisellium/adapter-native";
 import { readContainedRegularFile } from "@bisellium/commands/opus-model.js";
 
 type Dict = Record<string, unknown>;
@@ -120,8 +121,28 @@ function collegiumOf(studio: string, opus: string, cwd: string): string | undefi
   return undefined;
 }
 
+/** The accountable decider for a cause owned by collegium `c`: its magister, or its spec signer for a spec cause; where
+ *  that is the producer, its spec signer (D-241: the producer never routes a fix). */
+function deciderOf(manifest: Manifest, c: string, spec: boolean): { seat: string; role: string } | undefined {
+  const signer = (manifest as { spec_seats?: { collegia?: Record<string, { signer?: unknown } | undefined> } }).spec_seats?.collegia?.[c]?.signer;
+  const magister = manifest.collegia?.find((x) => x.id === c)?.magister;
+  const pick = spec ? signer : magister;
+  if (pick === "producer" || (spec && typeof pick !== "string")) return typeof signer === "string" && signer !== "producer" ? { seat: signer, role: "spec signer" } : undefined;
+  return typeof pick === "string" ? { seat: pick, role: spec ? "spec signer" : "magister" } : undefined;
+}
+
+/** A route's declaration line `key: <value>`'s value, or undefined. */
+const declared = (line: string | undefined, key: string): string | undefined => new RegExp(`^${key}:[ \\t]*(\\S+)[ \\t]*$`).exec(line ?? "")?.[1];
+
 /** Why the cited route at `written` does not hold for `opus`'s failed phases, or undefined when it holds. */
-function routeProblem(written: string, home: string): string | undefined {
+function routeProblem(
+  written: string,
+  opus: string,
+  failed: { phase: string; round: number }[],
+  collegium: string | undefined,
+  studio: string,
+  home: string,
+): string | undefined {
   if (!written.startsWith("~/") && !isAbsolute(written)) return "not an absolute or ~/ path";
   const path = resolve(written.startsWith("~/") ? join(home, written.slice(2)) : written);
   const st = lstatSync(path, { throwIfNoEntry: false });
@@ -141,6 +162,23 @@ function routeProblem(written: string, home: string): string | undefined {
   const [folder, file] = relative(root, real).split(sep);
   const read = folder !== undefined && file !== undefined ? readContainedRegularFile(root, `${folder}/${file}`, folder, ROUTE_MAX) : { error: "not under the evidence root's real path" };
   if ("error" in read) return `unreadable (${read.error})`;
+  const lines = read.bytes.toString("utf8").split(/\r?\n/);
+  const [o, phase, round, cause] = [declared(lines[0], "opus"), declared(lines[1], "phase"), declared(lines[2], "round"), declared(lines[3], "cause")];
+  if (o === undefined || phase === undefined || round === undefined || cause === undefined) return "its first four lines are not opus:, phase:, round: and cause:";
+  if (o !== opus) return `it routes ${o}, not ${opus}`;
+  const at = failed.find((f) => f.phase === phase);
+  if (at === undefined || round !== String(at.round)) return `it routes ${phase} round ${round}, not the failed ${failed.map((f) => `${f.phase} round ${f.round}`).join(" or ")}`;
+  if (!Object.hasOwn(CAUSE_OWNER, cause)) return `its cause ${cause} is not one of ${Object.keys(CAUSE_OWNER).join(", ")}`;
+  const owner: string | undefined = CAUSE_OWNER[cause as keyof typeof CAUSE_OWNER] === "own" ? collegium : CAUSE_OWNER[cause as keyof typeof CAUSE_OWNER];
+  if (owner === undefined) return `${opus}'s collegium is unreadable, so a ${cause} cause has no known decider`;
+  const seat = basename(real).slice(0, -ROUTE_SUFFIX.length);
+  const manifest = readManifest(studio);
+  const resolved = resolveSeat(manifest, seat);
+  if (resolved === undefined) return `its seat ${seat} is no sella of the studio`;
+  if (resolved.seat.id === "producer") return "it is the producer's, and the producer never routes a fix (D-241)";
+  const decider = deciderOf(manifest, owner, cause === "spec");
+  if (decider === undefined) return `the ${owner} collegium names no decider for a ${cause} cause`;
+  if (resolved.seat.id !== decider.seat) return `a ${cause} cause of ${opus} is routed by ${decider.seat} (the ${owner} collegium's ${decider.role}), not ${resolved.seat.id}`;
   return undefined;
 }
 
@@ -160,12 +198,10 @@ export function routeRefusal(
   if (written.length === 0) return refuse("it cites no route (no `Route: <path>` line)");
   const problems: string[] = [];
   for (const w of written) {
-    const why = routeProblem(w, home);
+    const why = routeProblem(w, opus, failed, collegium, studio, home);
     if (why === undefined) return undefined;
     problems.push(`${w}: ${why}`);
   }
-  void collegium;
-  void studio;
   return refuse(`no cited route holds (${problems.join("; ")})`);
 }
 
