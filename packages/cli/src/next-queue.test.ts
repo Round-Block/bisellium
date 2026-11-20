@@ -503,7 +503,7 @@ test("W-197-b1 behaviour 1: .github/ is a Patron path for every existing Patron 
 test("W-197-b2 behaviour 2: .github/CODEOWNERS names @edckt for /.github/, itself included", () => {
   const path = join(REPO_ROOT, ".github/CODEOWNERS");
   assert.ok(existsSync(path), ".github/CODEOWNERS exists");
-  assert.equal(readFileSync(path, "utf8"), "# Patron-only surfaces: a PR touching these needs the Patron's review.\n/.github/                 @edckt\n/scripts/ci-certify.mjs   @edckt\n/scripts/ci-certificate.mjs @edckt\n/.claude/                 @edckt\n/studio/leges/            @edckt\n/studio/decisions/        @edckt\n/studio/bisellium.yml     @edckt\n/studio/prompts/          @edckt\n/docs/ADOPTION.md         @edckt\n");
+  assert.equal(readFileSync(path, "utf8"), "# Patron-only surfaces: a PR touching these needs the Patron's review.\n/.github/                 @edckt\n/scripts/ci-certify.mjs   @edckt\n/scripts/ci-certificate.mjs @edckt\n/.claude/                 @edckt\n/studio/leges/            @edckt\n/studio/decisions/        @edckt\n/studio/bisellium.yml     @edckt\n/studio/prompts/          @edckt\n/docs/ADOPTION.md         @edckt\n# W-546 (D-189): the guard fence: the guard, its rows, its hook entry, its fix-route module, its import rule, its wiring check.\n/packages/cli/src/guard.ts              @edckt\n/packages/cli/src/guard.test.ts         @edckt\n/packages/cli/src/hooks.ts              @edckt\n/packages/cli/src/fix-route.ts          @edckt\n/packages/cli/src/rules/guard-fence.ts  @edckt\n/packages/cli/src/rules/hook-guard.ts   @edckt\n");
 });
 
 // ---------------------------------------------------------------------------

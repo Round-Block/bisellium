@@ -8,3 +8,10 @@
 /studio/bisellium.yml     @edckt
 /studio/prompts/          @edckt
 /docs/ADOPTION.md         @edckt
+# W-546 (D-189): the guard fence: the guard, its rows, its hook entry, its fix-route module, its import rule, its wiring check.
+/packages/cli/src/guard.ts              @edckt
+/packages/cli/src/guard.test.ts         @edckt
+/packages/cli/src/hooks.ts              @edckt
+/packages/cli/src/fix-route.ts          @edckt
+/packages/cli/src/rules/guard-fence.ts  @edckt
+/packages/cli/src/rules/hook-guard.ts   @edckt
