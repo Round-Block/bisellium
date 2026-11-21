@@ -1107,6 +1107,8 @@ export interface Derived {
   uncut?: true;
   /** W-512: the hold is the queue's start order (`startOrder`): `next --all` prints it as queued, never a failure */
   queued?: true;
+  /** W-697: the pr is admitted on the light gates (merge-queue mode): its perform pushes only while master reads that mode */
+  lightOnly?: true;
 }
 
 /** W-298: the open petitiones naming `id`, in id order, from the main checkout's records (the ones `petitio` and the Inbox's `answer` write). Fails closed: a record that cannot be read may name this opus. */
@@ -1594,15 +1596,19 @@ export function deriveNext(f: Facts): Derived {
       const at = t === undefined ? undefined : handoverAt(t);
       if (at !== undefined && (typeof at === "string" || at < f.evidenceAt()))
         return hold("pr", `stale handover: ${typeof at === "string" ? at : `traditio at ${new Date(at).toISOString()} predates the newest red or review log`}; run: bisellium handoff --opus ${id} --sella producer --next "<what moves next>" --studio ${join(".worktrees", id, f.studioRel)}, commit ${recordRel(id)} on opus/${id}, then rerun`);
-      return named(
-        "pr",
-        "producer",
-        p.kind === "open-stale" ? `PR #${p.pr.number} is OPEN but not on the local tip` : p.kind === "unrelated" ? `a MERGED PR settles nothing: ${p.reason}` : "review is met and no PR exists for the head",
-        `bisellium next ${id} --perform --expect pr --title "<title>" --body-file <a file under the repository or $TMPDIR>`,
-        // W-610: the pass, the full gates and the tip are one source tree (source_excludes keep bookkeeping commits out)
-        [["trees", `reviewed ${gate?.tree} = gates ${cur} = tip ${cur}`]],
-        p.kind === "open-stale" ? p.pr : undefined,
-      );
+      return {
+        ...named(
+          "pr",
+          "producer",
+          p.kind === "open-stale" ? `PR #${p.pr.number} is OPEN but not on the local tip` : p.kind === "unrelated" ? `a MERGED PR settles nothing: ${p.reason}` : "review is met and no PR exists for the head",
+          `bisellium next ${id} --perform --expect pr --title "<title>" --body-file <a file under the repository or $TMPDIR>`,
+          // W-610: the pass, the full gates and the tip are one source tree (source_excludes keep bookkeeping commits out);
+          // W-697: on the light path, the light-gate log's tree
+          [["trees", lightOnly ? `reviewed ${gate?.tree} = light gates ${cur} = tip ${cur}` : `reviewed ${gate?.tree} = gates ${cur} = tip ${cur}`]],
+          p.kind === "open-stale" ? p.pr : undefined,
+        ),
+        ...(lightOnly ? { lightOnly: true as const } : {}),
+      };
     }
   }
 
@@ -4011,7 +4017,7 @@ export async function runNext(argv: string[]): Promise<{ exitCode: number }> {
                 ? rebindPr(ctx, d2.pr)
                 : d2.act === "rewrite" && d2.pr !== undefined
                 ? performRewrite({ repo, wt: f.wt.dir, id, studioRel: f.studioRel, excludes: f.excludes, pr: d2.pr, behaviours: countBehaviours(f.branch?.read(briefRel(id)) ?? f.trunk?.read(briefRel(id)) ?? "") })
-                : openPr(ctx, d2.pr, a.title, a.bodyFile);
+                : openPr(d2.lightOnly === true ? { ...ctx, lightOnly: true } : ctx, d2.pr, a.title, a.bodyFile);
             break;
           case "merge":
             result = d2.pr === undefined ? heldResult("no identified PR to merge") : await mergeGate(ctx, d2.pr);

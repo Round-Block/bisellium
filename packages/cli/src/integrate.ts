@@ -807,6 +807,10 @@ export interface Ctx {
   head: string;
   /** The opus worktree (cwd of rebase and push). */
   wt: string;
+  /** W-697: the pr rung admitted this head on its light gates: it is pushed only while master reads `mode: merge-queue` */
+  lightOnly?: boolean;
+  /** W-697: when this perform began (ms); a certify run created before it, less `QUEUE_SKEW_MS`, is an earlier attempt's */
+  startMs?: number;
   /** source exclusions the SOURCE tree is hashed with (studio dir, .bisellium, source_excludes) */
   excludes: string[];
   pollMs: number;
@@ -935,6 +939,9 @@ export function openPr(ctx: Ctx, existing: Pr | undefined, title: string | undef
   const slug = repoSlug(repo);
   if (!slug.ok) return held(slug.reason);
   const mode = readMergeQueue(repo, slug.slug);
+  // W-697: a head admitted on its light gates has had no full suite; only the merge queue's certify runs one before merge
+  if (ctx.lightOnly === true && mode !== "merge-queue")
+    return held(`${branch} goes to pr on its light gates only while master reads mode: merge-queue, and master now reads ${mode}; nothing was rebased, pushed or created: rerun bisellium next ${id}`);
   const result = (): StepResult => {
     let bound = "";
     if (mode === "merge-queue") {
