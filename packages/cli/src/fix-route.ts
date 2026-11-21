@@ -125,27 +125,23 @@ function collegiumOf(studio: string, opus: string, cwd: string): string | undefi
  *  wherever it sits, so a bad sibling after a valid decider row still refuses (W-546, fail closed). */
 function rosterError(manifest: Manifest): string | undefined {
   const m = manifest as unknown;
-  if (typeof m !== "object" || m === null) return "the manifest is not a mapping";
+  if (typeof m !== "object" || m === null || Array.isArray(m)) return "the manifest is not a mapping";
   const doc = m as { sellae?: unknown; collegia?: unknown; spec_seats?: unknown };
   const row = (x: unknown): boolean => typeof x === "object" && x !== null && !Array.isArray(x) && typeof (x as { id?: unknown }).id === "string";
   for (const key of ["sellae", "collegia"] as const) {
     const list = doc[key];
-    if (list === undefined) continue;
     if (!Array.isArray(list)) return `${key} is not a list`;
     const at = list.findIndex((x) => !row(x));
     if (at >= 0) return `${key} entry ${at} is not a row with an id`;
   }
-  if (doc.spec_seats !== undefined) {
-    if (typeof doc.spec_seats !== "object" || doc.spec_seats === null) return "spec_seats is not a mapping";
-    const c = (doc.spec_seats as { collegia?: unknown }).collegia;
-    if (c !== undefined) {
-      if (typeof c !== "object" || c === null || Array.isArray(c)) return "spec_seats.collegia is not a mapping";
-      const bad = Object.entries(c).find(([, v]) => typeof v !== "object" || v === null || Array.isArray(v));
-      if (bad !== undefined) return `spec_seats.collegia.${bad[0]} is not a mapping`;
-      const noSigner = Object.entries(c).find(([, v]) => typeof (v as { signer?: unknown }).signer !== "string");
-      if (noSigner !== undefined) return `spec_seats.collegia.${noSigner[0]}.signer is not a string`;
-    }
-  }
+  const seats = doc.spec_seats;
+  if (typeof seats !== "object" || seats === null || Array.isArray(seats)) return "spec_seats is not a mapping";
+  const c = (seats as { collegia?: unknown }).collegia;
+  if (typeof c !== "object" || c === null || Array.isArray(c)) return "spec_seats.collegia is not a mapping";
+  const bad = Object.entries(c).find(([, v]) => typeof v !== "object" || v === null || Array.isArray(v));
+  if (bad !== undefined) return `spec_seats.collegia.${bad[0]} is not a mapping`;
+  const noSigner = Object.entries(c).find(([, v]) => typeof (v as { signer?: unknown }).signer !== "string");
+  if (noSigner !== undefined) return `spec_seats.collegia.${noSigner[0]}.signer is not a string`;
   const magisterless = (Array.isArray(doc.collegia) ? doc.collegia : []).find((x) => typeof (x as { magister?: unknown }).magister !== "string");
   if (magisterless !== undefined) return `collegia entry ${String((magisterless as { id?: unknown }).id)} has no string magister`;
   return undefined;
