@@ -1,0 +1,72 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-697-b1\s --import tsx packages/cli/src/w697.test.ts
+# exit: 1
+# at: 2026-11-21T06:15:40.238Z
+# sella: builder.W-697
+# tree: tree:86dbac19316b174dcb116340cf950ad6036c8c76
+# ticket: {"opus":"W-697","step":"reds","action":"red","round":1,"actor":"builder","studio":".worktrees/W-697/studio","head":"0efe5584e8e4e3def84813d02951d037a7cf3ef2","brief":"4a0233fd008df9c03c3bc7ff970840229a84aa29","at":"2026-11-21T06:15:34.676Z"}
+
+TAP version 13
+# Subtest: W-697-b1 an unreadable merge mode holds the post-review rung
+not ok 1 - W-697-b1 an unreadable merge mode holds the post-review rung
+  ---
+  duration_ms: 4872.977522
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:1:596'
+  failureType: 'testCodeFailure'
+  error: |-
+    an unreadable merge mode holds the post-review rung: a gh api failure: the post-review rung holds
+    --- exit 0
+    --- stdout
+    next: W-900 build named
+    actor: producer
+    why: W-900: tests is not passed at the current source tree tree:ff5367abb7af; run bisellium ci --opus W-900 in the worktree and commit the record and its gate logs
+    head: opus/W-900 0826848f59d8
+    reviewed: round 1 at tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a
+    command: from .worktrees/W-900: a ladder-runner runs bisellium run --sella producer --no-worktree --studio studio -- npm run -s bisellium -- ci --opus W-900 --studio studio --repo . (the one full suite, once after the passed review, in the background; W-364 admits it only in a run session); then it commits the record and its gate logs (chore(studio): W-900 gates). A ci --opus that exits non-zero is a builder's: dispatch builder (phase 2) through the host seam: bisellium run --sella builder --opus W-900 --studio studio -- <builder command…>
+    health: no step recorded
+    meanwhile: suite wait on ci --opus, the one full suite, in the opus worktree: records: file and land records from main: bisellium land <paths> --title <title> --sella producer --studio studio; no edit in the opus worktree or to its Files owned
+    meanwhile-locks: writer none · stash none · heavy 0 of 3 · ahead none
+    
+    --- stderr
+    
+    + actual - expected
+    
+    + 'next: W-900 build named'
+    - 'next: W-900 pr held'
+                   ^
+    
+    + actual - expected
+    
+    + 'next: W-900 build named'
+    - 'next: W-900 pr held'
+                   ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'next: W-900 pr held'
+  actual: 'next: W-900 build named'
+  operator: 'strictEqual'
+  stack: |-
+    new AssertionError (node:internal/assert/assertion_error:380:5)
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:25:13)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-697-b1 a readable direct mode orders one ci at the reviewed tree
+ok 2 - W-697-b1 a readable direct mode orders one ci at the reviewed tree
+  ---
+  duration_ms: 5124.581239
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10058.993206
