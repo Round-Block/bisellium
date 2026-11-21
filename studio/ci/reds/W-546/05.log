@@ -1,0 +1,37 @@
+# behaviour: 5
+# command: node --test-reporter=tap --test-name-pattern=^W-546-b5\s --import tsx packages/cli/src/guard.test.ts
+# exit: 1
+# at: 2026-11-21T06:17:45.889Z
+# sella: builder.W-546
+# tree: tree:92953a5aa428795b8214a3ec8fccb8240c30fb56
+# ticket: {"opus":"W-546","step":"reds","action":"red","round":5,"actor":"builder","studio":".worktrees/W-546/studio","head":"1a4f34edf9dcae868761d49f1d29f91526606077","brief":"57302301e725dc3b25c8b1e3fcbce0ba3ab6b19c","at":"2026-11-21T06:17:41.477Z"}
+
+TAP version 13
+# Subtest: W-546-b5 behaviour 5: the prompt carries the route verbatim
+not ok 1 - W-546-b5 behaviour 5: the prompt carries the route verbatim
+  ---
+  duration_ms: 25.976968
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-546/packages/cli/src/guard.test.ts:71:1795'
+  failureType: 'testCodeFailure'
+  error: 'the prompt carries the route verbatim: a paraphrased step is refused'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-546/packages/cli/src/guard.test.ts:1469:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37.275523
