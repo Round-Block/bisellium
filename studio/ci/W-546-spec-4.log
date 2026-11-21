@@ -1,0 +1,22 @@
+# opus: W-546
+# phase: spec
+# round: 4
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a1fc86-d1c1-79b0-9aee-b4c713f81fd6
+# outcome: passed
+# at: 2026-11-21T10:48:56.769Z
+# tree: tree:a7fd57823c28c008f3d824a5e4b21db04e4c5dfb
+# brief: briefs/W-546.md blob:77981fb59aa3a889f0972a2bc0f4d3fff491ff15
+# ticket: {"opus":"W-546","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":".worktrees/W-546/studio","head":"135ce088afad8c8bf604a64f1a8df950aabedeab","brief":"77981fb59aa3a889f0972a2bc0f4d3fff491ff15","at":"2026-11-21T10:48:50.060Z"}
+
+## Findings
+1. advisory — brief:40 [severity: S4] Reached through ci/W-546-spec-2.log #1’s manifest-error class, r7 now says `readManifest` errors are caught by `routeRefusal` and refused, while Promise fix still says an unreadable manifest throws and lets the call run. Replace `an unreadable manifest, record or log directory throws or reads as nothing, and a throw lets the call run` with `an unreadable record or log directory reads as nothing and lets the call run; an unreadable or malformed manifest is caught by routeRefusal and refuses the routed fix`. [class: spec×prose-contradiction-under-revision] — check: none: compare revised promise and Input-domain manifest outcomes
+2. advisory — brief:42 [severity: S4] The revised promise still gives no disagreement rule for the two `collegiumOf` readers, `studio/opera/<id>.md` and `<cwd>/.worktrees/<id>/<officina>/opera/<id>.md`, and the Input domain still omits both; W-546 adds no writer. Replace `read in the officina, then its worktree` with `read from the officina first: when both readable records disagree, the officina’s collegium wins; the worktree is only the fallback when the officina record has no readable collegium`, and add after brief:75 `| The opus record’s collegium, in the officina and its exact worktree | a declared collegium id; the officina wins disagreement and the worktree is fallback | routeRefusal refuses an own-class route when collegiumOf yields none |`. [class: spec×input-without-named-rejector] — check: packages/cli/src/guard.test.ts
+
+## Earlier findings
+- ci/W-546-spec-2.log #1: closed — brief:42 and brief:75 now require the whole manifest decider shape before resolution, and the r7 35-form row passes with `rosterError` rejecting every listed malformed container or sibling before `resolveSeat` and `deciderOf`.
+
+## Verdict
+The malformed-manifest blocker is closed; the remaining findings are advisory, so r7 passes.
+VERDICT: PASS
