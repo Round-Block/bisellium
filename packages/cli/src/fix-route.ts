@@ -206,7 +206,13 @@ export function routeRefusal(
   if (written.length === 0) return refuse("it cites no route (no `Route: <path>` line)");
   const problems: string[] = [];
   for (const w of written) {
-    const why = routeProblem(prompt, w, opus, failed, collegium, studio, home);
+    let why: string | undefined;
+    try {
+      why = routeProblem(prompt, w, opus, failed, collegium, studio, home);
+    } catch (e) {
+      // Fail closed: a manifest shape the readers throw on (alias, roster or decider) is a refusal, never a permit.
+      why = `unreadable manifest or route (${e instanceof Error ? e.message : String(e)})`;
+    }
     if (why === undefined) return undefined;
     problems.push(`${w}: ${why}`);
   }
