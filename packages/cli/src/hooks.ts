@@ -317,7 +317,7 @@ export async function runHookEvent(args: string[], opts: HookEventOptions = {}):
   }
 
   try {
-    if (sub === "guard") return handleGuard(payload.data);
+    if (sub === "guard") return handleGuard(payload.data, parsed.values.get("--studio"));
     if (sub === "sync") return handleSync(payload.data);
     if (sub === "start") return handleStart(studio, sella, payload.data, now);
     if (sub === "stop") return handleStop(studio, sella, payload.data, now);
@@ -334,14 +334,16 @@ export async function runHookEvent(args: string[], opts: HookEventOptions = {}):
  *  turns into a refused tool call (PreToolUse) or a subagent kept running (SubagentStop); exit 0 otherwise. A main-thread
  *  Stop is never refused, as its reply has been shown, and a prompt is never blocked (W-508): `replyHookOutput` prints what
  *  they show the Patron and hand the model, exit 0.
- *  Fail-open: a throw lands in runHookEvent's catch, which exits 0. */
-function handleGuard(payload: Record<string, unknown>): HooksResult {
+ *  Fail-open: a throw lands in runHookEvent's catch, which exits 0. W-546: `studio`, the `--studio` flag, is resolved against
+ *  the hook input's cwd and handed to the guard as the officina. */
+function handleGuard(payload: Record<string, unknown>, studio: string | undefined): HooksResult {
   const said = replyHookOutput(payload);
   if (said !== undefined) {
     console.log(said);
     return { exitCode: 0 };
   }
-  const why = guardRefusal(payload);
+  const cwd = typeof payload["cwd"] === "string" && payload["cwd"].length > 0 ? payload["cwd"] : process.cwd();
+  const why = guardRefusal(payload, studio === undefined ? undefined : resolve(cwd, studio));
   if (!why) return { exitCode: 0 };
   console.error(why);
   return { exitCode: 2 };

@@ -44,6 +44,7 @@ export const RULE_IDS: ReadonlySet<string> = new Set([
   "doc.fields",
   "doc.link",
   "docs.dossier.shrink",
+  "guard.imports",
   "halted.at",
   "halted.exit",
   "halted.stale",

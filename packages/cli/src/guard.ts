@@ -1,6 +1,6 @@
 /**
  * packages/cli/src/guard.ts — W-310 (with W-290): the guard `bisellium hook-event guard` runs for
- * Claude Code's PreToolUse (Bash, Write, Edit, NotebookEdit, AskUserQuestion), SubagentStop, Stop and UserPromptSubmit hooks. Deny-only at a tool call and a
+ * Claude Code's PreToolUse (Bash, Write, Edit, NotebookEdit, AskUserQuestion, and Agent and Task, the subagent tool's current and older name, W-546), SubagentStop, Stop and UserPromptSubmit hooks. Deny-only at a tool call and a
  * subagent's stop, and fail-open: it returns a refusal or nothing, never an allow, and hooks.ts lets the call run on any
  * error, unknown event or unreadable input. The main thread is a hook input without `agent_id`
  * (Claude Code sets it only inside a subagent, D-073 B).
@@ -20,10 +20,16 @@
  *
  * W-572 (D-189): a main-thread AskUserQuestion is refused unless each question cites a leads' meet collation by its path or
  * opens with a Patron-only tag (`questionRefusal`); a subagent's question is not judged.
+ *
+ * W-546 (D-241): given the officina, a main-thread `Agent` or `Task` dispatch that names an opus whose latest review or
+ * handoff verdict failed is refused unless it cites and carries the causal lead's route (fix-route.ts); a subagent's
+ * dispatch is not judged. The main thread does not write a route: a main-thread Write, Edit or NotebookEdit of a path
+ * `isRoutePath` holds is refused, as is a main-thread Bash command one of whose write targets is one (`routeWrite`).
  */
 import { accessSync, constants, existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { fixDispatchRefusal, isRoutePath } from "./fix-route.js";
 import { takeNotices } from "./review-notice.js";
 import { claudeFresh, CONTEXT_WIND_DOWN, takeReading, windDown, type Reading } from "./usage-reading.js";
 
@@ -937,6 +943,24 @@ export function recordWrite(command: string, ctx: ShellContext): string | undefi
   );
 }
 
+/** W-546: the route path (`isRoutePath`) a command writes by shell (`writeTargets`), walked as `recordWrite` walks. A target
+ *  built from a variable is not judged. */
+export function routeWrite(command: string, ctx: ShellContext): string | undefined {
+  return walk(
+    command,
+    ctx,
+    (w, raw, here) => {
+      for (const t of writeTargets(w, raw)) {
+        const path = wordPath(t, here);
+        if (path !== undefined && isRoutePath(realOf(path), ctx.home)) return path;
+      }
+      return undefined;
+    },
+    0,
+    false,
+  );
+}
+
 /** SubagentStop: the in-flight shell and monitor tasks (`background_tasks`) whose id the stopping
  *  agent's own transcript names, so the agent started them. */
 export function ownLiveWork(input: Dict): string[] {
@@ -1167,8 +1191,9 @@ export function questionRefusal(args: Dict, home: string): string | undefined {
   return undefined;
 }
 
-/** The guard's one entry: a refusal line for the hook input, or undefined to let the call run. */
-export function guardRefusal(input: Dict): string | undefined {
+/** The guard's one entry: a refusal line for the hook input, or undefined to let the call run. `studio` is the officina
+ *  (W-546: without it a subagent dispatch is not judged). */
+export function guardRefusal(input: Dict, studio?: string): string | undefined {
   const event = input["hook_event_name"];
   // W-542: a claimed clerk (`agent_type` clerk, a string `agent_id`, the empty one included) is never the main thread
   const clerk = input["agent_type"] === "clerk" && typeof input["agent_id"] === "string";
@@ -1202,6 +1227,8 @@ export function guardRefusal(input: Dict): string | undefined {
   const args = isDict(input["tool_input"]) ? input["tool_input"] : {};
   // W-572 (D-189): a main-thread question to the Patron rests on a leads' meet or carries a Patron-only tag; a subagent's is not judged
   if (tool === "AskUserQuestion") return main ? questionRefusal(args, homedir()) : undefined;
+  // W-546 (D-241): a main-thread fix dispatch after a failed verdict carries the causal lead's route; a subagent's is not judged
+  if (tool === "Agent" || tool === "Task") return main && studio !== undefined ? fixDispatchRefusal(args, studio, cwd ?? process.cwd(), homedir()) : undefined;
   if (tool === "Bash") {
     const command = str(args["command"]);
     if (!command) return undefined;
@@ -1219,6 +1246,9 @@ export function guardRefusal(input: Dict): string | undefined {
     const record = main ? recordWrite(command, { cwd: str(input["cwd"]) ?? process.cwd(), home: homedir() }) : undefined;
     if (record?.startsWith(REFUSED)) return record;
     if (record) return `refused: the orchestrator session does not write \`${record}\` by shell (W-364): the bisellium verbs write studio/ci/ and studio/opera/, a dispatched clerk the decisions and the handoff, a dispatched agent the dossier`;
+    // W-546: the main thread does not write a route; a route is the causal lead's stdout, which its dispatching script writes
+    const route = main ? routeWrite(command, { cwd: str(input["cwd"]) ?? process.cwd(), home: homedir() }) : undefined;
+    if (route) return `refused: the orchestrator session does not write a route (\`${route}\`) (W-546): a route is the causal lead's stdout, which its dispatching script writes`;
     // W-496: background syntax in a foreground call, any thread's (a jq PreToolUse hook matched an `&` anywhere before)
     const form = args["run_in_background"] === true ? undefined : backgroundForm(command);
     if (form) return `refused: \`${form}\` puts work in the background, where it dies when this Bash call returns (W-496): run the long command as its own Bash call with the run_in_background parameter set to true instead`;
@@ -1235,6 +1265,9 @@ export function guardRefusal(input: Dict): string | undefined {
   }
   if (tool === "Write" || tool === "Edit" || tool === "NotebookEdit") {
     const path = str(args["file_path"]) ?? str(args["notebook_path"]);
+    // W-546: the main thread does not write a route
+    if (path && main && isRoutePath(realOf(resolve(str(input["cwd"]) ?? process.cwd(), path)), homedir()))
+      return `refused: the orchestrator session does not write a route (${path}) (W-546): a route is the causal lead's stdout, which its dispatching script writes`;
     return path ? writeRefusal(path, str(input["cwd"]), main, clerk) : undefined;
   }
   return undefined;
@@ -1242,7 +1275,7 @@ export function guardRefusal(input: Dict): string | undefined {
 
 /** The hook command the repo's `.claude/settings.json` wires for the guard. */
 export const GUARD_COMMAND = "bisellium hook-event guard --studio studio";
-const GUARDED_TOOLS = ["Bash", "Write", "Edit", "NotebookEdit", "AskUserQuestion"];
+const GUARDED_TOOLS = ["Bash", "Write", "Edit", "NotebookEdit", "AskUserQuestion", "Agent", "Task"];
 
 /** What the settings lack for the guard: a PreToolUse group whose matcher covers each of
  *  `GUARDED_TOOLS`, a SubagentStop group whose matcher is `*`, a Stop group (W-444) and a UserPromptSubmit group (W-508; neither

@@ -1,0 +1,49 @@
+# behaviour: 6
+# command: node --test-reporter=tap --test-name-pattern=^W-546-b6\s --import tsx packages/cli/src/guard.test.ts
+# exit: 1
+# at: 2026-11-21T06:17:54.432Z
+# sella: builder.W-546
+# tree: tree:1c2b6cd75ec5d668b9639d2d4f66a54a18bd6e71
+# ticket: {"opus":"W-546","step":"reds","action":"red","round":6,"actor":"builder","studio":".worktrees/W-546/studio","head":"0986ee0cde83fb1c2ce454689dead3284af92616","brief":"57302301e725dc3b25c8b1e3fcbce0ba3ab6b19c","at":"2026-11-21T06:17:51.026Z"}
+
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+TAP version 13
+# Subtest: W-546-b6 behaviour 6: an unlisted import in the fence blocks
+not ok 1 - W-546-b6 behaviour 6: an unlisted import in the fence blocks
+  ---
+  duration_ms: 86.413406
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-546/packages/cli/src/guard.test.ts:73:950'
+  failureType: 'testCodeFailure'
+  error: |-
+    an unlisted import in the fence blocks: a local helper not on the list blocks
+    + actual - expected
+    
+    + []
+    - [
+    -   'packages/cli/src/guard.ts: ./loosen.js'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'packages/cli/src/guard.ts: ./loosen.js'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-546/packages/cli/src/guard.test.ts:1498:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.554768

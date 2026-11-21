@@ -200,7 +200,7 @@ test("W-572-b2 behaviour 2: AskUserQuestion reaches the guard: check blocks hook
   const text = readFileSync(join(REPO, ".claude", "settings.json"), "utf8");
   const settings = JSON.parse(text) as { hooks: Record<string, { matcher?: string; hooks: { type: string; command: string; timeout: number }[] }[]> };
   const narrowed = structuredClone(settings);
-  narrowed.hooks["PreToolUse"]![0]!.matcher = "Bash|Write|Edit|NotebookEdit";
+  narrowed.hooks["PreToolUse"]![0]!.matcher = "Bash|Write|Edit|NotebookEdit|Agent|Task";
   const f = hookGuard(JSON.stringify(narrowed));
   assert.equal(f.length, 1, "a PreToolUse matcher without AskUserQuestion: one block");
   assert.match(f[0]?.message ?? "", /the guard is not wired: PreToolUse AskUserQuestion -> bisellium hook-event guard --studio studio \(type command, timeout 2\)/, "the block names AskUserQuestion");

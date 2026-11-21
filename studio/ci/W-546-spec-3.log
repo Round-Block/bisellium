@@ -1,0 +1,27 @@
+# opus: W-546
+# phase: spec
+# round: 3
+# sella: ops-lead
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-21T08:58:50.795Z
+# tree: tree:a7fd57823c28c008f3d824a5e4b21db04e4c5dfb
+# brief: briefs/W-546.md blob:77981fb59aa3a889f0972a2bc0f4d3fff491ff15
+# contract: intent:4cc72109210be0d0 behaviours:97f7bab093fe22c2 domain:e8c48b3949df0a4a interfaces:8a781f813e2b7347 limits:e3b0c44298fc1c14 files:bb19dfaf94b93746 other:981c26b84e54a81a
+# ticket: {"opus":"W-546","step":"spec","action":"verdict-spec","round":3,"actor":"architect","studio":".worktrees/W-546/studio","head":"2ad293dc79dde4a9eb4f81d8c8e1d0b04b40cacf","brief":"77981fb59aa3a889f0972a2bc0f4d3fff491ff15","at":"2026-11-21T08:58:42.536Z"}
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-546-spec/r7/promise-ledger-r7.md
+Gate log: /home/edckt/.bisellium-evidence/W-546-spec/gate-r6.log
+
+## Findings
+
+1. advisory — r7 against r6 (`brief-r6.md`, signed in `ci/W-546-spec-1.log`): `diff` shows only brief:3, brief:42, brief:75 changed and brief:151-156 (Class census) added; every other line is the r6 text this signer signed — check: /home/edckt/.bisellium-evidence/W-546-spec/brief-r6.md, /home/edckt/.bisellium-evidence/W-546-spec/r7/brief.md
+2. advisory — the class loop (review rounds 1-2, review×fail-open-on-malformed-records-patched-per-site) is closed by a stated domain, not one more site: brief:75 names the decider shape whole (`sellae`, `collegia`, `collegia[].magister`, `spec_seats`, `spec_seats.collegia`, `.<c>`, `.signer`), which is every manifest key `rosterError`, `resolveSeat` and `deciderOf` read at 77b4c2fb (fix-route.ts:126-163); each recognised form (absent, null, a scalar, the wrong container, a malformed sibling; an empty or list root) reads as no decider and refuses for every cause; values inside a well-formed row, unparseable YAML, a repeated key and a bad `sella_aliases` are stated limits (the last three thrown by the reused `readManifest`, refused by the catch) — check: /home/edckt/.bisellium-evidence/W-546-spec/r7/brief.md brief:42, brief:75; /home/edckt/.bisellium-evidence/W-546-spec/r7/census/census.out
+3. advisory — the new red is genuine: `W-546-b4` "every manifest form outside the decider shape refuses a routed fix" on 77b4c2fb (the clone `r7/red`, row commit 628218e5 directly on it) fails with failureType testCodeFailure, ERR_ASSERTION, deepStrictEqual at the declared assertion "...: each form is refused", actual 0 for exactly `spec_seats a list` (review round 2's `spec_seats: []`), `spec_seats absent` and `spec_seats.collegia absent`, 2 for the other 32 of 35 forms; not an import or ENOENT failure — check: /home/edckt/.bisellium-evidence/W-546-spec/r7/red-spec-seats.out
+4. advisory — making the four containers required is fail-closed only and names no per-key exception left to find; the r7 prototype fix f769abfe turns the row green with guard.test.ts whole at 38 pass, 0 fail, the real-manifest row included, so the real `studio/bisellium.yml` holds every required container; k14 kills the row at its pinned assertion, k14-equivalent is an equivalent mutant (a list has no `collegia`) and is not cited — check: /home/edckt/.bisellium-evidence/W-546-spec/r7/green-proto.out, /home/edckt/.bisellium-evidence/W-546-spec/r7/k14.out, /home/edckt/.bisellium-evidence/W-546-spec/r7/k14-equivalent.out
+5. advisory — the gate log is r6's (`gate-r6.log`, at the prototype the unchanged Prototype line names) and does not cover the r7 row or fix: accepted as a stated limit of this signature, because the change is one test row and four guard removals in one function (`rosterError`), shown on the whole of guard.test.ts at f769abfe, and the builder writes it test-first on the opus branch with its red recorded under its ticket and its own gates and `ci --opus` judged by build review; a spec signature does not certify the build tree — check: /home/edckt/.bisellium-evidence/W-546-spec/gate-r6.log, /home/edckt/.bisellium-evidence/W-546-spec/r7/builder-brief-note.md
+6. advisory — ops sense on what the shape leaves unpinned: an empty `sellae: []` or `collegia: []` is inside the shape and reads as no seat or no decider, so it refuses too (fail closed, no row); a future manifest that drops `spec_seats` refuses every routed fix with the roster error named, a loud refusal, never a silent pass — check: /home/edckt/.bisellium-evidence/W-546-spec/r7/fix-proto.patch, /home/edckt/.bisellium-evidence/W-546-spec/r7/brief.md brief:75
+
+## Verdict
+
+passed — signed by ops-lead (`claude-opus-5-5`, the ops collegium's spec signer, `spec_seats.collegia.ops`), brief revision 7 as `/home/edckt/.bisellium-evidence/W-546-spec/sign-r7/brief-r7s.md` (sha256 16fa6635d3a9f55d18c99598271b14493a69c516dd0341683baea2942d26a139), to be `studio/briefs/W-546.md` on opus/W-546, revised from r6 on the class loop, review rounds 1-2.
