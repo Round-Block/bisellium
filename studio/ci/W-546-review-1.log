@@ -1,0 +1,18 @@
+# opus: W-546
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a1fcdc-c540-7863-a6e8-a8d60fdbc4dc
+# outcome: failed
+# at: 2026-11-21T06:54:09.177Z
+# tree: tree:b8cb59aa822eeb76ad4ae5424496f1667bd52a9a
+# brief: briefs/W-546.md blob:57302301e725dc3b25c8b1e3fcbce0ba3ab6b19c
+# ticket: {"opus":"W-546","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":".worktrees/W-546/studio","head":"e9e8a400b7a173d0fa2e167e2ec9acbc412ba588","brief":"57302301e725dc3b25c8b1e3fcbce0ba3ab6b19c","at":"2026-11-21T06:53:55.908Z"}
+
+## Findings
+1. blocking — packages/cli/src/fix-route.ts:179 [severity: S1] A manifest with a valid decider row followed by a malformed `sellae` or `collegia` entry still authorizes the route: `resolveSeat` and `deciderOf` short-circuit before visiting the bad sibling, so the catch at line 210 closes only throwing shapes, not every roster error required by brief:75. All W-546 sites are `<studio>/bisellium.yml`, read by `readManifest` at line 179, `resolveSeat` at line 180, and `deciderOf` at line 183; W-546 adds no manifest writer. [class: review×fail-open-on-malformed-records-patched-per-site] — check: packages/cli/src/guard.test.ts
+
+## Verdict
+The required malformed-manifest fix remains incomplete and permits a routed fix through an invalid authorization roster.
+VERDICT: FAIL
