@@ -1,0 +1,19 @@
+# opus: W-697
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a1fd5d-da32-7483-9ce5-8282a7fe935b
+# outcome: failed
+# at: 2026-11-21T09:13:07.596Z
+# tree: tree:3092f814ee26baac1eb1f5d022fca0dbb2825e04
+# brief: briefs/W-697.md blob:4a0233fd008df9c03c3bc7ff970840229a84aa29
+# ticket: {"opus":"W-697","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":".worktrees/W-697/studio","head":"77ed4858fad66f30f367afd6d57ff995ad7801bc","brief":"4a0233fd008df9c03c3bc7ff970840229a84aa29","at":"2026-11-21T09:13:03.382Z"}
+
+## Findings
+1. blocking — packages/cli/src/integrate.ts:1168 [severity: S1] `writeFileSync` follows an existing `certify.log` leaf symlink because `ensureRealDirectory` validates only its parents; a stray symlink can therefore overwrite an arbitrary target while reporting a kept log, contrary to brief:73. All sites are the artifact reader at integrate.ts:1149-1165, this sole persistent writer/path `.bisellium/certify/<opus>-queue-<run>/certify.log`, the `readQueueFailure`→`gate` reporters reached by `mergeGate` and `landHead`, and the falsely “contained” inventory pin at containment.test.ts:899; no contained destination re-read exists. [class: security×symlink-parent-write-escape] — check: packages/cli/src/w697.test.ts W-697-b3 a symlinked kept-log destination is unavailable and its target is unchanged
+2. advisory — packages/cli/src/w697.test.ts:231 [severity: S3] The only unavailable-artifact row covers a failed download; brief:73’s zero-log, multiple-log, non-regular/symlink, and oversized-log inputs remain unasserted. Every site is the fixture’s `runDownload` artifact writer, `keepCertifyLog` at integrate.ts:1146-1165, `readQueueFailure`, and `gate` through both `mergeGate` and `landHead`. [class: tests×security-boundary-cases-uncovered] — check: packages/cli/src/w697.test.ts W-697-b3 malformed certify artifacts stop with log unavailable
+
+## Verdict
+The declared behaviors and evidence otherwise check out, but the kept-log write has a blocking symlink escape.
+VERDICT: FAIL
