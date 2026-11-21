@@ -3996,7 +3996,7 @@ export async function runNext(argv: string[]): Promise<{ exitCode: number }> {
         // W-233: the ticket for the rung being performed, so `ready` and `done` consume it as a direct call would; the others take none
         for (const l of refreshTicket(f, derivedStep(f), a.nowMs)) log(l);
         const note = read === undefined ? [] : [`health: took over the ${read.marker?.step ?? "invalid"} marker (${h.kind === "dead" ? h.reason : h.kind === "invalid" ? h.reason : h.kind})`];
-        const ctx: Ctx = { repo, id, head: `opus/${id}`, wt: f.wt.dir, excludes: f.excludes, rider: dailyEntryEdit(f), pollMs: a.pollMs, maxPolls: a.maxPolls, log, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) };
+        const ctx: Ctx = { repo, id, head: `opus/${id}`, wt: f.wt.dir, excludes: f.excludes, startMs: a.nowMs, rider: dailyEntryEdit(f), pollMs: a.pollMs, maxPolls: a.maxPolls, log, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) };
         let result: StepResult;
         switch (d2.step) {
           case "branch":
