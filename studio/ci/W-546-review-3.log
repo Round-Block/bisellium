@@ -1,0 +1,21 @@
+# opus: W-546
+# phase: build
+# round: 3
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a1fcdc-c540-7863-a6e8-a8d60fdbc4dc
+# outcome: passed
+# at: 2026-11-21T11:33:53.295Z
+# tree: tree:c5899b420f64f51ae121cbb8bd5d5ed87397b202
+# brief: briefs/W-546.md blob:77981fb59aa3a889f0972a2bc0f4d3fff491ff15
+# ticket: {"opus":"W-546","step":"review","action":"verdict-build","round":3,"actor":"censor","studio":".worktrees/W-546/studio","head":"557094460d1a1e86a08d0d70f79752b583391f1e","brief":"77981fb59aa3a889f0972a2bc0f4d3fff491ff15","at":"2026-11-21T11:33:44.392Z"}
+
+## Findings
+1. advisory — studio/briefs/W-546.md:75 [severity: S4] The new unreadable-manifest limit says `readManifest` errors are caught and refuse, while studio/briefs/W-546.md:40 says the same throw lets the call run. Because unreadable manifests are outside the promised parsed-shape domain, reconcile the outcomes and pin the intended one. [class: spec×prose-contradiction-under-revision] — check: none: add an unreadable-manifest `routeRefusal` row to packages/cli/src/guard.test.ts
+
+## Earlier findings
+- ci/W-546-review-2.log #1: closed — packages/cli/src/fix-route.ts:138 now rejects arrays as `spec_seats` mappings, and packages/cli/src/guard.test.ts:1553 pins `spec_seats: []` to the refusal assertion at line 1575; the light log records all 38 guard tests passing.
+
+## Verdict
+The round-2 authorization bypass is closed; only a stated-limit prose contradiction remains advisory.
+VERDICT: PASS
