@@ -142,8 +142,12 @@ function rosterError(manifest: Manifest): string | undefined {
       if (typeof c !== "object" || c === null || Array.isArray(c)) return "spec_seats.collegia is not a mapping";
       const bad = Object.entries(c).find(([, v]) => typeof v !== "object" || v === null || Array.isArray(v));
       if (bad !== undefined) return `spec_seats.collegia.${bad[0]} is not a mapping`;
+      const noSigner = Object.entries(c).find(([, v]) => typeof (v as { signer?: unknown }).signer !== "string");
+      if (noSigner !== undefined) return `spec_seats.collegia.${noSigner[0]}.signer is not a string`;
     }
   }
+  const magisterless = (Array.isArray(doc.collegia) ? doc.collegia : []).find((x) => typeof (x as { magister?: unknown }).magister !== "string");
+  if (magisterless !== undefined) return `collegia entry ${String((magisterless as { id?: unknown }).id)} has no string magister`;
   return undefined;
 }
 
