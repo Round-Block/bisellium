@@ -38,12 +38,13 @@ row("W-697-b4 the kept light gates run lint and format:check", () => {
 
 row("W-697-b4 lex 9 step 4 states the queue-mode light path", () => {
   const lex = readFileSync(join(REPO_ROOT, "studio", "leges", "production.md"), "utf8");
-  assert.match(lex, /With master in `mode: merge-queue`, a passed review of an opus that is not `kind: ui` goes to `pr` on those light gates/, "the light path in queue mode");
-  assert.match(lex, /`certify` is the one full suite and the one mint/, "certify is the one full suite");
-  assert.match(lex, /`next` holds, naming the read's error, when master's merge mode cannot be read/, "the hold on an unreadable mode");
-  assert.match(lex, /`state=QUEUE_FAILED`/, "the queue failure");
-  assert.match(lex, /enqueues the same head again on purpose/, "a merge rerun re-enqueues on purpose");
-  assert.match(lex, /\(typecheck, lint, `format:check`, `check --repo`/, "step 3 names lint and format:check");
+  // r5: a boolean per assertion, never assert.match, whose failure prints the whole lex into the red, where the classifier reads it
+  assert.ok(/With master in `mode: merge-queue`, a passed review of an opus that is not `kind: ui` goes to `pr` on those light gates/.test(lex), "the light path in queue mode");
+  assert.ok(/`certify` is the one full suite and the one mint/.test(lex), "certify is the one full suite");
+  assert.ok(/`next` holds, naming the read's error, when master's merge mode cannot be read/.test(lex), "the hold on an unreadable mode");
+  assert.ok(/`state=QUEUE_FAILED`/.test(lex), "the queue failure");
+  assert.ok(/enqueues the same head again on purpose/.test(lex), "a merge rerun re-enqueues on purpose");
+  assert.ok(/\(typecheck, lint, `format:check`, `check --repo`/.test(lex), "step 3 names lint and format:check");
 });
 
 row("W-697-b4 queue-failure text permits an unavailable log", () => {
@@ -52,5 +53,5 @@ row("W-697-b4 queue-failure text permits an unavailable log", () => {
   const when = "when it can be downloaded and validated, otherwise `log: unavailable (<why>)`";
   assert.ok(lex.includes(`keeps its \`certify.log\` under \`.bisellium/certify/\` ${when}`), "step 4 keeps the log only when it can be");
   assert.ok(lex.includes(`a queue failure stops with its certify log kept ${when}`), "the amendment row keeps the log only when it can be");
-  assert.doesNotMatch(lex, /keeps its `certify\.log` under `\.bisellium\/certify\/`,/, "no unconditional keep in step 4");
+  assert.ok(!/keeps its `certify\.log` under `\.bisellium\/certify\/`,/.test(lex), "no unconditional keep in step 4");
 });
