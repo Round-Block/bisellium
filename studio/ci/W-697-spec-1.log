@@ -1,0 +1,29 @@
+# opus: W-697
+# phase: spec
+# round: 1
+# sella: architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-17T13:52:28.211Z
+# tree: tree:7068bd27e229c02ce19bd1e25b700d11e79d1101
+# brief: briefs/W-697.md blob:c60f497f64f6622c74c5f88f346a8d5d0479884c
+# ticket: {"opus":"W-697","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"cca7458be3ac1c3c97c7b79f838a9d8013f505c4","brief":"c60f497f64f6622c74c5f88f346a8d5d0479884c","at":"2026-11-17T13:52:19.652Z"}
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-697-spec/r2/promise-ledger.md
+Gate log: /home/edckt/.bisellium-evidence/W-697-spec/r2/gate-r2.log
+
+## Findings
+
+1. advisory — Revision 2 adopts every line of the leads' meet on the r1 questions (3/3): the kept list for lint and format:check, no automatic local ci after QUEUE_FAILED, option A with a 120 s clock-skew margin and an on-purpose re-enqueue route, the mode read only when needed and never cached across runs, and D-232 item 1 cited as the lift of D-209's freeze with no new decision. Option B and any second loop are a lesson by default (D-234). changes.md maps each collated line to where it lands. — check: brief:3, brief:57, brief:58, /home/edckt/.bisellium-evidence/W-697-spec/r2/changes.md
+2. advisory — Lint and format:check were measured on this host at the prototype: lint 9.9 s and format:check 2.3 s, each exit 0, against light-gates.ts's 600 s cap. — check: brief:19, /home/edckt/.bisellium-evidence/W-697-spec/r2/measure-gates.out
+3. advisory — The four reds were recorded at t0 b8edf95e (the rows over master 4eefff92, no source). Each fails by assertion at its declared pin: b1 at the gh api variant, b2 at the step, b3 at the merge's exit and b4 at the list's last two entries. Each row group passes on its stage (b1-b3 at g1, b4 at g2). — check: brief:122, brief:127, brief:132, brief:137, /home/edckt/.bisellium-evidence/W-697-spec/r2/reds.log
+4. advisory — Ten one-hunk mutations of the prototype (k1-k10) were run at g2 ecf903ce. Each fails its pinned row at a pinned assertion, and none is a text kill. Every pinned Promise line and Input domain row names one or more in the ledger. — check: brief:37, brief:45, brief:72, /home/edckt/.bisellium-evidence/W-697-spec/r2/kills/kills.log
+5. advisory — The clock-skew margin is pinned: row W-697-b3 "a run created inside the clock-skew margin still stops the merge" puts the run 60 s before --now, and k7 (margin 0) fails it. The done-without-certificate row (the collation's Also) is W-697-b2 "done refuses a light-path opus with no certify certificate". check.ts:620-628 is reused, so that row is stated as a limit and not as a promise (D-076 E). — check: brief:72, brief:53, /home/edckt/.bisellium-evidence/W-697-spec/r2/kills/k7.out
+6. advisory — The fixture census found five flips on the first series, and each was handled before signing. Three are owned fixture or registry changes with no assertion changed: W-163-b6 (two inventory D pins), W-179-b1 (w697 joins the declared next-row files and the one runner) and W-384-b1 (its raw scenario answers gh run list). Two (W-376-b1, W-392-b1) came from an anchored regexp in a draft row, which is now removed. All five rows, W-423, W-347-b1, W-610-b3 and ci-scope pass at g2. — check: brief:95, brief:154, /home/edckt/.bisellium-evidence/W-697-spec/fixture-census.md, /home/edckt/.bisellium-evidence/W-697-spec/r2/flips/index.txt
+7. advisory — W-610-b6 (w610-texts.test.ts:29) passes against the new step 4 at g2. — check: brief:135, /home/edckt/.bisellium-evidence/W-697-spec/r2/w610-b6-g2.out
+8. advisory — Unchanged code the promises lean on is named as a limit and never promised (D-076 E): wellTypedRules, the queue test, repoSlug, admitLightGates, ciRunsAt, the W-347 re-arm, ci.yml's artifact upload, recordCertify and state.done.probationes. The interim host lock (D-233) is a rule, not code in this opus. — check: brief:54, brief:55
+9. advisory — The pre-sign gate ran in a fresh clone on the named branch w697-presign, with a master ref and a real npm ci. The series sha256 18c353b2 applied over 4eefff92 gives tree 183d5155. The gate ran 18 rows, all exit 0 and none deferred, in 11.3 minutes; the one next-row runner, with w697 joined, took 650.9 s. Run directly in that clone, check passes (0 blocking) and typecheck passes. Brief admission returns no problems, and declared-reds-check reports 0 problems. — check: /home/edckt/.bisellium-evidence/W-697-spec/r2/gate-r2.log, /home/edckt/.bisellium-evidence/W-697-spec/r2/presign-direct.out, /home/edckt/.bisellium-evidence/W-697-spec/r2/admission.out, /home/edckt/.bisellium-evidence/W-697-spec/r2/declared-reds.out
+
+## Verdict
+
+passed — signed by the engineering architect (`claude-opus-5-5`, D-150 C). Brief revision 2 is `/home/edckt/.bisellium-evidence/W-697-spec/r2/brief.md`, to be placed at `studio/briefs/W-697.md`. The prototype is `/home/edckt/.bisellium-evidence/W-697-spec/r2/prototype-r2.mbox` (sha256 18c353b26cb17c72d9c809f050ac1a37cf5b1de65130cb121255c45029e41d15; t0 b8edf95e red, g1 f8316284, g2 ecf903ce over master 4eefff92). Evidence is in `/home/edckt/.bisellium-evidence/W-697-spec/r2/`.

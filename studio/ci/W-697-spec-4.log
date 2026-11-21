@@ -1,0 +1,22 @@
+# opus: W-697
+# phase: spec
+# round: 4
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a1e9ca-5a65-73d2-82e6-4c1bf78fcac3
+# outcome: failed
+# at: 2026-11-18T08:57:57.202Z
+# tree: tree:7068bd27e229c02ce19bd1e25b700d11e79d1101
+# brief: briefs/W-697.md blob:fcb9f479e68af82fd8412b2fcaf8694d497eb059
+# ticket: {"opus":"W-697","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"c2b9ed0c474519f52080f492702fa27baf8c9e66","brief":"fcb9f479e68af82fd8412b2fcaf8694d497eb059","at":"2026-11-18T08:57:50.346Z"}
+
+## Findings
+1. blocking — /home/edckt/.bisellium-evidence/W-697-spec/r3/presign-clone/packages/cli/src/integrate.ts:1115 brief:72 [severity: S1] [design: changes] Reached through ci/W-697-spec-2.log #1’s class: `malformedRun` accepts every string-valued `status` and `conclusion`, so an ordinary typo such as `status: "complete"` or `conclusion: "fail"` silently removes a failed target run and lets both `next merge` and `landHead`, through `gate`, execute the W-347 re-arm; the new matrix tests only wrong types, not wrong string values. The GitHub run record writer, `malformedRun`/`readQueueFailure`, and both gate callers are all sites; replace brief:72’s string-only domains with the exact accepted status/conclusion sets and make every other string `{error}` with no re-arm. [class: spec×input-domain-missing-or-unenforceable] — check: packages/cli/src/w697.test.ts W-697-b3 malformed status and conclusion strings hold without re-arm
+2. advisory — studio/briefs/W-697.md:130 [severity: S2] Reached through ci/W-697-spec-2.log #2’s class: behaviour 3 still promises “its log kept,” and sibling proposed production text at brief:146 and amendment text at brief:148 repeat that unconditional guarantee despite the same line specifying a valid failed-download path with `log: unavailable`. Replace those three phrases with “its log kept when it can be downloaded and validated, otherwise `log: unavailable (<why>)`.” [class: spec×prose-contradiction-under-revision] — check: packages/cli/src/w697-texts.test.ts W-697-b4 queue-failure text permits an unavailable log
+
+## Earlier findings
+- ci/W-697-spec-2.log #1: closed — brief:72 now makes every absent or wrongly typed requested field, including one on another PR’s entry, an error through `malformedRun`; `gate` holds before re-arm, and the nine-variant W-697-b3 row pins it.
+
+## Verdict
+Repository head was `"c2b9ed0c docs(studio): handoff lanes for session 49 (#1300)"`; the prior blocker is closed, but its input-domain class reaches a new blocking wrong-string gap.
+VERDICT: FAIL
