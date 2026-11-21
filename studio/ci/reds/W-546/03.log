@@ -1,0 +1,37 @@
+# behaviour: 3
+# command: node --test-reporter=tap --test-name-pattern=^W-546-b3\s --import tsx packages/cli/src/guard.test.ts
+# exit: 1
+# at: 2026-11-21T06:17:24.782Z
+# sella: builder.W-546
+# tree: tree:1c147680f566420ab4b6123915eaf43eb3d987e3
+# ticket: {"opus":"W-546","step":"reds","action":"red","round":3,"actor":"builder","studio":".worktrees/W-546/studio","head":"c65b77c4e3ec2ab09385461fdc2d903132b952e2","brief":"57302301e725dc3b25c8b1e3fcbce0ba3ab6b19c","at":"2026-11-21T06:17:20.551Z"}
+
+TAP version 13
+# Subtest: W-546-b3 behaviour 3: a fix after a failed verdict needs a route
+not ok 1 - W-546-b3 behaviour 3: a fix after a failed verdict needs a route
+  ---
+  duration_ms: 24.207162
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-546/packages/cli/src/guard.test.ts:57:21'
+  failureType: 'testCodeFailure'
+  error: 'a fix after a failed verdict needs a route: a builder dispatch naming a failed opus with no route is refused'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-546/packages/cli/src/guard.test.ts:1305:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41.931531
