@@ -1457,6 +1457,21 @@ test("W-546-b4 behaviour 4: the route is the causal lead's", async () => {
     [0, 0, 0, 0, 0, 0, 2, 2],
     `${p}the real manifest's deciders: eng-lead for code, the architect for spec, ops-lead for runner, ladder-lead for flow, ops-lead for an ops opus, never the producer`,
   );
+
+  const malformed: Record<string, string> = {
+    "a scalar sellae": W546_MANIFEST.replace(/sellae:\n(  - .*\n)+/, "sellae: 5\n"),
+    "a list of scalars for sellae": W546_MANIFEST.replace(/sellae:\n(  - .*\n)+/, "sellae: [1, 2]\n"),
+    "a scalar collegia": W546_MANIFEST.replace(/collegia:\n(  - .*\n)+/, "collegia: 5\n"),
+    "a list of scalars for collegia": W546_MANIFEST.replace(/collegia:\n(  - .*\n)+/, "collegia: [1, 2]\n"),
+  };
+  const bad: Record<string, number> = {};
+  for (const [name, manifest] of Object.entries(malformed)) {
+    const m = w546World(manifest, { "W-9001": "engineering" });
+    w546Log(join(m.studio, "ci"), "W-9001", "review", 1, "failed");
+    const r = w546Route(m, "eng-lead", { opus: "W-9001", phase: "review", round: 1, cause: "code" }, W546_BODY, "w546-malformed");
+    bad[name] = (await w546Guard(m, w546Agent(m, w546Fix("W-9001", r)))).code;
+  }
+  assert.ok(Object.values(bad).every((c) => c === 2), `${p}a malformed manifest refuses a routed fix: ${JSON.stringify(bad)}`);
 });
 
 test("W-546-b5 behaviour 5: the prompt carries the route verbatim", async () => {
