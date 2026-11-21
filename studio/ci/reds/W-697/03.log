@@ -1,0 +1,272 @@
+# behaviour: 3
+# command: node --test-reporter=tap --test-name-pattern=^W-697-b3\s --import tsx packages/cli/src/w697.test.ts
+# exit: 1
+# at: 2026-11-21T06:20:29.453Z
+# sella: builder.W-697
+# tree: tree:241954187f85a93a6146e07f9a7b0c2dfdb4532d
+# ticket: {"opus":"W-697","step":"reds","action":"red","round":3,"actor":"builder","studio":".worktrees/W-697/studio","head":"1b271b6532fdafe7d7c0db0070d15ae7ebc98f47","brief":"4a0233fd008df9c03c3bc7ff970840229a84aa29","at":"2026-11-21T06:20:25.792Z"}
+
+TAP version 13
+# Subtest: W-697-b3 a failed certify run stops the merge with its log kept
+not ok 1 - W-697-b3 a failed certify run stops the merge with its log kept
+  ---
+  duration_ms: 4354.484375
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:1:596'
+  failureType: 'testCodeFailure'
+  error: |-
+    a failed certify run stops the merge with its log kept: the merge stops
+    --- exit 0
+    --- stdout
+    next: W-900 merge performed
+    mode: merge-queue
+    local master -> 4b49752
+    state=MERGED
+    next-step: merge
+    usage: Claude unread (no status-line file); Codex unread (no session log holds a week rate_limits)
+    cost: Claude week unread, Codex week unread over 11.0 h since the first spec signature
+    
+    --- stderr
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 0
+  operator: 'notStrictEqual'
+  stack: |-
+    new AssertionError (node:internal/assert/assertion_error:380:5)
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:25:13)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-697-b3 a run created inside the clock-skew margin still stops the merge
+not ok 2 - W-697-b3 a run created inside the clock-skew margin still stops the merge
+  ---
+  duration_ms: 4358.286427
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:1:596'
+  failureType: 'testCodeFailure'
+  error: |-
+    a run created inside the clock-skew margin still stops the merge: a run inside the margin counts
+    --- exit 0
+    --- stdout
+    next: W-900 merge performed
+    mode: merge-queue
+    local master -> aa75f17
+    state=MERGED
+    next-step: merge
+    usage: Claude unread (no status-line file); Codex unread (no session log holds a week rate_limits)
+    cost: Claude week unread, Codex week unread over 11.0 h since the first spec signature
+    
+    --- stderr
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    next: W-900 merge performed
+    mode: merge-queue
+    local master -> aa75f17
+    state=MERGED
+    next-step: merge
+    usage: Claude unread (no status-line file); Codex unread (no session log holds a week rate_limits)
+    cost: Claude week unread, Codex week unread over 11.0 h since the first spec signature
+    
+  operator: 'match'
+  stack: |-
+    new AssertionError (node:internal/assert/assertion_error:380:5)
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:25:13)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# Subtest: W-697-b3 a failed download still stops the merge with no log
+not ok 3 - W-697-b3 a failed download still stops the merge with no log
+  ---
+  duration_ms: 4307.343066
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:1:596'
+  failureType: 'testCodeFailure'
+  error: |-
+    a failed download still stops the merge with no log: still QUEUE_FAILED
+    --- exit 0
+    --- stdout
+    next: W-900 merge performed
+    mode: merge-queue
+    local master -> ff803c7
+    state=MERGED
+    next-step: merge
+    usage: Claude unread (no status-line file); Codex unread (no session log holds a week rate_limits)
+    cost: Claude week unread, Codex week unread over 11.0 h since the first spec signature
+    
+    --- stderr
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    next: W-900 merge performed
+    mode: merge-queue
+    local master -> ff803c7
+    state=MERGED
+    next-step: merge
+    usage: Claude unread (no status-line file); Codex unread (no session log holds a week rate_limits)
+    cost: Claude week unread, Codex week unread over 11.0 h since the first spec signature
+    
+  operator: 'match'
+  stack: |-
+    new AssertionError (node:internal/assert/assertion_error:380:5)
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:25:13)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-697-b3 no failed run of this attempt keeps the W-347 re-arm
+ok 4 - W-697-b3 no failed run of this attempt keeps the W-347 re-arm
+  ---
+  duration_ms: 4384.782105
+  type: 'test'
+  ...
+# Subtest: W-697-b3 an unreadable run list holds without a re-arm
+not ok 5 - W-697-b3 an unreadable run list holds without a re-arm
+  ---
+  duration_ms: 4523.101391
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:1:596'
+  failureType: 'testCodeFailure'
+  error: |-
+    an unreadable run list holds without a re-arm: a gh failure: the merge holds
+    --- exit 0
+    --- stdout
+    next: W-900 merge performed
+    mode: merge-queue
+    local master -> 465a11a
+    state=MERGED
+    next-step: merge
+    usage: Claude unread (no status-line file); Codex unread (no session log holds a week rate_limits)
+    cost: Claude week unread, Codex week unread over 11.0 h since the first spec signature
+    
+    --- stderr
+    
+    
+    0 !== 1
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    new AssertionError (node:internal/assert/assertion_error:380:5)
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:25:13)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-697-b3 malformed run entries hold without re-arm
+not ok 6 - W-697-b3 malformed run entries hold without re-arm
+  ---
+  duration_ms: 4535.973777
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:1:596'
+  failureType: 'testCodeFailure'
+  error: |-
+    malformed run entries hold without re-arm: an absent databaseId: the merge holds
+    --- exit 0
+    --- stdout
+    next: W-900 merge performed
+    mode: merge-queue
+    local master -> 6d1d0ef
+    state=MERGED
+    next-step: merge
+    usage: Claude unread (no status-line file); Codex unread (no session log holds a week rate_limits)
+    cost: Claude week unread, Codex week unread over 11.0 h since the first spec signature
+    
+    --- stderr
+    
+    
+    0 !== 1
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    new AssertionError (node:internal/assert/assertion_error:380:5)
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:25:13)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-697-b3 malformed status and conclusion strings hold without re-arm
+not ok 7 - W-697-b3 malformed status and conclusion strings hold without re-arm
+  ---
+  duration_ms: 4412.162975
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:1:596'
+  failureType: 'testCodeFailure'
+  error: |-
+    malformed status and conclusion strings hold without re-arm: a status typo: the merge holds
+    --- exit 0
+    --- stdout
+    next: W-900 merge performed
+    mode: merge-queue
+    local master -> c242066
+    state=MERGED
+    next-step: merge
+    usage: Claude unread (no status-line file); Codex unread (no session log holds a week rate_limits)
+    cost: Claude week unread, Codex week unread over 11.0 h since the first spec signature
+    
+    --- stderr
+    
+    
+    0 !== 1
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    new AssertionError (node:internal/assert/assertion_error:380:5)
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:25:13)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 1
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30959.371206

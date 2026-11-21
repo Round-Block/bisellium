@@ -88,6 +88,8 @@ doc_caps:
 light_gates:
   - "npm run -s typecheck"
   - 'npm run -s check -- "$BISELLIUM_STUDIO" --repo .'
+  - "npm run -s lint"
+  - "npm run -s format:check"
 # W-209: the dossier's HTML pages are checkpoint records; a new page joins this list in a records PR.
 source_excludes:
   - examples/

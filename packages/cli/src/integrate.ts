@@ -12,7 +12,8 @@
  * `--match-head-commit`. `BLOCKED` is never merged directly.
  */
 import { spawnSync } from "node:child_process";
-import { accessSync, constants, lstatSync, readdirSync, realpathSync, rmdirSync, unlinkSync, writeFileSync, type Stats } from "node:fs";
+import { accessSync, closeSync, constants, fstatSync, lstatSync, mkdtempSync, openSync, readdirSync, realpathSync, rmSync, rmdirSync, unlinkSync, writeFileSync, type Stats } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { instant } from "@bisellium/schema";
 import { sourceTreeHash } from "@bisellium/shim";
@@ -178,11 +179,27 @@ function wellTypedRules(value: unknown): Json[] | undefined {
 /**
  * "merge-queue" only when master's active rules (`gh api repos/<slug>/rules/branches/master?per_page=100`) are exactly the
  * queue the brief sets up; every other reply, a gh error or a malformed or truncated one included, is "direct".
+ * W-697: a wrapper over `readMergeMode`, which keeps the error this reader maps to "direct" for its six callers.
  */
 export function readMergeQueue(repo: string, slug: string): "merge-queue" | "direct" {
+  const read = readMergeMode(repo, slug);
+  return "error" in read ? "direct" : read.mode;
+}
+
+/**
+ * W-697: master's merge mode, or why it cannot be read: a gh failure, a reply that is not JSON, and a reply `wellTypedRules`
+ * refuses (not an array, 100 or more rules, a malformed rule) are each an error. Every readable reply is classified as
+ * `readMergeQueue` classified it before: "merge-queue" only for exactly the queue the brief sets up, else "direct".
+ */
+export function readMergeMode(repo: string, slug: string): { mode: "merge-queue" | "direct" } | { error: string } {
   const v = ghJson(repo, ["api", `repos/${slug}/rules/branches/master?per_page=100`]);
-  const rules = v.ok ? wellTypedRules(v.value) : undefined;
-  if (rules === undefined) return "direct";
+  if (!v.ok) return { error: v.reason };
+  const rules = wellTypedRules(v.value);
+  if (rules === undefined) return { error: "master's rules reply is not a well-typed array of fewer than 100 rules" };
+  return { mode: queueSetup(rules) };
+}
+
+function queueSetup(rules: Json[]): "merge-queue" | "direct" {
   const queues = rules.filter((r) => r["type"] === "merge_queue");
   const params = queues[0]?.["parameters"] as Json | undefined;
   if (queues.length !== 1 || params === undefined) return "direct";
@@ -791,6 +808,10 @@ export interface Ctx {
   head: string;
   /** The opus worktree (cwd of rebase and push). */
   wt: string;
+  /** W-697: the pr rung admitted this head on its light gates: it is pushed only while master reads `mode: merge-queue` */
+  lightOnly?: boolean;
+  /** W-697: when this perform began (ms); a certify run created before it, less `QUEUE_SKEW_MS`, is an earlier attempt's */
+  startMs?: number;
   /** source exclusions the SOURCE tree is hashed with (studio dir, .bisellium, source_excludes) */
   excludes: string[];
   pollMs: number;
@@ -919,6 +940,9 @@ export function openPr(ctx: Ctx, existing: Pr | undefined, title: string | undef
   const slug = repoSlug(repo);
   if (!slug.ok) return held(slug.reason);
   const mode = readMergeQueue(repo, slug.slug);
+  // W-697: a head admitted on its light gates has had no full suite; only the merge queue's certify runs one before merge
+  if (ctx.lightOnly === true && mode !== "merge-queue")
+    return held(`${branch} goes to pr on its light gates only while master reads mode: merge-queue, and master now reads ${mode}; nothing was rebased, pushed or created: rerun bisellium next ${id}`);
   const result = (): StepResult => {
     let bound = "";
     if (mode === "merge-queue") {
@@ -1047,8 +1071,123 @@ export function armQueue(repo: string, pr: Pr): { armed: boolean; lines: string[
   return { armed: true, lines: [`queue: armed; PR #${pr.number} enters the merge queue on its code owner's approval, with no rerun`] };
 }
 
+/** W-697: GitHub's clock (a run's `createdAt`) against this host's: a run created this long before the perform began still counts. */
+export const QUEUE_SKEW_MS = 120_000;
+const CERTIFY_LOG_MAX = 16 * 1024 * 1024;
+const CERTIFY_TAIL = 40;
+const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/;
+export type QueueFailure = { failed: false } | { failed: true; run: number; createdAt: string; log: string | { unavailable: string }; lines: string[] } | { error: string };
+
+/**
+ * W-697: whether the merge queue's certify failed for PR `pr` in this attempt: the newest completed ci.yml merge_group run
+ * whose head branch is `gh-readonly-queue/master/pr-<pr>-<40 hex>` (the 40 hex is the queue's base, not the PR head) and
+ * which was created at or after `sinceMs`, when it ended `failure`. Its `certify-<run>` artifact's one `certify.log` is kept
+ * under `.bisellium/certify/<opus>-queue-<run>/`; a log that cannot be kept is `unavailable`, never a reason to re-arm. An
+ * unreadable run list is an error, and so is a list with any entry whose requested field is absent, wrongly typed or, for
+ * `status` and `conclusion`, outside GitHub's value sets (`malformedRun`), whichever PR it names: an entry is never
+ * skipped for its shape.
+ */
+export function readQueueFailure(repo: string, slug: string, opus: string, pr: number, sinceMs: number): QueueFailure {
+  const v = ghJson(repo, ["run", "list", "-R", slug, "--workflow", "ci.yml", "--event", "merge_group", "--limit", "20", "--json", "databaseId,headBranch,status,conclusion,createdAt"]);
+  if (!v.ok) return { error: v.reason };
+  if (!Array.isArray(v.value)) return { error: "gh run list did not return an array" };
+  for (const [i, r] of (v.value as unknown[]).entries()) {
+    const bad = malformedRun(r);
+    if (bad !== undefined) return { error: `gh run list returned a malformed run at index ${i}: ${bad}` };
+  }
+  const branch = new RegExp(`^gh-readonly-queue/master/pr-${pr}-[0-9a-f]{40}$`);
+  const runs = (v.value as unknown[])
+    .filter((r): r is Json => isObj(r) && typeof r["headBranch"] === "string" && branch.test(r["headBranch"]) && r["status"] === "completed")
+    .filter((r) => typeof r["createdAt"] === "string" && ISO_UTC.test(r["createdAt"]) && (instant(r["createdAt"])?.getTime() ?? -Infinity) >= sinceMs)
+    .filter((r) => typeof r["databaseId"] === "number" && Number.isSafeInteger(r["databaseId"]) && r["databaseId"] > 0)
+    .sort((a, b) => instant(b["createdAt"])!.getTime() - instant(a["createdAt"])!.getTime());
+  const newest = runs[0];
+  if (newest === undefined || newest["conclusion"] !== "failure") return { failed: false };
+  const run = newest["databaseId"] as number;
+  const kept = keepCertifyLog(repo, slug, opus, run);
+  return { failed: true, run, createdAt: newest["createdAt"] as string, ...kept };
+}
+
+/**
+ * W-697: a workflow run's `status` and `conclusion` values as `gh run list --json` prints them (cli/cli
+ * pkg/cmd/run/shared/shared.go, `Status` and `Conclusion`). gh decodes the API's null conclusion of a run not yet
+ * completed into the empty string, so `""` is a conclusion only while the status is not `completed`.
+ */
+const RUN_STATUSES: ReadonlySet<string> = new Set(["queued", "completed", "in_progress", "requested", "waiting", "pending"]);
+const RUN_CONCLUSIONS: ReadonlySet<string> = new Set(["action_required", "cancelled", "failure", "neutral", "skipped", "stale", "startup_failure", "success", "timed_out"]);
+
+/** W-697: why a `gh run list` entry is malformed (a requested field absent, wrongly typed or outside its value set), or undefined when it is well formed. */
+function malformedRun(r: unknown): string | undefined {
+  if (!isObj(r)) return "an entry that is not an object";
+  const id = r["databaseId"];
+  if (typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0) return "databaseId is not a positive safe integer";
+  for (const key of ["headBranch", "status", "conclusion"]) if (typeof r[key] !== "string") return `${key} is not a string`;
+  const status = r["status"] as string;
+  const conclusion = r["conclusion"] as string;
+  if (!RUN_STATUSES.has(status)) return `status ${JSON.stringify(status.slice(0, 40))} is not a GitHub run status`;
+  if (conclusion !== "" && !RUN_CONCLUSIONS.has(conclusion)) return `conclusion ${JSON.stringify(conclusion.slice(0, 40))} is not a GitHub run conclusion`;
+  if (status === "completed" && conclusion === "") return "conclusion is empty on a completed run";
+  const at = r["createdAt"];
+  if (typeof at !== "string" || !ISO_UTC.test(at) || instant(at) === undefined) return "createdAt is not an ISO UTC time";
+  return undefined;
+}
+
+/** W-697: downloads run `run`'s `certify-<run>` artifact into a fresh temporary directory and keeps its one regular
+ *  `certify.log` under `.bisellium/certify/<opus>-queue-<run>/` (`ensureRealDirectory`), with its `certify: ` lines and last lines. */
+function keepCertifyLog(repo: string, slug: string, opus: string, run: number): { log: string | { unavailable: string }; lines: string[] } {
+  const none = (why: string): { log: { unavailable: string }; lines: string[] } => ({ log: { unavailable: why }, lines: [] });
+  let tmp: string;
+  try {
+    tmp = mkdtempSync(join(tmpdir(), "bisellium-certify-"));
+  } catch (e) {
+    return none(`no temporary directory: ${thrown(e)}`);
+  }
+  try {
+    const got = sh("gh", ["run", "download", String(run), "-R", slug, "-n", `certify-${run}`, "-D", tmp], repo);
+    if (got.status !== 0) return none(`gh run download exited ${got.status}: ${firstLine(got.stderr)}`);
+    const files: string[] = [];
+    const walk = (rel: string): string | undefined => {
+      for (const e of readdirSync(join(tmp, rel), { withFileTypes: true })) {
+        const p = rel === "" ? e.name : `${rel}/${e.name}`;
+        if (e.isDirectory()) {
+          const inner = walk(p);
+          if (inner !== undefined) return inner;
+        } else if (e.isFile()) files.push(p);
+        else return `the artifact holds ${clean(p)}, which is not a regular file`;
+      }
+      return undefined;
+    };
+    const bad = walk("");
+    if (bad !== undefined) return none(bad);
+    const logs = files.filter((p) => basename(p) === "certify.log");
+    if (logs.length !== 1) return none(`the artifact holds ${logs.length} certify.log files`);
+    const read = readContainedRegularFile(tmp, logs[0]!, logs[0]!.includes("/") ? logs[0]!.split("/")[0]! : "", CERTIFY_LOG_MAX);
+    if ("error" in read) return none(`certify.log cannot be read: ${read.error}`);
+    const text = read.bytes.toString("utf8");
+    const rel = `.bisellium/certify/${opus}-queue-${run}/certify.log`;
+    // O_NOFOLLOW: a symlink planted at the log's name is refused at the open; a non-regular existing leaf is refused after it
+    const fd = openSync(join(ensureRealDirectory(repo, ".bisellium", "certify", `${opus}-queue-${run}`), "certify.log"), constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW, 0o644);
+    try {
+      if (!fstatSync(fd).isFile()) return none("the kept certify.log destination is not a regular file");
+      writeFileSync(fd, text);
+    } finally {
+      closeSync(fd);
+    }
+    const all = text.split("\n");
+    if (all[all.length - 1] === "") all.pop();
+    const tail = all.slice(-CERTIFY_TAIL);
+    const lines = [...all.slice(0, all.length - tail.length).filter((l) => l.startsWith("certify: ")), ...tail].map((l) => clean(l));
+    return { log: rel, lines };
+  } catch (e) {
+    return none(thrown(e));
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 async function gate(ctx: Ctx, pr: Pr, mode: "merge-queue" | "direct"): Promise<StepResult> {
   const { repo } = ctx;
+  const since = (ctx.startMs ?? Date.now()) - QUEUE_SKEW_MS;
   const queued = mode === "merge-queue";
   const conflict = (): StepResult => ({ ok: false, lines: ["state=CONFLICT", `why: PR #${pr.number} conflicts with master; rebase ${ctx.head} and resolve it there: that changes the SOURCE tree and needs its gates (bisellium ci --opus) and review again`] });
   const n = String(pr.number);
@@ -1137,6 +1276,20 @@ async function gate(ctx: Ctx, pr: Pr, mode: "merge-queue" | "direct"): Promise<S
         const membership = readQueueMembership(repo, v);
         if (!membership.ok) return held(`${membership.reason} (queue membership unreadable after the merge was requested; auto-merge was not re-armed)`);
         if (!membership.queued) {
+          // W-697: a certify run of this PR that failed in this attempt stops the merge before the W-347 re-arm can requeue it
+          const failure = readQueueFailure(repo, pr.repo, ctx.id, pr.number, since);
+          if ("error" in failure) return held(`${failure.error} (the merge queue's runs are unreadable after the merge was requested; auto-merge was not re-armed)`);
+          if (failure.failed)
+            return {
+              ok: false,
+              lines: [
+                `state=QUEUE_FAILED run=${failure.run}`,
+                `run: ${failure.run} failure, created ${failure.createdAt}; PR #${pr.number} left the merge queue and auto-merge was not re-armed`,
+                typeof failure.log === "string" ? `log: ${failure.log}` : `log: unavailable (${failure.log.unavailable})`,
+                ...failure.lines.map((l) => `certify-log: ${l}`),
+                "route: read the log first; a code red is a builder's fix (the light gates, a delta review, then pr); an environment failure is a merge rerun, which enqueues this head again on purpose (W-697)",
+              ],
+            };
           // W-347: GitHub can leave an approved, green PR outside the queue with auto-merge still enabled.
           // Disable then enable once, the same recovery as the operator runbook; the enabling call keeps the head pin.
           ctx.log("re-arm auto-merge (CLEAN, not in merge queue)");

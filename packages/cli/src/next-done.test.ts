@@ -1377,6 +1377,8 @@ function rearmScenario(w: World, head: string, failing: "disable" | "enable", me
     { match: SLOT_MATCH.rules, replies: [{ stdout: QUEUE_RULES }] },
     { match: SLOT_MATCH.queue, replies: [{ stdout: { data: { repository: { pullRequest: { isInMergeQueue: false } } } } }] },
     { match: SLOT_MATCH.alerts, replies: [{ stdout: [] }] },
+    // W-697: the merge gate reads the queue's runs before the W-347 re-arm; none failed
+    { match: SLOT_MATCH.runList, replies: [{ stdout: [] }] },
     { match: SLOT_MATCH.merge, replies: failing === "disable" ? [{ stdout: "" }, refused] : [{ stdout: "" }, { stdout: "" }, refused] },
   ]);
   return { merge: m };

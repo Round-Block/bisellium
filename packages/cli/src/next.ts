@@ -51,7 +51,7 @@ import { ID_RE } from "./check.js";
 import { diffPaths, recordOnly } from "../../../scripts/ci-scope.mjs";
 import { CERTIFICATE_CHECK, readCertificate } from "../../../scripts/ci-certificate.mjs";
 import { buildPacket, parsePacketArgs } from "../../../scripts/review-packet.mjs";
-import { boundHead, clean, cleanup, dirtyHold, unstagedEdit, git, sh, identifyPr, landHead, MIN_CHECKS, mergeGate, mergeRefusal, openPr, opusWorktree, quoted, readMergeQueue, rebindPr, readTip, settleMerged, touched, trackedChanges, type Ctx, type TipRead, type Pr, type PrRead, type StepResult } from "./integrate.js";
+import { boundHead, clean, cleanup, dirtyHold, unstagedEdit, git, sh, identifyPr, landHead, MIN_CHECKS, mergeGate, mergeRefusal, openPr, opusWorktree, quoted, readMergeMode, readMergeQueue, rebindPr, repoSlug, readTip, settleMerged, touched, trackedChanges, type Ctx, type TipRead, type Pr, type PrRead, type StepResult } from "./integrate.js";
 import { runDone, runReady, runRed, runReview } from "./lifecycle.js";
 import { amPatch, readPrototype, readReplay, writeAttempt, type Replay } from "./prototype-replay.js";
 import { OTHER_LOG, classesIn, findingLines } from "@bisellium/commands/class-census.js";
@@ -599,6 +599,8 @@ export interface Facts {
   gates(): { ok: true } | { ok: false; error: string } | undefined;
   /** W-610: the light gates passed at the branch's current source tree, their log committed (`admitLightGates`), or why not */
   lightGates?(): LightAdmission | undefined;
+  /** W-697: master's merge mode (`readMergeMode`), or why it cannot be read; read only when called, once per run */
+  mergeMode?(): { mode: "merge-queue" | "direct" } | { error: string };
   redFindings(): string[];
   /** W-326: the replay the brief's signed prototype allows, or why not; undefined when the brief names none */
   replay(): Replay | { why: string } | undefined;
@@ -932,6 +934,10 @@ export function gather(repo: string, studioAbs: string, id: string, states: Map<
     }),
     gates: memo(() => (usable ? trackedOnly(() => admitCurrentGates(wt.studio, id)) : undefined)),
     lightGates: memo(() => (usable ? trackedOnly(() => admitLightGates(wt.studio, id)) : undefined)),
+    mergeMode: memo(() => {
+      const slug = repoSlug(repo);
+      return slug.ok ? readMergeMode(repo, slug.slug) : { error: slug.reason };
+    }),
     redFindings: memo(() => {
       if (!usable) return [];
       try {
@@ -1101,6 +1107,8 @@ export interface Derived {
   uncut?: true;
   /** W-512: the hold is the queue's start order (`startOrder`): `next --all` prints it as queued, never a failure */
   queued?: true;
+  /** W-697: the pr is admitted on the light gates (merge-queue mode): its perform pushes only while master reads that mode */
+  lightOnly?: true;
 }
 
 /** W-298: the open petitiones naming `id`, in id order, from the main checkout's records (the ones `petitio` and the Inbox's `answer` write). Fails closed: a record that cannot be read may name this opus. */
@@ -1525,14 +1533,21 @@ export function deriveNext(f: Facts): Derived {
     const ciRuns = gates !== undefined && !gates.ok ? ciRunsAt(f, id, cur) : { runs: 0, logs: [] };
     // spec review r13 #1: unreadable runs or a deleted qualifying log hold: never a third ci, never a builder without every failed log
     if ("error" in ciRuns) return hold("build", `${ciRuns.error}; no ci is ordered and no builder dispatched at the reviewed tree ${cur.slice(0, 17)}`);
-    if (gates !== undefined && !gates.ok && ciRuns.runs >= CI_RUNS_PER_TREE)
+    // W-697 (D-232 item 1): in merge-queue mode a passed review of an opus that is not kind: ui goes to pr on its light gates
+    // at this tree, and certify's mint is the one full suite. ui, direct mode and a full suite already run at this tree keep
+    // the ci order. The mode is read only here; an unreadable mode holds, never taken as either
+    const lightPath = gates !== undefined && !gates.ok && ciRuns.runs === 0 && light?.ok === true && ![b, f.trunkRecord].some((r) => str(r?.["kind"]) === "ui");
+    const mode = lightPath ? (f.mergeMode?.() ?? { error: "these facts carry no merge-mode reader" }) : undefined;
+    if (mode !== undefined && "error" in mode) return hold("pr", `master's merge mode cannot be read (${mode.error}); no ci --opus and no pr is ordered at the reviewed tree ${cur.slice(0, 17)} until it reads (W-697)`);
+    const lightOnly = mode?.mode === "merge-queue";
+    if (!lightOnly && gates !== undefined && !gates.ok && ciRuns.runs >= CI_RUNS_PER_TREE)
       return dispatch(f, "build", `the full suite ran ${ciRuns.runs} times at the reviewed tree ${cur.slice(0, 17)} and is not passed (${gates.error}); no further ci is ordered at this tree`, {
         phase: "2",
         resume: true,
         inputs: [briefRel(id), ...ciRuns.logs],
         extra: [["ci-runs", `${ciRuns.runs} at ${cur}`], ...fixes],
       });
-    if (gates !== undefined && !gates.ok)
+    if (!lightOnly && gates !== undefined && !gates.ok)
       return named(
         "build",
         "producer",
@@ -1581,15 +1596,19 @@ export function deriveNext(f: Facts): Derived {
       const at = t === undefined ? undefined : handoverAt(t);
       if (at !== undefined && (typeof at === "string" || at < f.evidenceAt()))
         return hold("pr", `stale handover: ${typeof at === "string" ? at : `traditio at ${new Date(at).toISOString()} predates the newest red or review log`}; run: bisellium handoff --opus ${id} --sella producer --next "<what moves next>" --studio ${join(".worktrees", id, f.studioRel)}, commit ${recordRel(id)} on opus/${id}, then rerun`);
-      return named(
-        "pr",
-        "producer",
-        p.kind === "open-stale" ? `PR #${p.pr.number} is OPEN but not on the local tip` : p.kind === "unrelated" ? `a MERGED PR settles nothing: ${p.reason}` : "review is met and no PR exists for the head",
-        `bisellium next ${id} --perform --expect pr --title "<title>" --body-file <a file under the repository or $TMPDIR>`,
-        // W-610: the pass, the full gates and the tip are one source tree (source_excludes keep bookkeeping commits out)
-        [["trees", `reviewed ${gate?.tree} = gates ${cur} = tip ${cur}`]],
-        p.kind === "open-stale" ? p.pr : undefined,
-      );
+      return {
+        ...named(
+          "pr",
+          "producer",
+          p.kind === "open-stale" ? `PR #${p.pr.number} is OPEN but not on the local tip` : p.kind === "unrelated" ? `a MERGED PR settles nothing: ${p.reason}` : "review is met and no PR exists for the head",
+          `bisellium next ${id} --perform --expect pr --title "<title>" --body-file <a file under the repository or $TMPDIR>`,
+          // W-610: the pass, the full gates and the tip are one source tree (source_excludes keep bookkeeping commits out);
+          // W-697: on the light path, the light-gate log's tree
+          [["trees", lightOnly ? `reviewed ${gate?.tree} = light gates ${cur} = tip ${cur}` : `reviewed ${gate?.tree} = gates ${cur} = tip ${cur}`]],
+          p.kind === "open-stale" ? p.pr : undefined,
+        ),
+        ...(lightOnly ? { lightOnly: true as const } : {}),
+      };
     }
   }
 
@@ -3977,7 +3996,7 @@ export async function runNext(argv: string[]): Promise<{ exitCode: number }> {
         // W-233: the ticket for the rung being performed, so `ready` and `done` consume it as a direct call would; the others take none
         for (const l of refreshTicket(f, derivedStep(f), a.nowMs)) log(l);
         const note = read === undefined ? [] : [`health: took over the ${read.marker?.step ?? "invalid"} marker (${h.kind === "dead" ? h.reason : h.kind === "invalid" ? h.reason : h.kind})`];
-        const ctx: Ctx = { repo, id, head: `opus/${id}`, wt: f.wt.dir, excludes: f.excludes, rider: dailyEntryEdit(f), pollMs: a.pollMs, maxPolls: a.maxPolls, log, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) };
+        const ctx: Ctx = { repo, id, head: `opus/${id}`, wt: f.wt.dir, excludes: f.excludes, startMs: a.nowMs, rider: dailyEntryEdit(f), pollMs: a.pollMs, maxPolls: a.maxPolls, log, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) };
         let result: StepResult;
         switch (d2.step) {
           case "branch":
@@ -3998,7 +4017,7 @@ export async function runNext(argv: string[]): Promise<{ exitCode: number }> {
                 ? rebindPr(ctx, d2.pr)
                 : d2.act === "rewrite" && d2.pr !== undefined
                 ? performRewrite({ repo, wt: f.wt.dir, id, studioRel: f.studioRel, excludes: f.excludes, pr: d2.pr, behaviours: countBehaviours(f.branch?.read(briefRel(id)) ?? f.trunk?.read(briefRel(id)) ?? "") })
-                : openPr(ctx, d2.pr, a.title, a.bodyFile);
+                : openPr(d2.lightOnly === true ? { ...ctx, lightOnly: true } : ctx, d2.pr, a.title, a.bodyFile);
             break;
           case "merge":
             result = d2.pr === undefined ? heldResult("no identified PR to merge") : await mergeGate(ctx, d2.pr);

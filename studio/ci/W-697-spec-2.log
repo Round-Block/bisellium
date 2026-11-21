@@ -1,0 +1,21 @@
+# opus: W-697
+# phase: spec
+# round: 2
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a1e9ca-5a65-73d2-82e6-4c1bf78fcac3
+# outcome: failed
+# at: 2026-11-17T14:02:37.807Z
+# tree: dirty:7068bd27e229c02ce19bd1e25b700d11e79d1101
+# brief: briefs/W-697.md blob:c60f497f64f6622c74c5f88f346a8d5d0479884c
+# ticket: {"opus":"W-697","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"cca7458be3ac1c3c97c7b79f838a9d8013f505c4","brief":"c60f497f64f6622c74c5f88f346a8d5d0479884c","at":"2026-11-17T14:02:28.996Z"}
+
+## Findings
+1. blocking — brief:72 [severity: S1] [design: changes] `readQueueFailure` silently skips absent or wrongly typed `databaseId`, `headBranch`, `status`, `conclusion`, or `createdAt`; a plausible malformed GitHub run record therefore lets the real `next merge` and `landHead` callers reach the W-347 re-arm despite a failed certify, and no W-697 row catches malformed entries. All sites are the `ci.yml` merge-group run writer, `readQueueFailure`, `gate`, and its `mergeGate`/`landHead` paths; replacement for brief:72: replace “an entry with an absent field or a wrong type … [is] skipped” with “any returned entry with an absent or wrongly typed requested field makes `readQueueFailure` return `{error}`, and `gate` holds without re-arm.” [class: spec×input-domain-missing-or-unenforceable] — check: packages/cli/src/w697.test.ts W-697-b3 malformed run entries hold without re-arm
+2. advisory — brief:23 [severity: S2] The numbered behaviour promises that the log is always kept, contradicting the specified failed-download path; the artifact is written by `ci.yml`, read by `keepCertifyLog`, and reported through `gate` on both `mergeGate` and `landHead`. Replacement for brief:23: “keeps that run’s `certify.log` on this host under `.bisellium/certify/` when it can be downloaded and validated, otherwise prints `log: unavailable (<why>)`.” [class: spec×prose-contradiction-under-revision] — check: packages/cli/src/w697-texts.test.ts W-697-b4 queue-failure wording permits an unavailable log
+3. advisory — brief:39 [severity: S2] The promise says the perform creates a PR, but an accepted light-path source-change round may already have an open stale PR, which `f.pr()`/`deriveNext` routes to `openPr(existing)` for an update without `gh pr create`; these are the absent-PR and existing-PR sites of this input. Replacement for brief:39: “the pr perform pushes that head and creates or updates the PR with no full gate log on the record.” [class: spec×promise-unattainable-under-accepted-domain] — check: packages/cli/src/w697.test.ts W-697-b2 an existing light-path PR is updated without creation
+4. advisory — brief:171 [severity: S2] The fixed route output does not determine whether the failure “looks like” code or environment, and the artifact reader may report no kept log; the sites are `ci.yml`’s artifact, `keepCertifyLog`, and `gate`’s output on the `mergeGate` and `landHead` paths. Replacement for brief:171: “If GitHub reports the queue’s full run with conclusion `failure`, the ladder stops, keeps its log when available (otherwise says why it is unavailable), prints the routes for code and environment failures, and does not retry automatically.” [class: spec×promise-unattainable-under-accepted-domain] — check: none: wording must match the fixed route and unavailable-log behaviour already pinned by W-697-b3
+
+## Verdict
+Repository head was `"cca7458b docs(studio): handoff lanes for session 48 (#1299)"`; the malformed-run fail-open requires revision, while the remaining findings are advisory promise corrections.
+VERDICT: FAIL

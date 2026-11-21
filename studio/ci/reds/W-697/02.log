@@ -1,0 +1,206 @@
+# behaviour: 2
+# command: node --test-reporter=tap --test-name-pattern=^W-697-b2\s --import tsx packages/cli/src/w697.test.ts
+# exit: 1
+# at: 2026-11-21T06:18:00.466Z
+# sella: builder.W-697
+# tree: tree:a4319cf53310becbe542fa0e6cac13cea5e8aa89
+# ticket: {"opus":"W-697","step":"reds","action":"red","round":2,"actor":"builder","studio":".worktrees/W-697/studio","head":"7763b498bcd6dbf9f848f8fb2949fe94c309d642","brief":"4a0233fd008df9c03c3bc7ff970840229a84aa29","at":"2026-11-21T06:17:57.039Z"}
+
+TAP version 13
+# Subtest: W-697-b2 a passed non-ui review in queue mode goes to pr on the light gates
+not ok 1 - W-697-b2 a passed non-ui review in queue mode goes to pr on the light gates
+  ---
+  duration_ms: 4924.551382
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:1:596'
+  failureType: 'testCodeFailure'
+  error: |-
+    a passed non-ui review in queue mode goes to pr on the light gates: the order names the light-gate log's tree
+    --- exit 0
+    --- stdout
+    next: W-900 pr named
+    actor: producer
+    why: review is met and no PR exists for the head
+    head: opus/W-900 3fda3218a692
+    trees: reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a
+    command: bisellium next W-900 --perform --expect pr --title "<title>" --body-file <a file under the repository or $TMPDIR>
+    health: no step recorded
+    
+    --- stderr
+    
+    + actual - expected
+    
+    + 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    - 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = light gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    
+    + actual - expected
+    
+    + 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    - 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = light gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = light gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+  actual: 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+  operator: 'strictEqual'
+  stack: |-
+    new AssertionError (node:internal/assert/assertion_error:380:5)
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:25:13)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-697-b2 an existing light-path PR is updated without creation
+not ok 2 - W-697-b2 an existing light-path PR is updated without creation
+  ---
+  duration_ms: 5108.48129
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:1:596'
+  failureType: 'testCodeFailure'
+  error: |-
+    an existing light-path PR is updated without creation: the order names the light-gate log's tree
+    --- exit 0
+    --- stdout
+    next: W-900 pr named
+    actor: producer
+    why: PR #901 is OPEN but not on the local tip
+    head: opus/W-900 1d5ac4dd2816
+    trees: reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a
+    command: bisellium next W-900 --perform --expect pr --title "<title>" --body-file <a file under the repository or $TMPDIR>
+    health: no step recorded
+    
+    --- stderr
+    
+    + actual - expected
+    
+    + 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    - 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = light gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    
+    + actual - expected
+    
+    + 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    - 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = light gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = light gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+  actual: 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+  operator: 'strictEqual'
+  stack: |-
+    new AssertionError (node:internal/assert/assertion_error:380:5)
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:25:13)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# Subtest: W-697-b2 a full gate log at the tip keeps the gates tree line
+ok 3 - W-697-b2 a full gate log at the tip keeps the gates tree line
+  ---
+  duration_ms: 5163.413016
+  type: 'test'
+  ...
+# Subtest: W-697-b2 a ui opus in queue mode still orders one ci
+ok 4 - W-697-b2 a ui opus in queue mode still orders one ci
+  ---
+  duration_ms: 5429.098453
+  type: 'test'
+  ...
+# Subtest: W-697-b2 a full suite already run at the reviewed tree keeps the ci order in queue mode
+ok 5 - W-697-b2 a full suite already run at the reviewed tree keeps the ci order in queue mode
+  ---
+  duration_ms: 5965.777702
+  type: 'test'
+  ...
+# Subtest: W-697-b2 a mode that turns direct before the push holds the light-path pr
+not ok 6 - W-697-b2 a mode that turns direct before the push holds the light-path pr
+  ---
+  duration_ms: 5899.023083
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:1:596'
+  failureType: 'testCodeFailure'
+  error: |-
+    a mode that turns direct before the push holds the light-path pr: fixture: pr on the light gates
+    --- exit 0
+    --- stdout
+    next: W-900 pr named
+    actor: producer
+    why: review is met and no PR exists for the head
+    head: opus/W-900 0c535357df8b
+    trees: reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a
+    command: bisellium next W-900 --perform --expect pr --title "<title>" --body-file <a file under the repository or $TMPDIR>
+    health: no step recorded
+    
+    --- stderr
+    
+    + actual - expected
+    
+    + 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    - 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = light gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    
+    + actual - expected
+    
+    + 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    - 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = light gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = light gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+  actual: 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+  operator: 'strictEqual'
+  stack: |-
+    new AssertionError (node:internal/assert/assertion_error:380:5)
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:25:13)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-697-b2 done refuses a light-path opus with no certify certificate
+not ok 7 - W-697-b2 done refuses a light-path opus with no certify certificate
+  ---
+  duration_ms: 6331.381782
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:1:596'
+  failureType: 'testCodeFailure'
+  error: |-
+    done refuses a light-path opus with no certify certificate: fixture: the opus is on the light path
+    + actual - expected
+    
+    + 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    - 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = light gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    
+    + actual - expected
+    
+    + 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    - 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = light gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = light gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+  actual: 'reviewed tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = gates tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a = tip tree:ff5367abb7af89dc8b03a6c8aa523ddfc107b70a'
+  operator: 'strictEqual'
+  stack: |-
+    new AssertionError (node:internal/assert/assertion_error:380:5)
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-697/packages/cli/src/w697.test.ts:25:13)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 3
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38892.800737
