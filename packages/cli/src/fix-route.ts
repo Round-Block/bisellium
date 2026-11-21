@@ -121,6 +121,32 @@ function collegiumOf(studio: string, opus: string, cwd: string): string | undefi
   return undefined;
 }
 
+/** Why the parsed roster is malformed, or undefined: every `sellae`, `collegia` and `spec_seats.collegia` entry is checked,
+ *  wherever it sits, so a bad sibling after a valid decider row still refuses (W-546, fail closed). */
+function rosterError(manifest: Manifest): string | undefined {
+  const m = manifest as unknown;
+  if (typeof m !== "object" || m === null) return "the manifest is not a mapping";
+  const doc = m as { sellae?: unknown; collegia?: unknown; spec_seats?: unknown };
+  const row = (x: unknown): boolean => typeof x === "object" && x !== null && !Array.isArray(x) && typeof (x as { id?: unknown }).id === "string";
+  for (const key of ["sellae", "collegia"] as const) {
+    const list = doc[key];
+    if (list === undefined) continue;
+    if (!Array.isArray(list)) return `${key} is not a list`;
+    const at = list.findIndex((x) => !row(x));
+    if (at >= 0) return `${key} entry ${at} is not a row with an id`;
+  }
+  if (doc.spec_seats !== undefined) {
+    if (typeof doc.spec_seats !== "object" || doc.spec_seats === null) return "spec_seats is not a mapping";
+    const c = (doc.spec_seats as { collegia?: unknown }).collegia;
+    if (c !== undefined) {
+      if (typeof c !== "object" || c === null || Array.isArray(c)) return "spec_seats.collegia is not a mapping";
+      const bad = Object.entries(c).find(([, v]) => typeof v !== "object" || v === null || Array.isArray(v));
+      if (bad !== undefined) return `spec_seats.collegia.${bad[0]} is not a mapping`;
+    }
+  }
+  return undefined;
+}
+
 /** The accountable decider for a cause owned by collegium `c`: its magister, or its spec signer for a spec cause; where
  *  that is the producer, its spec signer (D-241: the producer never routes a fix). */
 function deciderOf(manifest: Manifest, c: string, spec: boolean): { seat: string; role: string } | undefined {
@@ -177,6 +203,8 @@ function routeProblem(
   if (owner === undefined) return `${opus}'s collegium is unreadable, so a ${cause} cause has no known decider`;
   const seat = basename(real).slice(0, -ROUTE_SUFFIX.length);
   const manifest = readManifest(studio);
+  const broken = rosterError(manifest);
+  if (broken !== undefined) throw new Error(broken);
   const resolved = resolveSeat(manifest, seat);
   if (resolved === undefined) return `its seat ${seat} is no sella of the studio`;
   if (resolved.seat.id === "producer") return "it is the producer's, and the producer never routes a fix (D-241)";
