@@ -9,10 +9,10 @@
  * --test-name-pattern='^W-697-b<k>\s'.
  */
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, lstatSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { BODY, BUDGET, OPUS, PR_NUMBER, QUEUE_RULES, SLUG, T, TITLE, type SlotValue, type World, addReview, cand, commit, direct, editRecord, expectStep, git, landMerge, mutating, next, openList, performMerge, pushed, ran, scenario, sourceTree, unmatched, verb, viewOf, world, writeGates } from "./next-world.test.js";
+import { BIN, BODY, BUDGET, OPUS, PR_NUMBER, QUEUE_RULES, SLUG, T, TITLE, type SlotValue, type World, addReview, cand, commit, direct, editRecord, expectStep, git, landMerge, mutating, next, openList, performMerge, pushed, ran, scenario, scratch, sourceTree, unmatched, verb, viewOf, world, writeGates } from "./next-world.test.js";
 
 /** A row whose failing assertion's message opens with the row's title (`<title>: <message>`), the pin the brief names. */
 function row(name: string, body: () => void | Promise<void>): void {
@@ -302,6 +302,74 @@ row("W-697-b3 malformed status and conclusion strings hold without re-arm", () =
     assert.equal(o.status, 1, ran(`${label}: the merge holds`, o));
     assert.ok(o.out.includes(`gh run list returned a malformed run at index ${runs.length - 1}: ${why}`), ran(`${label}: the hold names the value`, o));
     assert.match(o.out, /auto-merge was not re-armed/, ran(`${label}: the hold says no re-arm`, o));
+    assert.deepEqual(mutating(w), ["gh pr merge --squash --auto"], ran(`${label}: no re-arm`, o));
+  }
+});
+
+// b3, the kept log's inputs: a gh on PATH ahead of the fixture's stub that lets the stub answer `gh run download`, then
+// reshapes the artifact it wrote (the stub writes regular files only)
+const DOWNLOAD_WRAP = String.raw`#!/usr/bin/env node
+const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+const argv = process.argv.slice(2);
+const r = spawnSync(process.env.W697_STUB, argv, { stdio: "inherit" });
+if (argv[0] === "run" && argv[1] === "download" && r.status === 0) {
+  const log = path.join(argv[argv.indexOf("-D") + 1], "certify.log");
+  const mode = process.env.W697_MODE;
+  if (mode === "symlink") {
+    fs.rmSync(log);
+    fs.symlinkSync(process.env.W697_TARGET, log);
+  } else if (mode === "fifo") {
+    fs.rmSync(log);
+    spawnSync("mkfifo", [log]);
+  } else if (mode === "oversized") {
+    fs.truncateSync(log, 16 * 1024 * 1024 + 1);
+  }
+}
+process.exit(r.status === null ? 1 : r.status);
+`;
+const WRAP_BIN = scratch("w697-wrap");
+writeFileSync(join(WRAP_BIN, "gh"), DOWNLOAD_WRAP, { mode: 0o755 });
+function performReshaped(w: World, mode: string, target: string): ReturnType<typeof performMerge> {
+  return next(w, [OPUS, "--perform", "--expect", "merge", ...["--poll-ms", "1", "--max-polls", "3"]], {
+    env: { PATH: `${WRAP_BIN}:${process.env["PATH"] ?? ""}`, W697_STUB: join(BIN, "gh"), W697_MODE: mode, W697_TARGET: target },
+  });
+}
+
+row("W-697-b3 a symlinked kept-log destination is unavailable and its target is unchanged", () => {
+  const w = queueMerge("w697-b3-destlink", { stdout: [runOf(4270, "2026-10-02T12:00:30Z")] });
+  const target = join(w.root, "victim.txt");
+  writeFileSync(target, "keep me\n");
+  const dest = join(w.repo, KEPT(4270));
+  mkdirSync(dirname(dest), { recursive: true });
+  symlinkSync(target, dest);
+  const o = performMerge(w);
+  assert.match(o.out, /state=QUEUE_FAILED run=4270/, ran("still QUEUE_FAILED", o));
+  assert.match(o.out, /log: unavailable \(/, ran("the log is named unavailable", o));
+  assert.equal(readFileSync(target, "utf8"), "keep me\n", "the symlink's target is unchanged");
+  assert.equal(lstatSync(dest).isSymbolicLink(), true, "the destination is still the planted symlink");
+  assert.deepEqual(mutating(w), ["gh pr merge --squash --auto"], ran("no re-arm", o));
+});
+
+row("W-697-b3 malformed certify artifacts stop with log unavailable", () => {
+  const variants: [string, Record<string, string>, string, string, RegExp][] = [
+    ["no certify.log", { "other.txt": "x" }, "", "", /the artifact holds 0 certify\.log files/],
+    ["two certify.log files", { "certify.log": CERTIFY_LOG, "sub/certify.log": CERTIFY_LOG }, "", "", /the artifact holds 2 certify\.log files/],
+    ["a symlinked certify.log", { "certify.log": CERTIFY_LOG }, "symlink", "target", /which is not a regular file/],
+    ["a certify.log that is not a regular file", { "certify.log": CERTIFY_LOG }, "fifo", "", /which is not a regular file/],
+    ["an oversized certify.log", { "certify.log": CERTIFY_LOG }, "oversized", "", /certify\.log cannot be read: target exceeds/],
+  ];
+  for (const [i, [label, files, mode, target, why]] of variants.entries()) {
+    const run = 4280 + i;
+    const w = queueMerge(`w697-b3-artifact-${i}`, { stdout: [runOf(run, "2026-10-02T12:00:30Z")] }, { files });
+    const t = join(w.root, "outside.txt");
+    writeFileSync(t, "outside\n");
+    const o = performReshaped(w, mode, target === "" ? "" : t);
+    assert.match(o.out, new RegExp(`state=QUEUE_FAILED run=${run}`), ran(`${label}: still QUEUE_FAILED`, o));
+    assert.match(o.out, /log: unavailable \(/, ran(`${label}: the log is named unavailable`, o));
+    assert.match(o.out, why, ran(`${label}: the reason names the input`, o));
+    assert.equal(existsSync(join(w.repo, KEPT(run))), false, `${label}: nothing is kept`);
     assert.deepEqual(mutating(w), ["gh pr merge --squash --auto"], ran(`${label}: no re-arm`, o));
   }
 });
