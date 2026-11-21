@@ -12,7 +12,7 @@
  * `--match-head-commit`. `BLOCKED` is never merged directly.
  */
 import { spawnSync } from "node:child_process";
-import { accessSync, constants, lstatSync, mkdtempSync, readdirSync, realpathSync, rmSync, rmdirSync, unlinkSync, writeFileSync, type Stats } from "node:fs";
+import { accessSync, closeSync, constants, fstatSync, lstatSync, mkdtempSync, openSync, readdirSync, realpathSync, rmSync, rmdirSync, unlinkSync, writeFileSync, type Stats } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { instant } from "@bisellium/schema";
@@ -1165,7 +1165,14 @@ function keepCertifyLog(repo: string, slug: string, opus: string, run: number): 
     if ("error" in read) return none(`certify.log cannot be read: ${read.error}`);
     const text = read.bytes.toString("utf8");
     const rel = `.bisellium/certify/${opus}-queue-${run}/certify.log`;
-    writeFileSync(join(ensureRealDirectory(repo, ".bisellium", "certify", `${opus}-queue-${run}`), "certify.log"), text);
+    // O_NOFOLLOW: a symlink planted at the log's name is refused at the open; a non-regular existing leaf is refused after it
+    const fd = openSync(join(ensureRealDirectory(repo, ".bisellium", "certify", `${opus}-queue-${run}`), "certify.log"), constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW, 0o644);
+    try {
+      if (!fstatSync(fd).isFile()) return none("the kept certify.log destination is not a regular file");
+      writeFileSync(fd, text);
+    } finally {
+      closeSync(fd);
+    }
     const all = text.split("\n");
     if (all[all.length - 1] === "") all.pop();
     const tail = all.slice(-CERTIFY_TAIL);
