@@ -1474,6 +1474,24 @@ test("W-546-b4 behaviour 4: the route is the causal lead's", async () => {
   assert.ok(Object.values(bad).every((c) => c === 2), `${p}a malformed manifest refuses a routed fix: ${JSON.stringify(bad)}`);
 });
 
+test("W-546-b4 a valid decider row then a malformed sellae or collegia entry refuses a routed fix", async () => {
+  const p = "a valid decider row then a malformed sibling refuses a routed fix: ";
+  const bad: Record<string, string> = {
+    "a wrong-typed sellae entry": W546_MANIFEST.replace("  - { id: ops-lead, collegium: ops, kind: agent }\n", "  - { id: ops-lead, collegium: ops, kind: agent }\n  - 5\n"),
+    "a wrong-typed collegia entry": W546_MANIFEST.replace("  - { id: ops, name: Ops, magister: ops-lead }\n", "  - { id: ops, name: Ops, magister: ops-lead }\n  - 5\n"),
+    "a malformed alias": `${W546_MANIFEST}sella_aliases: 5\n`,
+  };
+  const got: Record<string, number> = {};
+  for (const [name, manifest] of Object.entries(bad)) {
+    assert.notEqual(manifest, W546_MANIFEST, `${p}${name}: the fixture changed`);
+    const m = w546World(manifest, { "W-9001": "engineering" });
+    w546Log(join(m.studio, "ci"), "W-9001", "review", 1, "failed");
+    const r = w546Route(m, "eng-lead", { opus: "W-9001", phase: "review", round: 1, cause: "code" }, W546_BODY, "w546-sibling");
+    got[name] = (await w546Guard(m, w546Agent(m, w546Fix("W-9001", r)))).code;
+  }
+  assert.deepEqual(got, { "a wrong-typed sellae entry": 2, "a wrong-typed collegia entry": 2, "a malformed alias": 2 }, `${p}each is refused`);
+});
+
 test("W-546-b5 behaviour 5: the prompt carries the route verbatim", async () => {
   const p = "the prompt carries the route verbatim: ";
   const w = w546World(W546_MANIFEST, { "W-9001": "engineering" });
