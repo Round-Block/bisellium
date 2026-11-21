@@ -1,0 +1,19 @@
+# opus: W-546
+# phase: spec
+# round: 2
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a1fc86-d1c1-79b0-9aee-b4c713f81fd6
+# outcome: failed
+# at: 2026-11-21T05:51:25.384Z
+# tree: tree:16b5704154a35c197b8bf1dc46b63a2960236480
+# brief: briefs/W-546.md blob:57302301e725dc3b25c8b1e3fcbce0ba3ab6b19c
+# ticket: {"opus":"W-546","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"8ccecc917d739e10c84ce7bce3cd58d55796bb1b","brief":"57302301e725dc3b25c8b1e3fcbce0ba3ab6b19c","at":"2026-11-21T05:51:22.471Z"}
+
+## Findings
+1. blocking — brief:75 [severity: S1] [design: keeps] The manifest row names only deciders, but `routeProblem` passes parsed `studio/bisellium.yml` through `readManifest` (`fix-route.ts:179`), `resolveSeat` (`:180`; `sellae`/`sella_aliases`) and `deciderOf` (`:183`; `collegia`/`spec_seats`): a plausible wrong-typed `sellae` or `collegia` throws, `runHookEvent` catches it and permits the real main-thread `Agent`/`Task` fix, and W-546-b4 has no malformed-manifest refusal case. These are all W-546 sites for this input and W-546 adds no manifest writer; replace brief:75 with `| Parsed studio/bisellium.yml route inputs: sellae, sella_aliases, collegia[].magister, spec_seats.collegia.<c>.signer | a manifest mapping with list-valued sellae and collegia, a valid alias table, and a declared non-producer decider | routeRefusal refuses any parsed shape, alias, roster or decider error before allowing the dispatch; pinned by W-546-b4 "a malformed manifest refuses a routed fix" |`. [class: review×fail-open-on-malformed-records-patched-per-site] — check: packages/cli/src/guard.test.ts
+2. advisory — brief:42 [severity: S4] The promise names `collegiumOf`’s two readers but not their disagreement rule, and the Input domain omits both sites: `studio/opera/<id>.md` and `<cwd>/.worktrees/<id>/<officina>/opera/<id>.md`; W-546 adds no writer and the own-cause path already refuses when neither yields a valid collegium. Replace `read in the officina, then its worktree` with `read from the officina first: when both readable records disagree, the officina’s collegium wins; the worktree is only the fallback when the officina record has no readable collegium`, and add after brief:75 `| The opus record’s collegium, in the officina and its exact worktree | a declared collegium id; the officina wins disagreement and the worktree is fallback | routeRefusal refuses an own-class route when collegiumOf yields none |`. [class: spec×input-without-named-rejector] — check: packages/cli/src/guard.test.ts
+
+## Verdict
+The design-keeping malformed-manifest defect is a required build fix; the record-boundary correction is advisory.
+VERDICT: FAIL

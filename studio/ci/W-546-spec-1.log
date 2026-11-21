@@ -1,0 +1,29 @@
+# opus: W-546
+# phase: spec
+# round: 1
+# sella: ops-lead
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-21T05:13:04.526Z
+# tree: tree:9803891dc656dc3794ab0986871ceba028d5b5a0
+# brief: briefs/W-546.md blob:57302301e725dc3b25c8b1e3fcbce0ba3ab6b19c
+# contract: intent:b102571bac5fd063 behaviours:97f7bab093fe22c2 domain:bd7bb737915dfc4b interfaces:8a781f813e2b7347 limits:e3b0c44298fc1c14 files:bb19dfaf94b93746 other:a97762d7dbd4db88
+# ticket: {"opus":"W-546","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"abe85b55ce271f5ecddf50f8f0048997dfe2fe4b","brief":"57302301e725dc3b25c8b1e3fcbce0ba3ab6b19c","at":"2026-11-21T05:12:54.120Z"}
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-546-spec/promise-ledger-r6.md
+Gate log: /home/edckt/.bisellium-evidence/W-546-spec/gate-r6.log
+
+## Findings
+
+1. advisory — r5 blockers closed: every path-ruling Input domain row (brief:68, 70, 71, 72, 73, 76, 78) now carries a forms clause naming a space, a quote, a non-ASCII name and a symlink, each a probed recognised form or a stated limit; the settings row (brief:69) names an absent hooks, PreToolUse or matcher and three wrong types; the ledger cites a kill and `<file>:<line>` code at the tip e5a54936 for each pinned line and the next, land and ci verb lines; the drafter's dry verdict --check exits 0 — check: sign-r5/revise.md, admission-r6.out (formless, path and surface gaps empty), probe-r6.out, promise-ledger-r6.md, r6-gate.md, r6-gate-run3.out
+2. advisory — the kill set is genuine: twelve one-hunk kills fail their pinned row at a pinned behaviour assertion, none a text kill; k7 (dropping the route's isSymbolicLink check) survives and is equivalent, since lstat's isFile refuses a symlink on the next line (fix-route.ts:154-155), only the refusal's reason changes; it found and fixed a vacuous b3 assertion (an absent subagent_type passed as undefined to a defaulted parameter) — check: kills/kill-check.out, kills/kills.log, kills/k7.patch, kills/k4.patch, guard.test.ts:1308
+3. advisory — r6's code is r5's: prototype.mbox and prototype-r6.mbox differ only in the b3 assertion line (hashes, dates and hunk offsets aside), so timing.md (measured on r5-era s6 trees, p95 0.42 s under the 2 s timeout) and red-b*-master.out (master 8ac9585b + r5 rows) still read the same source; the reds on base 92d1a55b are re-shown by reds-order-r6.out (each b<k> RED-OK on the rows stage and the prior stage, PASS-OK on its own, rc=0) — check: diff of the two mboxes, reds-order-r6.out, reds-r6-out/fails-at.log, timing.md
+4. advisory — each declared red fails by assertion at its declared first assertion on master plus the rows (deepStrictEqual or equal, not an import or setup error) — check: reds-master.out, red-b1-master.out to red-b6-master.out
+5. advisory — W-700 done on master: the check.ts hunk (one import after checkHookGuard's, one call after checkHookGuard at master line 993) and the ids.ts hunk (guard.imports between docs.dossier.shrink and halted.at) name master's blob ids 75c603e4 and 9e5a41ce; no owned file changed between 92d1a55b and master abe85b55; the whole prototype-r6.mbox applies to master abe85b55 by git am (exit 0, 16 files); every Files owned path exists at master except fix-route.ts and rules/guard-fence.ts, both marked (new) — check: brief:87-100, preflight.md
+6. advisory — the series touches exactly the 16 Files owned paths; the two patron-owned ones (.claude/settings.json by the Patron's own commit, .github/CODEOWNERS) ride the PR's Patron approval (ruling 3); check.ts and ids.ts stay unowned and a dropped call is caught only by b6's real-repo assertion in owned guard.test.ts, a stated limit — check: prototype-r6.mbox, brief:59, brief:83
+7. advisory — ops sense: the fail-open timeout, the unguarded SendMessage, Bash seat and automated-gate fixes, and the route-writer gap that holds W-479's fix until W-703 lands are each stated with an owner; no check, CI step or row is weakened (W-310-b5, W-572-b2 and the CODEOWNERS and matcher pins are flipped to the wider fence, not cut) — check: brief:40, brief:57, brief:58, brief:134
+8. advisory — probe-r6.out labels its lines by r5's brief numbers (brief:67 to brief:76), two below r6's rows (brief:69 to brief:78) after the Prototype line split; the results match r6's rows — check: probe-r6.mts labels, brief:69-78
+
+## Verdict
+
+passed — signed by ops-lead (`claude-opus-5-5`, the ops collegium's spec signer, `spec_seats.collegia.ops`), spec round 1, brief revision 6 at `studio/briefs/W-546.md` (copy: /home/edckt/.bisellium-evidence/W-546-spec/sign-r6/brief-r6s.md, sha256 9558a4bf1213521bc4b2a81a6ac383fc3cb60df7a896e2c4609dec04f12f7e1c), prototype series sha256 b826209e at master 92d1a55b.
