@@ -1,0 +1,57 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-546-b1\s --import tsx packages/cli/src/guard.test.ts
+# exit: 1
+# at: 2026-11-21T06:16:43.823Z
+# sella: builder.W-546
+# tree: tree:798691123e51e6ee829c8fc265b0a0211f79a197
+# ticket: {"opus":"W-546","step":"reds","action":"red","round":1,"actor":"builder","studio":".worktrees/W-546/studio","head":"88bf65de4ea2996266d6a64b327d2123c925e837","brief":"57302301e725dc3b25c8b1e3fcbce0ba3ab6b19c","at":"2026-11-21T06:16:39.927Z"}
+
+TAP version 13
+# Subtest: W-546-b1 behaviour 1: the Patron owns the fence
+not ok 1 - W-546-b1 behaviour 1: the Patron owns the fence
+  ---
+  duration_ms: 10.009969
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-546/packages/cli/src/guard.test.ts:12:13330'
+  failureType: 'testCodeFailure'
+  error: |-
+    the Patron owns the fence: CODEOWNERS names each fence path for @edckt
+    + actual - expected
+    
+    + [
+    +   '/packages/cli/src/guard.ts',
+    +   '/packages/cli/src/guard.test.ts',
+    +   '/packages/cli/src/hooks.ts',
+    +   '/packages/cli/src/fix-route.ts',
+    +   '/packages/cli/src/rules/guard-fence.ts',
+    +   '/packages/cli/src/rules/hook-guard.ts'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: '/packages/cli/src/guard.ts'
+    1: '/packages/cli/src/guard.test.ts'
+    2: '/packages/cli/src/hooks.ts'
+    3: '/packages/cli/src/fix-route.ts'
+    4: '/packages/cli/src/rules/guard-fence.ts'
+    5: '/packages/cli/src/rules/hook-guard.ts'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-546/packages/cli/src/guard.test.ts:1190:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56.023688
