@@ -1,0 +1,49 @@
+# behaviour: 2
+# command: node --test-reporter=tap --test-name-pattern=^W-546-b2\s --import tsx packages/cli/src/guard.test.ts
+# exit: 1
+# at: 2026-11-21T06:17:14.866Z
+# sella: builder.W-546
+# tree: tree:90ec9de07ad866c175b8ab28e30e3adef65f5a20
+# ticket: {"opus":"W-546","step":"reds","action":"red","round":2,"actor":"builder","studio":".worktrees/W-546/studio","head":"864670026adee0b7832d71aa557f05ccb9a2b701","brief":"57302301e725dc3b25c8b1e3fcbce0ba3ab6b19c","at":"2026-11-21T06:17:10.725Z"}
+
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+TAP version 13
+# Subtest: W-546-b2 behaviour 2: the guard is wired for subagent dispatches
+not ok 1 - W-546-b2 behaviour 2: the guard is wired for subagent dispatches
+  ---
+  duration_ms: 120.514664
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-546/packages/cli/src/guard.test.ts:12:13956'
+  failureType: 'testCodeFailure'
+  error: |-
+    the guard is wired for subagent dispatches: a matcher without Agent blocks hook.guard
+    + actual - expected
+    
+    + []
+    - [
+    -   'the guard is not wired: PreToolUse Agent -> bisellium hook-event guard --studio studio (type command, timeout 2) (W-310)'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'the guard is not wired: PreToolUse Agent -> bisellium hook-event guard --studio studio (type command, timeout 2) (W-310)'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-546/packages/cli/src/guard.test.ts:1205:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132.414155
