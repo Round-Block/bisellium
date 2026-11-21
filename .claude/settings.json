@@ -30,7 +30,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|Write|Edit|NotebookEdit|AskUserQuestion",
+        "matcher": "Bash|Write|Edit|NotebookEdit|AskUserQuestion|Agent|Task",
         "hooks": [
           {
             "type": "command",
