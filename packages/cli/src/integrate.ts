@@ -178,11 +178,27 @@ function wellTypedRules(value: unknown): Json[] | undefined {
 /**
  * "merge-queue" only when master's active rules (`gh api repos/<slug>/rules/branches/master?per_page=100`) are exactly the
  * queue the brief sets up; every other reply, a gh error or a malformed or truncated one included, is "direct".
+ * W-697: a wrapper over `readMergeMode`, which keeps the error this reader maps to "direct" for its six callers.
  */
 export function readMergeQueue(repo: string, slug: string): "merge-queue" | "direct" {
+  const read = readMergeMode(repo, slug);
+  return "error" in read ? "direct" : read.mode;
+}
+
+/**
+ * W-697: master's merge mode, or why it cannot be read: a gh failure, a reply that is not JSON, and a reply `wellTypedRules`
+ * refuses (not an array, 100 or more rules, a malformed rule) are each an error. Every readable reply is classified as
+ * `readMergeQueue` classified it before: "merge-queue" only for exactly the queue the brief sets up, else "direct".
+ */
+export function readMergeMode(repo: string, slug: string): { mode: "merge-queue" | "direct" } | { error: string } {
   const v = ghJson(repo, ["api", `repos/${slug}/rules/branches/master?per_page=100`]);
-  const rules = v.ok ? wellTypedRules(v.value) : undefined;
-  if (rules === undefined) return "direct";
+  if (!v.ok) return { error: v.reason };
+  const rules = wellTypedRules(v.value);
+  if (rules === undefined) return { error: "master's rules reply is not a well-typed array of fewer than 100 rules" };
+  return { mode: queueSetup(rules) };
+}
+
+function queueSetup(rules: Json[]): "merge-queue" | "direct" {
   const queues = rules.filter((r) => r["type"] === "merge_queue");
   const params = queues[0]?.["parameters"] as Json | undefined;
   if (queues.length !== 1 || params === undefined) return "direct";
