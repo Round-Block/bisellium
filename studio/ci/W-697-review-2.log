@@ -1,0 +1,21 @@
+# opus: W-697
+# phase: build
+# round: 2
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a1fd5d-da32-7483-9ce5-8282a7fe935b
+# outcome: passed
+# at: 2026-11-21T11:32:25.759Z
+# tree: tree:2ab355a99dba6b9c1294a2861139be577d2eb739
+# brief: briefs/W-697.md blob:4a0233fd008df9c03c3bc7ff970840229a84aa29
+# ticket: {"opus":"W-697","step":"review","action":"verdict-build","round":2,"actor":"censor","studio":".worktrees/W-697/studio","head":"24b82c00b7257ef6c2d6c93edf10169af46db7e3","brief":"4a0233fd008df9c03c3bc7ff970840229a84aa29","at":"2026-11-21T11:32:19.766Z"}
+
+## Findings
+1. advisory — packages/cli/src/integrate.ts:1169 [severity: S3] Reached through round 1 finding #2’s class: an existing FIFO at the kept-log destination makes the write-only `openSync` block before line 1171 can reject it with `fstat`; destination FIFOs are not in the brief’s stated domain, and the new FIFO case at w697.test.ts:360 covers only the downloaded artifact. [class: tests×security-boundary-cases-uncovered] — check: packages/cli/src/w697.test.ts W-697-b3 a FIFO kept-log destination is unavailable without blocking
+
+## Earlier findings
+- ci/W-697-review-1.log #1: closed — packages/cli/src/integrate.ts:1169 opens the destination with `O_NOFOLLOW`, line 1171 checks the descriptor is regular, and line 1172 writes through that descriptor; w697.test.ts:340 verifies the planted symlink and its target remain unchanged, and the new light-gate log passes.
+
+## Verdict
+The blocking symlink escape is closed; the remaining unlisted FIFO case is advisory.
+VERDICT: PASS
