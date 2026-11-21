@@ -1513,6 +1513,70 @@ test("W-546-b4 a valid decider row then a sibling with a bad decider field refus
   assert.deepEqual(Object.values(got), [2, 2, 2, 2], `${p}each is refused: ${JSON.stringify(got)}`);
 });
 
+test("W-546-b4 every manifest form outside the decider shape refuses a routed fix", async () => {
+  const p = "every manifest form outside the decider shape refuses a routed fix: ";
+  const swap = (from: string | RegExp, to: string): string => {
+    const out = W546_MANIFEST.replace(from, to);
+    if (out === W546_MANIFEST) throw new Error(`fixture unchanged: ${String(from)}`);
+    return out;
+  };
+  const sellae = /sellae:\n(  - .*\n)+/;
+  const collegia = /collegia:\n(  - .*\n)+/;
+  const specSeats = /spec_seats:\n(  .*\n)+/;
+  const specCollegia = /  collegia:\n(    .*\n)+/;
+  const sellaRow = "  - { id: ops-lead, collegium: ops, kind: agent }\n";
+  const collegiumRow = "  - { id: ops, name: Ops, magister: ops-lead }\n";
+  const seatRow = "    ops: { signer: ops-lead, reviewer: qa-lead }\n";
+  const forms: Record<string, string> = {
+    "the manifest a list": "- 1\n",
+    "the manifest empty": "",
+    "sellae absent": swap(sellae, ""),
+    "sellae null": swap(sellae, "sellae: ~\n"),
+    "sellae a mapping": swap(sellae, "sellae: { eng-lead: { collegium: engineering } }\n"),
+    "sellae a scalar": swap(sellae, "sellae: 5\n"),
+    "a sellae sibling a list": swap(sellaRow, `${sellaRow}  - [eng-lead]\n`),
+    "a sellae sibling null": swap(sellaRow, `${sellaRow}  - ~\n`),
+    "a sellae sibling with no string id": swap(sellaRow, `${sellaRow}  - { id: 5 }\n`),
+    "collegia absent": swap(collegia, ""),
+    "collegia null": swap(collegia, "collegia: ~\n"),
+    "collegia a mapping": swap(collegia, "collegia: { engineering: { magister: eng-lead } }\n"),
+    "collegia a scalar": swap(collegia, "collegia: 5\n"),
+    "a collegia sibling a list": swap(collegiumRow, `${collegiumRow}  - [ops]\n`),
+    "a collegia sibling null": swap(collegiumRow, `${collegiumRow}  - ~\n`),
+    "a collegia sibling with no string id": swap(collegiumRow, `${collegiumRow}  - { id: 5, magister: ops-lead }\n`),
+    "a sibling magister absent": swap(collegiumRow, `${collegiumRow}  - { id: extra, name: Extra }\n`),
+    "a sibling magister null": swap(collegiumRow, `${collegiumRow}  - { id: extra, name: Extra, magister: ~ }\n`),
+    "a sibling magister a list": swap(collegiumRow, `${collegiumRow}  - { id: extra, name: Extra, magister: [ops-lead] }\n`),
+    "a sibling magister a number": swap(collegiumRow, `${collegiumRow}  - { id: extra, name: Extra, magister: 5 }\n`),
+    "spec_seats absent": swap(specSeats, ""),
+    "spec_seats null": swap(specSeats, "spec_seats: ~\n"),
+    "spec_seats a list": swap(specSeats, "spec_seats: []\n"),
+    "spec_seats a scalar": swap(specSeats, "spec_seats: 5\n"),
+    "spec_seats.collegia absent": swap(specCollegia, ""),
+    "spec_seats.collegia null": swap(specCollegia, "  collegia: ~\n"),
+    "spec_seats.collegia a list": swap(specCollegia, "  collegia: []\n"),
+    "spec_seats.collegia a scalar": swap(specCollegia, "  collegia: 5\n"),
+    "a spec_seats.collegia sibling null": swap(seatRow, `${seatRow}    extra: ~\n`),
+    "a spec_seats.collegia sibling a list": swap(seatRow, `${seatRow}    extra: [ops-lead]\n`),
+    "a spec_seats.collegia sibling a scalar": swap(seatRow, `${seatRow}    extra: 5\n`),
+    "a sibling signer absent": swap(seatRow, `${seatRow}    extra: { reviewer: qa-lead }\n`),
+    "a sibling signer null": swap(seatRow, `${seatRow}    extra: { signer: ~, reviewer: qa-lead }\n`),
+    "a sibling signer a list": swap(seatRow, `${seatRow}    extra: { signer: [ops-lead], reviewer: qa-lead }\n`),
+    "a sibling signer a number": swap(seatRow, `${seatRow}    extra: { signer: 5, reviewer: qa-lead }\n`),
+  };
+  const routed = async (manifest: string): Promise<number> => {
+    const m = w546World(manifest, { "W-9001": "engineering" });
+    w546Log(join(m.studio, "ci"), "W-9001", "review", 1, "failed");
+    const r = w546Route(m, "eng-lead", { opus: "W-9001", phase: "review", round: 1, cause: "code" }, W546_BODY, "w546-shape");
+    return (await w546Guard(m, w546Agent(m, w546Fix("W-9001", r)))).code;
+  };
+  const got: Record<string, number> = {};
+  for (const [name, manifest] of Object.entries(forms)) got[name] = await routed(manifest);
+  assert.deepEqual(got, Object.fromEntries(Object.keys(forms).map((name) => [name, 2])), `${p}each form is refused`);
+  assert.equal(await routed(W546_MANIFEST), 0, `${p}the well-formed manifest's route runs`);
+});
+
+
 test("W-546-b5 behaviour 5: the prompt carries the route verbatim", async () => {
   const p = "the prompt carries the route verbatim: ";
   const w = w546World(W546_MANIFEST, { "W-9001": "engineering" });
