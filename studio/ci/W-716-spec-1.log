@@ -1,0 +1,30 @@
+# opus: W-716
+# phase: spec
+# round: 1
+# sella: architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-22T23:36:52.293Z
+# tree: tree:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-716.md blob:768fb2609b0be758dcbfcc1d433ec742d6f0cd53
+# contract: intent:9a8a6ac38f8a857d behaviours:4dfbe4376e93542e domain:fb9c37b8f86ea46e interfaces:d6ee9cd64fd74722 limits:dc6dd1944f8cc43f files:7f9418b0e6ac4137 other:6fc778b0473b3875
+# ticket: {"opus":"W-716","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"98b830c330711b139cb56c2f2c0934568e41c915","brief":"768fb2609b0be758dcbfcc1d433ec742d6f0cd53","at":"2026-11-22T23:36:46.573Z"}
+
+Gate log: /home/edckt/.bisellium-evidence/W-716-spec/r2/presign-gate.log
+Promise ledger: /home/edckt/.bisellium-evidence/W-716-spec/r2/promise-ledger.md
+
+DRAFT by the engineering architect (claude-opus-5-5), W-716 spec round 1, brief revision 2
+(`/home/edckt/.bisellium-evidence/W-716-spec/brief-W-716.md`), the prototype proto w716-r2 2ccb55ff on master 21f09a76, mbox
+/home/edckt/.bisellium-evidence/W-716-spec/r2/prototype.mbox sha256 e71073923b781a88c47dbfde36563f6c7254e83aebd3b48a31517d0de6e1b2f2 (e7107392); it applies on master 98b830c3 with the same series diff.
+
+## Findings
+
+1. advisory — W-667's needs-r5 finding 1 is closed in interface.md §5: prepare's 200 is one exact shape `{ ok, payloads, batch, publicKey, keys }`, no other member, each encoding named (keys: unpadded base64url credential id to 64-hex keyId), carried into brief:52 and the Interfaces section; the prototype already returned it, pinned by W-716-b3 — check: /home/edckt/.bisellium-evidence/W-716-spec/r2/answers.md, /home/edckt/.bisellium-evidence/W-716-spec/interface.md, /home/edckt/.bisellium-evidence/W-716-spec/r2/stages/green-b3.out
+2. advisory — needs-r5 finding 2 is closed by an idempotent resend over the record (server stateless): an answer whose exact payload is recorded on its petitio returns `already: true` and runs nothing; a new promise (brief:56, behaviour 6, W-716-b6) with its red at behaviour 5's commit, failing at its one declared assertion, and its own commit; r1's W-716-b4 case "a batch sent twice is refused per answer" changes outcome and moves to W-716-b6, so behaviour 4's commit is rebuilt without it — check: /home/edckt/.bisellium-evidence/W-716-spec/r2/stages/red-b6.out, /home/edckt/.bisellium-evidence/W-716-spec/r2/stages/green-b6.out, /home/edckt/.bisellium-evidence/W-716-spec/r2/red-accept.out
+3. advisory — needs-r5 finding 3 is closed as a distinct client failure: a null result, a non-PublicKeyCredential, a non-assertion response, a rawId not in keys or any other rejection sends nothing and is named apart from a cancel (NotAllowedError, AbortError); browser-only, so no prototype promise, a stated limit at brief:79 — check: /home/edckt/.bisellium-evidence/W-716-spec/r2/answers.md
+4. advisory — the first r2 full suite found W-197-b2 (next-queue.test.ts, CODEOWNERS' exact text) flipped by behaviour 5, missed in r1, which ran no full suite; behaviour 5's commit now updates its expected text and Files owned names it (brief:124, brief:237); at the head 2ccb55ff the full suite exits 0, 1283 TAP tests passing and 0 failing, no `not ok` (the one spec-reporter ✖ is W-125's fixture of a failing inner suite, its row passing) — check: /home/edckt/.bisellium-evidence/W-716-spec/r2/first-head/full-test.out, /home/edckt/.bisellium-evidence/W-716-spec/r2/full-test.out, /home/edckt/.bisellium-evidence/W-716-spec/r2/full-test.exit
+5. advisory — the pre-sign gate at the series' tree 3c4c2451 on base 21f09a76 (a fresh clone on branch spec-presign/W-716, a local master ref at the base) exits 0, all 10 rows 0; 14 of 14 cited kills killed at their pinned assertions; six reds accepted; declared-reds-check 0 problems; admission none — check: /home/edckt/.bisellium-evidence/W-716-spec/r2/presign-gate.log, /home/edckt/.bisellium-evidence/W-716-spec/r2/kills-accept.out, /home/edckt/.bisellium-evidence/W-716-spec/r2/red-accept.out, /home/edckt/.bisellium-evidence/W-716-spec/r2/declared-reds-check.out, /home/edckt/.bisellium-evidence/W-716-spec/r2/admission.out, /home/edckt/.bisellium-evidence/W-716-spec/r2/mbox-applies.out
+
+## Verdict
+
+passed — brief revision 2 answers W-667's three needs in the interface, a new resend promise with its red, code and kills, the full suite and pre-sign gate green at the prototype head 2ccb55ff.

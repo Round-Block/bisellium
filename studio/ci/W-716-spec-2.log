@@ -1,0 +1,20 @@
+# opus: W-716
+# phase: spec
+# round: 2
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a2059f-a690-70e3-b5ef-eb138a8f0586
+# outcome: failed
+# at: 2026-11-22T23:44:27.952Z
+# tree: dirty:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-716.md blob:768fb2609b0be758dcbfcc1d433ec742d6f0cd53
+# ticket: {"opus":"W-716","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"98b830c330711b139cb56c2f2c0934568e41c915","brief":"768fb2609b0be758dcbfcc1d433ec742d6f0cd53","at":"2026-11-22T23:44:23.077Z"}
+
+## Findings
+1. blocking — brief:87 [severity: S1] [design: keeps] The input boundary omits `checkWriteAuth` for both added routes; a plausible `WRITE_PATHS` mistake would let an unauthenticated caller reach prepare or send, and W-716’s tests always provide valid authorization. Replacement text for brief:87: `- both routes first accept only a request for which checkWriteAuth returns undefined (valid token, accepted Origin/Host and application/json); otherwise they return 401, 403 or 415 without invoking passkey.prepare, passkey.split or writing; after authorization they answer 400 for body shape and 200 { ok: false, exitCode: 2, output: "answers refused: <reason>" } for officina or batch refusal.` The two sites are `/api/answers/prepare` and `/api/answers`; each needs a refusal row. [class: spec×input-without-named-rejector] — check: packages/cli/src/w716.test.ts
+2. blocking — brief:91 [severity: S1] [design: changes] The accepted configuration does not require credential IDs or key IDs to be unique: `readPasskeyPolicy` indexes by key ID, while `preparePasskeyBatch` emits descriptors from that map and constructs `keys` by credential ID, so a plausible duplicate in `bisellium.yml` collapses a credential or maps its browser `rawId` to the wrong key and makes a real Patron assertion fail; no row tests either collision. Replacement text for brief:91’s credential clause: ``credentials` is a non-empty list of exact `{ id, key }` mappings whose base64url IDs and derived keyIds are each unique across the list; `readPasskeyPolicy` refuses either duplicate by name.` Sites are the registration/manual configuration writer, `readReceiptPolicy`/`readPasskeyPolicy`, `preparePasskeyBatch`’s `allowCredentials` and `keys`, W-667’s `rawId` lookup, and `splitPasskeyBatch`/`passkeyProblem`. [class: spec×promise-unattainable-under-accepted-domain] — check: packages/cli/src/w716.test.ts
+3. advisory — brief:94 [severity: S2] The accepted prepare domain allows an empty or whitespace-only `reply`, although `preparePasskeyBatch` then emits it as a payload whose `option` is rejected by `parsePayload` during send, so the promised `PreparedBatch` is not a valid W-666 payload. Replacement text for brief:94’s field clause: `each answer has a string petitio and a reply string whose trim is non-empty; batchAnswers answers 400 for an empty or whitespace-only reply.` The sites are `batchAnswers`, `preparePasskeyBatch`, and `parsePayload` through `splitPasskeyBatch`. [class: spec×promise-unattainable-under-accepted-domain] — check: packages/cli/src/w716.test.ts
+
+## Verdict
+The required shell command returned “98b830c3 chore(studio): rank W-716 into E1 (D-258) (#1380)”; two S1 blockers remain.
+VERDICT: FAIL
