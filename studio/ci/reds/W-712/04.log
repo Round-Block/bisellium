@@ -1,0 +1,55 @@
+# behaviour: 4
+# command: node --test-reporter=tap --test-name-pattern=^W-712-b4\s --import tsx packages/commands/src/w712.test.ts
+# exit: 1
+# at: 2026-11-22T07:04:51.312Z
+# sella: builder.W-712
+# tree: tree:e2e4f0b5f6aea722700693412ab77b12127a9d1a
+# ticket: {"opus":"W-712","step":"reds","action":"red","round":4,"actor":"builder","studio":".worktrees/W-712/studio","head":"6d6512c9df92a32a15fab63da5efe82475214bca","brief":"b59598149495d23329d560a4902963f72983c2bf","at":"2026-11-22T07:04:50.107Z"}
+
+TAP version 13
+# Subtest: W-712-b4 behaviour 4: at the pr rung a ruling on another tree carries to the branch's served run when its served UI or served bytes are unchanged
+not ok 1 - W-712-b4 behaviour 4: at the pr rung a ruling on another tree carries to the branch's served run when its served UI or served bytes are unchanged
+  ---
+  duration_ms: 16.925227
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-712/packages/commands/src/w712.test.ts:7:8268'
+  failureType: 'testCodeFailure'
+  error: |-
+    a ruling on an earlier branch tree carries when both logs name the same served UI
+    + actual - expected
+    
+      {
+    +   why: 'D-901 rules another served tree or design digest, or an earlier time; it waits for one that binds certifies: tree:cccccccccccccccccccccccccccccccccccccccc, design_digest: sha256:d8c332acd6258f33c9ae3c478541dc3c3ac1b1d40c1ad15e046f2eb5c6eae108, at or after 2026-10-31T11:00:00.000Z'
+    -   carried: {
+    -     from: 'tree:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+    -     servedUi: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+    -   },
+    -   ruling: 'D-901'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    ruling: 'D-901'
+    carried:
+      from: 'tree:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+      servedUi: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+  actual:
+    why: 'D-901 rules another served tree or design digest, or an earlier time; it waits for one that binds certifies: tree:cccccccccccccccccccccccccccccccccccccccc, design_digest: sha256:d8c332acd6258f33c9ae3c478541dc3c3ac1b1d40c1ad15e046f2eb5c6eae108, at or after 2026-10-31T11:00:00.000Z'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-712/packages/commands/src/w712.test.ts:361:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25.525956
