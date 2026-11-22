@@ -1113,6 +1113,7 @@ export function validateUiPolicy(context: UiPolicyContext): OpusModelProblem[] {
   const ids = Array.isArray(refs) && refs.every((value) => typeof value === "string") ? (refs as string[]) : [];
   let current = false;
   let valid = 0;
+  const noCarry: string[] = [];
   if (design.digest) {
     for (const id of ids) {
       const result = ruling(root, record, id, design.digest, input.input?.at, served.at, served.tree);
@@ -1120,9 +1121,10 @@ export function validateUiPolicy(context: UiPolicyContext): OpusModelProblem[] {
       else {
         valid++;
         // W-382: a ruling on another tree whose served UI the current run's log names unchanged counts as current
-        // W-712: or whose served bytes it names unchanged
+        // W-712: or whose served bytes it names unchanged; a refused carry is named in the done refusal
         const carry = result.current || served.problems.length > 0 ? undefined : carries(root, context.id, result, design.digest, input.input?.at, served);
         if (result.current || (carry !== undefined && "ui" in carry)) current = true;
+        else if (carry !== undefined && "why" in carry) noCarry.push(`${id} does not carry: ${carry.why}`);
       }
     }
   } else {
@@ -1130,7 +1132,7 @@ export function validateUiPolicy(context: UiPolicyContext): OpusModelProblem[] {
   }
   if (phase === "done" || state === "done") {
     if (ids.length === 0) problems.push({ rule: "opus.ui.rulings", message: "UI completion requires at least one Patron ruling" });
-    else if (!current) problems.push({ rule: "opus.ui.rulings", message: "no Patron ruling matches the current served tree and design digest at a sufficiently recent time" });
+    else if (!current) problems.push({ rule: "opus.ui.rulings", message: ["no Patron ruling matches the current served tree and design digest at a sufficiently recent time", ...noCarry].join("; ") });
   } else if (valid > 0 && !current) {
     problems.push({ rule: "opus.ui.rulings", level: "advise", message: "supplied UI rulings are stale for the current design or served tree" });
   }
@@ -1150,6 +1152,8 @@ export function branchUiRuling(root: string, record: NativeRecord, id: string, t
   if (!input.input) return { why: input.problems.join("; ") };
   const served = validateServed(root, record);
   if (served.problems.length > 0 || served.at === undefined) return { why: served.problems.join("; ") };
+  // W-712: the recorded served-e2e run must certify the branch tree before any ruling, current or carried, is read
+  if (served.tree !== tree) return { why: `the current served-e2e run certifies ${served.tree}, not the branch tree ${tree}` };
   // round 3: ui_rulings is absent or a non-empty sequence of distinct strings; any other shape refuses the whole field
   const refs = record.ui_rulings;
   const malformed = refs !== undefined && (!Array.isArray(refs) || refs.length === 0 || refs.some((ref) => typeof ref !== "string") || new Set(refs).size !== refs.length);
@@ -1162,7 +1166,8 @@ export function branchUiRuling(root: string, record: NativeRecord, id: string, t
   for (const { ref, result } of results) {
     const carry = carries(root, id, result, design.digest, input.input.at, served);
     if (carry !== undefined && "ui" in carry) return { ruling: ref, carried: { from: result.certifies!, servedUi: carry.ui, ...(carry.bytes === undefined ? {} : { servedBytes: carry.bytes }) } };
-    refused.push(result.problem ?? `${ref} rules another served tree or design digest, or an earlier time`);
+    const base = result.problem ?? `${ref} rules another served tree or design digest, or an earlier time`;
+    refused.push(carry === undefined || !("why" in carry) ? base : `${base}, and does not carry: ${carry.why}`);
   }
   const after = new Date(Math.max(instant(input.input.at), instant(served.at))).toISOString();
   return { why: `${refused.length === 0 ? "no Patron ruling on these screens is recorded" : refused.join("; ")}; it waits for one that binds certifies: ${tree}, design_digest: ${design.digest}, at or after ${after}` };
