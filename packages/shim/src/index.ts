@@ -6,7 +6,7 @@ export { gitWorktreeProvider, treehouseProvider, selectProvider, reclaimWorktree
 export type { Receipt } from "./receipts.js";
 export { makeSessionId, receiptPath, writeReceiptStart, writeReceiptEnd } from "./receipts.js";
 export { redact, filterEnv } from "./redact.js";
-export { sourceTreeHash, isDirtyOutside, servedUiHash, SERVED_UI_PATHS } from "./sourceTree.js";
+export { sourceTreeHash, isDirtyOutside, servedUiHash, servedBytesHash, servedBytesInputProblem, isUnitTestPath, isTestScript, SERVED_UI_PATHS } from "./sourceTree.js";
 export { commandDigest, commandLine, bindsCommands } from "./commandDigest.js";
 export type { HarnessProfile, HarnessStartOpts, HarnessResumeOpts, Turn, TurnUsage, ListedModel } from "./harness/index.js";
 export {
