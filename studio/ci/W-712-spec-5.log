@@ -1,0 +1,27 @@
+# opus: W-712
+# phase: spec
+# round: 5
+# sella: architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-22T11:14:01.220Z
+# tree: tree:446961cf3340ca36d4eaa28993717c461ddf1223
+# brief: briefs/W-712.md blob:8f4b5d87cbd247cdd6f95427fbae60692c6d6f82
+# contract: intent:b6fe75780ee1b846 behaviours:a4cddedc7cf99742 domain:fae4307bb9711575 interfaces:a1f95be03182d55c limits:d1d30c6295986c32 files:2a4208fa5b09d2fe other:0e8e4237061386d6
+# ticket: {"opus":"W-712","step":"spec","action":"verdict-spec","round":5,"actor":"architect","studio":".worktrees/W-712/studio","head":"2c289fba96e203a6d74af5bd4e5c68a440aaa395","brief":"8f4b5d87cbd247cdd6f95427fbae60692c6d6f82","at":"2026-11-22T11:13:34.740Z"}
+
+Gate log: /home/edckt/.bisellium-evidence/W-712-spec/gate-r3.log
+Promise ledger: /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/promise-ledger.md
+
+## Findings
+
+1. advisory — the eng-lead route (w712-route2-1122, cause: spec) is answered: the W-377-b1 flip (brief:156) now expects the current-log refusal "the current served-e2e log ci/<OPUS>-served-e2e-<current tree8>.log is not a passing served-e2e run certifying tree:<current tree> with a well-formed header", which row 66 (a UTC served-at on both logs, brief:68) and the Carry order (the current log before the ruled log) require; the fixture is unchanged. Unflipped at 5109a3b4 W-377-b1 fails at "a later push: the why names the stale ruling"; flipped, all seven W-377 rows pass; the flip is a patch that applies at the worktree head — check: /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/w377-unflipped.out, /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/w377-flipped.out, /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/flip-w377.patch, /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/scripts/flip-w377.py, /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/scripts/flips.sh
+2. advisory — the other lines row 66 and the fix round contradicted are amended: brief:46 and brief:70 name `git ls-tree -z` (5109a3b4 lists NUL-separated entries, the path as written); brief:71 names a non-ASCII served path listed and scanned as written; brief:50 and brief:68 name the current log's UTC served-at at done and pr; the Interfaces' current-log reason names a missing or non-UTC served-at; behaviours 1 and 5 gain the fix round's rows from 11fd7a32 (W-712-b1 fix a; the four W-712-b5 served-at cases) — check: packages/commands/src/w712.test.ts (W-712-b1 "a retained non-ASCII source importing an excluded helper throws", "a non-ASCII unit-test path is still left out of the served bytes"; W-712-b5 "the current run's log names no served-at: done holds and names why", "the current run's served-at is not UTC: the pr rung holds and names why"), /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/brief.diff
+3. advisory — each fix-round source change has a one-line kill at 5109a3b4 failing its row at the pinned assertion, and the rows pass unmutated — check: /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/kills/ls-tree-z.out, /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/kills/current-served-at.out, /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/kills/green-5109a3b4.out, /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/scripts/kills.sh
+4. advisory — the amended brief's declared-reds check reads 0 problems and its admission at limit 6 reads none; the reds' commands and declared pins are unchanged — check: /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/declared-reds-check.out, /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/admission.out
+5. advisory — the first round-5 `verdict` refused on the signer's own evidence: the build review r1 class review×fail-open-on-malformed-records-patched-per-site is repeated and the brief named no census for it; the brief gains its Class census line, which lists every record `carries` and the pr rung read before a carry, each failing closed at a pinned row (the current log's served-at among them), with servedHeader and validateServed as stated limits — check: /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/census/fail-open.out, /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/scripts/census-fail-open.sh, /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/census.diff, /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/verdict.out
+6. advisory — the second round-5 `verdict` refused on the signer's own evidence: no Gate log line. The brief's Prototype line is unchanged (prototype.mbox sha256:a6bb87c6…, tree 913a33ee), so the r3 pre-sign gate log at that series stands and is cited; the amendment's own runs are the W-377 flip, the kills and the census at 5109a3b4 above, and the full gates at the branch head stay the builder's (route step 4) — check: /home/edckt/.bisellium-evidence/W-712-spec/gate-r3.log, /home/edckt/.bisellium-evidence/W-712-spec/amend-1122/verdict-3.out
+
+## Verdict
+
+passed — signed by the architect (`claude-opus-5-5`, D-072), brief amendment amend-1122 of revision 3 at `studio/briefs/W-712.md`, at opus/W-712 5109a3b4, per the eng-lead route w712-route2-1122.
