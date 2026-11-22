@@ -1140,9 +1140,10 @@ export function validateUiPolicy(context: UiPolicyContext): OpusModelProblem[] {
 /**
  * W-377: a kind: ui opus's Patron ruling on its branch's screens, read for `next`'s pr rung: the first `ui_rulings` id that
  * `ruling` finds current at `tree` (the branch's current source tree), the current design digest and the served-e2e run;
- * else why none is, naming what binds one. `verify` on master and done's own ruling rule are unchanged.
+ * else why none is, naming what binds one. `verify` on master and done's own ruling rule are unchanged. W-712: a served-e2e
+ * run at another tree than `tree` holds first; a ruling on another tree may then carry (`carries`), named in `carried`.
  */
-export function branchUiRuling(root: string, record: NativeRecord, id: string, tree: string): { ruling: string } | { why: string } {
+export function branchUiRuling(root: string, record: NativeRecord, id: string, tree: string): { ruling: string; carried?: { from: string; servedUi: string; servedBytes?: string } } | { why: string } {
   const design = currentDesign(root, record, id);
   if (!design.digest) return { why: design.error ?? "current design could not be read" };
   const input = authoritativeUiInput(root, record, design.digest);
@@ -1153,9 +1154,14 @@ export function branchUiRuling(root: string, record: NativeRecord, id: string, t
   const refs = record.ui_rulings;
   const malformed = refs !== undefined && (!Array.isArray(refs) || refs.length === 0 || refs.some((ref) => typeof ref !== "string") || new Set(refs).size !== refs.length);
   const refused: string[] = malformed ? ["ui_rulings must be a non-empty sequence of distinct decision-id strings"] : [];
-  for (const ref of malformed || refs === undefined ? [] : (refs as string[])) {
-    const result = ruling(root, record, ref, design.digest, input.input.at, served.at, tree);
-    if (result.current) return { ruling: ref };
+  const list = malformed || refs === undefined ? [] : (refs as string[]);
+  const results = list.map((ref) => ({ ref, result: ruling(root, record, ref, design.digest!, input.input!.at, served.at, tree) }));
+  const now = results.find(({ result }) => result.current);
+  if (now !== undefined) return { ruling: now.ref };
+  // W-712: a ruling on another tree carries to the branch's current served run at `tree` when its served UI is unchanged
+  for (const { ref, result } of results) {
+    const carry = carries(root, id, result, design.digest, input.input.at, served);
+    if (carry !== undefined && "ui" in carry) return { ruling: ref, carried: { from: result.certifies!, servedUi: carry.ui, ...(carry.bytes === undefined ? {} : { servedBytes: carry.bytes }) } };
     refused.push(result.problem ?? `${ref} rules another served tree or design digest, or an earlier time`);
   }
   const after = new Date(Math.max(instant(input.input.at), instant(served.at))).toISOString();
