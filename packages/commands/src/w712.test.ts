@@ -313,6 +313,20 @@ test("W-712-b1 fix a: a non-ASCII path is read as written: a retained one reachi
   assert.equal(servedBytesHash(repo), h0, "a non-ASCII unit-test path is still left out of the served bytes");
 });
 
+test("W-712-b1 fix b: the specifier scan is linear on a long run of spaces, and reads a bare import, a dynamic import and a require", () => {
+  const problem = fn(shim, "servedBytesInputProblem") as (files: { path: string; text: string }[]) => string | undefined;
+  const path = "apps/web/src/a.ts";
+  const want = /apps\/web\/src\/a\.ts imports \.\.\/test\/x\.ts, a path the served bytes leave out/;
+  assert.match(problem([{ path, text: 'import "../test/x.ts";\n' }]) ?? "(none)", want, "a bare import reaches an excluded path");
+  assert.match(problem([{ path, text: 'const m = import("../test/x.ts");\n' }]) ?? "(none)", want, "a dynamic import reaches an excluded path");
+  assert.match(problem([{ path, text: 'const m = require("../test/x.ts");\n' }]) ?? "(none)", want, "a require reaches an excluded path");
+  const started = Date.now();
+  const result = problem([{ path, text: "import" + " ".repeat(2 ** 18) + "x" }]);
+  const elapsed = Date.now() - started;
+  assert.equal(result, undefined, "a long run of spaces after import names no specifier");
+  assert.ok(elapsed < 1000, `the scan of a long run of spaces took ${elapsed} ms, over the 1000 ms bound`);
+});
+
 test("W-712-b2 behaviour 2: a clean verify's served-e2e log names its served bytes between served-ui and served-at; a dirty run names none", async () => {
   const repo = fixtureRepo("b2");
   put(repo, "studio/bisellium.yml", ["bisellium: 1", "studio: W-712 verify fixture", "patron: patron", "collegia:", "  - { id: design, name: Design, magister: ui-lead }", "sellae:", "  - { id: ui-lead, collegium: design, kind: agent, harness: fake }", "probationes:", "  - { id: tests, name: Tests, kind: automated, command: \"true\" }", "wip_limit: 20", ""].join("\n"));
