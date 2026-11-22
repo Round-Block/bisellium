@@ -1767,7 +1767,9 @@ test("W-377-b1 behaviour 1: a kind: ui opus's pr waits for a Patron ruling curre
   assert.notEqual(sourceTree(w.wt), ruled, "fixture: the source tree moved");
   const pushed = next(w, [OPUS, ...BUDGET]);
   expectStep(pushed, "pr", "held", "a later push: the pr is held");
-  w377Holds(pushed, w, [W377_EARLY, "D-951 rules another served tree or design digest, or an earlier time"], "a later push: the why names the stale ruling");
+  // W-712: D-950 and D-951 now rule the earlier tree, so each names why it does not carry
+  const noCarry = `, and does not carry: the ruled run's log ci/${OPUS}-served-e2e-${ruled.slice(5, 13)}.log names no UTC served-at`;
+  w377Holds(pushed, w, [`${W377_EARLY}${noCarry}`, `D-951 rules another served tree or design digest, or an earlier time${noCarry}`], "a later push: the why names the stale ruling");
 
   // fix round 1: a long ruling history is named whole in the why, past the 1000-character cap
   for (let i = 0; i < 12; i++) {
@@ -1777,7 +1779,7 @@ test("W-377-b1 behaviour 1: a kind: ui opus's pr waits for a Patron ruling curre
   commit(w.wt, `studio(${OPUS}): twelve more stale ui rulings`);
   const many = next(w, [OPUS, ...BUDGET]);
   expectStep(many, "pr", "held", "accumulated stale rulings: the pr is held");
-  w377Holds(many, w, [W377_EARLY, "D-951 rules another served tree or design digest, or an earlier time", ...Array.from({ length: 12 }, (_, i) => `D-${970 + i} rules another served tree or design digest, or an earlier time`)], "accumulated stale rulings: the why keeps its required parts");
+  w377Holds(many, w, [`${W377_EARLY}${noCarry}`, `D-951 rules another served tree or design digest, or an earlier time${noCarry}`, ...Array.from({ length: 12 }, (_, i) => `D-${970 + i} rules another served tree or design digest, or an earlier time`)], "accumulated stale rulings: the why keeps its required parts");
   // fix round 1: the same hold through next --perform --chain, after the review it performs
   const c = uiReviewWorld("w377-b1-chain");
   for (const id of ["D-950", ...Array.from({ length: 13 }, (_, i) => `D-${970 + i}`)]) {
