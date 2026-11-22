@@ -1,0 +1,21 @@
+# opus: W-712
+# phase: spec
+# round: 6
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a20151-5a2b-7ec3-8399-fc9c7bbf8e18
+# outcome: passed
+# at: 2026-11-22T12:07:04.252Z
+# tree: tree:446961cf3340ca36d4eaa28993717c461ddf1223
+# brief: briefs/W-712.md blob:8f4b5d87cbd247cdd6f95427fbae60692c6d6f82
+# ticket: {"opus":"W-712","step":"spec","action":"verdict-spec","round":6,"actor":"spec-reviewer","studio":".worktrees/W-712/studio","head":"f0f654b294198849131c54e4b25947cdc3806845","brief":"8f4b5d87cbd247cdd6f95427fbae60692c6d6f82","at":"2026-11-22T12:06:52.472Z"}
+
+## Findings
+1. advisory — studio/briefs/W-712.md:46 [severity: S2] “an ASCII tree hashes as the newline listing did” is too broad: without `-z`, Git quotes ASCII control characters and backslashes, whereas the amended path hashes them raw. Replace that clause with “a tree whose paths require no Git quoting hashes as the newline listing did.” [class: spec×promise-unattainable-under-accepted-domain] — check: packages/commands/src/w712.test.ts (an ASCII backslash path pins the continuity boundary)
+2. advisory — studio/briefs/W-712.md:50 [severity: S2] The amended precondition omits the second reader of current-run time: `validateServed` requires UTC `probationes.served-e2e.at`, while `carries` separately requires UTC header `served-at`; line 60 names neither their possible disagreement nor a trusted reader. Replace the first sentence with “At done, a valid ruling on another tree counts as current when `validateServed` accepts the recorded current run, both logs have well-formed headers with UTC `served-at`, and the hashes match as stated; the record `at` and current header `served-at` are checked independently and need not agree, while carry dating trusts the ruled header’s `served-at` and the ui-lead input.” [class: spec×promise-unattainable-under-accepted-domain] — check: packages/commands/src/w712.test.ts (pin differing valid timestamps and malformed recorded `at`)
+
+## Earlier findings
+
+## Verdict
+At `f0f654b2 chore(studio): W-712 amended brief signature, round 5`, the amendment is feasible with the two advisory promise-boundary corrections above.
+VERDICT: PASS
