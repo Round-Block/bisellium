@@ -291,6 +291,28 @@ test("W-712-b1 behaviour 1: servedBytesHash keeps unit tests and test scripts ou
   assert.match(thrown(() => servedBytesHash(reach)), /git cat-file cannot read blob/, "a package.json blob git cannot read throws");
 });
 
+test("W-712-b1 fix a: a non-ASCII path is read as written: a retained one reaching an excluded helper throws, a non-ASCII unit test stays out", () => {
+  const servedBytesHash = fn(shim, "servedBytesHash") as (repo: string, ref?: string) => string;
+  const repo = fixtureRepo("b1-utf8");
+  put(repo, "apps/web/test/helper.ts", "export const helper = 1;\n");
+  put(repo, "apps/web/src/\u00e9.ts", 'import { helper } from "../test/helper.ts";\nexport const e = helper;\n');
+  commitAll(repo, "a retained non-ASCII source importing an excluded helper");
+  let message = "(no throw)";
+  try {
+    servedBytesHash(repo);
+  } catch (e) {
+    message = (e as Error).message;
+  }
+  assert.match(message, /imports \.\.\/test\/helper\.ts, a path the served bytes leave out/, "a retained non-ASCII source importing an excluded helper throws");
+  put(repo, "apps/web/src/\u00e9.ts", "export const e = 1;\n");
+  put(repo, "apps/web/src/\u00e9.test.ts", "export {};\n");
+  commitAll(repo, "a non-ASCII unit test");
+  const h0 = servedBytesHash(repo);
+  put(repo, "apps/web/src/\u00e9.test.ts", "export const changed = 1;\n");
+  commitAll(repo, "the non-ASCII unit test changes");
+  assert.equal(servedBytesHash(repo), h0, "a non-ASCII unit-test path is still left out of the served bytes");
+});
+
 test("W-712-b2 behaviour 2: a clean verify's served-e2e log names its served bytes between served-ui and served-at; a dirty run names none", async () => {
   const repo = fixtureRepo("b2");
   put(repo, "studio/bisellium.yml", ["bisellium: 1", "studio: W-712 verify fixture", "patron: patron", "collegia:", "  - { id: design, name: Design, magister: ui-lead }", "sellae:", "  - { id: ui-lead, collegium: design, kind: agent, harness: fake }", "probationes:", "  - { id: tests, name: Tests, kind: automated, command: \"true\" }", "wip_limit: 20", ""].join("\n"));
@@ -373,6 +395,10 @@ test("W-712-b5 behaviour 5: missing or uncomparable served evidence never carrie
     ["the served bytes differ", { branch: branchLog(UI_B, BYTES_B), current: currentLog(UI_A, BYTES_A) }, `the served bytes differ (${BYTES_B} to ${BYTES_A})`],
     ["the ruled tree has no served-e2e log", { branch: null, current: currentLog(UI_A, BYTES_A) }, `the ruled tree's served-e2e log ${RULED_LOG} is missing, or not a passing served-e2e run certifying ${TREE_B} with a well-formed header`],
     ["the current run's log names a header key twice", { branch: branchLog(UI_B, BYTES_A), current: servedLog(TREE_M, [`served-ui: ${UI_A}`, `served-ui: ${UI_A}`, `served-bytes: ${BYTES_A}`, "served-at: 2026-10-31T11:00:00.000Z"]) }, `the current served-e2e log ${CURRENT_LOG} is not a passing served-e2e run certifying ${TREE_M} with a well-formed header`],
+    ["the current run's log names no served-at", { branch: branchLog(UI_B, BYTES_A), current: servedLog(TREE_M, [`served-ui: ${UI_A}`, `served-bytes: ${BYTES_A}`]) }, `the current served-e2e log ${CURRENT_LOG} is not a passing served-e2e run certifying ${TREE_M} with a well-formed header`],
+    ["the current run's served-at is not UTC", { branch: branchLog(UI_B, BYTES_A), current: servedLog(TREE_M, [`served-ui: ${UI_A}`, `served-bytes: ${BYTES_A}`, "served-at: yesterday"]) }, `the current served-e2e log ${CURRENT_LOG} is not a passing served-e2e run certifying ${TREE_M} with a well-formed header`],
+    ["the current run's log names no served-at and the same served UI", { current: servedLog(TREE_M, [`served-ui: ${UI_A}`]) }, `the current served-e2e log ${CURRENT_LOG} is not a passing served-e2e run certifying ${TREE_M} with a well-formed header`],
+    ["the current run's served-at is not UTC and the same served UI", { current: servedLog(TREE_M, [`served-ui: ${UI_A}`, "served-at: 2026-10-31 11:00"]) }, `the current served-e2e log ${CURRENT_LOG} is not a passing served-e2e run certifying ${TREE_M} with a well-formed header`],
     ["the ruling binds another design digest", { branch: branchLog(UI_A, BYTES_A), current: currentLog(UI_A, BYTES_A), ruling: [`design_digest: sha256:${"e".repeat(64)}`] }, undefined],
   ];
   for (const [name, opts, why] of refused) {
