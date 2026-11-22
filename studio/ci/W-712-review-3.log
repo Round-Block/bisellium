@@ -1,0 +1,18 @@
+# opus: W-712
+# phase: build
+# round: 3
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a20237-c8a7-7b41-9897-dca1be4d4ba7
+# outcome: passed
+# at: 2026-11-22T14:29:47.972Z
+# tree: tree:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-712.md blob:8f4b5d87cbd247cdd6f95427fbae60692c6d6f82
+# ticket: {"opus":"W-712","step":"review","action":"verdict-build","round":3,"actor":"censor","studio":".worktrees/W-712/studio","head":"35de0db39d4fb4f1972ded5d4c918a201fc416de","brief":"8f4b5d87cbd247cdd6f95427fbae60692c6d6f82","at":"2026-11-22T14:29:39.695Z"}
+
+## Findings
+No findings
+
+## Verdict
+The required log output was: `35de0db3 chore(studio): W-712 light gates`; `200eb031 chore(studio): W-712 handoff, fix round r4`; `d45491a6 test(W-712): fix b bounds the scan time on both sides (test.one_sided)`; `d619bc39 fix(W-712): linear import specifier scan (CodeQL #32)`; `405c3515 test(W-712): pin a linear specifier scan and the bare, dynamic and require forms (CodeQL #32)`. The regex-only fix preserves the specified matches, its red bites at 405c3515, and the light and builder full gates pass.
+VERDICT: PASS

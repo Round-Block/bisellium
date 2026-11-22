@@ -1,0 +1,48 @@
+# behaviour: 5
+# command: node --test-reporter=tap --test-name-pattern=^W-712-b5\s --import tsx packages/commands/src/w712.test.ts
+# exit: 1
+# at: 2026-11-22T07:05:20.984Z
+# sella: builder.W-712
+# tree: tree:5a6188d735443a2ef64ad6988b6263a43d8a2618
+# ticket: {"opus":"W-712","step":"reds","action":"red","round":5,"actor":"builder","studio":".worktrees/W-712/studio","head":"6ebf7ae8f4763a0bfd3adc9d0f97623bdf48bb2c","brief":"b59598149495d23329d560a4902963f72983c2bf","at":"2026-11-22T07:05:19.783Z"}
+
+TAP version 13
+# Subtest: W-712-b5 behaviour 5: missing or uncomparable served evidence never carries, and the hold names why at done and at the pr rung
+not ok 1 - W-712-b5 behaviour 5: missing or uncomparable served evidence never carries, and the hold names why at done and at the pr rung
+  ---
+  duration_ms: 17.844782
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-712/packages/commands/src/w712.test.ts:7:9182'
+  failureType: 'testCodeFailure'
+  error: |-
+    the ruled run's log names no served bytes: done holds and names why
+    + actual - expected
+    
+      [
+    +   'no Patron ruling matches the current served tree and design digest at a sufficiently recent time'
+    -   "no Patron ruling matches the current served tree and design digest at a sufficiently recent time; D-901 does not carry: the served UI differs (sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb to sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) and the ruled run's log ci/W-910-served-e2e-bbbbbbbb.log names no well-formed served-bytes, so the served bytes cannot be compared"
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: "no Patron ruling matches the current served tree and design digest at a sufficiently recent time; D-901 does not carry: the served UI differs (sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb to sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) and the ruled run's log ci/W-910-served-e2e-bbbbbbbb.log names no well-formed served-bytes, so the served bytes cannot be compared"
+  actual:
+    0: 'no Patron ruling matches the current served tree and design digest at a sufficiently recent time'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-712/packages/commands/src/w712.test.ts:381:12)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27.088402

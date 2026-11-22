@@ -588,7 +588,8 @@ export function runDone(args: string[], opts: RunDoneOptions = {}): WriteResult 
   const trace = honoured.length ? ` (waived: ${honoured.map((h) => `${h.id} by ${h.decision}`).join(", ")})` : "";
   console.log(`${opusId}: done${trace}`);
   // W-382: a Patron ruling carried from the tree it was given on is named, with the served UI both runs' logs name
-  if (carried !== undefined) console.log(`${opusId}: ui ruling ${carried.ruling} carried from ${carried.from} to ${carried.to}: served UI ${carried.servedUi} unchanged`);
+  // W-712: a carry on the served bytes alone names those bytes, the served UI having moved only by tests or test scripts
+  if (carried !== undefined) console.log(`${opusId}: ui ruling ${carried.ruling} carried from ${carried.from} to ${carried.to}: ${carried.servedBytes === undefined ? `served UI ${carried.servedUi}` : `served bytes ${carried.servedBytes}`} unchanged`);
   return { exitCode: 0 };
 }
 

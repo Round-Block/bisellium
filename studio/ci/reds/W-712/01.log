@@ -1,0 +1,44 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-712-b1\s --import tsx packages/commands/src/w712.test.ts
+# exit: 1
+# at: 2026-11-22T07:02:16.838Z
+# sella: builder.W-712
+# tree: tree:dcc02e8cfafbfc12a9489703205a9d0c787e39fd
+# ticket: {"opus":"W-712","step":"reds","action":"red","round":1,"actor":"builder","studio":".worktrees/W-712/studio","head":"ed126f000790d72eb290ae6332ca01a20b9401aa","brief":"b59598149495d23329d560a4902963f72983c2bf","at":"2026-11-22T07:02:13.357Z"}
+
+TAP version 13
+# Subtest: W-712-b1 behaviour 1: servedBytesHash keeps unit tests and test scripts out of the served UI; any other served change moves it
+not ok 1 - W-712-b1 behaviour 1: servedBytesHash keeps unit tests and test scripts out of the served UI; any other served change moves it
+  ---
+  duration_ms: 3.329597
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-712/packages/commands/src/w712.test.ts:4:3738'
+  failureType: 'testCodeFailure'
+  error: |-
+    servedBytesHash is exported by @bisellium/shim
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-712/packages/commands/src/w712.test.ts:214:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49.390363

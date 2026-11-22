@@ -20,6 +20,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { posix } from "node:path";
 import { recordOnly } from "../../../scripts/ci-scope.mjs";
 
 const TIMEOUT_MS = 30_000;
@@ -83,6 +84,140 @@ export const SERVED_UI_PATHS: readonly string[] = ["apps", "examples/sample-stud
 export function servedUiHash(repo: string, ref = "HEAD"): string {
   const out = execFileSync("git", ["ls-tree", "-r", "--full-tree", ref, "--", ...SERVED_UI_PATHS], { cwd: repo, encoding: "utf8", timeout: TIMEOUT_MS });
   return `sha256:${createHash("sha256").update(out).digest("hex")}`;
+}
+
+/**
+ * W-712: a path under SERVED_UI_PATHS that the served build never reads: a unit-test file (a path segment `test`,
+ * `tests` or `__tests__`, or a `*.test.*` script name). `tests-serve/` stays: it drives the captures and the fixture's
+ * state, so what the Patron sees can move with it.
+ */
+export function isUnitTestPath(path: string): boolean {
+  const parts = path.split("/");
+  const name = parts.at(-1) ?? "";
+  return parts.slice(0, -1).some((part) => part === "test" || part === "tests" || part === "__tests__") || /\.test\.[cm]?[jt]sx?$/.test(name);
+}
+
+/** W-712: a `scripts` entry the served run never runs: `test` and `test:*`, except `test:serve`, the served walk itself. */
+export const isTestScript = (name: string): boolean => /^test(:.*)?$/.test(name) && name !== "test:serve";
+
+/** W-712: a served file `servedBytesInputProblem` reads for imports: a JS/TS source, config or served-walk spec. */
+const SCANNED = /\.[cm]?[jt]sx?$/;
+/** W-712: a static `from "…"`, a bare `import "…"`, a dynamic `import("…")` or a `require("…")` specifier. */
+const SPECIFIER = /(?<![\p{ID_Continue}$])(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)(["'])([^"'\n]+)\1/gu;
+const MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
+
+/** W-712: the excluded test script a retained npm script's command runs through a package manager or `node --run`, or undefined. */
+function delegatedTestScript(command: string): string | undefined {
+  for (const segment of command.split(/&&|\|\||[;|&\n]/)) {
+    const words = segment.trim().split(/\s+/).map((w) => w.replace(/^["']+|["']+$/g, ""));
+    const manager = words.findIndex((w) => MANAGERS.has(w));
+    if (manager !== -1) {
+      const hit = words.slice(manager + 1).find((w) => w === "t" || w === "tst" || isTestScript(w));
+      if (hit !== undefined) return hit;
+    }
+    for (let i = 0; i < words.length; i++) {
+      const name = words[i] === "--run" ? words[i + 1] : words[i]!.startsWith("--run=") ? words[i]!.slice("--run=".length) : undefined;
+      if (name !== undefined && isTestScript(name)) return name;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * W-712: why the served bytes cannot leave unit tests and test scripts out of `files` (the retained served entries a
+ * served-bytes hash reads, each with its text), or undefined. Leaving them out is sound only when nothing retained reaches
+ * them: so a retained JS/TS source, config or served-walk spec whose relative import names an `isUnitTestPath` path, or a
+ * retained `package.json` script that runs an `isTestScript` script (`npm run`, `npm test`, `pnpm`, `yarn`, `bun` or
+ * `node --run`), is a problem. Only relative specifiers and those runners are read.
+ */
+export function servedBytesInputProblem(files: readonly { path: string; text: string }[]): string | undefined {
+  for (const { path, text } of files) {
+    if (path === "package.json" || path.endsWith("/package.json")) {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        continue;
+      }
+      const scripts = typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? (parsed as Record<string, unknown>)["scripts"] : undefined;
+      if (typeof scripts !== "object" || scripts === null || Array.isArray(scripts)) continue;
+      for (const [name, command] of Object.entries(scripts)) {
+        if (isTestScript(name) || typeof command !== "string") continue;
+        const hit = delegatedTestScript(command);
+        if (hit !== undefined) return `${path}'s script ${name} runs ${hit}, a test script the served bytes leave out`;
+      }
+    } else if (SCANNED.test(path)) {
+      const dir = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : ".";
+      for (const match of text.matchAll(SPECIFIER)) {
+        const spec = match[2]!;
+        if (!spec.startsWith("./") && !spec.startsWith("../")) continue;
+        const target = posix.normalize(posix.join(dir, spec));
+        if (isUnitTestPath(target) || isUnitTestPath(`${target}.ts`) || isUnitTestPath(`${target}/index.ts`))
+          return `${path} imports ${spec}, a path the served bytes leave out`;
+      }
+    }
+  }
+  return undefined;
+}
+
+/**
+ * W-712: `sha256:` over the served UI paths' `git ls-tree -r --full-tree <ref>` lines, less every unit-test path
+ * (`isUnitTestPath`), with each `package.json`'s blob sha replaced by `json:` and the sha256 of its parsed object less
+ * its test scripts (`isTestScript`), re-serialised. A `package.json` that is not a JSON object keeps its blob sha. So a
+ * test-only change and a test-script change keep it; any other change under those paths moves it, but for a JSON
+ * re-spelling of a package.json object. The retained package.json and JS/TS blobs are read by one `git cat-file --batch`,
+ * and `servedBytesInputProblem` must accept them. Throws when git cannot read `ref` or a blob, or on an input problem.
+ */
+export function servedBytesHash(repo: string, ref = "HEAD"): string {
+  const out = execFileSync("git", ["ls-tree", "-z", "-r", "--full-tree", ref, "--", ...SERVED_UI_PATHS], { cwd: repo, encoding: "utf8", timeout: TIMEOUT_MS });
+  const entries = out
+    .split("\0")
+    .filter((line) => line.length > 0)
+    .map((line) => {
+      const tab = line.indexOf("\t");
+      const [mode, type, blob] = line.slice(0, tab).split(" ");
+      return { line, mode: mode!, type: type!, blob: blob!, path: line.slice(tab + 1) };
+    })
+    .filter(({ path }) => !isUnitTestPath(path));
+  const isPkg = (path: string): boolean => path === "package.json" || path.endsWith("/package.json");
+  const read = entries.filter(({ type, path }) => type === "blob" && (isPkg(path) || SCANNED.test(path)));
+  const texts = new Map<string, string>();
+  if (read.length > 0) {
+    const batch = execFileSync("git", ["cat-file", "--batch"], { cwd: repo, input: `${read.map(({ blob }) => blob).join("\n")}\n`, maxBuffer: 1 << 30, timeout: TIMEOUT_MS });
+    let at = 0;
+    for (const { blob } of read) {
+      const nl = batch.indexOf(0x0a, at);
+      const head = batch.subarray(at, nl === -1 ? batch.length : nl).toString("utf8").split(" ");
+      if (nl === -1 || head[0] !== blob || head[1] !== "blob" || !/^\d+$/.test(head[2] ?? "")) throw new Error(`git cat-file cannot read blob ${blob}: ${head.join(" ")}`);
+      const size = Number(head[2]);
+      texts.set(blob, batch.subarray(nl + 1, nl + 1 + size).toString("utf8"));
+      at = nl + 1 + size + 1;
+    }
+  }
+  const problem = servedBytesInputProblem(read.map(({ path, blob }) => ({ path, text: texts.get(blob)! })));
+  if (problem !== undefined) throw new Error(`the served bytes cannot leave tests out: ${problem}`);
+  const hash = createHash("sha256");
+  for (const { line, mode, type, blob, path } of entries) {
+    let entry = line;
+    if (isPkg(path) && texts.has(blob)) {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(texts.get(blob)!);
+      } catch {
+        parsed = undefined;
+      }
+      if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+        const pkg = parsed as Record<string, unknown>;
+        const scripts = pkg["scripts"];
+        if (typeof scripts === "object" && scripts !== null && !Array.isArray(scripts))
+          pkg["scripts"] = Object.fromEntries(Object.entries(scripts).filter(([name]) => !isTestScript(name)));
+        entry = `${mode} ${type} json:${createHash("sha256").update(JSON.stringify(pkg)).digest("hex")}\t${path}`;
+      }
+    }
+    hash.update(entry);
+    hash.update("\n");
+  }
+  return `sha256:${hash.digest("hex")}`;
 }
 
 /**

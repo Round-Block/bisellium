@@ -268,7 +268,7 @@ test("W-382-b2 behaviour 2: a clean verify's served-e2e log names the served UI 
   const gate = record.probationes["served-e2e"]!;
   assert.deepEqual(
     header(gate.evidence),
-    [`certifies: ${gate.certifies}`, `command: ${forged}`, "exit code: 0", `served-ui: ${expectedUi(repo)}`, `served-at: ${NOW}`],
+    [`certifies: ${gate.certifies}`, `command: ${forged}`, "exit code: 0", `served-ui: ${expectedUi(repo)}`, `served-bytes: ${shim.servedBytesHash(repo, "HEAD")}`, `served-at: ${NOW}`],
     "a clean run's served-e2e log header names the served UI at the certified commit and the run time",
   );
   assert.equal(gate.at, NOW, "the header's served-at is the gate's recorded at");
@@ -327,7 +327,25 @@ test("W-382-b3 behaviour 3: a ruling on the branch tree counts at done when the 
   ];
   for (const [name, opts] of refused) {
     const o = uiOfficina(`b3-${refused.findIndex(([n]) => n === name)}`, opts);
-    assert.deepEqual(rulingProblems(o.root), [NONE], `${name}: the ruling does not carry`);
+    // W-712: each refusal names why the ruling does not carry
+    const why: Record<string, string> = {
+      "the served UI differs": `the served UI differs (${UI_B} to ${UI_A}) and the ruled run's log ci/${ID}-served-e2e-bbbbbbbb.log names no well-formed served-bytes, so the served bytes cannot be compared`,
+      "the ruled tree has no served-e2e log": `the ruled tree's served-e2e log ci/${ID}-served-e2e-bbbbbbbb.log is missing, or not a passing served-e2e run certifying ${TREE_B} with a well-formed header`,
+      "the ruled run's log names no served UI": `the served UI differs (absent to ${UI_A}) and the ruled run's log ci/${ID}-served-e2e-bbbbbbbb.log names no well-formed served-bytes, so the served bytes cannot be compared`,
+      "the current run's log names no served UI": `the current run's log ci/${ID}-served-e2e-cccccccc.log names no well-formed served-ui`,
+      "the ruled run's log names its served UI only in the output": `the served UI differs (absent to ${UI_A}) and the ruled run's log ci/${ID}-served-e2e-bbbbbbbb.log names no well-formed served-bytes, so the served bytes cannot be compared`,
+      "the current run's log names its served UI only in the output": `the current run's log ci/${ID}-served-e2e-cccccccc.log names no well-formed served-ui`,
+      "the ruled run's log names its served UI twice": `the ruled tree's served-e2e log ci/${ID}-served-e2e-bbbbbbbb.log is missing, or not a passing served-e2e run certifying ${TREE_B} with a well-formed header`,
+      "the ruled run failed": `the ruled tree's served-e2e log ci/${ID}-served-e2e-bbbbbbbb.log is missing, or not a passing served-e2e run certifying ${TREE_B} with a well-formed header`,
+      "the ruled run's log is another command's": `the ruled tree's served-e2e log ci/${ID}-served-e2e-bbbbbbbb.log is missing, or not a passing served-e2e run certifying ${TREE_B} with a well-formed header`,
+      "the ruled log certifies another tree with the same first eight digits": `the ruled tree's served-e2e log ci/${ID}-served-e2e-bbbbbbbb.log is missing, or not a passing served-e2e run certifying ${TREE_B} with a well-formed header`,
+      "the ruled run's served-at is not a UTC time": `the ruled run's log ci/${ID}-served-e2e-bbbbbbbb.log names no UTC served-at`,
+      "the ruled run's served UI is not a sha256 hash": `the current run's log ci/${ID}-served-e2e-cccccccc.log names no well-formed served-ui`,
+      "the ruling is dated before the ruled capture": `it is dated 2026-10-31T09:29:59.000Z, before the ruled capture's served-at 2026-10-31T09:30:00.000Z or the ui-lead input 2026-10-31T08:00:00.000Z`,
+      "the ruling is dated before the ui-lead input": `it is dated 2026-10-31T07:59:59.000Z, before the ruled capture's served-at 2026-10-31T07:00:00.000Z or the ui-lead input 2026-10-31T08:00:00.000Z`,
+      "the ruling binds another design digest": `it binds design digest sha256:${"e".repeat(64)}, not the current ${o.digest}`,
+    };
+    assert.deepEqual(rulingProblems(o.root), [`${NONE}; D-901 does not carry: ${why[name]}`], `${name}: the ruling does not carry`);
     assert.equal(read(o.root), undefined, `${name}: uiRulingCarry names none`);
   }
 });

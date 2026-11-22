@@ -1,0 +1,47 @@
+# behaviour: 3
+# command: node --test-reporter=tap --test-name-pattern=^W-712-b3\s --import tsx packages/commands/src/w712.test.ts
+# exit: 1
+# at: 2026-11-22T07:04:06.294Z
+# sella: builder.W-712
+# tree: tree:e622a701481ae4d5163ed0a4656020c588f4a1ae
+# ticket: {"opus":"W-712","step":"reds","action":"red","round":3,"actor":"builder","studio":".worktrees/W-712/studio","head":"866c8132031bdc5420b31792dd5f32fb3ff2c397","brief":"b59598149495d23329d560a4902963f72983c2bf","at":"2026-11-22T07:04:05.074Z"}
+
+TAP version 13
+# Subtest: W-712-b3 behaviour 3: at done a ruling on another tree carries when only the served bytes match, and done names those bytes
+not ok 1 - W-712-b3 behaviour 3: at done a ruling on another tree carries when only the served bytes match, and done names those bytes
+  ---
+  duration_ms: 17.865022
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-712/packages/commands/src/w712.test.ts:7:6479'
+  failureType: 'testCodeFailure'
+  error: |-
+    a ruling carries when both logs name the same served bytes, the served UI having moved
+    + actual - expected
+    
+    + [
+    +   'no Patron ruling matches the current served tree and design digest at a sufficiently recent time'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'no Patron ruling matches the current served tree and design digest at a sufficiently recent time'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-712/packages/commands/src/w712.test.ts:334:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26.477238

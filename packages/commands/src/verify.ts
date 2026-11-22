@@ -23,7 +23,7 @@ import { parseDocument } from "yaml";
 import { readManifest, snapshotDir } from "@bisellium/adapter-native";
 import { WF } from "@bisellium/schema";
 import { localPipeline, selectPipeline, type GateRunResult, type MergePipeline } from "@bisellium/pipeline";
-import { isDirtyOutside, servedUiHash, sourceTreeHash } from "@bisellium/shim";
+import { isDirtyOutside, servedBytesHash, servedUiHash, sourceTreeHash } from "@bisellium/shim";
 import { editOpusFrontMatter, splitFront } from "./frontmatter.js";
 import { requireRealDirectory } from "./ids.js";
 import { emitEvent, recordOwnerRefusal, safeItemPath } from "./writes.js";
@@ -350,13 +350,14 @@ export async function runVerify(args: string[], opts: RunVerifyOptions = {}): Pr
   // W-382: a clean run's served-e2e log names the served UI it captured and when, so a Patron ruling on these screens can
   // carry to a later tree whose served UI is the same (opus-model's uiRulingCarry); a dirty run, or a hash git cannot
   // read, names none and carries nothing
-  let served: string | undefined;
+  // W-712: and the served bytes (the served UI less unit tests and test scripts), so a test-only change carries too
+  let served: { ui: string; bytes: string } | undefined;
   try {
-    served = dirty ? undefined : servedUiHash(repo, commit);
+    served = dirty ? undefined : { ui: servedUiHash(repo, commit), bytes: servedBytesHash(repo, commit) };
   } catch {
     served = undefined;
   }
-  const commandHeaders = served === undefined ? undefined : { [SERVED_E2E_PROBATIO]: [`served-ui: ${served}`, `served-at: ${now.toISOString()}`] };
+  const commandHeaders = served === undefined ? undefined : { [SERVED_E2E_PROBATIO]: [`served-ui: ${served.ui}`, `served-bytes: ${served.bytes}`, `served-at: ${now.toISOString()}`] };
   const runOpts = { opus, repo, commands: runCommands, treeHash, logDir, now, studioDir, dirty, commandEnv, commandHeaders };
   const pipeline = opts.pipeline ?? selectPipeline();
   let results: Record<string, GateRunResult>;

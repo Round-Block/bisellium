@@ -990,30 +990,54 @@ function servedHeader(root: string, rel: string, tree: string): Map<string, stri
   return header;
 }
 
+/** W-712: a carry's outcome: the served UI (and, when only the served bytes matched, those bytes) it carried on, or why not. */
+type Carry = { ui: string; bytes?: string } | { why: string };
+
 /**
- * W-382: whether a valid Patron ruling `r` on another tree carries to the current served run (`served`, at `tree`): the
- * ruled tree's own served-e2e log `ci/<id>-served-e2e-<tree8>.log` is that tree's passing run, its `served-ui` hash
- * equals the current run's log's, the ruling's design digest is `digest`, and the ruling is dated at or after that ruled
- * capture's `served-at` and the ui-lead input `inputAt`. The two logs and the ruling are the whole evidence; nothing is
- * written. Returns the carried hash, or undefined.
+ * W-382, W-712: whether a valid Patron ruling `r` on another tree carries to the current served run (`served`, at
+ * `tree`): the ruled tree's own served-e2e log `ci/<id>-served-e2e-<tree8>.log` is that tree's passing run, both logs
+ * name the same `served-ui` hash or, failing that, the same `served-bytes` hash (W-712: the served UI less unit tests and
+ * test scripts), the ruling's design digest is `digest`, and the ruling is dated at or after that ruled capture's
+ * `served-at` and the ui-lead input `inputAt`. Undefined when the question does not arise (the ruling is invalid,
+ * current, or on the current tree); else the carry, or why it does not, each missing or uncomparable piece named.
  */
-function carries(root: string, id: string, r: RulingResult, digest: string, inputAt: string | undefined, served: { tree?: string; evidence?: string }): string | undefined {
-  if (!r.valid || r.current || r.certifies === undefined || r.at === undefined || inputAt === undefined) return undefined;
-  if (served.tree === undefined || served.evidence === undefined || r.certifies === served.tree || r.digest !== digest) return undefined;
+function carries(root: string, id: string, r: RulingResult, digest: string, inputAt: string | undefined, served: { tree?: string; evidence?: string }): Carry | undefined {
+  if (!r.valid || r.current || r.certifies === undefined || r.at === undefined || r.certifies === served.tree) return undefined;
+  if (inputAt === undefined) return { why: "no ui-lead input binds the current design digest" };
+  if (served.tree === undefined || served.evidence === undefined) return { why: "the current served-e2e run is not recorded" };
+  if (r.digest !== digest) return { why: `it binds design digest ${r.digest}, not the current ${digest}` };
+  const ruledLog = `ci/${id}-served-e2e-${r.certifies.slice("tree:".length, "tree:".length + 8)}.log`;
   const now = servedHeader(root, served.evidence, served.tree);
-  const then = servedHeader(root, `ci/${id}-served-e2e-${r.certifies.slice("tree:".length, "tree:".length + 8)}.log`, r.certifies);
-  const ui = now?.get("served-ui");
-  const ruledAt = then?.get("served-at");
-  if (ui === undefined || !SERVED_UI.test(ui) || then?.get("served-ui") !== ui || ruledAt === undefined || utcTimestampProblem(ruledAt)) return undefined;
-  return instant(r.at) >= Math.max(instant(inputAt), instant(ruledAt)) ? ui : undefined;
+  const nowAt = now?.get("served-at");
+  if (now === undefined || nowAt === undefined || utcTimestampProblem(nowAt)) return { why: `the current served-e2e log ${served.evidence} is not a passing served-e2e run certifying ${served.tree} with a well-formed header` };
+  const then = servedHeader(root, ruledLog, r.certifies);
+  if (then === undefined) return { why: `the ruled tree's served-e2e log ${ruledLog} is missing, or not a passing served-e2e run certifying ${r.certifies} with a well-formed header` };
+  const ruledAt = then.get("served-at");
+  if (ruledAt === undefined || utcTimestampProblem(ruledAt)) return { why: `the ruled run's log ${ruledLog} names no UTC served-at` };
+  const hash = (h: Map<string, string>, key: string): string | undefined => {
+    const v = h.get(key);
+    return v !== undefined && SERVED_UI.test(v) ? v : undefined;
+  };
+  const [uiNow, uiThen, bytesNow, bytesThen] = [hash(now, "served-ui"), hash(then, "served-ui"), hash(now, "served-bytes"), hash(then, "served-bytes")];
+  let carried: { ui: string; bytes?: string };
+  if (uiNow !== undefined && uiNow === uiThen) carried = { ui: uiNow };
+  else if (uiNow !== undefined && bytesNow !== undefined && bytesNow === bytesThen) carried = { ui: uiNow, bytes: bytesNow };
+  else {
+    if (uiNow === undefined) return { why: `the current run's log ${served.evidence} names no well-formed served-ui` };
+    if (bytesThen === undefined || bytesNow === undefined)
+      return { why: `the served UI differs (${uiThen ?? "absent"} to ${uiNow}) and ${bytesThen === undefined ? `the ruled run's log ${ruledLog}` : `the current run's log ${served.evidence}`} names no well-formed served-bytes, so the served bytes cannot be compared` };
+    return { why: `the served bytes differ (${bytesThen} to ${bytesNow})` };
+  }
+  if (instant(r.at) < Math.max(instant(inputAt), instant(ruledAt))) return { why: `it is dated ${r.at}, before the ruled capture's served-at ${ruledAt} or the ui-lead input ${inputAt}` };
+  return carried;
 }
 
 /**
  * W-382: the Patron ruling that carries to a kind: ui opus's current served run from the tree it was given on, or
  * undefined when one is current already or none carries (see `carries`). `done` prints it; `validateUiPolicy` counts it
- * as current.
+ * as current. W-712: `servedBytes` is set when only the served bytes matched.
  */
-export function uiRulingCarry(root: string, record: NativeRecord, id: string): { ruling: string; from: string; to: string; servedUi: string } | undefined {
+export function uiRulingCarry(root: string, record: NativeRecord, id: string): { ruling: string; from: string; to: string; servedUi: string; servedBytes?: string } | undefined {
   if (record.kind !== "ui") return undefined;
   const design = currentDesign(root, record, id);
   if (!design.digest) return undefined;
@@ -1023,8 +1047,8 @@ export function uiRulingCarry(root: string, record: NativeRecord, id: string): {
   const results = refs.map((ref) => ({ ref, r: ruling(root, record, ref, design.digest!, input.input?.at, served.at, served.tree) }));
   if (results.some(({ r }) => r.current)) return undefined;
   for (const { ref, r } of results) {
-    const ui = carries(root, id, r, design.digest, input.input?.at, served);
-    if (ui !== undefined) return { ruling: ref, from: r.certifies!, to: served.tree!, servedUi: ui };
+    const c = carries(root, id, r, design.digest, input.input?.at, served);
+    if (c !== undefined && "ui" in c) return { ruling: ref, from: r.certifies!, to: served.tree!, servedUi: c.ui, ...(c.bytes === undefined ? {} : { servedBytes: c.bytes }) };
   }
   return undefined;
 }
@@ -1090,6 +1114,7 @@ export function validateUiPolicy(context: UiPolicyContext): OpusModelProblem[] {
   const ids = Array.isArray(refs) && refs.every((value) => typeof value === "string") ? (refs as string[]) : [];
   let current = false;
   let valid = 0;
+  const noCarry: string[] = [];
   if (design.digest) {
     for (const id of ids) {
       const result = ruling(root, record, id, design.digest, input.input?.at, served.at, served.tree);
@@ -1097,7 +1122,10 @@ export function validateUiPolicy(context: UiPolicyContext): OpusModelProblem[] {
       else {
         valid++;
         // W-382: a ruling on another tree whose served UI the current run's log names unchanged counts as current
-        if (result.current || (served.problems.length === 0 && carries(root, context.id, result, design.digest, input.input?.at, served) !== undefined)) current = true;
+        // W-712: or whose served bytes it names unchanged; a refused carry is named in the done refusal
+        const carry = result.current || served.problems.length > 0 ? undefined : carries(root, context.id, result, design.digest, input.input?.at, served);
+        if (result.current || (carry !== undefined && "ui" in carry)) current = true;
+        else if (carry !== undefined && "why" in carry) noCarry.push(`${id} does not carry: ${carry.why}`);
       }
     }
   } else {
@@ -1105,7 +1133,7 @@ export function validateUiPolicy(context: UiPolicyContext): OpusModelProblem[] {
   }
   if (phase === "done" || state === "done") {
     if (ids.length === 0) problems.push({ rule: "opus.ui.rulings", message: "UI completion requires at least one Patron ruling" });
-    else if (!current) problems.push({ rule: "opus.ui.rulings", message: "no Patron ruling matches the current served tree and design digest at a sufficiently recent time" });
+    else if (!current) problems.push({ rule: "opus.ui.rulings", message: ["no Patron ruling matches the current served tree and design digest at a sufficiently recent time", ...noCarry].join("; ") });
   } else if (valid > 0 && !current) {
     problems.push({ rule: "opus.ui.rulings", level: "advise", message: "supplied UI rulings are stale for the current design or served tree" });
   }
@@ -1115,23 +1143,32 @@ export function validateUiPolicy(context: UiPolicyContext): OpusModelProblem[] {
 /**
  * W-377: a kind: ui opus's Patron ruling on its branch's screens, read for `next`'s pr rung: the first `ui_rulings` id that
  * `ruling` finds current at `tree` (the branch's current source tree), the current design digest and the served-e2e run;
- * else why none is, naming what binds one. `verify` on master and done's own ruling rule are unchanged.
+ * else why none is, naming what binds one. `verify` on master and done's own ruling rule are unchanged. W-712: a served-e2e
+ * run at another tree than `tree` holds first; a ruling on another tree may then carry (`carries`), named in `carried`.
  */
-export function branchUiRuling(root: string, record: NativeRecord, id: string, tree: string): { ruling: string } | { why: string } {
+export function branchUiRuling(root: string, record: NativeRecord, id: string, tree: string): { ruling: string; carried?: { from: string; servedUi: string; servedBytes?: string } } | { why: string } {
   const design = currentDesign(root, record, id);
   if (!design.digest) return { why: design.error ?? "current design could not be read" };
   const input = authoritativeUiInput(root, record, design.digest);
   if (!input.input) return { why: input.problems.join("; ") };
   const served = validateServed(root, record);
   if (served.problems.length > 0 || served.at === undefined) return { why: served.problems.join("; ") };
+  // W-712: the recorded served-e2e run must certify the branch tree before any ruling, current or carried, is read
+  if (served.tree !== tree) return { why: `the current served-e2e run certifies ${served.tree}, not the branch tree ${tree}` };
   // round 3: ui_rulings is absent or a non-empty sequence of distinct strings; any other shape refuses the whole field
   const refs = record.ui_rulings;
   const malformed = refs !== undefined && (!Array.isArray(refs) || refs.length === 0 || refs.some((ref) => typeof ref !== "string") || new Set(refs).size !== refs.length);
   const refused: string[] = malformed ? ["ui_rulings must be a non-empty sequence of distinct decision-id strings"] : [];
-  for (const ref of malformed || refs === undefined ? [] : (refs as string[])) {
-    const result = ruling(root, record, ref, design.digest, input.input.at, served.at, tree);
-    if (result.current) return { ruling: ref };
-    refused.push(result.problem ?? `${ref} rules another served tree or design digest, or an earlier time`);
+  const list = malformed || refs === undefined ? [] : (refs as string[]);
+  const results = list.map((ref) => ({ ref, result: ruling(root, record, ref, design.digest!, input.input!.at, served.at, tree) }));
+  const now = results.find(({ result }) => result.current);
+  if (now !== undefined) return { ruling: now.ref };
+  // W-712: a ruling on another tree carries to the branch's current served run at `tree` when its served UI is unchanged
+  for (const { ref, result } of results) {
+    const carry = carries(root, id, result, design.digest, input.input.at, served);
+    if (carry !== undefined && "ui" in carry) return { ruling: ref, carried: { from: result.certifies!, servedUi: carry.ui, ...(carry.bytes === undefined ? {} : { servedBytes: carry.bytes }) } };
+    const base = result.problem ?? `${ref} rules another served tree or design digest, or an earlier time`;
+    refused.push(carry === undefined || !("why" in carry) ? base : `${base}, and does not carry: ${carry.why}`);
   }
   const after = new Date(Math.max(instant(input.input.at), instant(served.at))).toISOString();
   return { why: `${refused.length === 0 ? "no Patron ruling on these screens is recorded" : refused.join("; ")}; it waits for one that binds certifies: ${tree}, design_digest: ${design.digest}, at or after ${after}` };
