@@ -329,6 +329,33 @@ test("W-712-b2 behaviour 2: a clean verify's served-e2e log names its served byt
   assert.deepEqual(header(gate().evidence), [`certifies: ${gate().certifies}`, "command: true", "exit code: 0"], "a clean run whose served bytes cannot leave tests out names neither hash");
 });
 
+test("W-712-b3 behaviour 3: at done a ruling on another tree carries when only the served bytes match, and done names those bytes", () => {
+  const bytesOnly = uiOfficina("b3-bytes", { branch: branchLog(UI_B, BYTES_A), current: currentLog(UI_A, BYTES_A) });
+  assert.deepEqual(rulingProblems(bytesOnly.root), [], "a ruling carries when both logs name the same served bytes, the served UI having moved");
+  const carry = (root: string): unknown => model.uiRulingCarry(root, model.loadNativeRecords(root).records.get(ID)!, ID);
+  assert.deepEqual(carry(bytesOnly.root), { ruling: "D-901", from: TREE_B, to: TREE_M, servedUi: UI_A, servedBytes: BYTES_A }, "uiRulingCarry names the served bytes it carried on");
+  const same = uiOfficina("b3-ui", { branch: branchLog(UI_A, BYTES_B), current: currentLog(UI_A, BYTES_A) });
+  assert.deepEqual(carry(same.root), { ruling: "D-901", from: TREE_B, to: TREE_M, servedUi: UI_A }, "an unchanged served UI carries as before, with no served bytes named");
+  const repo = fixtureRepo("b3-done");
+  const studio = join(repo, "studio");
+  const tree = `tree:${shimSourceTree(repo)}`;
+  uiOfficina("b3-done", { root: studio, served: tree, branch: branchLog(UI_B, BYTES_A), current: servedLog(tree, [`served-ui: ${UI_A}`, `served-bytes: ${BYTES_A}`, "served-at: 2026-10-31T11:00:00.000Z"]) });
+  commitAll(repo, "officina");
+  const out: string[] = [];
+  const err: string[] = [];
+  const [log, error] = [console.log, console.error];
+  console.log = (...a: unknown[]) => void out.push(a.map(String).join(" "));
+  console.error = (...a: unknown[]) => void err.push(a.map(String).join(" "));
+  let code: number;
+  try {
+    code = runDone([ID, "--studio", studio, "--now", "2026-10-31T12:00:00.000Z"]).exitCode;
+  } finally {
+    console.log = log;
+    console.error = error;
+  }
+  assert.deepEqual({ code, err, out }, { code: 0, err: [], out: [`${ID}: done`, `${ID}: ui ruling D-901 carried from ${TREE_B} to ${tree}: served bytes ${BYTES_A} unchanged`] }, "done passes and names the served bytes it carried on");
+});
+
 /** The repository's SOURCE tree as `done` computes it: `studio/` and `.bisellium/` excluded. */
 function shimSourceTree(repo: string): string {
   return shim.sourceTreeHash(repo, ["studio", ".bisellium"]);
