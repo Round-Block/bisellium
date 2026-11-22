@@ -1,0 +1,26 @@
+# opus: W-644
+# phase: spec
+# round: 1
+# sella: architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-14T07:01:03.422Z
+# tree: tree:0330bbc6da47e6b0c0b6987bec755e5b5852aec9
+# brief: briefs/W-644.md blob:ada50325ea8133d8c6eb4add09f7eec5c3be9c31
+# ticket: {"opus":"W-644","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"a77a49b748f5f6bce7650f0658ecc4938426079d","brief":"ada50325ea8133d8c6eb4add09f7eec5c3be9c31","at":"2026-11-14T07:00:56.416Z"}
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-644-spec/promise-ledger.md
+
+## Findings
+
+1. advisory — the one-row seat diff alone breaks the QA collegium's spec gate: spec_seats.collegia.qa pairs qa-lead with spec-reviewer, both gpt-5.6-sol after the move, so readSpecSeats refuses it (D-150 C) and every greenlit QA opus (W-460, W-464, W-576, W-591, W-609) would hold at spec, and the generated Roles line would drop its signer; the brief moves QA's spec reviewer to ui-spec-reviewer (claude-opus-5-5), the Opus seat design already uses, a Patron default — check: seats-master.out, seats-seatdiff.out, b1-seat-only.out, readers.out
+2. advisory — the build review already runs on Codex gpt-5.6-sol as the censor (next --perform's fixed REVIEWER_MODEL, scripts/record-review.sh); the harness change is tested by the build-review order naming the censor row's declared seat (dispatch qa-lead (gpt-5.6-sol on codex), model and harness lines); a model-less row keeps today's order, so no fixture flips — check: prototype-src.diff, apply-src.py, apply-yml.py, stages.sh
+3. advisory — each red fails by assertion on master a77a49b7 with the final test rows (b1 at "the qa-lead seat declares model gpt-5.6-sol", actual claude-opus-5-5; b2 at "the real qa-lead row: the order names model gpt-5.6-sol", no model line), and b2 again at stage 1; the host replay classifier accepts all three and redFailsAt matches each declared pin; b1 passes at stage 1, b2 at stage 2 — check: red-b1-master.out, red-b2-master.out, red-b2-stage1.out, red-accept.out, pins.out, proto-b1-stage1.out, proto-b2-stage2.out, proto-all-stage2.out
+4. advisory — must-stay-green on the prototype, each file whole and unedited: spec-seats, w589, instructions, check, delegate, w547, w571, next-spec, next-ladder, next-review, next-branch; both officina checks, lint, format and typecheck pass on the touched files — check: the *-proto.out files
+5. advisory — the Codex test check lists no flip (Unnamed: None); every must-stay-green row it lists sits in a file passing whole above — check: fixture-census.md
+6. advisory — studio/bisellium.yml is code-owned (CODEOWNERS), so the PR needs the Patron's approval; an opus in flight whose worktree still holds the old qa-lead row holds at its next build review with the existing drift why until it rebases (W-167, unchanged), a stated limit — check: none: the Patron's PR approval
+7. advisory — the brief passes briefAdmissionProblems and declaredRedProblems; the ledger covers the three promise lines, each verb-naming line, each stated limit and every Input domain row — check: admission.out, promise-ledger.md, verb-lines.out
+
+## Verdict
+
+passed — signed by the engineering architect (`claude-opus-5-5`, D-072, D-150 C), brief revision 1 at `studio/briefs/W-644.md`, master a77a49b7.

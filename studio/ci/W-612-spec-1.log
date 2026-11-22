@@ -1,0 +1,30 @@
+# opus: W-612
+# phase: spec
+# round: 1
+# sella: architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-17T07:58:49.342Z
+# tree: tree:c23ea55f7f48ca2c7d0466525e8fdcd163159efe
+# brief: briefs/W-612.md blob:39447c0bf679a7dbe49edb66dadc90f61c6e19b5
+# ticket: {"opus":"W-612","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"74bc14b374ac2bba08c047d4fa97a968e3d4ce6d","brief":"39447c0bf679a7dbe49edb66dadc90f61c6e19b5","at":"2026-11-17T07:58:42.874Z"}
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-612-spec/r2/promise-ledger-r2.md
+Gate log: /home/edckt/.bisellium-evidence/W-612-spec/r2/gate-r2.log
+
+## Findings
+
+1. advisory — Revision 2 takes the leads' meet 1117 answers (brief:33). Q1: a byte mismatch is refused and both sources are named (2 of 3 seats). eng-lead's dissent is stated as a limit on Promise one-decision-set (brief:43). Q2: master's committed tree is the second source, and a clone with no master ref falls back to the first source. Q5: qa-lead's red command row sits inside behaviour 6 (brief:123). Q7: admit prints the path it read; `--studio` stays the officina locator. Making it an override would change the flag's meaning at its default, so that is a stated limit (brief:45). Q6: no split, since every added row sits inside an existing behaviour and the count stays 6. — check: brief:33, brief:43, brief:45, brief:123, /home/edckt/.bisellium-evidence/w612-questions-meet-1117/collated.md
+2. advisory — Revision 1 owed a read enumeration line; it is now `scripts/reads.sh` -> `reads.out`. That output lists every read of decisions/, brief_behaviour_limit and briefs/ by the five gates and by admit, at master 74bc14b3 and at w612-g2. — check: brief:7, /home/edckt/.bisellium-evidence/W-612-spec/r2/reads.out
+3. advisory — Each behaviour's red was recorded on master 74bc14b3 with the final rows (w612-t0, 369a2494). Each fails by assertion at its declared pin, and `redFailsAt` proves all six. b3 reproduces W-666's refusal: `decision "D-9" not found` from next. — check: /home/edckt/.bisellium-evidence/W-612-spec/r2/red-b3-master.out:18, /home/edckt/.bisellium-evidence/W-612-spec/r2/dryrun.out
+4. advisory — Ten one-line mutations of the prototype (k1-k10) cover every Promise line and every pinned Input domain row. Each one fails its pinned row at a pinned assertion, `killedPin` proves it, and none is a text kill. — check: /home/edckt/.bisellium-evidence/W-612-spec/r2/kills/kills.log, /home/edckt/.bisellium-evidence/W-612-spec/r2/dryrun.out
+5. advisory — Fixture census at w612-g2: all 138 test:suite commands run alone and exit 0. The first series flipped W-196-b4, W-255-b3, W-264-b2, W-305-b2 and W-179-b1, plus the usage count, the containment pins, VERBS.md's cap and two one-sided patterns. Setup changes named in Files owned answer each, and no existing assertion changes. A signed refused brief now only comes from `signUnadmitted`, a fixture stand-in for a pre-W-612 signature (brief:54). — check: brief:54, /home/edckt/.bisellium-evidence/W-612-spec/r2/fixture-census.md, /home/edckt/.bisellium-evidence/W-612-spec/r2/suites-g2/index.txt
+6. advisory — Admission census on the prototype over the real studio: of 46 non-done briefs, the one admission equals today's `ready` on all 46. next's review rung gains a refusal on 12 (W-093, W-169, W-180, W-181, W-183, W-193, W-204, W-208, W-210, W-212, W-229, W-346). `ready` already refuses each, so no opus loses a step it could take. check's domain is unchanged (meet Q3). — check: /home/edckt/.bisellium-evidence/W-612-spec/r2/census-r2.out
+7. advisory — Unchanged code the promises lean on is named as a limit and never promised (D-076 E): `briefAdmissionProblems`' clause order, the readers, `patronDecisionProblem` for waive, halt and done, the replay functions, `readSpecOwner` and `gather`. — check: brief:51
+8. advisory — The pre-sign gate on the series (sha256 83811c04, tree ffe7a088 on 74bc14b3) ran 71 rows, all exit 0 and none deferred, in 14.1 minutes. The brief admission dry run used the prototype's `admitBrief` with the real studio's manifest and decision set, and it admits revision 2. `signerProblems`, the function verdict calls, returns nothing for this signature. — check: /home/edckt/.bisellium-evidence/W-612-spec/r2/gate-r2.log, /home/edckt/.bisellium-evidence/W-612-spec/r2/dryrun.out
+
+## Verdict
+
+passed — signed by the engineering architect (`claude-opus-5-5`, D-150 C). Brief revision 2 is `/home/edckt/.bisellium-evidence/W-612-spec/r2/brief.md` (sha256 6c788272e27b0c6fa1e0675f0ff43efb2be0fb475bca81978a9745402f638349, git blob 39447c0b, 141 lines), to be placed at `studio/briefs/W-612.md`. The prototype is `/home/edckt/.bisellium-evidence/W-612-spec/r2/prototype-r2.mbox` (w612-t0 369a2494 red, w612-g1 e1ec71ec, w612-g2 d01a4e96 over master 74bc14b3). Evidence is in `/home/edckt/.bisellium-evidence/W-612-spec/r2/`.
+
+VERDICT: PASS

@@ -1,0 +1,22 @@
+# opus: W-301
+# phase: spec
+# round: 4
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a1d54b-8754-7031-94b1-98b9fba76ecf
+# outcome: failed
+# at: 2026-11-14T00:22:46.277Z
+# tree: tree:f9ab763d0bf4604f4792d7eef5efbbf8782763c3
+# brief: briefs/W-301.md blob:8df8e9ade4ec47bcdb12b8d9656a8e4cd3c8d8bf
+# ticket: {"opus":"W-301","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"6ea8cff13857b1254132747bc7a8eaaa4082c360","brief":"8df8e9ade4ec47bcdb12b8d9656a8e4cd3c8d8bf","at":"2026-11-14T00:22:38.432Z"}
+
+## Findings
+1. blocking — brief:70 [severity: S1] [design: changes] Reached through ci/W-301-spec-2.log #1’s class: the census incorrectly assigns `store.api.opera().map(row => row.id)` to the landing-settlement domain, although the ID comes independently from an opera record. An ordinary front-matter ID typo can still let greenlight/decline/handoff write by filename, while `Landing.opus` holds the requested filename ID and `GET /api/opera` silently returns the row unmarked; replace brief:70 with its current settlement row followed by `| store.api.opera rows and Landing.opus identity | every row.id is a string, and every opus-naming landing has exactly one row with that id | route (new) trusts Landing.opus and refuses GET /api/opera rather than returning unmarked rows when a row id is non-string or a named landing has no exactly matching row |`. Every site is the greenlight/decline/handoff body → `recordWrite` → `Landings.track` writer, disk or overlay record → `snapshotDir` → `store.api.opera` writer, `route` → `markOf(row.id)` reader, and the `/api/opera` → `cardRow` Board path. [class: spec×input-domain-missing-or-unenforceable] — check: apps/server/test/w501.test.ts: malformed and filename-mismatched opera IDs refuse `/api/opera` while an opus landing exists
+2. advisory — brief:71 [severity: S3] The valid domain says `now` must return a `Date`, but the implementation also accepts any object whose `getTime()` returns an in-range finite number. Replace brief:71 with `| RecordLandingOptions.now (injected) | a function answering an object whose getTime() returns a finite number within the Date range | recordLanding begin refuses a throw or non-finite result before taking the lock; readSession refuses an out-of-range instant when takeRecordsLock constructs its ISO timestamp |`; every site is the `opts.now`/default writer, `now().getTime()` reader, and `takeRecordsLock` consumer. [class: spec×input-domain-missing-or-unenforceable] — check: packages/cli/src/w509.test.ts: pin an in-range getTime-only object and an out-of-range finite result
+
+## Earlier findings
+- ci/W-301-spec-2.log #1: closed — packages/cli/src/serve.ts:152-155 turns `recordLanding` error into exit 1 before `startServer`, and packages/cli/src/server.test.ts:72 pins no listener, token or mutation
+
+## Verdict
+The required blob check returned `8df8e9ade4ec47bcdb12b8d9656a8e4cd3c8d8bf`; revision 3 retains one design-changing input-boundary blocker.
+VERDICT: FAIL

@@ -1,0 +1,38 @@
+# opus: W-301
+# phase: spec
+# round: 3
+# sella: architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-13T16:10:02.505Z
+# tree: dirty:7a7ad8333a1b5c6f14b79e6d09bfdf20e5a9d62a
+# brief: briefs/W-301.md blob:8df8e9ade4ec47bcdb12b8d9656a8e4cd3c8d8bf
+# ticket: {"opus":"W-301","step":"spec","action":"verdict-spec","round":3,"actor":"architect","studio":"studio","head":"d21107b898868228c0f1c2568b4e764af28f667b","brief":"8df8e9ade4ec47bcdb12b8d9656a8e4cd3c8d8bf","at":"2026-11-13T16:10:00.564Z"}
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-301-spec/promise-ledger-r3.md
+Gate log: /home/edckt/.bisellium-evidence/W-301-spec/gate-r2.log
+
+## Findings
+
+1. advisory — class census (spec×input-domain-missing-or-unenforceable, repeated): class-census.py claims each of the 45 input reads the prototype adds for one of 12 Input domain rows and checks each row states its fail-closed reading and limits; on revision 2 it found 17 gaps, each now stated in its row (brief-r3.py); revision 3 finds none (45 site, 13 limit lines); the design, test rows, prototype and series are unchanged; the full wording is in signature-r3-long.md — check: classloop/class-census.py, classloop/census-before.out, classloop/class-census.out, classloop/brief-r3.py, classloop/ledger-r3.py, brief-r2.md, signature-r3-long.md
+2. advisory — revision 2 keeps revision 1's design (W-509's land, unchanged in its route, is the one landing path; the lock is refs/bisellium/records-lock by git compare-and-swap) and adds: serve refuses a studio with no records landing, injected values read as values, the same-path interleave a stated limit — check: stages.sh, t0-flips.py, apply-s2-r2.py, apply-s4.py, files/records-landing.ts, brief-r2.py, prototype-src.diff, prototype-test.diff
+3. advisory — each red fails by assertion on the stage before its behaviour at its declared pin; the replay classifier accepts all five; each row passes at its own stage — check: red-b1-before.out to red-b5-before.out, red-accept.out, pins.out, proto-b1-stage1.out to proto-b5-stage5.out
+4. advisory — must-stay-green on the full prototype passes; W-463-b4 and W-493-css fail one row each, identically on master 0d47d00d; server.test.ts reran after a one-line comment fix (gate-r2-first.log) — check: full-r2.log, full.sh, full2.sh, server-proto.out, cli-proto.out, w472-proto.out, w463-master.out, w493-master.out, gate-r2-first.log
+5. advisory — the served Playwright specs pass on s5: 170 passed, 1 skipped (screenshot baselines, judged by CI); console answers there run a real land child, held, nothing pushed — check: serve-e2e.sh, serve-e2e-proto.out
+6. advisory — the named flips are fixture moves only (served studios in a committed git repository; server.test.ts's unlanded greenlight replaced by the landed one and the outside-git refusal); none is W-630's, W-610's, W-633's or W-503's — check: t0-flips.py, prototype-test.diff, fixture-census.md
+7. advisory — the Board mark touches the console's screens: the Patron sees a pending and a held card before the PR opens (Defaults 3) — check: none: the Patron's screen approval, owed at build
+8. advisory — revision 3 passes briefAdmissionProblems and declaredRedProblems, verdict's promise-ledger, evidence-citation and red-command checks with promise-ledger-r3.md, and verdict's class-census and pre-sign-gate readings; typecheck, eslint (no error) and prettier pass — check: admission-r3.out, ledger-check.sh, ledger-check-r3.out, classloop/census-check.sh, classloop/census-check.out, typecheck-proto.out, lint-proto.out, format-proto.out
+9. advisory — the W-563 pre-sign gate on the series (series.mbox, base 0d47d00d, sha256 77aeba7e, tree 6a328580) owes 8 rows, all pass, none deferred; revision 3 changes no row and no line of the series, so gate-r2.log stands — check: gate-r2.log, series.sh
+10. advisory — leads' meet w301-sign-meet-1113 confirmed both design calls 3/3; revisions 2 and 3 change neither — check: /home/edckt/.bisellium-evidence/w301-sign-meet-1113/collated.md
+
+## Earlier findings
+
+Spec review round 2 (ci/W-301-spec-2.log) found three; each is resolved (detail in signature-r3-long.md):
+
+1. blocking, brief:57 (revision 1), a studio outside git left write routes up — resolved: `runServe` exits 1 before serving (row brief:65, Promise serve brief:35), pinned by W-301-b4 — check: apply-s4.py, t0-cli.ts, proto-b4-stage4.out, server-proto.out
+2. advisory, brief:58 (revision 1), injected values had no domain — resolved: rows brief:67 to brief:72 fail closed with no landing claimed (Promise injected brief:37), pinned by W-301-b2 and W-301-b4 — check: apply-s2-r2.py, files/records-landing.ts, proto-b2-stage2.out, proto-b4-stage4.out
+3. advisory, brief:145 (revision 1), the same-path interleave — resolved as a stated limit (Defaults 1 brief:160, Limits brief:54, Promise lock brief:41) — check: promise-ledger-r3.md, brief-r2.py
+
+## Verdict
+
+passed — signed by the engineering architect (`claude-opus-5-5`, D-072, D-150 C), brief revision 3 at `studio/briefs/W-301.md` (sha256 432b24b33753e0aef1172350e40214db152ef9bfa88ec0026aa103dbcc01282e; class census output sha256 5d8bf52e97f128fc24f1cfd8b87bb261e8f812d2990b5793cb00657fc9b01fdc), master d21107b8.
