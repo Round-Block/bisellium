@@ -103,7 +103,7 @@ export const isTestScript = (name: string): boolean => /^test(:.*)?$/.test(name)
 /** W-712: a served file `servedBytesInputProblem` reads for imports: a JS/TS source, config or served-walk spec. */
 const SCANNED = /\.[cm]?[jt]sx?$/;
 /** W-712: a static `from "…"`, a bare `import "…"`, a dynamic `import("…")` or a `require("…")` specifier. */
-const SPECIFIER = /(?<![\p{ID_Continue}$])(?:from\s*|import\s*\(?\s*|require\s*\(\s*)(["'])([^"'\n]+)\1/gu;
+const SPECIFIER = /(?<![\p{ID_Continue}$])(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)(["'])([^"'\n]+)\1/gu;
 const MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
 
 /** W-712: the excluded test script a retained npm script's command runs through a package manager or `node --run`, or undefined. */
