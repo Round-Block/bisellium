@@ -52,7 +52,7 @@ Ranked lists, lanes, halted, cut, deferred: studio/queue.yml. Tracked (D-234): v
 
 Filing rule (D-234): a lesson by default; fold into a kept opus's brief if it touches that opus's files; file its own opus only if it blocks a kept opus, its class recurs 3+ times, or the Patron asks.
 
-Process slot order (D-234, D-245, one at a time): W-699 (done) -> W-697 (done) -> W-712 (spec review r2 failed, architect revises) -> W-713 (`next` counts each unrecorded sign pass toward D-174's cap and refuses a 4th; L-324) -> W-701 (verbs refuse studio paths from the wrong checkout) -> W-372 (an agent waits on its own background run) -> W-557 (merge, cleanup, done as one chain).
+Process slot order (D-234, D-245, one at a time): W-699 (done) -> W-697 (done) -> W-712 (spec review r4 passed) -> W-704 (roster cleanup: ui-lead folds into design-lead; D-260) -> W-713 (`next` counts each unrecorded sign pass toward D-174's cap and refuses a 4th; L-324) -> W-701 (verbs refuse studio paths from the wrong checkout) -> W-372 (an agent waits on its own background run) -> W-557 (merge, cleanup, done as one chain).
 
 D-233: the interim rule stands (rank part superseded for W-183/W-529/W-250, deferred by the keep list) — full-suite runs (ci --opus, verify, host mint) wait on one host lock at a time; UI lanes never pause.
 

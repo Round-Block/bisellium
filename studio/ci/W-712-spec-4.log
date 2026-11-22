@@ -1,0 +1,22 @@
+# opus: W-712
+# phase: spec
+# round: 4
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a20151-5a2b-7ec3-8399-fc9c7bbf8e18
+# outcome: passed
+# at: 2026-11-22T06:23:58.255Z
+# tree: tree:ce19dd67eee0b4c837da1bf70da38eba3bc4750d
+# brief: briefs/W-712.md blob:b59598149495d23329d560a4902963f72983c2bf
+# ticket: {"opus":"W-712","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"92b5c1b306813f6973b6192ab80c062c06b7c869","brief":"b59598149495d23329d560a4902963f72983c2bf","at":"2026-11-22T06:23:53.299Z"}
+
+## Findings
+No findings
+
+## Earlier findings
+- ci/W-712-spec-2.log #1: closed — brief:44 and brief:69 specify the fail-closed reachability check, implemented by `servedBytesInputProblem` and pinned for excluded imports, delegated test scripts, and hash suppression.
+- ci/W-712-spec-2.log #2: closed — brief:50 and brief:70 require `served.tree === tree` before reading any ruling, with the current-ruling/old-run case pinned by W-712-b5.
+
+## Verdict
+At `37ffe394 chore(studio): W-712 handover before spec r3 (#1367)`, both prior blockers are closed and the revision introduces no new finding.
+VERDICT: PASS

@@ -1,0 +1,27 @@
+# opus: W-712
+# phase: spec
+# round: 1
+# sella: architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-22T03:33:05.840Z
+# tree: tree:ce19dd67eee0b4c837da1bf70da38eba3bc4750d
+# brief: briefs/W-712.md blob:aa9bed98da5aa7414e2350b97c675b4e0dba47be
+# contract: intent:ebe5ecf9853c3d5e behaviours:33b906411d57b337 domain:4cfc4c17c868eef1 interfaces:1b6cbc26be8abbdc limits:f440eb1852ac643e files:8eb1abcdf1524bbb other:8a6e629e1cbf1ae4
+# ticket: {"opus":"W-712","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"6d21daff53ad2a07e70878449e9834f0f491449d","brief":"aa9bed98da5aa7414e2350b97c675b4e0dba47be","at":"2026-11-22T03:33:01.092Z"}
+
+Gate log: /home/edckt/.bisellium-evidence/W-712-spec/gate.log
+Promise ledger: /home/edckt/.bisellium-evidence/W-712-spec/promise-ledger.md
+
+## Findings
+
+1. advisory — the full suite was rerun on the prototype after the signer's fix. The first run failed on the prototype: test.one_sided, w712.test.ts:350 and :355 were startsWith assertions. They are now whole-string assert.equal, folded into the rows commit, and both officina checks read 0 blocking. Steps 0-41 and 43-152 then pass. Step 42 (source-map-js.test.mjs, W-477-b1 fix 1) fails because the host has minimatch 10.2.6 installed against a lock of 11.0.3, and the main checkout fails it the same way. That is a stated limit of the host, not of the opus — check: /home/edckt/.bisellium-evidence/W-712-spec/full-test-sign.out, /home/edckt/.bisellium-evidence/W-712-spec/full-test-sign-2.out, /home/edckt/.bisellium-evidence/W-712-spec/full-test-sign-rest.out, /home/edckt/.bisellium-evidence/W-712-spec/source-map-js-main-checkout.out
+2. advisory — the prototype had not wired w712.test.ts into test:suite, which the brief's Files owned require. A fourth commit adds it, and the mbox and its sha256 line are regenerated — check: packages/cli/src/next.test.ts (W-179-b1), scripts/ci-scope.test.mjs (W-139-b1)
+3. advisory — at the pr rung, when the recorded served run is at another tree than the branch's, a ruling on the branch tree that is stale by time gets the carry clause "the current served-e2e run certifies <t>, not the branch tree <tree>" rather than its bare W-377 text. That case holds either way, so the change is wording only, but it is outside Promise loud's limit — check: none: a W-712-b5 case with a same-tree stale ruling and a served run at another tree
+4. advisory — each red fails by its one declared assertion on master 10ea9dff with the head's rows, and each passes at the head. The three flips fail unflipped exactly as Acceptance names them, and the kept scripts reproduce the flips commit byte for byte. Every pinned Promise line and Input domain row has a kill that fails its pinned row at its pinned assertion — check: /home/edckt/.bisellium-evidence/W-712-spec/reds/fail-at-sign.out, /home/edckt/.bisellium-evidence/W-712-spec/flips/w382-proto-sign.out, /home/edckt/.bisellium-evidence/W-712-spec/flips/w377-proto-sign.out, /home/edckt/.bisellium-evidence/W-712-spec/flips/w382-flipped-sign.out, /home/edckt/.bisellium-evidence/W-712-spec/flips/w377-flipped-sign.out, /home/edckt/.bisellium-evidence/W-712-spec/kills/
+5. advisory — the Codex test check lists three flips (W-382-b2, W-382-b3, W-377-b1), all named, with Unnamed: None — check: /home/edckt/.bisellium-evidence/W-712-spec/fixture-census.md
+6. advisory — typecheck is clean, and the declared-reds check reads 0 problems — check: /home/edckt/.bisellium-evidence/W-712-spec/reds/typecheck-head-sign.out, /home/edckt/.bisellium-evidence/W-712-spec/declared-reds-check-sign.out
+
+## Verdict
+
+passed — signed by the architect (`claude-opus-5-5`, D-072), brief revision 1 at `studio/briefs/W-712.md`, master 10ea9dff.
