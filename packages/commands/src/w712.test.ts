@@ -291,6 +291,44 @@ test("W-712-b1 behaviour 1: servedBytesHash keeps unit tests and test scripts ou
   assert.match(thrown(() => servedBytesHash(reach)), /git cat-file cannot read blob/, "a package.json blob git cannot read throws");
 });
 
+test("W-712-b2 behaviour 2: a clean verify's served-e2e log names its served bytes between served-ui and served-at; a dirty run names none", async () => {
+  const repo = fixtureRepo("b2");
+  put(repo, "studio/bisellium.yml", ["bisellium: 1", "studio: W-712 verify fixture", "patron: patron", "collegia:", "  - { id: design, name: Design, magister: ui-lead }", "sellae:", "  - { id: ui-lead, collegium: design, kind: agent, harness: fake }", "probationes:", "  - { id: tests, name: Tests, kind: automated, command: \"true\" }", "wip_limit: 20", ""].join("\n"));
+  put(repo, `studio/opera/${ID}.md`, ["---", `id: "${ID}"`, `title: "${TITLE}"`, "kind: ui", "collegium: design", "state: building", "probationes: {}", "---", "Fixture.", ""].join("\n"));
+  mkdirSync(join(repo, "studio", "ci"), { recursive: true });
+  commitAll(repo, "studio");
+  const studio = join(repo, "studio");
+  const header = (rel: string): string[] => {
+    const text = readFileSync(join(studio, rel), "utf8");
+    return text.slice(0, text.indexOf("\n\n")).split("\n");
+  };
+  const run = async (args: string[]): Promise<number> => {
+    const [log, error] = [console.log, console.error];
+    console.log = () => undefined;
+    console.error = () => undefined;
+    try {
+      return (await runVerify([ID, "--studio", studio, "--repo", repo, "--now", NOW, ...args], { commandOverride: { "served-e2e": "true" } })).exitCode;
+    } finally {
+      console.log = log;
+      console.error = error;
+    }
+  };
+  assert.equal(await run([]), 0, "the clean verify passes");
+  const gate = (): { evidence: string; certifies: string } => (model.loadNativeRecords(studio).records.get(ID) as { probationes: Record<string, { evidence: string; certifies: string }> }).probationes["served-e2e"]!;
+  const clean = header(gate().evidence);
+  assert.ok(clean.some((line) => /^served-bytes: sha256:[0-9a-f]{64}$/.test(line)), `a clean run's served-e2e log header names its served bytes: ${clean.join(" | ")}`);
+  const servedBytesHash = fn(shim, "servedBytesHash") as (repo: string, ref?: string) => string;
+  assert.deepEqual(clean, [`certifies: ${gate().certifies}`, "command: true", "exit code: 0", `served-ui: ${expectedUi(repo)}`, `served-bytes: ${servedBytesHash(repo)}`, `served-at: ${NOW}`], "the served bytes at the certified commit, between served-ui and served-at");
+  put(repo, "apps/web/src/a.tsx", "export const a = 2;\n");
+  assert.equal(await run(["--allow-dirty"]), 0, "the dirty verify passes");
+  assert.deepEqual(header(gate().evidence), [`certifies: ${gate().certifies}`, "command: true", "exit code: 0"], "a dirty run's served-e2e log names no served UI and no served bytes");
+  put(repo, "apps/web/test/helper.ts", "export const helper = 1;\n");
+  put(repo, "apps/web/tests-serve/walk.spec.ts", 'import { helper } from "../test/helper.ts";\nexport const walk = helper;\n');
+  commitAll(repo, "a served walk importing an excluded helper");
+  assert.equal(await run([]), 0, "the clean verify with a served-bytes input problem passes");
+  assert.deepEqual(header(gate().evidence), [`certifies: ${gate().certifies}`, "command: true", "exit code: 0"], "a clean run whose served bytes cannot leave tests out names neither hash");
+});
+
 /** The repository's SOURCE tree as `done` computes it: `studio/` and `.bisellium/` excluded. */
 function shimSourceTree(repo: string): string {
   return shim.sourceTreeHash(repo, ["studio", ".bisellium"]);
