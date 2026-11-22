@@ -1742,3 +1742,89 @@ D-246 measure: 0 of 5 opera; median n/a (pass at most 2), max n/a (pass at most 
 - w503-gate×palette-rows: Change: none, because the W-361-b2 and W-366-b2 failures happened on one W-503 tree only (52077a7a, exit 1). W-503's later test trees (5d9b14af, 740ac136, cbae336f, 19462921) exit 0. The gate caught a palette regression in-round, which is its job. Evidence: ci/W-503-tests-52077a7a.log:147-152; the other ci/W-503-tests-*.log headers. Owner: qa-lead. Route: none.
 - red-tree×w503: Change: none, because W-503's sighting of mechanism×red-certifies-wrong-tree (spec r13, 2026-11-14T06:57Z) predates the done cause fix W-645 (end 2026-11-16T15:55Z). No sighting has followed it. Evidence: ci/W-503-spec-13.log:15; opera/W-645.md. Owner: eng-lead. Route: none.
 - d246-measure: Change: none, because the window has 0 of 5 opera so far (PENDING). Evidence: this entry's Spec measure table. Owner: qa-lead. Route: none.
+
+### 2026-11-21
+
+| Opus | Cycle min | Failed rounds | Blockers by severity |
+|---|---|---|---|
+| W-504 | 2814 | 1 | S1 1 |
+| W-546 | 649 | 3 | S1 3 |
+| W-697 | 5883 | 3 | S1 3 |
+| W-700 | 1523 | 2 | S1 2 |
+| W-702 | 1114 | 1 | S1 2 |
+
+#### Review and spec rounds
+
+| Opus | Phase | Round | Outcome | Min since previous round | Blockers (class severity) |
+|---|---|---|---|---|---|
+| W-504 | review | 2 | passed | 742 |  |
+| W-504 | review | 3 | passed | 205 |  |
+| W-504 | spec | 9 | passed | 1282 |  |
+| W-504 | spec | 10 | passed | 5 |  |
+| W-504 | spec | 11 | passed | 24 |  |
+| W-546 | review | 1 | failed | - | review×fail-open-on-malformed-records-patched-per-site S1 |
+| W-546 | review | 2 | failed | 66 | review×fail-open-on-malformed-records-patched-per-site S1 |
+| W-546 | review | 3 | passed | 213 |  |
+| W-546 | spec | 1 | passed | - |  |
+| W-546 | spec | 2 | failed | 38 | review×fail-open-on-malformed-records-patched-per-site S1 |
+| W-546 | spec | 3 | passed | 187 |  |
+| W-546 | spec | 4 | passed | 110 |  |
+| W-697 | review | 1 | failed | - | security×symlink-parent-write-escape S1 |
+| W-697 | review | 2 | passed | 139 |  |
+| W-702 | review | 2 | passed | 642 |  |
+| W-702 | review | 3 | passed | 129 |  |
+
+- LOOP W-546 review: class review×fail-open-on-malformed-records-patched-per-site, rounds 1-2 (minutes since previous round: r1 -, r2 66)
+
+#### Gate failures
+
+| Opus | Log | Class | Failing rows |
+|---|---|---|---|
+| none | | | |
+
+Classes in more than one opus, 2026-11-08..2026-11-21:
+- class gate×tests seen in 5 opera: W-531, W-558, W-563, W-572, W-648
+- class interface×validation-order-masks-errors seen in 3 opera: W-543, W-547, W-648
+- class mechanism×red-certifies-wrong-tree seen in 2 opera: W-503, W-645
+- class review×census-misses-ordinary-direct-binding-forms seen in 2 opera: W-531, W-563
+- class review×evidence-backfilled-or-absent seen in 4 opera: W-488, W-541, W-669, W-675
+- class review×fail-open-on-malformed-records-patched-per-site seen in 6 opera: W-546, W-547, W-558, W-563, W-699, W-702
+- class review×fix-round-census-misses-reachable-paths seen in 2 opera: W-531, W-675
+- class security×symlink-parent-write-escape seen in 3 opera: W-542, W-543, W-697
+- class spec×input-domain-missing-or-unenforceable seen in 9 opera: W-227, W-531, W-547, W-558, W-573, W-610, W-665, W-666, W-697
+- class spec×input-without-named-rejector seen in 2 opera: W-531, W-700
+- class spec×promise-unattainable-under-accepted-domain seen in 7 opera: W-227, W-488, W-512, W-531, W-543, W-547, W-604
+- class tests×one-sided-bound-assertion seen in 3 opera: W-604, W-645, W-700
+- class tests×ruled-case-uncovered seen in 3 opera: W-542, W-547, W-608
+- class tests×security-boundary-cases-uncovered seen in 2 opera: W-227, W-666
+
+#### Owed cause fixes
+
+- OWED class gate×tests (W-531, W-558, W-563, W-572, W-648): no lesson of it names a greenlit cause-fix opus in addressed_by
+- OWED class review×fix-round-census-misses-reachable-paths (W-531, W-675): no lesson of it names a greenlit cause-fix opus in addressed_by
+- OWED class tests×one-sided-bound-assertion (W-604, W-645, W-700): no lesson of it names a greenlit cause-fix opus in addressed_by
+
+#### Spec measure (D-246, the qa-lead's)
+
+Window: the first 5 opera whose spec starts after W-699 was done (2026-11-20T08:31:05.055Z). Escapes: lessons of class escape×delta-rule naming the opus. Spec hours: greenlit to the spec gate passed, reported, not gated.
+
+| Opus | Kind | Spec review rounds | Skipped reviews | Escapes | Spec hours |
+|---|---|---|---|---|---|
+| W-702 | engineering | 1 | 0 | 0 | n/a |
+| W-546 | engineering | 2 | 0 | 0 | n/a |
+
+- ui: 0 opera; median n/a, max n/a
+- engineering: 2 opera; median 1.5, max 2
+D-246 measure: 2 of 5 opera; median 1.5 (pass at most 2), max 2 (pass at most 4), escapes 0 (pass 0): PENDING
+
+#### Proposed improvements
+
+- retro-input-open-points: Change: none, because both retro inputs are closed and no open point remains. acta/2026-11-19-retro-input.md closed (a)-(bb) as L-225..L-245, and acta/2026-11-20-retro-input.md closed its points as L-246..L-265. Nothing needs filing or folding per D-234 today. Evidence: acta/2026-11-19-retro-input.md:50; acta/2026-11-20-retro-input.md:52. Owner: qa-lead. Route: none.
+- w546-loop×fail-open-records: Change: a clerk files one lesson of class review×fail-open-on-malformed-records-patched-per-site with `addressed_by: "W-185"`, naming W-546 (spec r2, review r1, review r2) and W-702 (review r1). W-546 looped twice on the same class before review r3 passed: each round closed one malformed `studio/bisellium.yml` shape at its read site, and the next round found a sibling shape. The class is now in 6 opera. No lesson yet names W-546 or W-702 for it, and its latest lessons name W-252 (halted) and W-185 (greenlit, not done). This repeats 2026-11-20's fail-open-records×w185-rank with one more opus: the producer reweighs W-185 against the queue. Evidence: acta/improvements.md:1777 (LOOP line); acta/improvements.md:1791; ci/W-546-spec-2.log:14; ci/W-546-review-1.log:14; ci/W-546-review-2.log:14, closed in ci/W-546-review-3.log:17; ci/W-702-review-1.log:14; lessons/L-195.md:8; queue.yml:71. Owner: eng-lead. Route: lesson (fold target W-185; the producer ranks it).
+- w697-symlink×w455: Change: a clerk files one lesson of class security×symlink-parent-write-escape with `addressed_by: "W-455"`, naming W-697 review r1. `ensureRealDirectory` checked only the parents, so the kept `certify.log` leaf symlink was followed. W-455 (greenlit, "the containment helper refuses a symlinked final file") is the kept cause fix for exactly this leaf case. The class's only lessons (L-063, L-080, L-084) name W-163, which is done, and it is now in 3 opera. W-697 fixed its own site in-opus. The producer weighs W-455's rank, since it is deferred by D-234. Evidence: ci/W-697-review-1.log:14; ci/W-697-review-2.log:14; acta/improvements.md:1793; lessons/L-084.md:8; opera/W-455.md:3; queue.yml:121. Owner: eng-lead. Route: lesson (fold target W-455).
+- w700-one-sided-bound×owed: Change: none new, because 2026-11-20's owed-restamps-unrun×records-pr still stands unrun and covers this. Its set has grown: W-700 review r1 is the class's 3rd opus. lessons/L-115.md:8 still names W-201 (halted), not W-659 (greenlit cause fix), so the OWED line and the lesson.recurrent advisory (W-138, halted) stay. Evidence: ci/W-700-review-1.log:14; acta/improvements.md:1797; acta/improvements.md:1805; lessons/L-115.md:8; lessons/L-066.md:7. Owner: producer. Route: lesson (the next records PR restamps to W-659).
+- owed-gate×tests-and-census: Change: none new, because both still fall under 2026-11-20's owed-restamps-unrun×records-pr, which is unrun. The gate×tests and review×fix-round-census-misses-reachable-paths OWED lines repeat unchanged, and no lesson names W-596 or W-680. Evidence: acta/improvements.md:1803; acta/improvements.md:1804. Owner: producer. Route: lesson (the next records PR).
+- w700-rejector×lesson: Change: a clerk files one lesson of class spec×input-without-named-rejector for W-700 spec r2's S1, and names W-546 spec r2's advisory #2 as a second sighting. The class recurs although every fix opus its lessons name (W-196, W-215, W-236, W-240, W-246, W-255) is done. Both sightings were fixed in-opus. It is in 2 opera this window, so there is no own opus under D-234. Evidence: ci/W-700-spec-2.log:16; ci/W-546-spec-2.log:15; acta/improvements.md:1795; lessons/L-185.md:8. Owner: design-lead. Route: lesson.
+- prose-restamp-at-w700×landed: Change: none, because W-700 is done and 2026-11-20's prose-restamp-at-w700×grown is met. lesson.unfixed is down from 61 advisories to 19 in this clone, and all 19 (L-198..L-216) were filed before the `lesson_fix_required_from: "2026-11-20"` switch, so they stay advisory. Evidence: bisellium.yml:59; lessons/L-198.md:3; lessons/L-216.md:3; `npm run -s check -- studio --repo .` in this clone. Owner: eng-lead. Route: none.
+- w504-readiness-sibling: Change: none, because W-504's one failed round (spec r4, ui×readiness-ignores-sibling-read S1) is a single-opus class and was fixed in-opus. W-504 review r1's three findings were all advisory. Evidence: ci/W-504-spec-4.log:14; ci/W-504-review-1.log:15. Owner: design-lead. Route: none.
+- d246-measure: Change: none, because the window has 2 of 5 opera (W-702, W-546): median 1.5 (pass at most 2), max 2 (pass at most 4) and 0 escapes, so it is PENDING and on track. Evidence: acta/improvements.md:1818. Owner: qa-lead. Route: none.
