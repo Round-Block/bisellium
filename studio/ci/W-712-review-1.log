@@ -1,0 +1,19 @@
+# opus: W-712
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a20237-c8a7-7b41-9897-dca1be4d4ba7
+# outcome: failed
+# at: 2026-11-22T07:49:15.937Z
+# tree: tree:00f5e7f1fe80a49330c61b2ab7661e29e49894d4
+# brief: briefs/W-712.md blob:b59598149495d23329d560a4902963f72983c2bf
+# ticket: {"opus":"W-712","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":".worktrees/W-712/studio","head":"00fb6debd6897f20f70a45ab69f64608e366a86e","brief":"b59598149495d23329d560a4902963f72983c2bf","at":"2026-11-22T07:49:10.171Z"}
+
+## Findings
+1. blocking — packages/shim/src/sourceTree.ts:183 [severity: S1] `git ls-tree` runs without `-z`, so with default `core.quotePath` a retained non-ASCII `*.ts` path is quoted and fails `SCANNED`; imports of excluded test helpers go unread, helper-only changes preserve `served-bytes`, and rulings can carry, violating brief:44 and brief:69. The same raw path reaches exclusion at :181 and package projection at :202; verify.ts:356-360 is the sole writer, while current and ruled `ci/<id>-served-e2e-<tree8>.log` hashes reach `uiRulingCarry` (:1049), `validateUiPolicy` (:1125), and `branchUiRuling` (:1167). [class: tests×ruled-case-uncovered] — check: packages/commands/src/w712.test.ts (a retained non-ASCII-named source importing an excluded helper must make `servedBytesHash` throw)
+2. blocking — packages/commands/src/opus-model.ts:1014 [severity: S1] `carries` validates `served-at` only in the ruled log; a current log with missing or malformed `served-at` still carries at :1022-1023, contrary to brief:66. verify.ts:360 writes the header, and both current-record and synthesized ruled-log paths reach `uiRulingCarry` (:1049), `validateUiPolicy` (:1125), and `branchUiRuling` (:1167); only the ruled path currently fails closed. [class: review×fail-open-on-malformed-records-patched-per-site] — check: packages/commands/src/w712.test.ts (W-712-b5 missing and malformed current `served-at`, at done and pr)
+
+## Verdict
+The light gates and declared reds pass, but two accepted-domain evidence cases can carry a ruling without comparable served evidence.
+VERDICT: FAIL
