@@ -8,6 +8,7 @@ queues:
       - { opus: W-284, says: "init yields a studio that can run an opus; M9 acceptance test folded in (fresh repo by init passes check, runs one opus, shows in the console); needs greenlight; v1 S9; rank 2 (D-241)" }
       - { opus: W-704, says: "All seats cleanup in one opus (D-261): ui-lead->design-lead on astra (D-260), W-714's routing + magister check, s70-s71 aliases, code-owned->patron-owned; after W-712" }
       - { opus: W-557, says: "Merge, cleanup and done as one chain (from W-545); absorbs W-711 (each step removes the branches/worktrees it made); done drops the opus's queue line, check refuses a done opus ranked (D-263)", folded: [W-711] }
+      - { opus: W-715, says: "Dispatch takes model and harness from the seat row plus routes, not code constants; D-066 C and D-150 C become roster check rules; a gate change needs a decision (D-264); after W-704" }
       - { opus: W-713, says: "next counts each unrecorded sign pass in a spec round toward D-174's cap and refuses a 4th, naming a prototype-rebuild meet (L-324; Patron 11-22); process slot after W-704 (D-260), before W-701; s88" }
       - { opus: W-701, says: "verbs refuse a --studio/--repo from the wrong checkout and print the path they want (L-245, L-208, L-210, L-212); process slot after W-712 (D-245, w712-slot-meet-1121); ops-lead owns" }
       - { opus: W-710, says: "a rule turned blocking is checked on the tree merged with master before PR; next names the step (w700-restamp-meet-1121 item D); ops; after W-701; filed s75g" }
