@@ -365,6 +365,34 @@ test("W-712-b4 behaviour 4: at the pr rung a ruling on another tree carries to t
   assert.deepEqual(branchRead(direct.root, TREE_B), { ruling: "D-901" }, "a ruling current at the branch tree is named with no carry, as before");
 });
 
+test("W-712-b5 behaviour 5: missing or uncomparable served evidence never carries, and the hold names why at done and at the pr rung", () => {
+  const refused: [string, Parameters<typeof uiOfficina>[1], string | undefined][] = [
+    ["the ruled run's log names no served bytes", { branch: branchLog(UI_B), current: currentLog(UI_A, BYTES_A) }, `the served UI differs (${UI_B} to ${UI_A}) and the ruled run's log ${RULED_LOG} names no well-formed served-bytes, so the served bytes cannot be compared`],
+    ["the current run's log names no served bytes", { branch: branchLog(UI_B, BYTES_A), current: currentLog(UI_A) }, `the served UI differs (${UI_B} to ${UI_A}) and the current run's log ${CURRENT_LOG} names no well-formed served-bytes, so the served bytes cannot be compared`],
+    ["the ruled run's served bytes are not a sha256 hash", { branch: branchLog(UI_B, "sha256:abc"), current: currentLog(UI_A, BYTES_A) }, `the served UI differs (${UI_B} to ${UI_A}) and the ruled run's log ${RULED_LOG} names no well-formed served-bytes, so the served bytes cannot be compared`],
+    ["the served bytes differ", { branch: branchLog(UI_B, BYTES_B), current: currentLog(UI_A, BYTES_A) }, `the served bytes differ (${BYTES_B} to ${BYTES_A})`],
+    ["the ruled tree has no served-e2e log", { branch: null, current: currentLog(UI_A, BYTES_A) }, `the ruled tree's served-e2e log ${RULED_LOG} is missing, or not a passing served-e2e run certifying ${TREE_B} with a well-formed header`],
+    ["the current run's log names a header key twice", { branch: branchLog(UI_B, BYTES_A), current: servedLog(TREE_M, [`served-ui: ${UI_A}`, `served-ui: ${UI_A}`, `served-bytes: ${BYTES_A}`, "served-at: 2026-10-31T11:00:00.000Z"]) }, `the current served-e2e log ${CURRENT_LOG} is not a passing served-e2e run certifying ${TREE_M} with a well-formed header`],
+    ["the ruling binds another design digest", { branch: branchLog(UI_A, BYTES_A), current: currentLog(UI_A, BYTES_A), ruling: [`design_digest: sha256:${"e".repeat(64)}`] }, undefined],
+  ];
+  for (const [name, opts, why] of refused) {
+    const o = uiOfficina(`b5-${refused.findIndex(([n]) => n === name)}`, opts);
+    const reason = why ?? `it binds design digest sha256:${"e".repeat(64)}, not the current ${o.digest}`;
+    assert.deepEqual(rulingProblems(o.root), [`${NONE}; D-901 does not carry: ${reason}`], `${name}: done holds and names why`);
+    const pr = branchRead(o.root, TREE_M) as { why?: string };
+    assert.equal(pr.why, `D-901 rules another served tree or design digest, or an earlier time, and does not carry: ${reason}; it waits for one that binds certifies: ${TREE_M}, design_digest: ${o.digest}, at or after 2026-10-31T11:00:00.000Z`, `${name}: the pr rung holds and names why`);
+  }
+  const noInput = uiOfficina("b5-no-input");
+  rmSync(join(noInput.root, "ci", `${ID}-spec-1.log`));
+  assert.deepEqual(rulingProblems(noInput.root), [`${NONE}; D-901 does not carry: no ui-lead input binds the current design digest`], "no ui-lead input: done holds and names why");
+  const elsewhere = uiOfficina("b5-tree");
+  const other = `tree:${"f".repeat(40)}`;
+  const pr = branchRead(elsewhere.root, other) as { why?: string };
+  assert.equal(pr.why, `the current served-e2e run certifies ${TREE_M}, not the branch tree ${other}`, "a served run at another tree than the branch's holds the pr rung");
+  const stale = uiOfficina("b5-stale-run", { ruling: ["at: 2026-10-31T11:30:00.000Z"] });
+  assert.deepEqual(branchRead(stale.root, TREE_B), { why: `the current served-e2e run certifies ${TREE_M}, not the branch tree ${TREE_B}` }, "a ruling current at the branch tree with an old-tree served run holds the pr rung");
+});
+
 /** The repository's SOURCE tree as `done` computes it: `studio/` and `.bisellium/` excluded. */
 function shimSourceTree(repo: string): string {
   return shim.sourceTreeHash(repo, ["studio", ".bisellium"]);
