@@ -324,7 +324,7 @@ test("W-712-b1 fix b: the specifier scan is linear on a long run of spaces, and 
   const result = problem([{ path, text: "import" + " ".repeat(2 ** 18) + "x" }]);
   const elapsed = Date.now() - started;
   assert.equal(result, undefined, "a long run of spaces after import names no specifier");
-  assert.ok(elapsed < 1000, `the scan of a long run of spaces took ${elapsed} ms, over the 1000 ms bound`);
+  assert.ok(0 <= elapsed && elapsed < 1000, `the scan of a long run of spaces took ${elapsed} ms, over the 1000 ms bound`);
 });
 
 test("W-712-b2 behaviour 2: a clean verify's served-e2e log names its served bytes between served-ui and served-at; a dirty run names none", async () => {
