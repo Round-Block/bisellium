@@ -32,6 +32,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-085 F rides the fix census and daily retro.
 - D-256 (Patron 2026-11-21): a design task with no actual UI change needs no fresh Patron approval; filed as W-712, next in the process slot.
 - D-258 (Patron 2026-11-22): W-667's answer buttons carry the proof, no signer step; per-answer passkey opus before W-667 (w667-signer-meet-1122); verifier code-owned; 2 Patron questions go to an ops-lead meet.
+- D-260 (Patron 2026-11-22): ui-lead folds into design-lead on gpt-6-astra (W-704, greenlit, after W-712, ahead of W-713); until W-704 lands, meets seat design-lead alone for design/UI; D-243 items 2 and 5 are W-714.
 - Records dates are UTC; Patron reads SGT (UTC+8).
 6. Kept models: architect brief ~/.bisellium-evidence/architect-dispatch-model.md; builder brief `studio/prompts/builder-brief.md` (filled model builder-brief-model.md); spec review `studio/prompts/spec-review.md`, run by spec-review-d076/rn-run.sh <ID> (no prior packet: W-241-specreview/r8/run.sh); checkpoint row checkpoint-w608.py (row 236); daily retro `npm run -s bisellium -- retro --daily --studio studio`; usage usage/usage-reading.sh <label>; UI Codex codex-passes/ui-run.sh.
 7. Use `npm run -s bisellium --` (PATH's `bisellium` is stale). `next` cleanup on a sandbox-held empty folder names it for the Patron but still deletes the branches (W-227); never hand-delete. After a stray `cd` into `.worktrees/`, start a new process, not `/clear`. Notes: `~/.bisellium-evidence/current-state.md`.
@@ -52,19 +53,19 @@ Ranked lists, lanes, halted, cut, deferred: studio/queue.yml. Tracked (D-234): v
 
 Filing rule (D-234): a lesson by default; fold into a kept opus's brief if it touches that opus's files; file its own opus only if it blocks a kept opus, its class recurs 3+ times, or the Patron asks.
 
-Process slot order (D-234, D-245, one at a time): W-699 (done) -> W-697 (done) -> W-712 (spec review r4 passed) -> W-704 (roster cleanup: ui-lead folds into design-lead; D-260) -> W-713 (`next` counts each unrecorded sign pass toward D-174's cap and refuses a 4th; L-324) -> W-701 (verbs refuse studio paths from the wrong checkout) -> W-372 (an agent waits on its own background run) -> W-557 (merge, cleanup, done as one chain).
+Process slot order (D-234, D-245, one at a time): W-699 (done) -> W-697 (done) -> W-712 (spec review r4 passed; branches in E1) -> W-704 (roster cleanup: ui-lead folds into design-lead; D-260, the Patron's swap) -> W-713 (sign-pass cap) -> W-701 (wrong-checkout refusal) -> W-372 (own-run wait) -> W-557 (merge-cleanup-done chain).
 
 D-233: the interim rule stands (rank part superseded for W-183/W-529/W-250, deferred by the keep list) — full-suite runs (ci --opus, verify, host mint) wait on one host lock at a time; UI lanes never pause.
 
-Lanes now (s87):
+Lanes now (s89):
 
 | Lane | Opus | Now | Next |
 |---|---|---|---|
-| E1 | W-712 (unchanged UI carries its Patron ruling forward) | spec review r2 FAILED (2 blocking), not yet recorded | a runner records it; the architect revises (spec r3) |
-| E2 | none | free | the pass-cap process opus |
-| UI1 | W-709 (Home "Needs you" titles stay readable at 960) | pass 27 refused (checker strips quotes on the brief side only); no pass 28 | leads' meet: re-record the red or fix the checker |
-| UI2 | W-667 (Console Inbox) | meet done; Patron's two questions open | decision D-259 |
-| Records | #1365 (D-258, L-321..L-324) armed | waits on the Patron's approval | rerun kit-893's land after merge |
+| E1 | W-712 (unchanged UI carries its Patron ruling forward) | spec r4 passed, recorded; ranked first | `next W-712`: branch |
+| E2 | none | free | W-704 (roster cleanup), then W-713 (pass cap) |
+| UI1 | W-709 (Home "Needs you" titles stay readable at 960) | spec committed (Sol c2 sign; review r7 and ui-lead r8 passed, advisories only) | `next W-709`: ready, then build (re-capture Home on the rebased tree) |
+| UI2 | W-667 (Console Inbox) | D-259 on master (passkey per Send-all) | per-answer passkey opus first (D-258) |
+| Records | #1370 merged | none | - |
 
 Also, 11-17 (Patron, D-234): W-284 (init yields a studio that can run an opus); W-051 lifted from halted.
 Greenlit (until `process.handoff.queue` reads queue.yml): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-280 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-375 W-380 W-383 W-393 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-467 W-469 W-470 W-471 W-476 W-478 W-480 W-616 W-617 W-618 W-619 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-629 W-630 W-631 W-632 W-633.
