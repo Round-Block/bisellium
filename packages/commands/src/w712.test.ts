@@ -356,6 +356,15 @@ test("W-712-b3 behaviour 3: at done a ruling on another tree carries when only t
   assert.deepEqual({ code, err, out }, { code: 0, err: [], out: [`${ID}: done`, `${ID}: ui ruling D-901 carried from ${TREE_B} to ${tree}: served bytes ${BYTES_A} unchanged`] }, "done passes and names the served bytes it carried on");
 });
 
+test("W-712-b4 behaviour 4: at the pr rung a ruling on another tree carries to the branch's served run when its served UI or served bytes are unchanged", () => {
+  const ui = uiOfficina("b4-ui");
+  assert.deepEqual(branchRead(ui.root, TREE_M), { ruling: "D-901", carried: { from: TREE_B, servedUi: UI_A } }, "a ruling on an earlier branch tree carries when both logs name the same served UI");
+  const bytes = uiOfficina("b4-bytes", { branch: branchLog(UI_B, BYTES_A), current: currentLog(UI_A, BYTES_A) });
+  assert.deepEqual(branchRead(bytes.root, TREE_M), { ruling: "D-901", carried: { from: TREE_B, servedUi: UI_A, servedBytes: BYTES_A } }, "it carries when only the served bytes match");
+  const direct = uiOfficina("b4-direct", { served: TREE_B, current: branchLog(UI_A, BYTES_A), branch: null, ruling: ["at: 2026-10-31T11:30:00.000Z"] });
+  assert.deepEqual(branchRead(direct.root, TREE_B), { ruling: "D-901" }, "a ruling current at the branch tree is named with no carry, as before");
+});
+
 /** The repository's SOURCE tree as `done` computes it: `studio/` and `.bisellium/` excluded. */
 function shimSourceTree(repo: string): string {
   return shim.sourceTreeHash(repo, ["studio", ".bisellium"]);
