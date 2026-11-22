@@ -1,0 +1,20 @@
+# opus: W-301
+# phase: spec
+# round: 2
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a1d54b-8754-7031-94b1-98b9fba76ecf
+# outcome: failed
+# at: 2026-11-13T14:30:16.022Z
+# tree: tree:7a7ad8333a1b5c6f14b79e6d09bfdf20e5a9d62a
+# brief: briefs/W-301.md blob:2bad1f1e1f6210a2588af5b42442f3fdf746f68a
+# ticket: {"opus":"W-301","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"d21107b898868228c0f1c2568b4e764af28f667b","brief":"2bad1f1e1f6210a2588af5b42442f3fdf746f68a","at":"2026-11-13T14:30:08.853Z"}
+
+## Findings
+1. blocking — brief:57 [severity: S1] [design: changes] A copied or mislocated studio outside Git lets the real `runServe` caller expose answer, greenlight/decline, budget, and handoff writes without a records landing; `packages/cli/src/server.test.ts` currently blesses a successful unlanded greenlight. Replace brief:57 with `| The studio serve is given | a folder inside a git repository | recordLanding returns an error outside one, and runServe turns that error into exit 1 before starting the server; no write route is exposed |`; these five write types through `runServe → recordLanding → recordWrite` are every site reached by this input. [class: spec×input-domain-missing-or-unenforceable] — check: packages/cli/src/server.test.ts: an outside-Git studio refuses startup and performs no greenlight mutation
+2. advisory — brief:58 [severity: S3] The table omits the new injected values read by `recordWrite` and `createLandings`: `RecordLanding.begin`, `RecordWriteSession.end`, `Captured`, `RecordLandingOptions.now`, and `LandRun` settlement. Replace brief:58 with its existing route-body row followed by rows declaring those unions and scalar fields as their valid domains, with `recordWrite` validating malformed begin/Captured/end values and refusing or returning failure without claiming a pending landing, and `createLandings.track` validating malformed or rejected settlements as held; all sites are answer, greenlight/decline, budget, handoff, `Landings.track/list/markOf`, `writeResponse`, `GET /api/landings`, and `GET /api/opera`. [class: spec×input-without-named-rejector] — check: apps/server/test/w501.test.ts: malformed injected begin, Captured, end, and landing-settlement cases fail closed
+3. advisory — brief:145 [severity: S2] Separate write and landing holds permit a later same-path console write before the first child acquires the lock, so one PR can carry both writes and the later land can be held as unchanged despite master already carrying its bytes. Replace brief:145 with `A console answer, greenlight, decline, budget or handoff starts its own land attempt; if overlapping writes touch the same path before the earlier land takes the lock, one PR may carry both and the later attempt may be held as unchanged.` Sites are repeated answers to one petitio, repeated budgets for one period, and every greenlight/decline/handoff pairing for one opus. [class: spec×promise-unattainable-under-accepted-domain] — check: packages/cli/src/w509.test.ts: deterministically interleave two same-path writes before the first land takes the lock
+
+## Verdict
+The required prototype check returned `e8282469 proto s5`; the brief fails because an out-of-domain studio leaves real record-write routes enabled without their landing boundary.
+VERDICT: FAIL

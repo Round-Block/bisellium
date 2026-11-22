@@ -1,0 +1,28 @@
+# opus: W-662
+# phase: spec
+# round: 1
+# sella: architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-15T23:13:31.272Z
+# tree: tree:c0bd249dd4f7d959574ef463326debfa28376882
+# brief: briefs/W-662.md blob:85c1983d4736925e9ad707c07511752c9c96ec51
+# ticket: {"opus":"W-662","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"ffded6c878403171556834d5d990b617aaf07c0b","brief":"85c1983d4736925e9ad707c07511752c9c96ec51","at":"2026-11-15T23:13:25.278Z"}
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-662-spec/promise-ledger.md
+
+## Findings
+
+1. advisory — route 1 of the reviewer-session call (5/5) as one rule, `reviewerRunsFresh` (a nonblank model a sellae row declares and no codex row does), read by `next`, `verdict` and the packet alike; a log with no model, a model no row declares (the review perform's gpt-5.6-sol in fixtures that seat no Codex row) or a refused manifest keeps today's resume, stated as limits — check: prototype.mbox, packages/commands/src/codex-run.ts:104 at w662-s1
+2. advisory — each behaviour's red fails by assertion on master c8fe2dee with the final rows (tag w662-t0) at its declared pin, and redFailsAt proves each pin on its own red only; all six W-662 rows pass on the prototype (w662-s1) — check: reds.sh, red-b1-master.out, red-b2-master.out, red-b3-master.out, red-b4-master.out, pin-dryrun.mts, pin-dryrun.out
+3. advisory — every promise and Input domain pin is proved by a master red or one of six one-line kills of the prototype (killedPin), including the Codex resume, the written reason text, the Codex swap refusal, the filled body, the slot refusal and the fresh-session line — check: kills.sh, kills.log, kill-codex-b1.out, kill-reason-text-b2.out, kill-reason-b2.out, kill-body-b3.out, kill-template-b3.out, kill-fresh-b4.out
+4. advisory — Codex's fixture census lists six flips, all named in Acceptance and Files owned: W-215-b4 row 1 and W-315-b2 (review-packet.test.mjs), W-179-b1 (next.test.ts, the next row group of 18) and W-340-b2, W-274-b2 and W-314-b1 (next-review.test.ts, whose shared laterPrompt now appends the owed section) — check: fixture-census.md, next-review-flips-proto.out, next-review-next-proto.out
+5. advisory — on the prototype: w662.test.ts, review-packet.test.mjs, verdict-findings.test.ts, verdict.test.ts, w571.test.ts, rules/prompts.test.ts, containment.test.ts, typecheck, lint, format and both officina checks pass; the next group passed 342 of 345 before the next-review flip edit, the three being those rows, which then pass, and next-review.test.ts with next.test.ts pass 60 of 60 on the final prototype — check: gates.sh, gates-status.out, next-group-proto.out, next-review-flips-proto.out, next-review-next-proto.out
+6. advisory — the brief passes the read-only admission (readBriefAdmission, promiseLedgerProblems, evidence citations, red commands, the class census) and briefAdmissionProblems at limit 6 with 0 problems, and declared-reds-check gives 0 problems — check: admission.mts, admission.out, declared-reds-check.out, pin-dryrun.out
+7. advisory — Files owned overlaps W-645 on packages/commands/src/verdict.ts and W-648 on package.json (test:suite); none with W-661 or W-503; the lex §9 step 2 and the two studio/prompts edits are code-owned, so the Patron approves the merge PR — check: studio/briefs/W-645.md, opus/W-648 studio/briefs/W-648.md, studio/leges/production.md
+
+## Verdict
+
+passed — signed by the engineering architect (`claude-opus-5-5`, D-072, D-150 C), brief revision 1 at `studio/briefs/W-662.md` (brief.md, sha256 7a7cf031ef9a9527703d20ec367334005a02f3e6450fe5601944c5b8ced5f85c), prototype over master c8fe2dee (prototype.mbox); evidence in `/home/edckt/.bisellium-evidence/W-662-spec/`.
+
+VERDICT: PASS

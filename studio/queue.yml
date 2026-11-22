@@ -18,6 +18,7 @@ queues:
       - { opus: W-666, says: "Patron answers carry a signed receipt (key outside agent reads); guard refuses unsigned, forged, replayed or agent-authored writes…; v1 S4, rank 5 (D-234)" }
       - { opus: W-301, says: "console writes via auto-merge PR; E2's first opus (e2-open-meet-1113); held by file overlap with W-503 (w025.css), resumes after; signed r5 kept (w301-hold-meet-1114); v1 S3, rank 6 (D-234)" }
       - { opus: W-074, says: "approve into the queue and decline from the Board drawer, with W-289's refusal and a halt route (D-186); v1 S3, rank 8 (D-234)" }
+      - { opus: W-716, says: "Passkey proof for console answers: a WebAuthn assertion per reviewed Send-all batch, second receipt form beside W-666's; code-owned verifier; lands before W-667 is signed (D-259 item 5); v1 S4" }
       - { opus: W-668, says: "Boot reader consumes each Patron answer once (verified receipt or forge-authored reply); Patron-only steps refuse without one; D-211's order, after W-666/W-667; v1 S4, rank 10 (D-234)" }
       - { opus: W-157, says: "decide: the Patron records a ruling (D-181); v1 S4, rank 12 (D-234)" }
       - { opus: W-372, says: "an agent waits on its own background perform; ranked ahead of W-545 on the leads' simplify meet (D-189); v1 S5, rank 13 (D-234)" }

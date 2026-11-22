@@ -1,0 +1,44 @@
+# opus: W-301
+# phase: spec
+# round: 5
+# sella: architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-14T00:55:28.185Z
+# tree: tree:f9ab763d0bf4604f4792d7eef5efbbf8782763c3
+# brief: briefs/W-301.md blob:f263ceeb96b2b901bcf77ea99db3c628865d3a82
+# ticket: {"opus":"W-301","step":"spec","action":"verdict-spec","round":5,"actor":"architect","studio":"studio","head":"3d4eb563b5b166dc75d8dc48bfd82504d2229e8b","brief":"f263ceeb96b2b901bcf77ea99db3c628865d3a82","at":"2026-11-14T00:55:21.998Z"}
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-301-spec/promise-ledger-r5.md
+Gate log: /home/edckt/.bisellium-evidence/W-301-spec/gate-r2.log
+
+## Findings
+
+1. advisory — round 5 is the cut D-061 §4 owes after spec review round 4 failed (no third review; leads' meet w301-split-meet-1114, 3/3): ci/W-301-spec-4.log #1, the opera row `id` / `Landing.opus` identity guard, moves to W-642 (filed, a subtask of W-301); W-301 states it as a limit and promises nothing about it: the identity row brief:71 (not guarded by W-301; a non-string `id`, or one differing from the opus its route was given, is returned unmarked while its landing is listed), Promise pending's limit (brief:39), the reused rows (brief:49), and the settlement row (brief:70) no longer claims `markOf` and `GET /api/opera` read only what `track` stored — check: classloop/brief-r5.py, brief-r3.md, /home/edckt/.bisellium-evidence/w301-split-meet-1114/collated.md
+2. advisory — #2 is taken as the reviewer wrote it: the clock row (brief:72) carries the reviewer's valid domain and rejection wording; its two existing pins stay; the getTime-only object and the out-of-range instant are stated unpinned (the reviewer's suggested w509 pin is not added: the prototype and its rows are unchanged) — check: classloop/brief-r5.py, files/records-landing.ts, files/records-lock.ts, promise-ledger-r5.md
+3. advisory — class census (spec×input-domain-missing-or-unenforceable, repeated): class-census-r5.py is revision 3's census with `row.id` claimed by its own identity domain (its limit's follow-on W-642) and the clock row's phrases from #2; on revision 3 it finds 6 gaps (census-before-r5.out), on revision 4 none: 45 site, 14 limit lines — check: classloop/class-census-r5.py, classloop/census-before-r5.out, classloop/class-census-r5.out, classloop/ledger-r5.py
+4. advisory — the design is revision 2's, unchanged (W-509's land, unchanged in its route, is the one landing path; the lock is refs/bisellium/records-lock by git compare-and-swap; serve refuses a studio with no records landing; injected values read as values; the same-path interleave a stated limit) — check: stages.sh, t0-flips.py, apply-s2-r2.py, apply-s4.py, files/records-landing.ts, prototype-src.diff, prototype-test.diff
+5. advisory — each red fails by assertion on the stage before its behaviour at its declared pin; the replay classifier accepts all five; each row passes at its own stage — check: red-b1-before.out to red-b5-before.out, red-accept.out, pins.out, proto-b1-stage1.out to proto-b5-stage5.out
+6. advisory — must-stay-green on the full prototype passes; W-463-b4 and W-493-css fail one row each, identically on master 0d47d00d — check: full-r2.log, full.sh, full2.sh, server-proto.out, cli-proto.out, w463-master.out, w493-master.out, gate-r2-first.log
+7. advisory — the served Playwright specs pass on s5: 170 passed, 1 skipped (screenshot baselines, judged by CI) — check: serve-e2e.sh, serve-e2e-proto.out
+8. advisory — the named flips are fixture moves only; none is W-630's, W-610's, W-633's or W-503's — check: t0-flips.py, prototype-test.diff, fixture-census.md
+9. advisory — the Board mark touches the console's screens: the Patron sees a pending and a held card before the PR opens (Defaults 3) — check: none: the Patron's screen approval, owed at build
+10. advisory — revision 4 passes briefAdmissionProblems and declaredRedProblems, verdict's promise-ledger, evidence-citation and red-command checks with promise-ledger-r5.md, and verdict's class-census and pre-sign-gate readings — check: admission-r5.out, ledger-check.sh, ledger-check-r5.out, classloop/census-check-r5.mts, classloop/census-check-r5.out
+11. advisory — the W-563 pre-sign gate on the series (series.mbox, base 0d47d00d, sha256 77aeba7e, tree 6a328580) owes 8 rows, all pass, none deferred; revision 4 changes no row and no line of the series, so gate-r2.log stands — check: gate-r2.log, series.sh
+
+## Earlier findings
+
+Spec review round 2 (ci/W-301-spec-2.log), resolved at revision 2; round 4 (ci/W-301-spec-4.log) closed it:
+
+1. blocking, brief:57 (revision 1), a studio outside git left write routes up — resolved: `runServe` exits 1 before serving (brief:65, Promise serve brief:35), pinned by W-301-b4 — check: apply-s4.py, t0-cli.ts, proto-b4-stage4.out, server-proto.out
+2. advisory, brief:58 (revision 1), injected values had no domain — resolved: rows brief:67 to brief:70, brief:72 and brief:73 (Promise injected brief:37), pinned by W-301-b2 and W-301-b4 — check: apply-s2-r2.py, files/records-landing.ts, proto-b2-stage2.out, proto-b4-stage4.out
+3. advisory, brief:145 (revision 1), the same-path interleave — a stated limit (Defaults 1 brief:161, Limits brief:54, Promise lock brief:41) — check: promise-ledger-r5.md, brief-r2.py
+
+Spec review round 4 (ci/W-301-spec-4.log), cut per D-061 §4:
+
+1. blocking, brief:70 (revision 3), the opera row id / Landing.opus identity — moved to W-642, stated here as a limit (brief:71, brief:39, brief:49) — check: classloop/brief-r5.py, classloop/class-census-r5.out
+2. advisory, brief:71 (revision 3), the clock's domain — taken as written (brief:72) — check: classloop/brief-r5.py
+
+## Verdict
+
+passed — signed by the engineering architect (`claude-opus-5-5`, D-072, D-150 C), brief revision 4 at `studio/briefs/W-301.md` (sha256 9e9b0528ef7f6f28ea4aa336c5d8d73b388a24dc299a8bbc681f9cd4c3625f7b; class census output sha256 6921d165c82adbb3b8e90c5dbacaab7c8dd666b1cbe6dc6f133574442e72324c), master 3d4eb563.

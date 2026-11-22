@@ -1,0 +1,21 @@
+# opus: W-644
+# phase: spec
+# round: 2
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a1d8dd-3d78-7381-8223-3ae9acf9e175
+# outcome: failed
+# at: 2026-11-14T07:09:07.368Z
+# tree: tree:0330bbc6da47e6b0c0b6987bec755e5b5852aec9
+# brief: briefs/W-644.md blob:ada50325ea8133d8c6eb4add09f7eec5c3be9c31
+# ticket: {"opus":"W-644","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"a77a49b748f5f6bce7650f0658ecc4938426079d","brief":"ada50325ea8133d8c6eb4add09f7eec5c3be9c31","at":"2026-11-14T07:09:03.126Z"}
+
+## Findings
+1. blocking — brief:56 [severity: S1] [design: changes] `w644.test.ts` imports `next-world.test.js` but is appended as a separate command: existing row `W-179-b1` discovers an undeclared seventeenth next-row file and fails `npm test`, making brief:83 and required `fixture-census.md`’s “Flips None” false. Replace brief:56 with: `- packages/cli/src/next.test.ts: W-179’s declared list gains w644 and its concurrency becomes 17. - package.json: w644.test.ts joins that single concurrent next command and is added to test:record.` Replace brief:83’s opening with: `Existing row W-179-b1 flips for that declaration and runner update; every other listed file passes whole and unedited.` [class: review×builder-self-review-misses-regression-fixture] — check: packages/cli/src/next.test.ts (`W-179-b1`)
+2. blocking — brief:46 [severity: S1] [design: keeps] The specified prototype’s `censorSeat` uses `str`, which accepts whitespace-only `model` or `harness`: a plausible manifest mistake makes a real `next` review caller print whitespace in both fresh/resume dispatch notes and the `model:`/`harness:` lines instead of rejecting the seat, and no test covers either field. Replace brief:46 with: `| The censor’s row in the main checkout’s manifest | exactly one row; model a string whose trim is nonempty; harness absent or a string whose trim is nonempty | censorSeat (new) checks both trimmed domains and returns undefined otherwise; W-644-b2 pins whitespace-only model and harness alongside the existing invalid cases |`. [class: spec×input-domain-missing-or-unenforceable] — check: packages/cli/src/w644.test.ts (`W-644-b2`)
+3. advisory — brief:49 [severity: S4] The table omits all remaining added/reused boundaries: both `realManifest()` calls’ raw manifest read and parse, the added `test:suite`/`test:record` Node calls, and every reused acceptance command. After brief:49 add rows naming: `realManifest()` in b1 and b2, with `readFileSync`, `parseYaml`, and its assertions as rejectors; both package-script calls, whose nonzero Node exit fails their `&&` chain; and `npm test`, typecheck, lint, format, both officina checks, and `bisellium ci`, each valid only at exit 0 and rejected by its nonzero exit. [class: spec×input-without-named-rejector] — check: packages/cli/src/w644.test.ts; package.json
+
+## Verdict
+The false regression census and the whitespace-accepting input boundary require a revised brief and second review before build.
+
+VERDICT: FAIL

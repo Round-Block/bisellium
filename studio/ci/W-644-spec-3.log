@@ -1,0 +1,35 @@
+# opus: W-644
+# phase: spec
+# round: 3
+# sella: architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-14T08:52:29.103Z
+# tree: tree:b9ae3f6b60f60724ac0e137ec570a7b164bd8a00
+# brief: briefs/W-644.md blob:5bc003c413d12b58b0caa0a30972d0bedf963b3c
+# ticket: {"opus":"W-644","step":"spec","action":"verdict-spec","round":3,"actor":"architect","studio":"studio","head":"959a077be6d1df1ac890fe0a011f774271bdee27","brief":"5bc003c413d12b58b0caa0a30972d0bedf963b3c","at":"2026-11-14T08:52:22.900Z"}
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-644-spec/promise-ledger.md
+
+## Findings
+
+1. advisory — review round 2 #1 closed: w644.test.ts (row b2, the next-world row) is declared in W-179's list, which becomes 17 files, and joins the one concurrent next command of test:suite at --test-concurrency=17; W-179-b1 fails on revision 1's layout and passes at t0 and s2 — check: w179-b1-r1.out, w179-b1-t0.out, w179-b1-stage2.out, prototype-test.diff
+2. advisory — the revision's own Codex test check then found W-139-b1 (every test:record command is a verbatim test:suite command), which the reviewer's literal text would flip, since a file inside the concurrent next command cannot also stand alone in test:record; row b1 therefore moves to w644-seat.test.ts (no next-world import, reads the real manifest), a command of its own in test:suite and verbatim in test:record, and row b2 reads nothing under studio/ (SEAT_ROW, which b1 pins equal to the real qa-lead row); ci-scope.test.mjs passes whole — check: ci-scope-t0.out, ci-scope-proto.out, fixture-census.md, r1-superseded/apply-test-r3a.py
+3. advisory — review round 2 #2 closed: censorSeat takes model and harness only as strings whose trim is nonempty (nonblank, next.ts:2074 at s2); b2 gains a whitespace-only model and a whitespace-only harness trial, and revision 1's str-based censorSeat fails b2 at "a whitespace-only model: no model line" — check: b2-str-probe.out, proto-b2-stage2.out, apply-src.py
+4. advisory — review round 2 #3 taken: Input domain rows for realManifest()'s read and parse, the added package.json node calls, and the reused acceptance commands, each with its rejector and stated as unpinned limits — check: studio/briefs/W-644.md:50-52, admission.out
+5. advisory — each red fails by assertion on master 959a077b with the final rows (b1 at "the qa-lead seat declares model gpt-5.6-sol", b2 at "the real qa-lead row: the order names model gpt-5.6-sol"), b2 again at stage 1; the replay classifier accepts all three and redFailsAt matches each declared pin; b1 passes at stage 1, b2 at stage 2 — check: red-b1-master.out, red-b2-master.out, red-b2-stage1.out, red-accept.out, pins.out, proto-b1-stage1.out, proto-b2-stage2.out, proto-all-stage2.out, proto-all-seat-stage2.out
+6. advisory — must-stay-green files pass whole and unedited: spec-seats, w589, instructions, check, delegate, w547, w571, next-spec, next-ladder, next-review, next-branch (full.sh on revision 3's first prototype, whose next.ts and studio/bisellium.yml are byte-identical to the final s2), ci-scope, w267, nav-source (on the final s2); both officina checks pass; lint, format and typecheck pass on the final s2 — check: the *-proto.out files, gates-r3-same.out
+7. advisory — the r3 Codex test check lists one flip, W-179-b1, named in the brief (Unnamed: None); each of its must-stay-green files is in finding 6 — check: fixture-census.md
+8. advisory — studio/bisellium.yml is code-owned, so the PR needs the Patron's approval; an opus in flight with the old qa-lead row holds at its next build review until it rebases (W-167, unchanged, a stated limit) — check: none: the Patron's PR approval
+9. advisory — the brief passes briefAdmissionProblems and declaredRedProblems; the ledger covers the three promise lines, each verb-naming line, each stated limit and every Input domain row — check: admission.out, promise-ledger.md
+10. advisory — the two repeated classes have their census: review×builder-self-review-misses-regression-fixture lists every row of the r3 test check with its kept run on the prototype (all exit=0), and spec×input-domain-missing-or-unenforceable lists each Input domain row with its rejector and pins, or its stated limit — check: class-census.py, class-census-regression.out, class-census-domain.out
+
+## Earlier findings
+
+- ci/W-644-spec-2.log #1 (blocking, brief:56, W-179-b1 flip): closed — Files owned brief:59-61, Acceptance brief:88; findings 1 and 2 above.
+- ci/W-644-spec-2.log #2 (blocking, brief:46, whitespace-only model or harness): closed — Input domain brief:46, Interfaces brief:67, Behaviour 2 brief:80; finding 3 above.
+- ci/W-644-spec-2.log #3 (advisory, brief:49, missing boundary rows): taken — brief:50-52; finding 4 above.
+
+## Verdict
+
+passed — signed by the engineering architect (`claude-opus-5-5`, D-072, D-150 C), brief revision 3 at `studio/briefs/W-644.md`, master 959a077b (prototype-r3.mbox).

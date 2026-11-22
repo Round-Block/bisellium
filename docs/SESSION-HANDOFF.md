@@ -31,7 +31,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 5. Standing until their opus lands:
 - D-085 F rides the fix census and daily retro.
 - D-256 (Patron 2026-11-21): a design task with no actual UI change needs no fresh Patron approval; filed as W-712, next in the process slot.
-- D-258 (Patron 2026-11-22): W-667's answer buttons carry the proof, no signer step; per-answer passkey opus before W-667 (w667-signer-meet-1122); verifier code-owned; 2 Patron questions go to an ops-lead meet.
+- D-258 (Patron 2026-11-22): W-667's answer buttons carry the proof, no signer step; per-answer passkey opus before W-667 (w667-signer-meet-1122); verifier code-owned; 2 Patron questions go to an ops-lead meet; the passkey opus is W-716 (filed s97), E1, interface first.
 - D-260: ui-lead folds into design-lead (W-704); until then, design-lead alone covers design/UI. D-262 (11-22): design-architect (Sol) signs specs; design-lead (Astra) holds UI rulings, gives input; engineering-*/eng-* interchangeable; qa-lead: Sol+Opus route, UI build review.
 - Records dates are UTC; Patron reads SGT (UTC+8).
 6. Kept models: architect brief ~/.bisellium-evidence/architect-dispatch-model.md; builder brief `studio/prompts/builder-brief.md` (filled model builder-brief-model.md); spec review `studio/prompts/spec-review.md`, run by spec-review-d076/rn-run.sh <ID> (no prior packet: W-241-specreview/r8/run.sh); checkpoint row checkpoint-w608.py (row 236); daily retro `npm run -s bisellium -- retro --daily --studio studio`; usage usage/usage-reading.sh <label>; UI Codex codex-passes/ui-run.sh.
@@ -49,34 +49,30 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 
 **D-234 (End state v1) is the plan: 19 kept opera ranked by v1 walk step; everything else deferred (studio/queue.yml).**
 
-Ranked lists, lanes, halted, cut, deferred: studio/queue.yml. Tracked (D-234): v1 walk 1/9 steps green on master (S1, Home opens in the served e2e; hand count until W-576's skeleton lands).
+Ranked/lanes/halted/cut/deferred: studio/queue.yml. Tracked (D-234): v1 walk 1/9 green on master (S1, Home opens in served e2e; hand count until W-576's skeleton lands).
 
-Filing rule (D-234): a lesson by default; fold into a kept opus's brief if it touches that opus's files; file its own opus only if it blocks a kept opus, its class recurs 3+ times, or the Patron asks.
+Filing rule (D-234): a lesson by default; fold into a kept opus's brief if it touches its files; file its own opus only if it blocks a kept opus, recurs 3+, or the Patron asks.
 
-Process slot (D-234/D-245): W-699 done -> W-697 done -> W-712 (review r1 failed, fix round) -> W-704 (seats cleanup, D-261/D-262; signed r1; Codex review next) -> W-713 (pass cap) -> W-701 (checkout refusal) -> W-372 (own-run wait) -> W-557 (merge-cleanup chain).
+Process slot (D-234/D-245): W-699 done -> W-697 done -> W-712 done (#1377, 611acd50) -> W-704 (seats cleanup, D-261/D-262; architect r8 rebases onto 611acd50, then ladder-lead re-sign, Codex review r2) -> W-713 (pass cap) -> W-701 (checkout refusal) -> W-372 (own-run wait) -> W-557 (merge-cleanup chain).
 
-D-233: the interim rule stands (rank part superseded for W-183/W-529/W-250, deferred by the keep list) — full-suite runs (ci --opus, verify, host mint) wait on one host lock at a time; UI lanes never pause.
+D-233: the interim rule stands (rank part superseded for W-183/W-529/W-250, deferred by the keep list) — full-suite runs (ci --opus, verify, host mint) wait on one host lock; UI lanes never pause.
 
-Lanes now (s91):
+Lanes now (s97):
 
 | Lane | Opus | Now | Next |
 |---|---|---|---|
-| E1 | W-712 (unchanged UI carries its Patron ruling forward) | r1 failed: ls-tree no -z; served-at ruled-log only | lead's route, Sonnet fix, gates, r2 |
-| E2 | W-704 (all seats cleanup) | spec r3 signed (6 advisories) | Codex review r1 |
-| UI1 | W-709 (Home "Needs you" titles readable at 960) | gates passed; review refused: no screenshot manifest | captures served screens, review r1 |
-| UI2 | W-667 (Console Inbox) | waits on per-answer passkey (D-258) | that opus first |
-| Records | #1373 merged (D-262, L-329; 02fa761d) | none | this handoff |
+| E1 | W-716 (passkey proof for console answers) | architect drafting, interface first | interface to W-667's drafter; brief, reds, sign |
+| E2 | W-704 (all seats cleanup) | architect r8 rebase onto 611acd50 (r7 mbox failed at package.json) | full test + pre-sign gate, ladder-lead re-sign, Codex review r2 |
+| UI1 | W-709 (Home "Needs you" titles readable at 960) | pass-30 prototype green; Sol pass 31 ledger/gate/post | gate run, sign round 9, design-lead input |
+| UI2 | W-667 (Console Inbox) | Sol revises spec r4 to D-258/D-259 (no signer/paste; Send all) | signs after W-716's interface signs; builds after W-716 lands |
+| Records | W-712 done; W-716 filed; L-331..L-333 | landing | next records PR after lanes settle |
 
-To file (s91): dispatch reads seat row, not code constants (next.ts/verdict.ts); leads meet then Patron.
-
-Also, 11-17: W-284 (studio can run an opus); W-051 lifted from halted.
+Also, 11-17: W-284 (studio runs an opus); W-051 (ex-halted).
 Greenlit (until `process.handoff.queue` reads queue.yml): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-280 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-375 W-380 W-383 W-393 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-467 W-469 W-470 W-471 W-476 W-478 W-480 W-616 W-617 W-618 W-619 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-629 W-630 W-631 W-632 W-633.
 Also: W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-488 W-500 W-503 W-504 W-506 W-507 W-510 W-511 W-513 W-514 W-516 W-518 W-519 W-529 W-531 W-532 W-533 W-534 W-535 W-536 W-537 W-538 W-539 W-540 W-544 W-545 W-546 W-548 W-549 W-550 W-551 W-553 W-554 W-555 W-556 W-557 W-559 W-560 W-561 W-564 W-565 W-566 W-567 W-569 W-570 W-574 W-575 W-576 W-577 W-578 W-579 W-580 W-581 W-582 W-583 W-584 W-585 W-586 W-587 W-588 W-590 W-591 W-592 W-593 W-594 W-595 W-596 W-597 W-598 W-599 W-600 W-601 W-602 W-603 W-605 W-606 W-607 W-609 W-610 W-611 W-612 W-613 W-614 W-615 W-644.
-Also: W-636 (next reads branch records), W-662 (ui, held after W-503), W-665 (ui build review screenshots), W-681 and W-682 (both the DR lane's opera).
+Also: W-636 (next reads branch records), W-662 (ui, held after W-503), W-665 (ui review screenshots), W-681/W-682 (DR lane's opera).
 Also, filed 11-14..11-16 (studio/queue.yml): W-646 W-649 W-650 W-651 W-652 W-653 W-654 W-656 W-657 W-658 W-659 W-663 W-667 W-668 W-670 W-671 W-672 W-673 W-675 W-676 W-677 W-678 W-679 W-680.
-Also, 11-17 s39: W-683 W-684 W-685 W-686. W-687 (DR independence) filed s40; D-226/D-227 (DR lane) land with it.
-Also, 11-17 s42: W-687 W-688 W-689 W-690 W-691 W-692 W-693 W-694 W-695.
-Also, 11-17 s43-44: W-696 W-697. W-698 filed, held. W-700 (lessons name fix, Patron s65).
-Also, 11-21 (greenlit by the Patron, session 75d): W-709 (Home "Needs you" titles stay readable at 960).
+Also, 11-17 (s39-s44): W-683 W-684 W-685 W-686 W-687 W-688 W-689 W-690 W-691 W-692 W-693 W-694 W-695 W-696 W-697 W-698 (held) W-700; D-226/D-227 (DR lane) land with W-687.
+Also, 11-21 (greenlit by the Patron, session 75d): W-709 (Home "Needs you" titles stay readable at 960). Also, 11-23 s97: W-716 (passkey proof for console answers, D-259 item 5).
 
 Research is its own lane. Codex stays the one gate (D-066 C). Unruled notes: top NOW of ~/.bisellium-evidence/current-state.md; older gaps: current-state-until-1106.md there.

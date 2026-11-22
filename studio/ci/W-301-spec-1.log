@@ -1,0 +1,29 @@
+# opus: W-301
+# phase: spec
+# round: 1
+# sella: architect
+# outcome: passed
+# at: 2026-11-13T14:23:47.036Z
+# tree: tree:7a7ad8333a1b5c6f14b79e6d09bfdf20e5a9d62a
+# brief: briefs/W-301.md blob:2bad1f1e1f6210a2588af5b42442f3fdf746f68a
+# ticket: {"opus":"W-301","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"d21107b898868228c0f1c2568b4e764af28f667b","brief":"2bad1f1e1f6210a2588af5b42442f3fdf746f68a","at":"2026-11-13T14:23:39.200Z"}
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-301-spec/promise-ledger.md
+Gate log: /home/edckt/.bisellium-evidence/W-301-spec/gate-r1.log
+
+## Findings
+
+1. advisory — the design lands each console record write through W-509's land (chore-pr.sh and chore/console-<ts> no longer exist), injected into apps/server across the existing StartServerOptions seam as runners and readLadder are; the cross-process lock is the ref refs/bisellium/records-lock by git compare-and-swap, so no raw file access is added (containment inventories C and D unchanged) — check: prototype-src.diff, apply-s1.py, apply-s2.py, apply-s3.py, apply-s4.py, apply-s5.py, stages.sh
+2. advisory — each red fails by assertion on the stage before its behaviour (b1 on master 0d47d00d with the final rows, b2 to b5 on stages s1 to s4), at its declared pin; the host replay classifier accepts all five; each output is headed by the command it ran; each row passes at its own stage — check: red-b1-before.out, red-b2-before.out, red-b3-before.out, red-b4-before.out, red-b5-before.out, red-accept.out, pins.out, proto-b1-stage1.out, proto-b5-stage5.out
+3. advisory — must-stay-green on the full prototype: w501 5/5, w509 11/11, w547 9/9, containment 71/71, w341 7/7, w403 5/5, w472 4/4, w300 2/2, branch-records 7/7, apps/server server and board, cli, boardview, board, board-truth, w409, w410, w411, w413, w487, w499 all pass; W-463-b4 and W-493-css fail identically on master — check: full.sh, full2.sh, w509-proto.out, containment-proto.out, w463-master.out, w493-master.out
+4. advisory — the Codex test check lists no flip (Unnamed: None); every must-stay-green row it lists was run above — check: fixture-census.md
+5. advisory — Files owned avoid W-630, W-610 and W-633: no next.ts, retro.ts, inputs.ts, light-gates.ts, w512.test.ts, containment.test.ts or package.json; rows sit in test files the suite already runs — check: prototype-src.diff, prototype-test.diff
+6. advisory — the Board mark touches the console's screens: the Patron sees a pending and a held card before the PR opens (Defaults 3, Acceptance) — check: none: the Patron's screen approval, owed at build
+7. advisory — the brief passes briefAdmissionProblems and declaredRedProblems; lint, format and typecheck pass on the touched files — check: admission.out, lint-proto.out, format-proto.out, typecheck-proto.out
+8. advisory — leads' meet w301-sign-meet-1113 confirmed both design calls 3/3: W-509's land, unchanged in its route, is the one landing path for console record writes, and the producer seat signs console records PRs; its advisory is taken as a wording edit only (D-076 B): Limits now say console record writes are the Patron's acts carried under the producer seat, and the rulings line cites the meet — check: /home/edckt/.bisellium-evidence/w301-sign-meet-1113/collated.md, admission.out
+9. advisory — the W-563 pre-sign gate on the prototype series (series.mbox, made by the kept series.sh, base 0d47d00d, tree 69899da8) owes 7 rows: check, typecheck, server, w300, w403, w472 and w509 all pass, none deferred; apps/ tests are no gate rows (the gate's stated limit) and ran in full above (finding 3) — check: gate-r1.log, series.sh
+10. advisory — the first recording was refused by verdict's own promise-ledger check: brief:3 named `land` with no ledger line, brief:55 named no wrong type, brief:56 listed no forms and named no space, quote, non-ASCII or symlink form; fixed by a ledger line for brief:3, row 55 naming the wrong type and absent field (read as unreadable, unpinned, stated), and row 56's forms clause (git status -z paths read verbatim, control characters left out; symlinked parent git's own; unpinned, stated); verdict's checks, run by the kept ledger-check.sh, print nothing; brief-only edit, so the series and gate-r1.log stand — check: ledger-check.sh, ledger-check.out, promise-ledger.md, admission.out
+
+## Verdict
+
+passed — signed by the engineering architect (`claude-opus-5-5`, D-072, D-150 C), brief revision 1 at `studio/briefs/W-301.md` (sha256 2e12e8e47c3024f0822666809911792ac131305de4db8392c67f14bc32998873), master f0aa2f50.
