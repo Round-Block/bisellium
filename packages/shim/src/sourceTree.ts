@@ -169,9 +169,9 @@ export function servedBytesInputProblem(files: readonly { path: string; text: st
  * and `servedBytesInputProblem` must accept them. Throws when git cannot read `ref` or a blob, or on an input problem.
  */
 export function servedBytesHash(repo: string, ref = "HEAD"): string {
-  const out = execFileSync("git", ["ls-tree", "-r", "--full-tree", ref, "--", ...SERVED_UI_PATHS], { cwd: repo, encoding: "utf8", timeout: TIMEOUT_MS });
+  const out = execFileSync("git", ["ls-tree", "-z", "-r", "--full-tree", ref, "--", ...SERVED_UI_PATHS], { cwd: repo, encoding: "utf8", timeout: TIMEOUT_MS });
   const entries = out
-    .split("\n")
+    .split("\0")
     .filter((line) => line.length > 0)
     .map((line) => {
       const tab = line.indexOf("\t");

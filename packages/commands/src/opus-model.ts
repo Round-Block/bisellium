@@ -1008,7 +1008,8 @@ function carries(root: string, id: string, r: RulingResult, digest: string, inpu
   if (r.digest !== digest) return { why: `it binds design digest ${r.digest}, not the current ${digest}` };
   const ruledLog = `ci/${id}-served-e2e-${r.certifies.slice("tree:".length, "tree:".length + 8)}.log`;
   const now = servedHeader(root, served.evidence, served.tree);
-  if (now === undefined) return { why: `the current served-e2e log ${served.evidence} is not a passing served-e2e run certifying ${served.tree} with a well-formed header` };
+  const nowAt = now?.get("served-at");
+  if (now === undefined || nowAt === undefined || utcTimestampProblem(nowAt)) return { why: `the current served-e2e log ${served.evidence} is not a passing served-e2e run certifying ${served.tree} with a well-formed header` };
   const then = servedHeader(root, ruledLog, r.certifies);
   if (then === undefined) return { why: `the ruled tree's served-e2e log ${ruledLog} is missing, or not a passing served-e2e run certifying ${r.certifies} with a well-formed header` };
   const ruledAt = then.get("served-at");
