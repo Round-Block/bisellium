@@ -1,0 +1,24 @@
+# opus: W-720
+# phase: spec
+# round: 2
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a2089d-4517-7773-a0ea-abfa2a0a9f89
+# outcome: passed
+# at: 2026-11-23T13:42:42.693Z
+# tree: tree:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-720.md blob:d9a34d3f5dbccd80f8b47aff46998f6747c76eef
+# ticket: {"opus":"W-720","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"9dad35b769a09fb349469b6cd7e03a1881ba3953","brief":"d9a34d3f5dbccd80f8b47aff46998f6747c76eef","at":"2026-11-23T13:42:33.853Z"}
+
+## Findings
+1. advisory — brief:30 [severity: S2] The sole false reader description says the row never reads the reviewer id, but `qa.reviewer.sella` is read to locate the reviewer seat. Replace “It never reads the reviewer's id.” with “It reads the resolved reviewer id to locate its seat, but never compares that id with a literal, so W-704’s rename remains accepted.” [class: spec×promise-unattainable-under-accepted-domain] — check: packages/cli/src/check.test.ts (`W-720-b1`)
+
+2. advisory — brief:55 [severity: S2] The sole exact-id boundary mismatch names only `ui-spec-reviewer` as valid, while `readSpecSeats` accepts any declared live agent reviewer on another model. Replace the row with: `| spec_seats.collegia.qa after the change, as readSpecSeats reads it | signer qa-lead (a qa seat), with any one declared live agent reviewer on another model; the exact master id ui-spec-reviewer is produced by apply.sh at brief:53, not enforced by this reader | readSpecSeats (spec-seats.ts:60) refuses malformed, missing, duplicate, retired, non-agent or same-model seats; next holds and verdict exits 2; unpinned (reused unchanged, a stated limit) |`. [class: spec×input-domain-missing-or-unenforceable] — check: none: the exact id is script-produced rather than reader-enforced
+
+3. advisory — brief:28 [severity: S2] The sole falsely pinned site attributes the exact two-line diff to `W-720-b1`, although that row checks semantic values and cannot detect another unrelated roster edit. Replace “Pinned by W-720-b1” with “scripts/apply.sh pins the exact two-line textual transform on its declared preimage; W-720-b1 pins only the resulting semantic values.” [class: mechanism×unpinned-by-test] — check: none: exact-diff enforcement remains the Files-owned and land-review boundary
+
+4. advisory — brief:56 [severity: S4] The complete omitted-site census for the script boundary is one call: `scripts/b1-row.mjs` reads its repository argument and `packages/cli/src/check.test.ts`, then writes that path, but no Input-domain row covers it. Replace brief:56 with itself followed by `| node scripts/b1-row.mjs <repo> | <repo> names the intended checkout and check.test.ts contains each import, row, try and exit anchor exactly once | process.exit in scripts/b1-row.mjs refuses a missing argument with exit 2 or an anchor mismatch with exit 1 before writing; the builder stops on either non-zero exit |`. [class: spec×input-without-named-rejector] — check: scripts/b1-row.mjs
+
+## Verdict
+The required shell check returned “9dad35b7 chore(studio): lesson L-340, reverted contract move resets the D-061 split count; W-722 notes the production reviewer seat (#1398)”; all findings are advisory, so the signed brief may proceed.
+VERDICT: PASS
