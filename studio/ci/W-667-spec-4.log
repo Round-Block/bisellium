@@ -1,0 +1,23 @@
+# opus: W-667
+# phase: spec
+# round: 4
+# sella: ui-spec-reviewer
+# model: claude-opus-5-5
+# session: 75867f11-4c86-4326-8abf-33e9dd3e077b
+# session_reason: round 2's reviewer session (sandboxed claude -p) cannot be resumed; a fresh ui-spec-reviewer session reviews the round-3 signed brief (r3 reissued as r3b for shape)
+# outcome: passed
+# at: 2026-11-23T07:19:15.571Z
+# tree: tree:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-667.md blob:cc2d322eaefcf438382da7bacc0c6c02cdb1efd9
+# ticket: {"opus":"W-667","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"1f20ee4d57a7f39215e56125623e1f64eecbaa7b","brief":"cc2d322eaefcf438382da7bacc0c6c02cdb1efd9","at":"2026-11-23T07:19:10.214Z"}
+
+## Earlier findings
+- ci/W-667-spec-2.log #1: closed — all four badge writers now use the shared total. `board.ts:213-214` gives `attentionTotal(attention, reviewRequests)` = attention + `reviewWaits(...).active.length`. The callers are `App.tsx:120`, `Home.tsx:40`, `board.ts:499` → `Board.tsx:99` and `Inbox.tsx:198`. brief:35-36 puts `board.ts`, `App.tsx`, `Home.tsx` and `Board.tsx` in Files owned. `w667.test.ts:30` checks the count (4), not only a substring, and brief:93 names `attentionTotal()` as the one trusted source (D-070 C).
+
+## Findings
+1. advisory — brief:93 [severity: S4] Counting active reviews in the Board badge makes it disagree with Board's own screen. The badge reads `Board, N waiting on you` (proto `Sidebar.tsx:90`), but brief:93 keeps review rows out of Board's waiting strip and Home Needs you. With 3 active reviews, a Patron on Board sees 3 more "waiting" than the strip lists. D-258 default 3 covers only the Inbox badge; extending the count to the Board badge was written by an agent. brief:137 only says "If the producer seeks approval", and Defaults for the Patron (brief:155-165) do not ask the Patron about this. Replacement text: add to brief:165 "6. Pending, stale and failed reviews add to the Inbox badge on every route; the Board badge and Home Needs you list show only Board/Home waits, so each number matches its screen's own rows (Patron to rule)." [class: spec×agent-rule-without-patron-ruling] — check: none: a served W-667-b4 row asserting each badge's number equals the rows its screen lists, or the Patron's ruling recorded
+2. advisory — brief:110 [severity: S4] The promise "no stale rows on failed read" does not cover the badge on other routes. `App.tsx:122` (`.catch(() => undefined)`, a line W-667 does not change) keeps the last review-inclusive count after a failed refresh, so the badge can keep counting reviews that no longer exist. Replacement text: "`reviewWaits()` fails closed to unavailable on omission; on a failed Inbox read the Inbox shows no stale review rows, while other routes' badge keeps its last successful total (limit: unchanged `App.tsx` catch)". [class: spec×promise-unattainable-under-accepted-domain] — check: none: a W-667-b1 row pinning the other-route badge after a rejected `fetchInbox`
+
+## Verdict
+Round 2's badge blocker is closed: one trusted `attentionTotal()` now feeds all four writers, the code is in the prototype and tested by count. Every named rejector exists (`reviewWaits`, `reconcileSelection`, `replyProblem`, `stageAnswer`, `resendAnsweredBatch`, `attentionCollection`, and W-702's `reviewRequestShape`). Both remaining findings are advisory. On sense: layout, state colours, the cleared group, the link and the absence message are Patron-ruled (D-258 defaults 1-5), and the batch passkey is ruled by D-259. Extending the badge to Board was written by an agent, and it is the one rule here that does not fit its screen (finding 1).
+VERDICT: PASS
