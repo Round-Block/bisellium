@@ -1284,22 +1284,22 @@ function deriveLadder(f: Facts): Derived {
       const text = f.branch?.read(rel);
       if (text === undefined) return true;
       // W-338: on a kind: ui opus the ui-lead's input is judged by uiSpecProblems, after the spec, never as a signature or a review
-      if (ownerUi && isUiLeadLog(text, f.manifest)) return false;
+      if (ownerUi && isUiLeadLog(text, owner.manifest)) return false;
       const brief = ownBrief(text, id, rel);
       // ponytail: the pin's shape only; an intermediate brief is never in Git, so which blob it names is not checked
       if (!new RegExp(`^${esc(briefRel(id))} blob:[0-9a-f]{40}$`).test(brief)) return true;
-      return "error" in readSpecSignature(text, id, Number(n), reviewer.design, brief, rel, f.manifest) && "error" in readSpecReview(text, id, Number(n), reviewer, brief, rel, f.manifest);
+      return "error" in readSpecSignature(text, id, Number(n), reviewer.design, brief, rel, owner.manifest) && "error" in readSpecReview(text, id, Number(n), reviewer, brief, rel, owner.manifest);
     });
     if (loose !== undefined) return hold("spec", `${loose} is not a valid signature or spec review`);
   }
   // an unlistable worktree ci/ cannot carry the spec, so the committed branch is judged instead: once it has passed, the later rungs'
   // worktree handling is unchanged (the review rung holds on the same ci/); until then nothing can be ordered
   const ciProblem = onOpus && f.wt.usable ? f.wtCiProblem() : undefined;
-  const committed = ciProblem === undefined ? undefined : specEvidence(gitSrc(f.repo, `refs/heads/opus/${id}`, f.studioRel), id, signer, reviewer, admit, ownerUi, f.manifest, delta);
+  const committed = ciProblem === undefined ? undefined : specEvidence(gitSrc(f.repo, `refs/heads/opus/${id}`, f.studioRel), id, signer, reviewer, admit, ownerUi, owner.manifest, delta);
   if (ciProblem !== undefined && !committed!.ok) return hold("spec", ciProblem);
   // pending spec work (an edited brief or a new log) cannot be judged beside an unlistable ci/: only an unchanged worktree goes on
   if (ciProblem !== undefined && changed !== undefined && !("error" in changed) && changed.spec.length > 0) return hold("spec", `${ciProblem}; the spec work pending in the worktree is not committed`);
-  const spec = committed ?? specEvidence(pending, id, signer, reviewer, admit, ownerUi, f.manifest, delta, pre);
+  const spec = committed ?? specEvidence(pending, id, signer, reviewer, admit, ownerUi, owner.manifest, delta, pre);
   // W-381 (D-070 C, D-076 D): the newest failed spec review (a revision's, a keeps-only branch's, or the two-review split's)
   // whose S1 blocker names a class seen before in another opus holds the spec until a title names the class
   const g = spec.gate;
@@ -1317,7 +1317,7 @@ function deriveLadder(f: Facts): Derived {
   // W-338: a pending ui-lead log (or prompt) that uiSpecProblems refuses is never carried as spec evidence: the ui-lead is ordered below
   const uiPending = ui.length > 0 && ownerUi && changed !== undefined && !("error" in changed) && changed.spec.some((p) => {
     const m = /(?:^|\/)(ci\/[^/]+-(?:ui-prompt-[1-9][0-9]*\.md|spec-[1-9][0-9]*\.log))$/.exec(p);
-    return m !== null && (m[1]!.endsWith(".md") || isUiLeadLog(f.branch?.read(m[1]!) ?? "", f.manifest));
+    return m !== null && (m[1]!.endsWith(".md") || isUiLeadLog(f.branch?.read(m[1]!) ?? "", owner.manifest));
   });
   if (onOpus && !uiPending && changed !== undefined && !("error" in changed) && changed.spec.length > 0) return { ...named("spec", "producer", `the signed spec on opus/${id} is not committed (${changed.spec.length} path(s))`, `bisellium next ${id} --perform --expect spec`), act: "commit-opus" };
   // W-338: a signed (and reviewed) kind: ui spec still needs the ui-lead's input on the current brief, where the spec is carried
