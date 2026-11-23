@@ -59,17 +59,17 @@ Process slot order: studio/queue.yml (one source, D-268).
 
 D-233: interim rule stands (rank part superseded for W-183/W-529/W-250, deferred by keep list); full-suite runs (ci --opus, verify, host mint) wait on one host lock; UI lanes never pause.
 
-Lanes now (s112):
+Lanes now (s113):
 
 | Lane | Opus | Now | Next |
 |---|---|---|---|
-| E1 | W-716 (passkey proof) | spec passed; branch held, Files owned overlap W-704 (D-192); W-718 ahead in queue, same | branches after W-704 |
-| E2 | W-704 (seats cleanup) | n2 handoff-check fix built; sign 14 ok, tip 6d2fd92e, unpushed | re-pin cli@ed4dd651, handoff, gates, Sol r1, ci, push, PR |
-| UI1 | W-709 (Home "Needs you" @960) | no rebase before W-721 merges | build review r3, design reviewer, after W-721 |
+| E1 | W-716 (passkey proof) | passed; held, overlaps W-704 (D-192); W-718 ahead, same | branches after W-704 |
+| E2 | W-704 (seats cleanup) | pushed e1646688; Sol r1 FAIL (brief:141 span skips w704-texts.test.ts) | route 5e: record r1, split :141, sign 15, gates, r2, ci, PR |
+| UI1 | W-709 (Home "Needs you" @960) | worktree removed, branch kept | re-add + rebase after W-721; review r3 |
 | UI2 | W-667 (Console Inbox) | waits for W-721 (no branch) | build review, design reviewer, after W-721 |
 | Spec | W-721 (build review to design reviewer) | draft r2 | sign from W-704's merged head |
-| Spec | W-722 (seats per collegium) | draft r1 done | sign after W-704, W-721 merge |
-| Spec | W-717 (shape linter) | draft r1 done | builds after W-704 merges |
+| Spec | W-722 (seats per collegium), W-717 (shape linter) | drafts r1 done | sign/build after W-704 merges |
+| Research | Remote hosting | Codex+Fable done | Patron's 7 calls (research-remote-1124/fable/report.md §4) |
 
 11-17: W-284 (runs an opus); W-051 (ex-halted).
 Greenlit (rank pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-280 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-375 W-380 W-383 W-393 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-467 W-469 W-470 W-471 W-476 W-478 W-480 W-616 W-617 W-618 W-619 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-629 W-630 W-631 W-632 W-633.
