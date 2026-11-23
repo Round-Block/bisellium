@@ -1,0 +1,112 @@
+# behaviour: 6
+# command: node --test-reporter=tap --test-name-pattern=^W-704-b6\s --import tsx packages/cli/src/w704-texts.test.ts
+# exit: 1
+# at: 2026-11-23T07:22:31.766Z
+# sella: engineering-builder.W-704
+# tree: tree:fd8d953f9bcf956e124ccd995a2a12152378d012
+# ticket: {"opus":"W-704","step":"reds","action":"red","round":6,"actor":"builder","studio":".worktrees/W-704/studio","head":"73fbca9d97486ad1c9fe024b41bc9f4372b53749","brief":"91295854af533c5b21646c9a90637e4fc437cc29","at":"2026-11-23T07:22:27.181Z"}
+
+TAP version 13
+# Subtest: W-704-b6 behaviour 6: no kept text or source says code-owned
+not ok 1 - W-704-b6 behaviour 6: no kept text or source says code-owned
+  ---
+  duration_ms: 36.503395
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704-texts.test.ts:20:5685'
+  failureType: 'testCodeFailure'
+  error: |-
+    no kept text or source says code-owned
+    + actual - expected
+    
+    + [
+    +   '.claude/refresh/prompt.md',
+    +   'apps/server/test/branch-records.test.ts',
+    +   'docs/NEXT.md',
+    +   'docs/SESSION-HANDOFF.md',
+    +   'docs/VERBS.md',
+    +   'packages/cli/src/containment.test.ts',
+    +   'packages/cli/src/guard.test.ts',
+    +   'packages/cli/src/integrate.ts',
+    +   'packages/cli/src/land.ts',
+    +   'packages/cli/src/launch.ts',
+    +   'packages/cli/src/next-queue.test.ts',
+    +   'packages/cli/src/review-notice.ts',
+    +   'packages/cli/src/review-request.ts',
+    +   'packages/cli/src/review-snapshot.ts',
+    +   'packages/cli/src/w403.test.ts',
+    +   'packages/cli/src/w509.test.ts',
+    +   'packages/cli/src/w543.test.ts',
+    +   'packages/commands/src/auto-greenlight.ts',
+    +   'packages/commands/src/patron-receipt.ts',
+    +   'packages/commands/src/spec-seats.ts',
+    +   'scripts/split-adoption.mjs',
+    +   'studio/leges/production.md',
+    +   'studio/prompts/builder-brief.md',
+    +   'studio/prompts/spec-draft.md'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: '.claude/refresh/prompt.md'
+    1: 'apps/server/test/branch-records.test.ts'
+    2: 'docs/NEXT.md'
+    3: 'docs/SESSION-HANDOFF.md'
+    4: 'docs/VERBS.md'
+    5: 'packages/cli/src/containment.test.ts'
+    6: 'packages/cli/src/guard.test.ts'
+    7: 'packages/cli/src/integrate.ts'
+    8: 'packages/cli/src/land.ts'
+    9: 'packages/cli/src/launch.ts'
+    10: 'packages/cli/src/next-queue.test.ts'
+    11: 'packages/cli/src/review-notice.ts'
+    12: 'packages/cli/src/review-request.ts'
+    13: 'packages/cli/src/review-snapshot.ts'
+    14: 'packages/cli/src/w403.test.ts'
+    15: 'packages/cli/src/w509.test.ts'
+    16: 'packages/cli/src/w543.test.ts'
+    17: 'packages/commands/src/auto-greenlight.ts'
+    18: 'packages/commands/src/patron-receipt.ts'
+    19: 'packages/commands/src/spec-seats.ts'
+    20: 'scripts/split-adoption.mjs'
+    21: 'studio/leges/production.md'
+    22: 'studio/prompts/builder-brief.md'
+    23: 'studio/prompts/spec-draft.md'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704-texts.test.ts:265:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-704-b6 behaviour 6, all or none: the rename script refuses an unwritable late file and writes no earlier one
+not ok 2 - W-704-b6 behaviour 6, all or none: the rename script refuses an unwritable late file and writes no earlier one
+  ---
+  duration_ms: 8.369681
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704-texts.test.ts:20:8154'
+  failureType: 'testCodeFailure'
+  error: 'the rename script is present'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704-texts.test.ts:310:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53.637636
