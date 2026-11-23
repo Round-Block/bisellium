@@ -8,7 +8,7 @@
  */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -307,6 +307,7 @@ test("W-704-b6 behaviour 6, all or none: the rename script refuses an unwritable
   const early = "// code-owned\n";
   const repo = scratchRepo("w704-b6-rename-", { "packages/a.ts": early, "scripts/z.mjs": "// code-owned\n" });
   chmodSync(join(repo, "scripts", "z.mjs"), 0o444);
+  assert.ok(existsSync(join(REPO_ROOT, "scripts", "w704-patron-owned.mjs")), "the rename script is present");
   const r = script(process.execPath, join(REPO_ROOT, "scripts", "w704-patron-owned.mjs"), repo);
   assert.deepEqual([r.status, r.stderr.trim()], [2, "w704-patron-owned: refused: scripts/z.mjs is not readable and writable; nothing written"], "the rename script refuses an unwritable late file whole");
   assert.equal(readFileSync(join(repo, "packages", "a.ts"), "utf8"), early, "no earlier file was written");
