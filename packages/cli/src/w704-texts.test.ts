@@ -9,16 +9,191 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { test } from "node:test";
+import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import * as native from "@bisellium/adapter-native";
 import { checkStudio } from "./check.js";
-import { BRANCH, OPUS, T, commit, git, handoffAt, landed, putBrief, ran, review, sign, specNext, srWorld, wtSpec } from "./next-world.test.js";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const STUDIO = join(REPO_ROOT, "studio");
+
+// The "one roster" row below builds a scratch officina with real verbs. Its fixture is local to this file (route 3h item 3,
+// w704-route3h-1123): a trimmed copy of next-world.test.ts's greenlight-stage world, so this file imports no sibling
+// test file. Names and bodies follow that fixture; the stub `gh` answers nothing (a spec-stage `next` never calls it).
+const OPUS = "W-900";
+const BRANCH = `opus/${OPUS}`;
+const T = { spec: "2026-10-02T01:00:00.000Z", handoffFresh: "2026-10-02T09:00:00.000Z" };
+const NOW_ISO = "2026-10-02T12:00:00.000Z";
+const MAIN = join(dirname(fileURLToPath(import.meta.url)), "main.ts");
+const TSX = import.meta.resolve("tsx");
+const REAL_GIT = process.env["BISELLIUM_TEST_GIT"] ?? execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
+const fixtureRoots: string[] = [];
+function scratch(tag: string): string {
+  const root = mkdtempSync(join(tmpdir(), `w704-${tag}-`));
+  fixtureRoots.push(root);
+  return root;
+}
+after(async () => {
+  for (const root of fixtureRoots) await rm(root, { recursive: true, force: true });
+});
+const SETUP_ENV: NodeJS.ProcessEnv = {
+  PATH: process.env["PATH"] ?? "/usr/bin:/bin",
+  HOME: scratch("home"),
+  TMPDIR: tmpdir(),
+  LANG: "C.UTF-8",
+  TZ: "UTC",
+  GIT_CONFIG_GLOBAL: "/dev/null",
+  GIT_CONFIG_NOSYSTEM: "1",
+  GIT_TERMINAL_PROMPT: "0",
+  BISELLIUM_SESSION: "w704-texts-fixture",
+  GIT_AUTHOR_NAME: "W-704 Test",
+  GIT_AUTHOR_EMAIL: "w704@example.invalid",
+  GIT_COMMITTER_NAME: "W-704 Test",
+  GIT_COMMITTER_EMAIL: "w704@example.invalid",
+};
+function git(cwd: string, args: string[]): string {
+  const r = spawnSync("git", args, { cwd, env: SETUP_ENV, encoding: "utf8", timeout: 60_000 });
+  if (r.status !== 0) throw new Error(`fixture git ${args.join(" ")} failed in ${cwd}: ${r.stderr}${r.stdout}`);
+  return (r.stdout ?? "").trim();
+}
+function put(dir: string, rel: string, text: string): void {
+  const path = join(dir, rel);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
+}
+function commit(dir: string, message: string): void {
+  git(dir, ["add", "-A"]);
+  if (spawnSync("git", ["diff", "--cached", "--quiet"], { cwd: dir, env: SETUP_ENV, timeout: 60_000 }).status !== 0) git(dir, ["commit", "-q", "-m", message]);
+}
+interface Out {
+  status: number | null;
+  out: string;
+  err: string;
+  kv: Map<string, string>;
+}
+function parse(status: number | null, out: string, err: string): Out {
+  const kv = new Map<string, string>();
+  for (const line of out.split("\n")) {
+    const m = /^([A-Za-z_-]+): (.*)$/.exec(line);
+    if (m && !kv.has(m[1]!)) kv.set(m[1]!, m[2]!);
+  }
+  return { status, out, err, kv };
+}
+const ran = (label: string, o: Out): string => `${label}\n--- exit ${o.status}\n--- stdout\n${o.out}\n--- stderr\n${o.err.slice(0, 600)}`;
+interface World {
+  root: string;
+  repo: string;
+  studio: string;
+  wt: string;
+  wtStudio: string;
+  home: string;
+  bin: string;
+}
+const MANIFEST = [
+  "bisellium: 1",
+  "studio: W-124 fixture",
+  "patron: patron",
+  "collegia:",
+  "  - { id: production, name: Production, magister: producer }",
+  "  - { id: design, name: Design, magister: architect }",
+  "  - { id: engineering, name: Engineering, magister: eng-lead }",
+  "  - { id: qa, name: QA, magister: qa-lead }",
+  "sellae:",
+  "  - { id: producer, collegium: production, kind: orchestrator }",
+  "  - { id: architect, collegium: design, kind: agent }",
+  "  - { id: eng-lead, collegium: engineering, kind: agent }",
+  "  - { id: builder, collegium: engineering, kind: agent }",
+  "  - { id: qa-lead, collegium: qa, kind: agent }",
+  "probationes:",
+  "  - { id: spec, name: Spec, kind: agent }",
+  "  - { id: review, name: Lead review, kind: agent }",
+  "  - { id: sec, name: Security review, kind: agent }",
+  "source_excludes: []",
+  "",
+].join("\n");
+const QA_ROW = "  - { id: qa-lead, collegium: qa, kind: agent }";
+const SR_ROW = "  - { id: spec-reviewer, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }";
+const NO_FINDINGS = "## Findings\nNo findings\n";
+const BLOCKER = "## Findings\n1. blocking brief:7 the Input domain omits a record it reads [design: changes]. check: none: no rule\n";
+const BRIEF_REL = "studio/briefs/W-900.md";
+const briefText = (): string =>
+  [
+    `# ${OPUS} fixture brief`, "", "## Intent", "", "Fixture.", "", "## Files owned", "", "- `source.txt`",
+    "- the paths the fixture rows commit as a builder's (W-498): `apps/web/src/lib/nav.ts` (new), `evidence/`, and the two test files below, each on its own bullet (W-661: a bullet's first span is its path slot)",
+    "- `w326.test.mjs` (new)", "- `w462.test.mjs` (new)",
+    "- `impl.txt` (new), `.gitignore`, `package.json`, `apps/web/package.json`, `apps/web/build.mjs`, `apps/web/src/main.mjs`, `docs/ADOPTION.md`, `src/plain.ts`",
+    "", "## Interfaces", "", "None.", "", "## Behaviours to test", "", "1. **Fixture behaviour 1.**", "2. **Fixture behaviour 2.**", "", "## Acceptance", "", "Fixture.", "", "## Out of scope", "", "Fixture.", "",
+  ].join("\n");
+function envFor(w: World): NodeJS.ProcessEnv {
+  return { ...SETUP_ENV, HOME: w.home, PATH: `${w.bin}:${process.env["PATH"] ?? "/usr/bin:/bin"}`, GIT_STUB_REAL: REAL_GIT, BISELLIUM_TEST_CLOCK: "1" };
+}
+/** A REAL bisellium verb, run the way an operator would, in `cwd`. */
+function verb(cwd: string, args: string[]): void {
+  const r = spawnSync(process.execPath, ["--import", TSX, MAIN, ...args], { cwd, env: SETUP_ENV, encoding: "utf8", timeout: 120_000 });
+  if (r.error !== undefined || r.status !== 0) throw new Error(`fixture bisellium ${args.join(" ")} (cwd ${cwd}) exited ${r.status ?? "without status"}\n--- stderr\n${r.stderr ?? ""}\n--- stdout\n${r.stdout ?? ""}`);
+}
+function direct(w: World, cwd: string, args: string[]): Out {
+  const r = spawnSync(process.execPath, ["--import", TSX, MAIN, ...args], { cwd, env: envFor(w), encoding: "utf8", timeout: 120_000 });
+  return parse(r.status, r.stdout ?? "", r.stderr ?? "");
+}
+/** A greenlight-stage world whose manifest declares the spec reviewer (`edit` rewrites the manifest before it is committed). */
+function srWorld(tag: string, o: { edit?: (manifest: string) => string } = {}): World {
+  const root = scratch(tag);
+  const w: World = { root, repo: join(root, "repo"), studio: join(root, "repo", "studio"), wt: join(root, "repo", ".worktrees", OPUS), wtStudio: join(root, "repo", ".worktrees", OPUS, "studio"), home: join(root, "home"), bin: join(root, "bin") };
+  const origin = join(root, "origin.git");
+  mkdirSync(w.home);
+  mkdirSync(w.repo);
+  mkdirSync(w.bin);
+  put(w.bin, "gh", "#!/bin/sh\necho 'gh stub: no calls in a spec-stage fixture' >&2\nexit 97\n");
+  chmodSync(join(w.bin, "gh"), 0o755);
+  git(root, ["init", "-q", "--bare", "-b", "master", origin]);
+  git(w.repo, ["init", "-q", "-b", "master"]);
+  git(w.repo, ["remote", "add", "origin", origin]);
+  put(w.repo, ".gitignore", ".bisellium/\nreceipts/\nnode_modules/\n");
+  put(w.repo, "README.md", "fixture\n");
+  put(w.repo, "source.txt", "candidate source\n");
+  put(w.repo, "docs/SESSION-HANDOFF.md", "# Handoff\n\n## Queue\n\n- (nothing queued)\n");
+  put(w.studio, "bisellium.yml", MANIFEST);
+  put(w.studio, "notes.md", "bookkeeping line\n");
+  put(w.studio, `opera/${OPUS}.md`, `---\nid: ${OPUS}\ntitle: "W-124 fixture: the cascade ladder"\nkind: "opus"\ncollegium: "engineering"\nstate: "greenlit"\nprobationes: {}\n---\nFixture body.\n`);
+  commit(w.repo, "test: establish W-124 fixture");
+  git(w.repo, ["push", "-q", "-u", "origin", "master"]);
+  const path = join(w.studio, "bisellium.yml");
+  let text = readFileSync(path, "utf8");
+  text = text.replace(QA_ROW, `${QA_ROW}\n${SR_ROW}`);
+  text += "spec_reviewer: spec-reviewer\n";
+  writeFileSync(path, o.edit === undefined ? text : o.edit(text));
+  commit(w.repo, "studio: W-162 spec_reviewer");
+  handoffAt(w, "repo", T.handoffFresh);
+  return w;
+}
+function handoffAt(w: World, dir: "repo" | "wt", at: string): void {
+  verb(dir === "repo" ? w.repo : w.wt, ["handoff", "--opus", OPUS, "--sella", "producer", "--next", "resume from the handover artifact", "--studio", dir === "repo" ? w.studio : w.wtStudio, "--now", at]);
+  commit(dir === "repo" ? w.repo : w.wt, `studio(${OPUS}): handoff ${at}`);
+}
+const putBrief = (w: World): void => put(w.repo, BRIEF_REL, briefText());
+/** A spec-phase verdict through the real writer, in the main checkout. */
+function specVerdict(w: World, round: number, sella: string, outcome: string, body: string, model?: string): void {
+  const from = join(w.root, `w162-${round}-${sella}.md`);
+  writeFileSync(from, body);
+  verb(w.repo, ["verdict", OPUS, "--round", String(round), "--sella", sella, ...(model === undefined ? [] : ["--model", model]), "--outcome", outcome, "--phase", "spec", "--from", from, "--studio", w.studio, "--now", T.spec]);
+}
+const sign = (w: World, round: number): void => specVerdict(w, round, "architect", "passed", NO_FINDINGS);
+const review = (w: World, round: number, outcome: "passed" | "failed"): void => specVerdict(w, round, "spec-reviewer", outcome, outcome === "passed" ? NO_FINDINGS : BLOCKER, "gpt-5.6-sol");
+const landed = (w: World): void => commit(w.repo, "spec: signed and reviewed");
+function specNext(w: World): Out {
+  const r = spawnSync(process.execPath, ["--import", TSX, MAIN, "next", OPUS, "--budget", "100000", "--repo", w.repo, "--studio", w.studio, "--now", NOW_ISO], { cwd: w.repo, env: envFor(w), encoding: "utf8", timeout: 120_000, maxBuffer: 16 * 1024 * 1024 });
+  return parse(r.status, r.stdout ?? "", r.stderr ?? "");
+}
+/** A spec-phase verdict through the real writer, in the opus worktree. */
+function wtSpec(w: World, round: number, sella: string, outcome: "passed" | "failed"): Out {
+  const from = join(w.root, `w206-${round}-${sella}.md`);
+  writeFileSync(from, outcome === "passed" ? NO_FINDINGS : BLOCKER);
+  return direct(w, w.wt, ["verdict", OPUS, "--round", String(round), "--sella", sella, "--outcome", outcome, "--phase", "spec", "--from", from, "--studio", w.wtStudio, "--now", T.spec]);
+}
 
 /** The old ids of the role meet's roster (collated item 0(c)) and D-243 items 1, 3 and 4, each to its canonical seat. */
 const OLD_IDS: Record<string, string> = {
