@@ -74,6 +74,6 @@ W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-488 W-500 W-503 W-504 W-
 W-636 (next reads branch records), W-662 (ui, held after W-503), W-665 (ui review screenshots), W-681/W-682 (DR lane's opera).
 Filed 11-14..16 (queue.yml): W-646 W-649 W-650 W-651 W-652 W-653 W-654 W-656 W-657 W-658 W-659 W-663 W-667 W-668 W-670 W-671 W-672 W-673 W-675 W-676 W-677 W-678 W-679 W-680.
 11-17 (s39-44): W-683 W-684 W-685 W-686 W-687 W-688 W-689 W-690 W-691 W-692 W-693 W-694 W-695 W-696 W-697 W-698 (held) W-700; D-226/D-227 (DR lane) land with W-687.
-11-21 (Patron greenlit, s75d): W-709 (Home "Needs you" titles readable at 960). 11-23 s97: W-716 (passkey proof, D-259 item 5). s98: W-717 (shape linter pre-sign). s104: W-718 (unreviewed lane manifests never hold other opera's reviews).
+11-21 (Patron greenlit, s75d): W-709 (Home "Needs you" titles readable at 960). 11-23 s97: W-716 (passkey proof, D-259 item 5). s98: W-717 (shape linter pre-sign). s104: W-718 (unreviewed lane manifests never hold other opera's reviews). s109: W-720 (qa-lead's master row plain Sol), W-721 (UI build reviews go to the design reviewer), W-722 (lead, architect, reviewer seats per collegium).
 
 Research is its own lane. Codex is the one gate (D-066 C). Unruled notes: top NOW of ~/.bisellium-evidence/current-state.md; older: current-state-until-1106.md there.
