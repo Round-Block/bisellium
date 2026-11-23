@@ -1727,7 +1727,17 @@ function builderHandover(f: Facts, b: Dict): string | undefined {
   const at = handoverAt(t);
   if (typeof at === "string" || at < f.evidenceAt()) return undefined;
   const sella = (t as Dict)["sella"];
-  return sella === builderSella(f.manifest, f.id) ? `${sella} at ${new Date(at).toISOString()}, after the newest red or review log` : undefined;
+  // W-704 (route w704-route5-1123): the recorded seat is the builder's when it resolves, under the trunk or the branch manifest,
+  // to that manifest's builder seat for this opus; the branch manifest is read as readSpecOwner's (:905), and one that cannot be
+  // read matches nothing
+  const branch = f.wt.usable ? readWorktreeManifest(f.wt.studio) : branchManifest(f.branch, f.id);
+  const isBuilder = (m: Manifest): boolean => {
+    const builder = resolveSeat(m, "builder");
+    const recorded = typeof sella === "string" ? resolveSeat(m, sella) : undefined;
+    return builder !== undefined && recorded?.seat.id === builder.seat.id && recorded.instance === f.id;
+  };
+  const ours = sella === builderSella(f.manifest, f.id) || isBuilder(f.manifest) || ("manifest" in branch && isBuilder(branch.manifest));
+  return ours ? `${String(sella)} at ${new Date(at).toISOString()}, after the newest red or review log` : undefined;
 }
 
 /** W-699: whether the gate evidence at `cur` admits review after the newest red (`stale` says why not, `full` when only the
