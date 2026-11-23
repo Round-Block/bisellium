@@ -50,7 +50,8 @@ test("W-704-b4 behaviour 4: the real roster is {collegium}-{role}, every old id 
   assert.deepEqual([lead?.model, lead?.harness], ["gpt-6-astra", "codex"], "design-lead runs gpt-6-astra on codex");
   assert.equal(m.collegia.find((c) => c.id === "design")?.magister, "design-lead", "design-lead is the design magister");
   const qa = m.sellae.find((r) => r.id === "qa-lead");
-  assert.deepEqual([qa?.model, qa?.harness, qa?.routes], ["gpt-5.6-sol", "codex", [{ model: "claude-opus-5-5", harness: "claude-code" }]], "qa-lead runs Codex Sol, with the kind: ui build review's Claude route");
+  assert.deepEqual([qa?.model, qa?.harness, qa?.routes], ["claude-opus-5-5", undefined, undefined], "qa-lead's row is master's: no harness, no routes (the Sol switch is a records PR after the merge)");
+  assert.equal(readFileSync(join(STUDIO, "bisellium.yml"), "utf8").split("\n").includes("  - { id: qa-lead, collegium: qa, kind: agent, model: claude-opus-5-5 }"), true, "qa-lead's row is byte-equal to master's studio/bisellium.yml:40");
   const s = (m as unknown as { spec_seats: { legacy_signer?: string; collegia: Record<string, { signer: string; ui_ruler?: string }> } }).spec_seats;
   assert.deepEqual([s.collegia["design"]?.signer, s.collegia["design"]?.ui_ruler, s.legacy_signer], ["design-architect", "design-lead", "engineering-architect"], "design-architect signs design specs, design-lead rules, the architect signs legacy opera");
   const blocks = checkStudio(STUDIO, new Date(), { repo: REPO_ROOT }).findings.filter((f) => f.level === "block");
