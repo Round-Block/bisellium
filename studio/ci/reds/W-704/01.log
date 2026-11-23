@@ -1,0 +1,121 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-704-b1\s --import tsx packages/cli/src/w704.test.ts
+# exit: 1
+# at: 2026-11-23T00:57:07.751Z
+# sella: builder.W-704
+# tree: tree:5678bd05feef27c9b96c7a089591348a50860557
+# ticket: {"opus":"W-704","step":"reds","action":"red","round":1,"actor":"builder","studio":".worktrees/W-704/studio","head":"42bf00ae1c72d44aad7c301af30810caa9cb083e","brief":"20e05f1890e4a5d7982b9a4fb74cba7b849b2d4f","at":"2026-11-23T00:57:03.475Z"}
+
+TAP version 13
+# Subtest: W-704-b1 behaviour 1: a seat's declaration decides its live use and its records: routes, a permanent name, the models it records
+not ok 1 - W-704-b1 behaviour 1: a seat's declaration decides its live use and its records: routes, a permanent name, the models it records
+  ---
+  duration_ms: 3.366758
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:1:745'
+  failureType: 'testCodeFailure'
+  error: |-
+    an old id whose routing the seat declares is live
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:55:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-704-b1 behaviour 1, one model per harness: a seat's routes name each harness once, its row's own included
+not ok 2 - W-704-b1 behaviour 1, one model per harness: a seat's routes name each harness once, its row's own included
+  ---
+  duration_ms: 322.338116
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:1:5690'
+  failureType: 'testCodeFailure'
+  error: |-
+    a harness occurs once per seat, its row's own included
+    + actual - expected
+    
+    + undefined
+    - "bisellium.yml#sellae routes are refused: sellae[1].routes[1] repeats harness claude-code: a seat runs one model per harness (its row's own pair or one route)"
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: "bisellium.yml#sellae routes are refused: sellae[1].routes[1] repeats harness claude-code: a seat runs one model per harness (its row's own pair or one route)"
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:113:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# Subtest: W-704-b1 behaviour 1, talk: an explicit harness selects one whole declared pair, or refuses before dispatch
+not ok 3 - W-704-b1 behaviour 1, talk: an explicit harness selects one whole declared pair, or refuses before dispatch
+  ---
+  duration_ms: 322.30352
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:1:6813'
+  failureType: 'testCodeFailure'
+  error: |-
+    an explicit harness that conflicts with the old id's route exits before dispatch
+    + actual - expected
+    
+    + 'sella "censor" is now "qa-lead", which runs gpt-5.6-sol on codex, not claude-opus-5-5 on claude-code: name "qa-lead" and dispatch its routing explicitly'
+    - 'censor: talk --harness codex conflicts with the route "censor" names (claude-opus-5-5 on claude-code): name "qa-lead" with --harness codex, or drop --harness'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'censor: talk --harness codex conflicts with the route "censor" names (claude-opus-5-5 on claude-code): name "qa-lead" with --harness codex, or drop --harness'
+  actual: 'sella "censor" is now "qa-lead", which runs gpt-5.6-sol on codex, not claude-opus-5-5 on claude-code: name "qa-lead" and dispatch its routing explicitly'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:136:10)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-704-b1 behaviour 1, sweep S8: merge and the source excludes refuse a present manifest readManifest refuses
+not ok 4 - W-704-b1 behaviour 1, sweep S8: merge and the source excludes refuse a present manifest readManifest refuses
+  ---
+  duration_ms: 307.640837
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:19:214'
+  failureType: 'testCodeFailure'
+  error: |-
+    branch.ts exports sourceExcludeDirs
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:166:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 963.237741
