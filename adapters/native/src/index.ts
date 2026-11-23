@@ -216,7 +216,13 @@ function posture(allowance: number | undefined, burn: number | undefined): Provi
 }
 
 export function readManifest(root: string): Manifest {
-  const m = parseYaml(readFileSync(join(root, "bisellium.yml"), "utf8")) as Manifest;
+  return readManifestText(readFileSync(join(root, "bisellium.yml"), "utf8"));
+}
+
+/** W-704 (review r1 finding 1): `readManifest`'s checks on manifest text, so a copy read from a branch is admitted or
+ *  refused by the same rules as the checkout's. */
+export function readManifestText(text: string): Manifest {
+  const m = parseYaml(text) as Manifest;
   // W-531: a refused alias table refuses the manifest, so no runtime reader resolves, writes or dispatches through it
   if (typeof m === "object" && m !== null && (m as { sella_aliases?: unknown }).sella_aliases !== undefined) {
     const read = readSellaAliases(m);

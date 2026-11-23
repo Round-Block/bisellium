@@ -14,11 +14,10 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { parseFrontMatter, readFront, readManifest, type Manifest } from "@bisellium/adapter-native";
+import { parseFrontMatter, readFront, readManifest, readManifestText, type Manifest } from "@bisellium/adapter-native";
 import { claimPending, releaseClaim, requireTicket } from "@bisellium/commands/ticket.js";
 import { opusBranchName, openStudio } from "@bisellium/commands/writes.js";
 import { sourceTreeHash } from "@bisellium/shim";
-import { parse as parseYaml } from "yaml";
 import { editOpusFrontMatter } from "@bisellium/commands/frontmatter.js";
 import { readContainedRegularFile } from "@bisellium/commands/opus-model.js";
 
@@ -154,11 +153,8 @@ export function sourceExcludeDirs(repo: string, studio: string, branch: string):
   if (studioRel !== undefined) {
     const show = git(["show", `${branch}:${studioRel}/bisellium.yml`], repo);
     if (show.status === 0) {
-      try {
-        manifest = parseYaml(show.stdout) as Manifest;
-      } catch {
-        // unparseable on the branch — fall through to the disk read below
-      }
+      // W-704 (D-266 sweep S8, review r1 finding 1): the branch's copy goes through the same checks as the checkout's
+      manifest = readManifestText(show.stdout);
     }
   }
   if (!manifest) {
