@@ -476,6 +476,21 @@ test("W-704-b3 behaviour 3, sweep S3: the sweep refuses a manifest productionMag
   assert.equal(sweep.status, 2, "the sweep exits 2 on an opus record whose front matter does not parse");
   assert.equal(sweep.stderr.startsWith("sweep-traditio-stage: opera/W-002.md: front matter does not parse: "), true, "the sweep names the record");
   assert.equal(readFileSync(join(studio, "opera", "W-001.md"), "utf8"), before, "no handoff ran before the refusal");
+  // review r1 finding 2: a record with no front matter delimiters, or an unclosed block, is refused too
+  const delimiterForms: [string, string][] = [
+    ["a missing delimiter", "id: W-002\ntitle: t\nbody with no front matter\n"],
+    ["a malformed delimiter", '---\nid: "W-002"\nstate: done\nbody never closes the block\n'],
+  ];
+  for (const [name, text] of delimiterForms) {
+    const fresh = scratchStudio("w704-b3-s3-delim-", (y) => y);
+    staleOpus(fresh.studio, "W-001");
+    writeFileSync(join(fresh.studio, "opera", "W-002.md"), text);
+    const kept = readFileSync(join(fresh.studio, "opera", "W-001.md"), "utf8");
+    const run = sweepRun(fresh.studio);
+    assert.equal(run.status, 2, `the sweep exits 2 on ${name}`);
+    assert.equal(run.stderr.startsWith("sweep-traditio-stage: opera/W-002.md: front matter "), true, `the sweep names the record with ${name}`);
+    assert.equal(readFileSync(join(fresh.studio, "opera", "W-001.md"), "utf8"), kept, `no handoff ran before the refusal of ${name}`);
+  }
 });
 
 test("W-704-b3 behaviour 3, sweep S4: fix-route refuses every route on duplicate collegium rows", () => {
