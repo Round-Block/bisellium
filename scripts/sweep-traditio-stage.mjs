@@ -31,11 +31,12 @@ function parseArgs(argv) {
 }
 
 /** Front matter between the first two `---` lines, parsed as YAML.
- *  Undefined for a file with no (or malformed) front matter block. */
+ *  Throws for a file with no (or malformed) front matter block. */
 function readFrontMatter(path) {
   const text = readFileSync(path, "utf8");
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(text);
-  if (!m) return undefined;
+  // W-704 (D-266 S3, review r1 finding 2): a missing or unclosed delimiter is refused, never skipped as if it were swept
+  if (!m) throw new Error("front matter delimiters are missing or malformed");
   try {
     return parseYaml(m[1]);
   } catch (e) {
