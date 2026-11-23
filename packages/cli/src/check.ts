@@ -19,7 +19,7 @@ import {
   PETITIO_STATES,
   instant,
 } from "@bisellium/schema";
-import { aliasTable, listMd, readFront, resolveSeat, sellaNameProblem, STATES, type Manifest, preCutoverInFlight, readSellaAliases, strictInstant } from "@bisellium/adapter-native";
+import { aliasTable, listMd, readFront, resolveSeat, routesProblems, sellaNameProblem, STATES, type Manifest, preCutoverInFlight, readSellaAliases, strictInstant } from "@bisellium/adapter-native";
 import { admissionLimit, readBriefLimit } from "@bisellium/commands/brief-admission.js";
 import { briefAdmissionProblems } from "@bisellium/commands/lifecycle.js";
 import { sourceTreeHash, hookReceiptStatuses, HOOK_DEAD_RECENT_RECEIPTS } from "@bisellium/shim";
@@ -276,6 +276,8 @@ export function checkStudio(root: string, now: Date = new Date(), opts: CheckOpt
     if (s["retired"] !== undefined && typeof s["retired"] !== "boolean")
       add("manifest.shape", "block", `bisellium.yml#sellae[${i}].retired`, "retired must be a boolean");
   });
+  // W-704 (D-243 item 2): a row's declared routes, the one reading readManifest refuses
+  for (const p of routesProblems(sellae)) add("manifest.shape", "block", `bisellium.yml#${p.slice(0, p.indexOf(" "))}`, p);
 
   const uniq = (key: string, rows: Dict[]) => {
     const seen = new Set<string>();

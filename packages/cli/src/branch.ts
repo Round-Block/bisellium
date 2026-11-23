@@ -65,12 +65,15 @@ interface ResolvedIntegration {
  *  fall back to today's only behaviour — fast-forward only, no push, no PR.
  *  `bisellium check` is what blocks a malformed manifest; this reader is
  *  defensive, not a second validator. */
-function resolveIntegration(studio: string): ResolvedIntegration {
+function resolveIntegration(studio: string): ResolvedIntegration | { error: string } {
   const fallback: ResolvedIntegration = { strategy: "fast_forward", push: false, pullAfterPush: false, prRequired: false };
   let cfg: ReturnType<typeof readManifest>["integration"];
   try {
     cfg = readManifest(studio).integration;
-  } catch {
+  } catch (e) {
+    // W-704 (D-266 sweep S8): the fallback is for an absent manifest only; a present one readManifest refuses
+    // (a repeated route harness among them) would read as "no integration.pr.required" and let merge run.
+    if (existsSync(join(resolve(studio), "bisellium.yml"))) return { error: (e as Error).message };
     return fallback;
   }
   if (!cfg) return fallback;
@@ -145,7 +148,7 @@ function readOpusRecord(repo: string, studio: string, branch: string, opusId: st
  *  byte-identical and the refusal repeats forever (round-7 lab16). Same
  *  `git show <branch>:<studio-rel>/bisellium.yml` read as `readOpusRecord`,
  *  same filesystem fallback when `studio` resolves outside `repo`. */
-function sourceExcludeDirs(repo: string, studio: string, branch: string): string[] {
+export function sourceExcludeDirs(repo: string, studio: string, branch: string): string[] {
   const studioRel = studioRelToRepo(repo, studio);
   let manifest: Manifest | undefined;
   if (studioRel !== undefined) {
@@ -161,8 +164,10 @@ function sourceExcludeDirs(repo: string, studio: string, branch: string): string
   if (!manifest) {
     try {
       manifest = readManifest(studio);
-    } catch {
-      // no manifest / unparseable — fall back to the always-excluded set
+    } catch (e) {
+      // W-704 (D-266 sweep S8): only an absent manifest falls back to the always-excluded set; a present one
+      // readManifest refuses would certify a different tree, so it refuses.
+      if (existsSync(join(resolve(studio), "bisellium.yml"))) throw e;
     }
   }
   return [relative(repo, resolve(studio)).split(sep).join("/"), ".bisellium", ...(manifest?.source_excludes ?? [])];
@@ -238,9 +243,15 @@ function staleCertificateError(
   // certifies at all) never pays for a tree hash.
   if (Object.keys(gates).length === 0) return undefined;
 
+  let excludes: string[];
+  try {
+    excludes = sourceExcludeDirs(repo, studio, branch);
+  } catch (e) {
+    return (e as Error).message;
+  }
   let newHash: string;
   try {
-    newHash = `tree:${sourceTreeHash(repo, sourceExcludeDirs(repo, studio, branch), branch)}`;
+    newHash = `tree:${sourceTreeHash(repo, excludes, branch)}`;
   } catch {
     return undefined; // hashing failed — advisory-grade concern, never blocks a merge on its own
   }
@@ -423,6 +434,7 @@ export function mergeOpusBranch(repo: string, opusId: string, studio: string): B
   // W-141: under integration.pr.required the PR is the only road to the trunk and `bisellium next` walks it
   // (push, PR, merge, fetch); `merge` refuses before it runs any git command.
   const integration = resolveIntegration(studio);
+  if ("error" in integration) return { ok: false, error: integration.error };
   if (integration.prRequired) return { ok: false, error: `integration.pr.required is set: ${branch} reaches the trunk through a PR, not through merge; run "bisellium next ${opusId}"` };
 
   const exists = git(["rev-parse", "--verify", branch], cwd);

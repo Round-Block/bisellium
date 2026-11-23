@@ -16,7 +16,7 @@ import { readSpecSeats, type SpecLogSource } from "./spec-seats.js";
 import { claimPending, releaseClaim, requireTicket } from "./ticket.js";
 import { USAGE } from "./usage.js";
 import { openStudio, parseFlags, recordOwnerRefusal, resolveNow, safeItemPath, type WriteOptions, type WriteResult } from "./writes.js";
-import { isBuilderClassSeat, readFront, readManifest, resolveSeat, type Manifest, rosterAt, sameSella, type SeatRoster } from "@bisellium/adapter-native";
+import { isBuilderClassSeat, modelRefusal, readFront, readManifest, resolveSeat, type Manifest, rosterAt, sameSella, type SeatRoster } from "@bisellium/adapter-native";
 import {
   censorSella,
   contentLines,
@@ -1072,6 +1072,13 @@ export function runVerdict(args: string[], opts: VerdictOptions = {}): WriteResu
   const now = nowRaw !== undefined && utcTimestampProblem(nowRaw) ? undefined : resolveNow(nowRaw, opts.now);
   if (now === undefined) {
     console.error("--now must match the exact UTC timestamp profile");
+    return { exitCode: 2 };
+  }
+
+  // W-704: the recorded model is one the seat's row declares (its model or a route), refused before any read or write
+  const undeclared = modelRefusal(manifest, sella, model);
+  if (undeclared !== undefined) {
+    console.error(`${opusId}: verdict ${undeclared}`);
     return { exitCode: 2 };
   }
 

@@ -19,7 +19,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { isSeq, parse as parseYaml } from "yaml";
-import { defaultSella, parseFrontMatter, readFront, resolveSeat, type Manifest, sameSella } from "@bisellium/adapter-native";
+import { defaultSella, modelRefusal, parseFrontMatter, readFront, resolveSeat, type Manifest, sameSella } from "@bisellium/adapter-native";
 import { isDirtyOutside, sourceTreeHash } from "@bisellium/shim";
 import { MILESTONE_VALUES } from "@bisellium/core";
 import { WF, instant } from "@bisellium/schema";
@@ -734,6 +734,12 @@ export function runReview(args: string[], opts: RunReviewOptions = {}): WriteRes
   }
   const status = pass ? "passed" : "failed";
   const model = values.get("--model");
+  // W-704: the recorded model is one the seat's row declares (its model or a route), refused before any write
+  const undeclared = modelRefusal(manifest, sella, model);
+  if (undeclared !== undefined) {
+    console.error(`${opusId}: review ${undeclared}`);
+    return { exitCode: 2 };
+  }
   const currentGates =
     typeof currentFront.probationes === "object" && currentFront.probationes !== null && !Array.isArray(currentFront.probationes)
       ? (currentFront.probationes as Record<string, unknown>)
