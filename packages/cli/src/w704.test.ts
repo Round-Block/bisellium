@@ -657,5 +657,5 @@ test("W-704-n1 a reverted contract move keeps the D-061 split count: the signatu
   const o = bis(["next", N1_OPUS, "--budget", "100000", "--repo", repo, "--studio", studio, "--now", "2026-10-02T12:00:00.000Z"]);
   const ran = `--- exit ${o.status}\n--- stdout\n${o.out}\n--- stderr\n${o.err.slice(0, 600)}`;
   assert.equal(/^role: /m.test(o.out), false, `the split gate stands over ci/${N1_OPUS}-spec-2.log and ci/${N1_OPUS}-spec-4.log: no reviewer is ordered (D-061 §4)\n${ran}`);
-  assert.match(o.out.split("\n")[0] ?? "", /^next: W-900 branch /, `the 12th signature stands without a third review\n${ran}`);
+  assert.match(o.out.split("\n")[0] ?? "", /^next: W-900 branch (named|held)$/, `the 12th signature stands without a third review\n${ran}`);
 });
