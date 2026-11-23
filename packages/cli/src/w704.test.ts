@@ -20,6 +20,9 @@ import * as verdict from "@bisellium/commands/verdict.js";
 import type { HarnessProfile } from "@bisellium/shim";
 import * as branch from "./branch.js";
 import { checkStudio } from "./check.js";
+import { buildContext } from "@bisellium/commands/context.js";
+import * as opusModel from "@bisellium/commands/opus-model.js";
+import * as nextMod from "./next.js";
 import { routeRefusal } from "./fix-route.js";
 import { deriveNext, gather, readSpecReviewer } from "./next.js";
 import { readOpusVerdicts } from "./retro.js";
@@ -86,6 +89,54 @@ test("W-704-b1 behaviour 1: a seat's declaration decides its live use and its re
   assert.equal("error" in bad, true, "a permanent flag that is not true refuses the table");
 });
 
+test("W-704-b2 behaviour 2: a legacy opus is signed by spec_seats.legacy_signer, and each magister reader reads the seat it means", () => {
+  const manifest = {
+    bisellium: 1,
+    studio: "w704",
+    collegia: [{ id: "design", name: "Design", magister: "design-lead" }, { id: "engineering", name: "Engineering", magister: "engineering-lead" }],
+    sellae: [
+      { id: "design-lead", collegium: "design", kind: "agent", model: "gpt-6-astra", harness: "codex" },
+      { id: "design-architect", collegium: "design", kind: "agent", model: "gpt-5.6-sol", harness: "codex" },
+      { id: "engineering-architect", collegium: "engineering", kind: "agent", model: "claude-opus-5-5" },
+      { id: "engineering-lead", collegium: "engineering", kind: "agent", model: "claude-opus-5-5" },
+      { id: "qa-reviewer-engineering", collegium: "qa", kind: "agent", model: "gpt-5.6-sol", harness: "codex" },
+      { id: "qa-reviewer-design", collegium: "qa", kind: "agent", model: "claude-opus-5-5" },
+    ],
+    probationes: [],
+    spec_reviewer: "qa-reviewer-engineering",
+    spec_seats: {
+      since: "2026-11-01T00:00:00Z",
+      legacy_signer: "engineering-architect",
+      collegia: {
+        engineering: { signer: "engineering-architect", reviewer: "qa-reviewer-engineering" },
+        design: { signer: "design-architect", reviewer: "qa-reviewer-design", ui_ruler: "design-lead" },
+      },
+    },
+  };
+  const rec = { id: "W-169", collegium: "engineering", kind: "feature", state: "greenlit" };
+  // its first spec log is older than since: a legacy opus (D-150 B)
+  const log = "# opus: W-169\n# phase: spec\n# round: 1\n# sella: engineering-architect\n# outcome: passed\n# at: 2026-10-01T00:00:00.000Z\n\nbody\n";
+  const src = { read: (rel: string) => (rel === "ci/W-169-spec-1.log" ? log : undefined), list: (dir: string) => (dir === "ci" ? ["W-169-spec-1.log"] : []) };
+  const r = readSpecReviewer(manifest as never, rec, { id: "W-169", src: src as never });
+  assert.equal("signer" in r ? r.signer : r.error, "engineering-architect", "a legacy opus is signed by the legacy signer");
+  const ordered = verdict.readDesignMagister(manifest);
+  assert.equal("magister" in ordered ? ordered.magister : ordered.error, "engineering-architect", "verdict orders the legacy signer for a legacy opus");
+  assert.equal(seats.uiRulingSeat(manifest), "design-lead", "the design lead holds the delegated UI rulings");
+  const ghost = seats.readSpecSeats({ ...manifest, spec_seats: { ...manifest.spec_seats, legacy_signer: "ghost" } }, "W-169", rec, src);
+  assert.equal("error" in ghost ? ghost.error : JSON.stringify(ghost), "bisellium.yml#spec_seats: legacy_signer: ghost is not a declared seat", "a legacy signer that is no declared seat refuses the setting");
+  // brief.stale reads the signature of the seat that signs the opus's spec, the legacy signer here
+  const root = mkdtempSync(join(tmpdir(), "w704-b2-"));
+  mkdirSync(join(root, "opera"));
+  mkdirSync(join(root, "ci"));
+  writeFileSync(join(root, "ci", "W-169-spec-1.log"), log);
+  writeFileSync(
+    join(root, "opera", "W-169.md"),
+    '---\nid: "W-169"\ntitle: "new title"\nkind: "feature"\ncollegium: "engineering"\nstate: greenlit\namendments:\n  - { at: 2026-10-02T00:00:00.000Z, sella: producer, field: title, reason: r, superseded: "old title" }\n---\nbody\n',
+  );
+  const stale = checkBriefStale(root, { now: NOW, manifest } as never).map((f) => f.where);
+  assert.deepEqual(stale, ["opera/W-169.md"], "brief.stale reads the legacy signer's signature");
+});
+
 /** A scratch officina from `init`, its manifest edited by `edit`; returns the studio path. */
 function scratchStudio(prefix: string, edit: (yml: string) => string): { repo: string; studio: string } {
   const repo = mkdtempSync(join(tmpdir(), prefix));
@@ -150,6 +201,51 @@ test("W-704-b1 behaviour 1, talk: an explicit harness selects one whole declared
   );
 });
 
+test("W-704-b2 behaviour 2, no fallback: a bad legacy signer refuses every reader before it reads a seat", () => {
+  const { repo, studio } = scratchStudio(
+    "w704-b2-ghost-",
+    (y) => `${y.replace("collegia:\n", "collegia:\n  - { id: design, name: Design, magister: design-lead }\n").replace("probationes:", "  - { id: design-lead, collegium: design, kind: agent, model: gpt-6-astra, harness: codex }\nprobationes:")}spec_seats:\n  since: 2026-11-01T00:00:00Z\n  legacy_signer: ghost\n  collegia: {}\n`,
+  );
+  execFileSync(process.execPath, ["--import", "tsx", MAIN, "new", "--kind", "feature", "--collegium", "production", "--title", "t", studio], { cwd: HERE });
+  execFileSync("git", ["add", "-A"], { cwd: repo });
+  execFileSync("git", ["-c", "user.name=w704", "-c", "user.email=w704@invalid", "commit", "-qm", "fixture"], { cwd: repo });
+  const why = "bisellium.yml#spec_seats: legacy_signer: ghost is not a declared seat";
+  const manifest = native.readManifest(studio);
+  const admission = briefAdmissionProblems(studio, manifest, "W-001", "# W-001\n", 6).filter((p) => p.includes("legacy_signer"));
+  assert.deepEqual(admission, [why], "the brief admission refuses a bad legacy signer");
+  const stale = checkBriefStale(studio, { now: NOW, manifest } as never).map((f) => [f.rule, f.level, f.where, f.message]);
+  assert.deepEqual(stale, [["brief.stale", "block", "bisellium.yml#spec_seats", why]], "brief.stale blocks on a bad legacy signer");
+  const d = deriveNext(gather(repo, studio, "W-001"));
+  assert.deepEqual([d.status, d.why], ["held", why], "next holds on a bad legacy signer");
+  const ordered = verdict.readDesignMagister(manifest);
+  assert.equal("error" in ordered ? ordered.error : ordered.magister, why, "verdict refuses a bad legacy signer");
+  const retro = readOpusVerdicts(studio, "W-001");
+  assert.equal("error" in retro ? retro.error : "read", why, "retro refuses a bad legacy signer");
+});
+
+test("W-704-b2 behaviour 2, fail closed: brief.stale blocks an open opus whose spec seats readSpecSeats refuses", () => {
+  const manifest = {
+    bisellium: 1,
+    studio: "w704",
+    collegia: [{ id: "design", name: "Design", magister: "design-lead" }, { id: "ops", name: "Ops", magister: "ops-lead" }],
+    sellae: [
+      { id: "design-lead", collegium: "design", kind: "agent", model: "gpt-6-astra", harness: "codex" },
+      { id: "engineering-architect", collegium: "engineering", kind: "agent", model: "claude-opus-5-5" },
+      { id: "ops-lead", collegium: "ops", kind: "agent", model: "claude-opus-5-5" },
+    ],
+    probationes: [],
+    spec_seats: { since: "2026-11-01T00:00:00Z", legacy_signer: "engineering-architect", collegia: {} },
+  };
+  // an open ops opus started under spec_seats (no spec log before since), and collegia declares no seats for ops
+  const root = mkdtempSync(join(tmpdir(), "w704-b2-seats-"));
+  mkdirSync(join(root, "opera"));
+  mkdirSync(join(root, "ci"));
+  writeFileSync(join(root, "opera", "W-170.md"), '---\nid: "W-170"\ntitle: "t"\nkind: "feature"\ncollegium: "ops"\nstate: greenlit\n---\nbody\n');
+  const stale = checkBriefStale(root, { now: NOW, manifest } as never).map((f) => [f.rule, f.level, f.where, f.message]);
+  const why = "bisellium.yml#spec_seats: collegia declares no seats for ops";
+  assert.deepEqual(stale, [["brief.stale", "block", "opera/W-170.md", why]], "brief.stale blocks an opus whose spec seats are refused");
+});
+
 /** A stale-traditio opus record (state done, its handoff still building): the sweep's input. */
 function staleOpus(studio: string, id: string): void {
   writeFileSync(
@@ -182,4 +278,76 @@ test("W-704-b1 behaviour 1, sweep S8: merge and the source excludes refuse a pre
   const absent = branch.mergeOpusBranch(bare, "W-001", join(bare, "studio"));
   assert.equal(absent.ok === false ? absent.error : "merged", "branch opus/W-001 does not exist", "an absent manifest keeps the fast-forward fallback");
   assert.deepEqual(branch.sourceExcludeDirs(bare, join(bare, "studio"), "master"), ["studio", ".bisellium"], "an absent manifest keeps the always-excluded set");
+});
+
+const DESIGN_ROW = "  - { id: design-lead, collegium: design, kind: agent, model: gpt-6-astra, harness: codex }\n";
+const DESIGN_COLLEGIUM = "  - { id: design, name: Design, magister: design-lead }\n";
+const GHOST_SPEC_SEATS = "spec_seats:\n  since: 2026-11-01T00:00:00Z\n  legacy_signer: ghost\n  collegia: {}\n";
+const GHOST_WHY = "bisellium.yml#spec_seats: legacy_signer: ghost is not a declared seat";
+const TWICE_WHY = "bisellium.yml#collegia declares the design collegium 2 times; exactly one row names the magister";
+
+/** A scratch officina with a design collegium (`collegia` lists its rows) and one committed opus W-001. */
+function designOfficina(prefix: string, collegia: string, tail: string): { repo: string; studio: string } {
+  const made = scratchStudio(prefix, (y) => `${y.replace("collegia:\n", `collegia:\n${collegia}`).replace("probationes:", `${DESIGN_ROW}probationes:`)}${tail}`);
+  execFileSync(process.execPath, ["--import", "tsx", MAIN, "new", "--kind", "feature", "--collegium", "production", "--title", "t", made.studio], { cwd: HERE });
+  execFileSync("git", ["add", "-A"], { cwd: made.repo });
+  execFileSync("git", ["-c", "user.name=w704", "-c", "user.email=w704@invalid", "commit", "-qm", "fixture"], { cwd: made.repo });
+  return made;
+}
+
+test("W-704-b2 behaviour 2, sweep S1: gather refuses a bad legacy signer before it assigns Facts.design", () => {
+  const { repo, studio } = designOfficina("w704-b2-s1-", DESIGN_COLLEGIUM, GHOST_SPEC_SEATS);
+  const f = gather(repo, studio, "W-001");
+  assert.equal(f.design, "", "gather assigns no Facts.design while the legacy signer is refused (never the design magister)");
+  assert.equal(f.designError, GHOST_WHY, "gather names the refusal");
+  assert.equal(typeof nextMod.redSella, "function", "next exports the seat the reds perform records under");
+  assert.deepEqual(nextMod.redSella(f), { error: GHOST_WHY }, "the reds perform records no red under the design magister");
+});
+
+test("W-704-b2 behaviour 2, sweep S5: next refuses duplicate design collegium rows with no spec_reviewer set", () => {
+  const { repo, studio } = designOfficina("w704-b2-s5-", `${DESIGN_COLLEGIUM}  - { id: design, name: Design again, magister: design-lead }\n`, "");
+  const rec = { id: "W-001", collegium: "production", kind: "feature", state: "greenlit" };
+  const r = readSpecReviewer(native.readManifest(studio), rec);
+  assert.equal("error" in r ? r.error : r.signer, TWICE_WHY, "readSpecReviewer refuses duplicate design rows");
+  const f = gather(repo, studio, "W-001");
+  assert.equal(f.design, "", "gather's design default is no first-of-duplicates row");
+  const d = deriveNext(f);
+  assert.deepEqual([d.status, d.why], ["held", TWICE_WHY], "next holds on duplicate design rows");
+});
+
+test("W-704-b2 behaviour 2, sweep S6: brief.stale blocks duplicate design collegium rows", () => {
+  const manifest = {
+    bisellium: 1,
+    studio: "w704",
+    collegia: [{ id: "design", name: "Design", magister: "design-lead" }, { id: "design", name: "Design again", magister: "design-lead" }],
+    sellae: [{ id: "design-lead", collegium: "design", kind: "agent", model: "gpt-6-astra", harness: "codex" }],
+    probationes: [],
+  };
+  const root = mkdtempSync(join(tmpdir(), "w704-b2-s6-"));
+  mkdirSync(join(root, "opera"));
+  const found = checkBriefStale(root, { now: NOW, manifest } as never).map((f) => [f.rule, f.level, f.where, f.message]);
+  assert.deepEqual(found, [["brief.stale", "block", "bisellium.yml#collegia", TWICE_WHY]], "brief.stale blocks duplicate design collegium rows");
+});
+
+test("W-704-b2 behaviour 2, sweep S9: censorSella refuses duplicate qa rows and next names no built-in qa-lead", () => {
+  assert.equal(typeof opusModel.censorRefusal, "function", "opus-model exports censorRefusal");
+  assert.equal(typeof nextMod.reviewCensor, "function", "next exports reviewCensor");
+  const twice = { collegia: [{ id: "qa", name: "QA", magister: "qa-lead" }, { id: "qa", name: "QA again", magister: "qa-other" }] };
+  assert.equal(opusModel.censorSella(twice as never), undefined, "duplicate qa rows name no censor");
+  const why = "bisellium.yml#collegia declares the qa collegium 2 times; exactly one row names the censor";
+  assert.equal(opusModel.censorRefusal(twice as never), why, "censorRefusal names the duplicate rows");
+  assert.deepEqual(nextMod.reviewCensor(twice as never), { error: `${why}; next names no review step for it` }, "next names no review step on duplicate qa rows");
+  const none = { collegia: [{ id: "production", name: "Production", magister: "producer" }] };
+  assert.deepEqual(nextMod.reviewCensor(none as never), { error: "bisellium.yml#collegia: the qa collegium declares no magister (the censor); next names no review step for it" }, "next names no built-in qa-lead");
+  assert.deepEqual(nextMod.reviewCensor({ collegia: [{ id: "qa", name: "QA", magister: "qa-lead" }] } as never), { censor: "qa-lead" }, "one qa magister is the censor");
+});
+
+test("W-704-b2 behaviour 2, sweep S10: the context bundle refuses duplicate collegium rows", () => {
+  const { studio } = scratchStudio("w704-b2-s10-", (y) => y.replace("collegia:\n", "collegia:\n  - { id: production, name: Production again, magister: producer }\n"));
+  const bundle = buildContext(studio, "producer", { now: NOW });
+  assert.deepEqual(
+    [bundle.text, bundle.truncated, bundle.notice],
+    ["", ["not a studio"], "bisellium.yml#collegia declares the production collegium 2 times; exactly one row names the lex a seat boots with"],
+    "the context bundle refuses duplicate collegium rows, naming them",
+  );
 });
