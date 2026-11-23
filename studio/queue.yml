@@ -3,6 +3,7 @@ queues:
     lanes: { E1: W-712, E2: W-704 }
     next:
       - { opus: W-712, says: "unchanged ui opus carries its Patron UI ruling forward at pr and done (D-256); process slot after W-697, ahead of W-701 (w712-slot-meet-1121 3/3); engineering; filed s80" }
+      - { opus: W-718, says: "Unreviewed lane manifests never hold another opus's review: next.ts reviewedAtTip skips a lane with no review log; unblocks W-709 (w704-route3-1123 B, D-234 filing rule); s104" }
       - { opus: W-716, says: "Passkey proof for console answers: a WebAuthn assertion per reviewed Send-all batch, second receipt form beside W-666's; code-owned verifier; before W-667 signs (D-259 item 5); v1 S4; + D-267 item 4" }
       - { opus: W-704, says: "All seats cleanup in one opus (D-261): ui-lead->design-lead on astra (D-260), W-714's routing + magister check, s70-s71 aliases, code-owned->patron-owned; after W-712" }
       - { opus: W-717, says: "Shape linter runs verdict --check parsers before any sign, all refusals at once; check rule + lex 9 clause (method-cost-meet-1123 C); after W-704, before W-713; s98 + D-267 items 3,6" }
