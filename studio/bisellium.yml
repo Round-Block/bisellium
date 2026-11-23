@@ -91,7 +91,7 @@ ui_spec_reviewer: qa-reviewer-design
 # (D-150 B: an opus in flight keeps the keys above). A kind: ui opus keeps the UI pair.
 # W-704 (W-590): legacy_signer signs every opus started before since, so the design magister moves without moving them.
 # D-262 A: design-architect signs design specs; design-lead holds the delegated UI rulings (ui_ruler).
-# qa-lead's row is plain Sol (D-269 s109): qa specs are reviewed by qa-reviewer-engineering until the follow-on opus.
+# qa-lead's row is plain Sol (D-269 s109): the qa spec pair is qa-lead signs, qa-reviewer-design reviews, interim until the follow-on's qa-architect (D-269 s109).
 spec_seats:
   since: 2026-11-01T04:24:32.000Z
   legacy_signer: engineering-architect
