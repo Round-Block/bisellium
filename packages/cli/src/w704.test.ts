@@ -137,6 +137,24 @@ test("W-704-b2 behaviour 2: a legacy opus is signed by spec_seats.legacy_signer,
   assert.deepEqual(stale, ["opera/W-169.md"], "brief.stale reads the legacy signer's signature");
 });
 
+test("W-704-b3 behaviour 3: next and the sweep refuse a production magister that does not resolve", () => {
+  const repo = mkdtempSync(join(tmpdir(), "w704-b3-"));
+  const run = (cmd: string, args: string[], cwd = repo): string => execFileSync(cmd, args, { cwd, encoding: "utf8" });
+  run("git", ["init", "-q", "-b", "master"]);
+  run(process.execPath, ["--import", "tsx", MAIN, "init", join(repo, "studio"), "--now", "2026-11-22T00:00:00Z"], HERE);
+  run(process.execPath, ["--import", "tsx", MAIN, "new", "--kind", "feature", "--collegium", "production", "--title", "t", join(repo, "studio")], HERE);
+  const yml = join(repo, "studio", "bisellium.yml");
+  writeFileSync(yml, readFileSync(yml, "utf8").replace("magister: producer", "magister: ghost"));
+  run("git", ["add", "-A"]);
+  run("git", ["-c", "user.name=w704", "-c", "user.email=w704@invalid", "commit", "-qm", "fixture"]);
+  const d = deriveNext(gather(repo, join(repo, "studio"), "W-001"));
+  assert.equal(d.status, "held", "next refuses an undeclared production magister");
+  assert.equal(d.why, 'bisellium.yml: the production collegium\'s magister "ghost" is not a declared sella (a row or a sella_aliases id); next names no step for it', "next names the production magister it cannot resolve");
+  const sweep = spawnSync(process.execPath, [join(REPO_ROOT, "scripts", "sweep-traditio-stage.mjs"), "--studio", join(repo, "studio"), "--repo", REPO_ROOT], { encoding: "utf8" });
+  assert.deepEqual([sweep.status, sweep.stderr.trim()], [2, 'sweep-traditio-stage: bisellium.yml: the production collegium\'s magister "ghost" is not a declared sella (a row or a sella_aliases id)'], "the sweep refuses an undeclared production magister before any write");
+  assert.equal(existsSync(join(repo, "studio", "opera", "W-001.md")), true, "the fixture opus is still there");
+});
+
 /** A scratch officina from `init`, its manifest edited by `edit`; returns the studio path. */
 function scratchStudio(prefix: string, edit: (yml: string) => string): { repo: string; studio: string } {
   const repo = mkdtempSync(join(tmpdir(), prefix));
@@ -256,6 +274,45 @@ function staleOpus(studio: string, id: string): void {
 
 const sweepRun = (studio: string) => spawnSync(process.execPath, [join(REPO_ROOT, "scripts", "sweep-traditio-stage.mjs"), "--studio", studio, "--repo", REPO_ROOT], { encoding: "utf8" });
 
+test("W-704-b3 behaviour 3, one resolution: the sweep refuses the production magister next refuses, before any handoff", () => {
+  const { studio } = scratchStudio("w704-b3-alias-", (y) => `${y.replace("magister: producer", "magister: prod-lead")}sella_aliases:\n  since: 2026-11-22T00:00:00Z\n  ids:\n    prod-lead: production-leed\n`);
+  staleOpus(studio, "W-001");
+  const before = readFileSync(join(studio, "opera", "W-001.md"), "utf8");
+  const sweep = sweepRun(studio);
+  assert.deepEqual(
+    [sweep.status, sweep.stderr.trim()],
+    [2, 'sweep-traditio-stage: bisellium.yml#sella_aliases is refused: alias "prod-lead" must name a live declared sella, not "production-leed"'],
+    "the sweep refuses a production magister next cannot resolve, before any handoff",
+  );
+  assert.equal(readFileSync(join(studio, "opera", "W-001.md"), "utf8"), before, "no record was written");
+});
+
+test("W-704-b3 behaviour 3, a failed handoff: the sweep exits 2 and sweeps no further", () => {
+  const { studio } = scratchStudio("w704-b3-handoff-", (y) => y.replace("{ id: producer, collegium: production, kind: agent }", "{ id: producer, collegium: production, kind: agent, retired: true }"));
+  staleOpus(studio, "W-001");
+  staleOpus(studio, "W-002");
+  const second = readFileSync(join(studio, "opera", "W-002.md"), "utf8");
+  const sweep = sweepRun(studio);
+  const last = sweep.stderr.trim().split("\n").at(-1);
+  assert.deepEqual([sweep.status, last], [2, "sweep-traditio-stage: handoff W-001 exited 2; W-002 not swept"], "the sweep returns 2 on a failed handoff, before the next opus");
+  assert.equal(readFileSync(join(studio, "opera", "W-002.md"), "utf8"), second, "the next opus was not swept");
+});
+
+test("W-704-b3 behaviour 3, fix-route: a route is refused while the production magister does not resolve", () => {
+  const home = mkdtempSync(join(tmpdir(), "w704-b3-home-"));
+  mkdirSync(join(home, ".bisellium-evidence", "meet"), { recursive: true });
+  const route = join(home, ".bisellium-evidence", "meet", "ops-lead.route.md");
+  writeFileSync(route, "opus: W-001\nphase: review\nround: 1\ncause: ci\nthe runner lacks its cache\n");
+  const studio = mkdtempSync(join(tmpdir(), "w704-b3-studio-"));
+  writeFileSync(
+    join(studio, "bisellium.yml"),
+    "bisellium: 1\nstudio: studio\npatron: patron\ncollegia:\n  - { id: production, name: Production, magister: ghost }\n  - { id: ops, name: Ops, magister: ops-lead }\nsellae:\n  - { id: producer, collegium: production, kind: agent }\n  - { id: ops-lead, collegium: ops, kind: agent, model: claude-opus-5-5 }\nprobationes: []\nspec_seats:\n  since: 2026-11-01T00:00:00Z\n  collegia:\n    ops: { signer: ops-lead, reviewer: ops-lead }\n",
+  );
+  const prompt = `Opus: W-001\nRoute: ${route}\nthe runner lacks its cache\n`;
+  const why = routeRefusal(prompt, "W-001", [{ phase: "review", round: 1 }], "production", studio, home);
+  assert.equal(why?.includes('the production collegium\'s magister "ghost" is not a declared sella') ?? false, true, "fix-route refuses a route while the production magister does not resolve");
+});
+
 test("W-704-b1 behaviour 1, sweep S8: merge and the source excludes refuse a present manifest readManifest refuses", () => {
   const why = "sellae[1].routes[1] repeats harness claude-code: a seat runs one model per harness (its row's own pair or one route)";
   const { repo, studio } = scratchStudio("w704-b1-s8-", (y) => y.replace("probationes:", `${QA_ROW.replace("harness: claude-code }]", "harness: claude-code }, { model: claude-sonnet-5 }]")}probationes:`));
@@ -351,3 +408,86 @@ test("W-704-b2 behaviour 2, sweep S10: the context bundle refuses duplicate coll
     "the context bundle refuses duplicate collegium rows, naming them",
   );
 });
+
+const PRODUCTION_TWICE_WHY = "bisellium.yml#collegia declares the production collegium 2 times; exactly one row names the magister";
+
+test("W-704-b3 behaviour 3, sweep S2: productionMagister refuses a malformed manifest before next, the sweep or fix-route acts", () => {
+  assert.equal(typeof native.productionMagister, "function", "the adapter exports productionMagister");
+  const sellae = [{ id: "producer", collegium: "production", kind: "agent" }];
+  const row = { id: "production", name: "Production", magister: "producer" };
+  const forms: [string, unknown, string][] = [
+    ["a scalar manifest", 5, "bisellium.yml: the manifest is not a mapping"],
+    ["a collegia that is no list", { collegia: "production", sellae }, "bisellium.yml#collegia is not a list"],
+    ["two production rows", { collegia: [row, { ...row, name: "Production again" }], sellae }, PRODUCTION_TWICE_WHY],
+    ["a magister that resolves through no row or alias", { collegia: [{ ...row, magister: "ghost" }], sellae }, 'bisellium.yml: the production collegium\'s magister "ghost" is not a declared sella (a row or a sella_aliases id)'],
+  ];
+  for (const [name, form, why] of forms) {
+    assert.deepEqual(native.productionMagister(form as never), { error: why }, `productionMagister refuses ${name}, naming it`);
+    assert.deepEqual(nextMod.productionMagister(form as never), { error: `${why}; next names no step for it` }, `next names no step for ${name}`);
+  }
+  assert.deepEqual(native.productionMagister({ collegia: [{ id: "ops", name: "Ops", magister: "ops-lead" }], sellae }), { id: "producer" }, "zero production rows keep the built-in producer");
+  // through gather: two production rows hold next before any rung is named
+  const { repo, studio } = scratchStudio("w704-b3-s2-", (y) => y.replace("collegia:\n", "collegia:\n  - { id: production, name: Production again, magister: producer }\n"));
+  execFileSync(process.execPath, ["--import", "tsx", MAIN, "new", "--kind", "feature", "--collegium", "production", "--title", "t", studio], { cwd: HERE });
+  execFileSync("git", ["add", "-A"], { cwd: repo });
+  execFileSync("git", ["-c", "user.name=w704", "-c", "user.email=w704@invalid", "commit", "-qm", "fixture"], { cwd: repo });
+  const d = deriveNext(gather(repo, studio, "W-001"));
+  assert.deepEqual([d.status, d.why], ["held", `${PRODUCTION_TWICE_WHY}; next names no step for it`], "next holds on two production rows");
+});
+
+test("W-704-b3 behaviour 3, sweep S3: the sweep refuses a manifest productionMagister refuses, and an opus record that does not parse, before any handoff", () => {
+  const forms: [string, (y: string) => string, string][] = [
+    ["a scalar manifest", () => "5\n", SWEEP_SCALAR],
+    ["a collegia that is no list", (y) => y.replace(/^collegia:\n(?: {2}- .*\n)+/m, "collegia: production\n"), SWEEP_NOLIST],
+    ["two production rows", (y) => y.replace("collegia:\n", "collegia:\n  - { id: production, name: Production again, magister: producer }\n"), PRODUCTION_TWICE_WHY],
+  ];
+  for (const [name, edit, why] of forms) {
+    const { studio } = scratchStudio("w704-b3-s3-", edit);
+    staleOpus(studio, "W-001");
+    const before = readFileSync(join(studio, "opera", "W-001.md"), "utf8");
+    const sweep = sweepRun(studio);
+    assert.deepEqual([sweep.status, sweep.stderr.trim()], [2, `sweep-traditio-stage: ${why}`], `the sweep refuses ${name} before any handoff`);
+    assert.equal(readFileSync(join(studio, "opera", "W-001.md"), "utf8"), before, `no record was written for ${name}`);
+  }
+  const { studio } = scratchStudio("w704-b3-s3-opus-", (y) => y);
+  staleOpus(studio, "W-001");
+  writeFileSync(join(studio, "opera", "W-002.md"), '---\nid: "W-002"\ntitle: [unterminated\n---\nbody\n');
+  const before = readFileSync(join(studio, "opera", "W-001.md"), "utf8");
+  const sweep = sweepRun(studio);
+  assert.equal(sweep.status, 2, "the sweep exits 2 on an opus record whose front matter does not parse");
+  assert.match(sweep.stderr, /^sweep-traditio-stage: opera\/W-002\.md: front matter does not parse: /, "the sweep names the record");
+  assert.equal(readFileSync(join(studio, "opera", "W-001.md"), "utf8"), before, "no handoff ran before the refusal");
+});
+
+test("W-704-b3 behaviour 3, sweep S4: fix-route refuses every route on duplicate collegium rows", () => {
+  const home = mkdtempSync(join(tmpdir(), "w704-b3-s4-home-"));
+  mkdirSync(join(home, ".bisellium-evidence", "meet"), { recursive: true });
+  const route = join(home, ".bisellium-evidence", "meet", "ops-lead.route.md");
+  writeFileSync(route, "opus: W-001\nphase: review\nround: 1\ncause: ci\nthe runner lacks its cache\n");
+  const studio = mkdtempSync(join(tmpdir(), "w704-b3-s4-studio-"));
+  writeFileSync(
+    join(studio, "bisellium.yml"),
+    "bisellium: 1\nstudio: studio\npatron: patron\ncollegia:\n  - { id: production, name: Production, magister: producer }\n  - { id: ops, name: Ops, magister: ops-lead }\n  - { id: ops, name: Ops again, magister: ops-other }\nsellae:\n  - { id: producer, collegium: production, kind: agent }\n  - { id: ops-lead, collegium: ops, kind: agent, model: claude-opus-5-5 }\nprobationes: []\nspec_seats:\n  since: 2026-11-01T00:00:00Z\n  collegia:\n    ops: { signer: ops-lead, reviewer: ops-lead }\n",
+  );
+  const prompt = `Opus: W-001\nRoute: ${route}\nthe runner lacks its cache\n`;
+  const why = routeRefusal(prompt, "W-001", [{ phase: "review", round: 1 }], "production", studio, home);
+  assert.equal(why?.includes("collegia declares the ops collegium 2 times; exactly one row names the magister") ?? false, true, "fix-route refuses every route on duplicate collegium rows");
+});
+
+test("W-704-b3 behaviour 3, sweep S7: describeLifecycle refuses a production magister productionMagister refuses", () => {
+  const { studio } = scratchStudio("w704-b3-s7-", (y) => y.replace("magister: producer", "magister: ghost"));
+  const refused = ((): string => {
+    try {
+      native.describeLifecycle(native.readManifest(studio));
+      return "described";
+    } catch (e) {
+      return (e as Error).message;
+    }
+  })();
+  assert.equal(refused, 'bisellium.yml: the production collegium\'s magister "ghost" is not a declared sella (a row or a sella_aliases id)', "describeLifecycle refuses a production magister productionMagister refuses");
+  const ok = native.describeLifecycle(native.readManifest(scratchStudio("w704-b3-s7-ok-", (y) => y).studio));
+  assert.deepEqual(ok.transitions.find((t) => t.to === "halted")?.actors, ["producer"], "a resolved production magister is the halted actor");
+});
+
+const SWEEP_SCALAR = "bisellium.yml: the manifest is not a mapping";
+const SWEEP_NOLIST = "bisellium.yml#collegia is not a list";
