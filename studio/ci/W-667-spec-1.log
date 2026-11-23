@@ -1,0 +1,26 @@
+# opus: W-667
+# phase: spec
+# round: 1
+# sella: design-lead
+# model: gpt-5.6-sol
+# outcome: passed
+# at: 2026-11-23T03:42:18.948Z
+# tree: tree:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-667.md blob:880fa5a01bebbd7d44d5998804a195ce142df21c
+# contract: intent:59e9c848cb195230 behaviours:8224297a6c24e3ca domain:ba6abb7329b64879 interfaces:b65026bdf5a3500a limits:d590de8de55cf11e files:829fca5345845938 other:67c4cbcc2a1e1b8e
+# ticket: {"opus":"W-667","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"4693b5574c491d14aa8b82beebaa4a854bcbae17","brief":"880fa5a01bebbd7d44d5998804a195ce142df21c","at":"2026-11-23T03:42:11.793Z"}
+
+Brief: /home/edckt/.bisellium-evidence/W-667-spec/sign-p3/brief-sign-p3.md sha256:280a5687a8501d4ee223d163a1c6c39c03551a15393344f76f78e103f67eaa99
+Promise ledger: /home/edckt/.bisellium-evidence/W-667-spec/sign-p3/promise-ledger.md
+Gate log: /home/edckt/.bisellium-evidence/W-667-spec/sign-p3/presign-gate-p3.log
+Consumed interface: W-716 revision 3, sha256:6f06b4c2bf06a7073fdf56df3566f3bb3d4c72097e308dece07d9d6c8d5ac38b; signed at spec round 3 and Codex spec review passed in round 4.
+Class census: none
+Gate row set: `check` and `typecheck` only; `rowsAt` excludes tests under `apps/`, while the host-proven focused rows and served captures remain the full UI judge. The signed series is `/home/edckt/.bisellium-evidence/W-667-spec/sign-p3/prototype-p3.mbox` sha256:cf7b6bf1debb83cab77396feff47a07aaec4a56ed80d9722136a3d798b992656, with repaired b6 red `36b3c78f0642acdc02ce0de44817dc7e3c483156` and feature `4a24f7dc4672c91fb0a1afd00dc988dc0633825b`.
+
+## Findings
+
+No findings
+
+## Verdict
+
+passed — W-667 revision 7 pins every wait, forge-review facts, local answer batching, W-716 revision 3 refusal and resend behavior, and the ruled responsive composition; its signed prototype now carries the behavioral b6 red/green pair.

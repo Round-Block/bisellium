@@ -1,0 +1,20 @@
+# opus: W-667
+# phase: spec
+# round: 2
+# sella: ui-spec-reviewer
+# model: claude-opus-5-5
+# session: a9d27685-7d06-4e50-902f-0579d508fba2
+# outcome: failed
+# at: 2026-11-23T04:17:21.851Z
+# tree: tree:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-667.md blob:880fa5a01bebbd7d44d5998804a195ce142df21c
+# ticket: {"opus":"W-667","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"4693b5574c491d14aa8b82beebaa4a854bcbae17","brief":"880fa5a01bebbd7d44d5998804a195ce142df21c","at":"2026-11-23T04:17:16.722Z"}
+
+## Findings
+1. blocking — brief:88 [severity: S1] The promise says pending, stale and failed reviews each add one to the Inbox badge, but four writers set that badge and W-667 changes only one of them. The prototype's `Inbox.tsx:199-200` adds `activeReviews` to `attentionTotal(...)`. The other three still compute `attentionTotal(attentionCollection(...))` with no reviews: the shell's other-route read (`App.tsx:120`), `Home.tsx:40` and `Board.tsx:99` via `board.ts:463`. `board.ts`, `App.tsx` and `Board.tsx` are not in Files owned, and brief:41 excludes `Home.tsx`. So the Patron, as a real caller with no setup mistake, sees a badge that leaves out every waiting code-owner review on Home, Board and every other route, and that grows only once Inbox mounts. b1 checks a source substring, not the count, so no test catches this. The brief also never says which of these four sources it trusts (D-070 C). Replacement text: "Promise every-wait-is-visible-once: `attentionCollection()` in `apps/web/src/lib/board.ts` (added to Files owned with `apps/web/test/w409.test.ts` and `w503.test.ts`) admits each non-approved `reviewRequests` entry as one attention row, so every badge writer (App.tsx:120, Home.tsx:40, Board.tsx:99, Inbox.tsx) counts pending, stale and failed reviews once and approved reviews zero; b1 asserts `attentionTotal(attentionCollection(...))` on a fixture with one of each state equals existing waits + 3." [design: changes] [class: spec×promise-unattainable-under-accepted-domain] — check: none: a W-667-b1 row asserting the review count through `attentionTotal(attentionCollection(officina, opera, inbox))` and the Home/Board badge in the served spec
+2. advisory — brief:3 [severity: S4] The status line says "no signature or verdict" and "draft-only", but `studio/ci/W-667-spec-1.log` records design-lead spec round 1 as passed (sign pass 3). brief:146 and brief:160 ("deliberately unsigned", "remains draft-only here") are stale in the same way. Replacement text: "Status: UI spec revision 7, signed by the design lead at spec round 1 (sign pass 3); builds only after W-716 lands." Also replace brief:146's last clause with "W-667 is signed and blocked for build until W-716 lands." and delete brief:160's "and W-667 remains draft-only here". [class: spec×stale-citation-residue] — check: none: a brief-admission rule refusing a Status line that says "no signature" while a passed spec log exists
+3. advisory — brief:105 [severity: S4] Two rejecting functions in the Input domain table, `reviewWaits()` and `reconcileSelection()` (brief:116), exist neither on master nor in the signed prototype (proto-p3 grep). The prototype filters inline at `InboxView.tsx:139-140` and `Inbox.tsx:199`. These are specified names, so the builder must create them and route every review-count and selection site through them. Replacement text: "`reviewWaits()` (new, `inboxLogic.ts`) is the only filter of `reviewRequests` into active/cleared groups and badge count; absent member returns `unavailable`, a failed read returns no rows". [class: spec×input-without-named-rejector] — check: none: a W-667-b1 unit row importing `reviewWaits` and `reconcileSelection` from `inboxLogic.ts`
+
+## Verdict
+The input boundary is otherwise named with fail-closed rejectors. On sense, the layout and state rules are Patron-ruled (D-258 defaults 1-5, D-259) and fit an Inbox list-and-detail screen. But the badge promise cannot hold while three of the badge's four writers sit outside Files owned and leave reviews out, and that fix changes the design.
+VERDICT: FAIL
