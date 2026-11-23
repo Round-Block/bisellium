@@ -61,6 +61,20 @@ test("W-704-b4 behaviour 4: the real roster is {collegium}-{role}, every old id 
 /** The kept texts the census reads (records, docs/ and the producer's SESSION-HANDOFF are outside it). */
 const KEPT = ["studio/leges", "studio/prompts", ".claude/agents", "CLAUDE.md", "AGENTS.md"];
 
+test("W-704-b5 behaviour 5: the kept texts name the canonical seats", () => {
+  const prompt = readFileSync(join(STUDIO, "prompts", "ui-input.md"), "utf8");
+  assert.equal(prompt.includes("You are the studio's design lead (design-lead, Codex gpt-6-astra), giving your UI input"), true, "the ui input prompt seats design-lead");
+  const agents = ["architect", "builder", "clerk", "ladder-runner"].map((a) => readFileSync(join(REPO_ROOT, ".claude", "agents", `${a}.md`), "utf8"));
+  assert.equal(agents.some((t) => /--sella (architect|builder|producer)(?![\p{L}\p{M}\p{N}_-])/u.test(t)), false, "no agent file boots an old id");
+  // the census: no kept text names an old id (other than a permanent name) as a seat argument or a code span; a lex's
+  // amendment-log row is a record and keeps its words
+  const old = Object.keys(OLD_IDS).filter((o) => !PERMANENT.includes(o)).join("|");
+  const grep = spawnSync("git", ["grep", "-n", "-E", `(--sella (${old})([^-A-Za-z0-9]|$))|\`(${old})(\\.[A-Za-z0-9<>-]+)?\``, "--", ...KEPT], { cwd: REPO_ROOT, encoding: "utf8" });
+  assert.ok(grep.status === 0 || grep.status === 1, `git grep runs: ${grep.stderr}`);
+  const hits = grep.stdout.split("\n").filter((l) => l !== "" && !/^[^:]+:\d+:\| 20\d\d-/.test(l));
+  assert.deepEqual(hits, [], "no kept text names an old seat id");
+});
+
 /** A scratch git repository holding `files` (path -> text), committed to its index; returns its path. */
 function scratchRepo(prefix: string, files: Record<string, string>): string {
   const repo = mkdtempSync(join(tmpdir(), prefix));
@@ -86,4 +100,16 @@ test("W-704-b4 behaviour 4, all or none: the roster script refuses a drifted man
     "the roster script refuses a drifted manifest whole",
   );
   assert.equal(readFileSync(yml, "utf8"), before, "the manifest is unchanged");
+});
+
+test("W-704-b5 behaviour 5, all or none: the texts script refuses a drifted late file and writes no earlier one", () => {
+  const clerk = "run: bisellium context --sella producer studio\n";
+  const repo = scratchRepo("w704-b5-texts-", { ".claude/agents/clerk.md": clerk, "studio/prompts/ui-input.md": "a drifted prompt\n" });
+  const r = script("python3", join(REPO_ROOT, "scripts", "w704-texts.py"), repo);
+  assert.deepEqual(
+    [r.status, r.stderr.trim()],
+    [2, `w704-texts: refused: studio/prompts/ui-input.md: "# UI input prompt: the ui-lead's dispatch" occurs 0 times, not once; nothing written`],
+    "the texts script refuses a drifted late file whole",
+  );
+  assert.equal(readFileSync(join(repo, ".claude", "agents", "clerk.md"), "utf8"), clerk, "no earlier file was written");
 });
