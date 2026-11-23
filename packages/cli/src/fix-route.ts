@@ -11,7 +11,7 @@
  */
 import { lstatSync, readdirSync, realpathSync } from "node:fs";
 import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { readManifest, resolveSeat, type Manifest } from "@bisellium/adapter-native";
+import { canonicalSella, productionMagister, readManifest, resolveSeat, sameSella, type Manifest } from "@bisellium/adapter-native";
 import { readContainedRegularFile } from "@bisellium/commands/opus-model.js";
 
 type Dict = Record<string, unknown>;
@@ -134,6 +134,10 @@ function rosterError(manifest: Manifest): string | undefined {
     const at = list.findIndex((x) => !row(x));
     if (at >= 0) return `${key} entry ${at} is not a row with an id`;
   }
+  // W-704 (D-266 S4): a collegium declared twice is read as neither row (deciderOf would read the first)
+  const ids = (doc.collegia as { id: string }[]).map((x) => x.id);
+  const twice = ids.find((id, at) => ids.indexOf(id) !== at);
+  if (twice !== undefined) return `collegia declares the ${twice} collegium ${ids.filter((id) => id === twice).length} times; exactly one row names the magister`;
   const seats = doc.spec_seats;
   if (typeof seats !== "object" || seats === null || Array.isArray(seats)) return "spec_seats is not a mapping";
   const c = (seats as { collegia?: unknown }).collegia;
@@ -149,12 +153,18 @@ function rosterError(manifest: Manifest): string | undefined {
 
 /** The accountable decider for a cause owned by collegium `c`: its magister, or its spec signer for a spec cause; where
  *  that is the producer, its spec signer (D-241: the producer never routes a fix). */
-function deciderOf(manifest: Manifest, c: string, spec: boolean): { seat: string; role: string } | undefined {
+function deciderOf(manifest: Manifest, c: string, spec: boolean, producer: string): { seat: string; role: string } | undefined {
   const signer = (manifest as { spec_seats?: { collegia?: Record<string, { signer?: unknown } | undefined> } }).spec_seats?.collegia?.[c]?.signer;
   const magister = manifest.collegia?.find((x) => x.id === c)?.magister;
   const pick = spec ? signer : magister;
-  if (pick === "producer" || (spec && typeof pick !== "string")) return typeof signer === "string" && signer !== "producer" ? { seat: signer, role: "spec signer" } : undefined;
+  if (isProducer(manifest, pick, producer) || (spec && typeof pick !== "string")) return typeof signer === "string" && !isProducer(manifest, signer, producer) ? { seat: signer, role: "spec signer" } : undefined;
   return typeof pick === "string" ? { seat: pick, role: spec ? "spec signer" : "magister" } : undefined;
+}
+
+/** W-704: whether `id` is the producer, read through `sella_aliases`: the seat `producer` names, or `producer`, the production
+ *  magister as next resolves it (`productionMagister`). */
+function isProducer(manifest: Manifest, id: unknown, producer: string): boolean {
+  return typeof id === "string" && (sameSella(manifest, id, "producer") || sameSella(manifest, id, producer));
 }
 
 /** A route's declaration line `key: <value>`'s value, or undefined. */
@@ -205,12 +215,16 @@ function routeProblem(
   const manifest = readManifest(studio);
   const broken = rosterError(manifest);
   if (broken !== undefined) throw new Error(broken);
+  // W-704 (D-243 item 5): the producer is the production magister by next's own resolution; one that does not resolve
+  // refuses the route (fail closed), as next holds on it
+  const producer = productionMagister(manifest);
+  if ("error" in producer) throw new Error(producer.error);
   const resolved = resolveSeat(manifest, seat);
   if (resolved === undefined) return `its seat ${seat} is no sella of the studio`;
-  if (resolved.seat.id === "producer") return "it is the producer's, and the producer never routes a fix (D-241)";
-  const decider = deciderOf(manifest, owner, cause === "spec");
+  if (isProducer(manifest, resolved.seat.id, producer.id)) return "it is the producer's, and the producer never routes a fix (D-241)";
+  const decider = deciderOf(manifest, owner, cause === "spec", producer.id);
   if (decider === undefined) return `the ${owner} collegium names no decider for a ${cause} cause`;
-  if (resolved.seat.id !== decider.seat) return `a ${cause} cause of ${opus} is routed by ${decider.seat} (the ${owner} collegium's ${decider.role}), not ${resolved.seat.id}`;
+  if (resolved.seat.id !== canonicalSella(manifest, decider.seat)) return `a ${cause} cause of ${opus} is routed by ${decider.seat} (the ${owner} collegium's ${decider.role}), not ${resolved.seat.id}`;
   const body = lines.slice(4);
   const carried = folded(prompt);
   if (carried.includes(folded(body.join("\n")))) return undefined;

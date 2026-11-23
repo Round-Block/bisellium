@@ -27,7 +27,7 @@ import { appendFileSync, closeSync, constants, fstatSync, lstatSync, mkdirSync, 
 import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { STATES, parseFrontMatter, readManifest, resolveSeat, type Manifest, canonicalSella, sameSella, type SeatRoster } from "@bisellium/adapter-native";
+import { STATES, parseFrontMatter, productionMagister as nativeProductionMagister, readManifest, resolveSeat, type Manifest, canonicalSella, sameSella, type SeatRoster } from "@bisellium/adapter-native";
 import { codexProfile, redact, sourceTreeHash } from "@bisellium/shim";
 import { editOpusFrontMatter } from "@bisellium/commands/frontmatter.js";
 import { HOST_RUN_TIMEOUT_MS, admitCurrentGates } from "@bisellium/commands/builder-run.js";
@@ -1170,7 +1170,29 @@ function petitioHold(d: Derived, f: Facts): Derived {
 
 /** W-298: the derivation every next.ts path acts on: the ladder (`deriveNext`), then the petitio hold. */
 export function derivedStep(f: Facts): Derived {
-  return petitioHold(deriveNext(f), f);
+  const p = factsProduction(f);
+  return "error" in p ? deriveNext(f) : producedBy(petitioHold(deriveNext(f), f), p.id);
+}
+
+/** W-704 (D-243 item 5): the production collegium's magister as its canonical seat, the actor of every rung the ladder names
+ *  "producer", by the one resolution the sweep and fix-route read too (`@bisellium/adapter-native`'s `productionMagister`);
+ *  why not, naming that next names no step for it. */
+export function productionMagister(manifest: Manifest): { id: string } | { error: string } {
+  const p = nativeProductionMagister(manifest);
+  return "error" in p ? { error: `${p.error}; next names no step for it` } : p;
+}
+
+/** The production magister of a derivation's facts. `gather` always supplies a manifest; facts built without one (a fixture
+ *  that derives a rung from evidence alone) read the built-in producer. */
+function factsProduction(f: Facts): { id: string } | { error: string } {
+  return (f.manifest as Manifest | undefined) === undefined ? { id: "producer" } : productionMagister(f.manifest);
+}
+
+/** W-704: a derived step with the ladder's "producer" read as the production magister `id` (actor and `--sella` argument). */
+function producedBy(d: Derived, id: string): Derived {
+  if (id === "producer") return d;
+  const sella = (text: string): string => text.replace(/--sella producer(?![\p{L}\p{M}\p{N}_.-])/gu, `--sella ${id}`);
+  return { ...d, actor: d.actor === "producer" ? id : d.actor, why: sella(d.why), ...(d.command === undefined ? {} : { command: sella(d.command) }) };
 }
 
 /** The one legal next step, from facts alone (the only I/O is the lazy `pr()` read). */
@@ -1180,7 +1202,11 @@ export function deriveNext(f: Facts): Derived {
   if (legacy !== undefined && "error" in legacy) return { step: deriveLadder(f).step, status: "held", actor: "patron", why: legacy.error, extra: [] };
   // W-704 (D-266 S5): duplicate design rows hold with the ladder's own refusal when it names one (spec_reviewer's), else with theirs
   const ladder = deriveLadder(f);
-  return f.designError !== undefined && ladder.status !== "held" ? { step: ladder.step, status: "held", actor: "patron", why: f.designError, extra: [] } : ladder;
+  // W-704 (D-243 item 5): a production magister that does not resolve holds every rung, naming it
+  const magister = factsProduction(f);
+  if ("error" in magister) return { step: ladder.step, status: "held", actor: "patron", why: magister.error, extra: [] };
+  if (f.designError !== undefined && ladder.status !== "held") return { step: ladder.step, status: "held", actor: "patron", why: f.designError, extra: [] };
+  return producedBy(ladder, magister.id);
 }
 
 function deriveLadder(f: Facts): Derived {

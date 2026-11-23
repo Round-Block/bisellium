@@ -312,6 +312,25 @@ export function dispatchRoute(
   return { model: declared?.model ?? own.model, harness };
 }
 
+/** W-704 (D-243 item 5; D-266 required fix 2): the production collegium's magister as its canonical seat, the one resolution
+ *  next, the sweep (scripts/sweep-traditio-stage.mjs) and fix-route read: a row or a valid `sella_aliases` old id
+ *  (`resolveSeat`, on a manifest `readManifest` admitted); why not when it resolves through neither. The manifest is a mapping
+ *  whose `collegia` is a list with zero production rows (the built-in "producer") or exactly one; a scalar manifest, a
+ *  `collegia` that is no list and duplicate production rows are refused, naming the form. */
+export function productionMagister(manifest: { collegia?: readonly unknown[]; sellae?: readonly SeatLike[]; sella_aliases?: unknown }): { id: string } | { error: string } {
+  const m: unknown = manifest;
+  if (typeof m !== "object" || m === null || Array.isArray(m)) return { error: "bisellium.yml: the manifest is not a mapping" };
+  const collegia = (m as { collegia?: unknown }).collegia;
+  if (!Array.isArray(collegia)) return { error: "bisellium.yml#collegia is not a list" };
+  const rows = (collegia as unknown[]).filter((c) => typeof c === "object" && c !== null && (c as { id?: unknown }).id === "production");
+  if (rows.length === 0) return { id: "producer" };
+  if (rows.length > 1) return { error: `bisellium.yml#collegia declares the production collegium ${rows.length} times; exactly one row names the magister` };
+  const magister = (rows[0] as { magister?: unknown }).magister;
+  if (typeof magister !== "string" || resolveSeat(manifest, magister) === undefined)
+    return { error: `bisellium.yml: the production collegium's magister ${JSON.stringify(magister ?? null)} is not a declared sella (a row or a sella_aliases id)` };
+  return { id: canonicalSella(manifest, magister) };
+}
+
 /** W-531: the prefix of `readManifest`'s refusal of a bad `sella_aliases` table. */
 export const SELLA_ALIASES_REFUSED = "bisellium.yml#sella_aliases is refused";
 
@@ -719,7 +738,13 @@ export function enterSeat(
 export function describeLifecycle(manifest: Manifest): Lifecycle {
   const gates: Probatio[] = manifest.probationes.map((g) => ({ id: g.id, name: g.name, kind: g.kind, command: g.command }));
   const patron = manifest.patron ?? "patron";
-  const production = manifest.collegia.find((d) => d.id === "production")?.magister ?? "production";
+  // W-704 (D-266 S7): the halted actor is the production magister productionMagister resolves; one it refuses refuses here too
+  let production = "production";
+  if (manifest.collegia.some((d) => d.id === "production")) {
+    const magister = productionMagister(manifest);
+    if ("error" in magister) throw new Error(magister.error);
+    production = magister.id;
+  }
   const actorsFor = (to: string): string[] | undefined =>
     to === "greenlit" ? [patron] : to === "done" ? ["merge-script"] : to === "halted" ? [production] : undefined;
   const transitions: Lifecycle["transitions"] = ORDER.slice(1).map((to, i) => ({ from: ORDER[i]!, to, actors: actorsFor(to) }));
