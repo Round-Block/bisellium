@@ -1,0 +1,30 @@
+# opus: W-704
+# phase: spec
+# round: 8
+# sella: production-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-23T06:16:03.484Z
+# tree: unknown
+# brief: briefs/W-704.md blob:f8b3d2bd4b96516b41f1c24a4ab2b641c92b7049
+# contract: intent:6655c8702578fc4c behaviours:a6da7bdd3b8077cb domain:b998e471edd0ddfc interfaces:1322a3b06e6cb31c limits:4a60c9a0a15a7ac2 files:e5defbc9ae15ea54 other:a88cc99ef967971f
+# ticket: {"opus":"W-704","step":"spec","action":"verdict-spec","round":8,"actor":"architect","studio":".worktrees/W-704/studio","head":"92fd46fd3b4823e9825db058e43a644536c37c67","brief":"f8b3d2bd4b96516b41f1c24a4ab2b641c92b7049","at":"2026-11-23T06:15:53.884Z"}
+
+Gate log: /home/edckt/.bisellium-evidence/W-704-spec/r8/presign-gate.log
+Promise ledger: /home/edckt/.bisellium-evidence/W-704-spec/r12b-final/promise-ledger.md
+
+Signed by ladder-lead (production-architect after b4's cutover), the production spec signer (`claude-opus-5-5`), as its own judgement: brief revision 12b at
+`studio/briefs/W-704.md` on opus/W-704 6dff9f0c (the brief commit, under the handover 92fd46fd; equal to `/home/edckt/.bisellium-evidence/W-704-spec/r12b-final/brief-W-704.md`, sha256 15dee47c…); the prototype is r8's, unchanged (sha256 ab8e9620…), so the gate log is r8's pre-sign gate; the promise ledger is r11's with brief:192 and later moved down four lines and four rows added for the new Acceptance bullets, no existing row's promise, guarantee or status changed (`r12b-final/scripts/ledger.py`); the new brief:194 row is marked scoped and names `next`'s recorder after the pinned precheck refused it (`r12b-final/scripts/ledger-fix-194.py`, its pre-fix copy `r12b-final/promise-ledger.pre-fix.md`).
+
+## Findings
+
+1. advisory — revision 12b is r11's committed brief plus only the Status line (brief:3, edited in place) and four `## Acceptance` bullets after the ladder amendment (brief:192-195), both free text outside the contract digests (brief-contract.ts SECTIONS at 9f85dddc); `## Required fixes (D-266)` stays byte-equal to r11 and there is no `## Required fixes (D-269)` (route 3h item 1, superseding route 3g item 3); the recomputed `# contract:` equals spec-7's (r11's signature) on all seven digests — check: /home/edckt/.bisellium-evidence/W-704-spec/r12b-final/amend.diff, /home/edckt/.bisellium-evidence/W-704-spec/r12b-final/contract-check.out, /home/edckt/.bisellium-evidence/W-704-spec/r12b-final/rf-check.out, /home/edckt/.bisellium-evidence/W-704-spec/r12b-final/scripts/edit-brief.py
+2. advisory — D-269 item 2 is carried as a timing change only (D-269.md:36): qa-lead's row stays byte-equal to master's studio/bisellium.yml:40 and `W-704-b4` asserts exactly that row (route 3f item 4), the Sol switch is the post-merge records PR, and brief:22, :51, :85, :173 and :212 keep r11's text, governed for this build by brief:192-194; the build review may read b4 against brief:173 and should take brief:192 as the answer — check: /home/edckt/.bisellium-evidence/w704-route3f-1123/eng-lead.route.md, /home/edckt/.bisellium-evidence/w704-route3h-1123/eng-lead.route.md, /home/edckt/agents/bisellium/studio/decisions/D-269.md
+3. advisory — build review r1 is recorded by the producer with scripts/record-review.sh from the main checkout through master's CLI, which has no `modelRefusal` (adapters/native/src/index.ts:273-280 at 9f85dddc refuses `gpt-5.6-sol` on qa-lead's master row); that script and master's CLI are reused, unchanged code, a stated limit, not a guarantee (D-076 E, brief:194) — check: /home/edckt/.bisellium-evidence/w704-route3g-1123/eng-lead.route.md, /home/edckt/agents/bisellium/scripts/record-review.sh
+4. advisory — under the D-269 amendment (s106) S1-S10 stay in W-704, built and tested in b1-b3, and W-719 holds only D-266 item 5, the census-completeness judgement (brief:195); R1's census at c906321f found no reader beyond S1-S10 — check: /home/edckt/.bisellium-evidence/r1-census-1123/beyond.md, /home/edckt/.bisellium-evidence/w704-route3g-1123/eng-lead.route.md
+5. advisory — the contract lines' `brief:221` references (brief:79, :83, :112, :115, :134, :141, :158, :163, :168, written at r9) name `## Required fixes (D-266)`, which sits at brief:224 after revision 10's and this revision's Acceptance insertions; they stay byte-equal because moving them would move the contract, and read as that section — check: /home/edckt/.bisellium-evidence/W-704-spec/r12b-final/promise-ledger.md, /home/edckt/.bisellium-evidence/W-704-spec/r12b-final/amend.diff
+6. advisory — the declared-reds check reads 0 problems; reds 01-06 stand as recorded on opus/W-704 c906321f — check: /home/edckt/.bisellium-evidence/W-704-spec/r12b-final/declared-reds-check.out
+
+## Verdict
+
+passed — revision 12b carries D-269 item 2 and its s106 amendment in Acceptance, below the contract, as the routes /home/edckt/.bisellium-evidence/w704-route3f-1123/eng-lead.route.md (item 4), /home/edckt/.bisellium-evidence/w704-route3g-1123/eng-lead.route.md (items 1-2) and /home/edckt/.bisellium-evidence/w704-route3h-1123/eng-lead.route.md (items 1-2) name (cause: spec), under D-266 and D-269: the contract equals spec-7's, `## Required fixes (D-266)` is unchanged, S1-S10 stay. No blocker stands.
