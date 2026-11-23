@@ -8,7 +8,7 @@ queues:
       - { opus: W-720, says: "qa-lead's master row plain Sol + qa spec reviewer ui-spec-reviewer, two bisellium.yml lines (D-269 s109); lands before W-704's rebase; s109" }
       - { opus: W-704, says: "All seats cleanup in one opus (D-261): ui-lead->design-lead on astra (D-260), W-714's routing + magister check, s70-s71 aliases, code-owned->patron-owned; after W-712" }
       - { opus: W-721, says: "UI build reviews go to design-reviewer on Opus, qa-lead reviews no builds (D-269 s109 (b), route w704-route3s-1123); after W-704; unblocks W-709 r3, W-667; s109" }
-      - { opus: W-722, says: "Every collegium gets lead/architect/reviewer seats, reviewer model != signer, check rule (D-269 s109); after W-721; s109" }
+      - { opus: W-722, says: "Every collegium gets lead/architect/reviewer seats, reviewer model != signer, check rule (D-269 s109); after W-721; + production reviewer seat (L-340); s109" }
       - { opus: W-719, says: "Judges W-704's census fail-open sweep complete (D-266 item 5) and fixes any reader found later; S3-S10 stay in W-704 (D-269 amended, Patron s106); after W-704; s105" }
       - { opus: W-717, says: "Shape linter runs verdict --check parsers before any sign, all refusals at once; check rule + lex 9 clause (method-cost-meet-1123 C); after W-704, before W-713; s98 + D-267 items 3,6" }
       - { opus: W-554, says: "meet verb asks relevant leads with why; seats boot as real sellae; context refuses unknown; check refuses a cited meet missing one; undeferred (Patron s70-s71): E1 after W-700, W-702" }
