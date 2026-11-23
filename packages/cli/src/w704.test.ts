@@ -328,6 +328,25 @@ test("W-704-b1 behaviour 1, sweep S8: merge and the source excludes refuse a pre
     }
   })();
   assert.equal(excludes, `bisellium.yml#sellae routes are refused: ${why}`, "the source excludes refuse a present manifest readManifest refuses");
+  // review r1 finding 1: a malformed manifest committed on the branch, the checkout's manifest valid
+  const onBranch = scratchStudio("w704-b1-s8-branch-", (y) => y);
+  const gitIn = (args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", ...args], { cwd: onBranch.repo, stdio: "pipe" });
+  gitIn(["add", "-A"]);
+  gitIn(["commit", "-q", "-m", "base"]);
+  gitIn(["checkout", "-q", "-b", "opus/W-001"]);
+  const ymlPath = join(onBranch.studio, "bisellium.yml");
+  const validYml = readFileSync(ymlPath, "utf8");
+  writeFileSync(ymlPath, validYml.replace("probationes:", `${QA_ROW.replace("harness: claude-code }]", "harness: claude-code }, { model: claude-sonnet-5 }]")}probationes:`));
+  gitIn(["commit", "-q", "-am", "malformed manifest on the branch"]);
+  gitIn(["checkout", "-q", "master"]);
+  const branchRead = ((): string => {
+    try {
+      return `returned ${JSON.stringify(branch.sourceExcludeDirs(onBranch.repo, onBranch.studio, "opus/W-001"))}`;
+    } catch (e) {
+      return (e as Error).message;
+    }
+  })();
+  assert.equal(branchRead, `bisellium.yml#sellae routes are refused: ${why}`, "the source excludes refuse a manifest committed on the branch that readManifest refuses, the checkout's being valid");
   // an absent manifest keeps master's fallback (a bare studio dir with only opera/)
   const bare = mkdtempSync(join(tmpdir(), "w704-b1-s8-bare-"));
   execFileSync("git", ["init", "-q", "-b", "master"], { cwd: bare });
