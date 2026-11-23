@@ -659,3 +659,155 @@ test("W-704-n1 a reverted contract move keeps the D-061 split count: the signatu
   assert.equal(/^role: /m.test(o.out), false, `the split gate stands over ci/${N1_OPUS}-spec-2.log and ci/${N1_OPUS}-spec-4.log: no reviewer is ordered (D-061 §4)\n${ran}`);
   assert.match(o.out.split("\n")[0] ?? "", /^next: W-900 branch (named|held)$/, `the 12th signature stands without a third review\n${ran}`);
 });
+
+// W-704-n2 (route w704-route5-1123 items 2-3): a builder handover ends the build when its recorded seat, resolved under the
+// trunk or the branch manifest, is that manifest's builder seat for this opus. Not a behaviour row (`^W-704-b<n>\s`): its
+// red is the row run on the row commit, as W-704-n1's. Each case builds its own scratch repository; no next-world import.
+const N2_OPUS = "W-900";
+const N2_SEATED = [
+  "bisellium: 1",
+  "studio: W-704 n2 fixture",
+  "patron: patron",
+  "collegia:",
+  "  - { id: production, name: Production, magister: producer }",
+  "  - { id: design, name: Design, magister: architect }",
+  "  - { id: engineering, name: Engineering, magister: eng-lead }",
+  "  - { id: qa, name: QA, magister: qa-lead }",
+  "sellae:",
+  "  - { id: producer, collegium: production, kind: orchestrator }",
+  "  - { id: architect, collegium: design, kind: agent }",
+  "  - { id: eng-lead, collegium: engineering, kind: agent }",
+  "  - { id: builder, collegium: engineering, kind: agent }",
+  "  - { id: qa-lead, collegium: qa, kind: agent }",
+  "probationes:",
+  "  - { id: spec, name: Spec, kind: agent }",
+  "  - { id: review, name: Lead review, kind: agent }",
+  '  - { id: tests, name: Tests, kind: automated, command: "node -e 0" }',
+  "source_excludes: []",
+  "",
+].join("\n");
+/** The cut-over roster: `builder` is an old id of `engineering-builder` (the branch's own shape, studio/bisellium.yml:31,65). */
+const N2_ALIASED = N2_SEATED.replace("  - { id: builder, collegium: engineering, kind: agent }", "  - { id: engineering-builder, collegium: engineering, kind: agent }").replace(
+  "source_excludes: []",
+  "sella_aliases:\n  since: 2026-10-01T00:00:00Z\n  live_until: 2027-02-20T00:00:00Z\n  last_opus: W-900\n  ids:\n    builder: engineering-builder\nsource_excludes: []",
+);
+
+/** A scratch officina at W-900's build: signed on master, branched, ready, its red logged at 03:00; `cutover` says which
+ *  manifests alias `builder` and whether the 09:00 builder handoff is written before or after the cutover. */
+function n2World(tag: string, cutover: "branch" | "both"): { next: () => { status: number | null; out: string; err: string; kv: Map<string, string> }; sella: () => string } {
+  const root = mkdtempSync(join(tmpdir(), `w704-n2-${tag}-`));
+  const repo = join(root, "repo");
+  const studio = join(repo, "studio");
+  const wt = join(repo, ".worktrees", N2_OPUS);
+  const wtStudio = join(wt, "studio");
+  const home = join(root, "home");
+  mkdirSync(home);
+  mkdirSync(join(studio, "opera"), { recursive: true });
+  mkdirSync(join(studio, "briefs"), { recursive: true });
+  mkdirSync(join(repo, "docs"), { recursive: true });
+  const env: NodeJS.ProcessEnv = {
+    PATH: process.env["PATH"] ?? "/usr/bin:/bin",
+    HOME: home,
+    TMPDIR: tmpdir(),
+    LANG: "C.UTF-8",
+    TZ: "UTC",
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_TERMINAL_PROMPT: "0",
+    BISELLIUM_SESSION: `w704-n2-${tag}`,
+    BISELLIUM_TEST_CLOCK: "1",
+    GIT_AUTHOR_NAME: "W-704 Test",
+    GIT_AUTHOR_EMAIL: "w704@example.invalid",
+    GIT_COMMITTER_NAME: "W-704 Test",
+    GIT_COMMITTER_EMAIL: "w704@example.invalid",
+  };
+  const git = (cwd: string, ...args: string[]): string => execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
+  const commit = (cwd: string, msg: string): void => {
+    git(cwd, "add", "-A");
+    git(cwd, "commit", "-q", "-m", msg);
+  };
+  const bis = (args: string[]): { status: number | null; out: string; err: string } => {
+    const r = spawnSync(process.execPath, ["--import", "tsx", MAIN, ...args], { cwd: HERE, env, encoding: "utf8", timeout: 120_000, maxBuffer: 16 * 1024 * 1024 });
+    return { status: r.status, out: r.stdout ?? "", err: r.stderr ?? "" };
+  };
+  const verb = (args: string[]): void => {
+    const r = bis(args);
+    assert.equal(r.status, 0, `fixture bisellium ${args.join(" ")} exited ${r.status}\n${r.err}\n${r.out}`);
+  };
+  const origin = join(root, "origin.git");
+  git(root, "init", "-q", "--bare", "-b", "master", origin);
+  git(repo, "init", "-q", "-b", "master");
+  git(repo, "remote", "add", "origin", origin);
+  writeFileSync(join(repo, ".gitignore"), ".bisellium/\nreceipts/\nnode_modules/\n");
+  writeFileSync(join(repo, "source.txt"), "candidate source\n");
+  writeFileSync(join(repo, "docs", "SESSION-HANDOFF.md"), "# Handoff\n\n## Queue\n\n- (nothing queued)\n");
+  writeFileSync(join(studio, "bisellium.yml"), N2_SEATED);
+  writeFileSync(join(studio, "opera", `${N2_OPUS}.md`), `---\nid: "${N2_OPUS}"\ntitle: "W-704 n2 fixture"\nkind: "opus"\ncollegium: "engineering"\nstate: "greenlit"\nprobationes: {}\n---\nFixture body.\n`);
+  commit(repo, "test: n2 fixture");
+  writeFileSync(join(studio, "briefs", `${N2_OPUS}.md`), N1_BRIEF);
+  const spec = join(root, "spec.md");
+  writeFileSync(spec, "## Findings\nNo findings\n");
+  verb(["verdict", N2_OPUS, "--round", "1", "--sella", "architect", "--outcome", "passed", "--phase", "spec", "--from", spec, "--studio", studio, "--now", "2026-10-02T01:00:00.000Z"]);
+  commit(repo, `spec(${N2_OPUS}): signed`);
+  git(repo, "push", "-q", "-u", "origin", "master");
+  git(repo, "branch", `opus/${N2_OPUS}`);
+  git(repo, "worktree", "add", "-q", wt, `opus/${N2_OPUS}`);
+  verb(["ready", N2_OPUS, "--sella", "architect", "--studio", wtStudio, "--now", "2026-10-02T02:00:00.000Z"]);
+  commit(wt, `studio(${N2_OPUS}): ready`);
+  const tree = `tree:${git(wt, "rev-parse", "HEAD^{tree}")}`;
+  mkdirSync(join(wtStudio, "ci", "reds", N2_OPUS), { recursive: true });
+  writeFileSync(
+    join(wtStudio, "ci", "reds", N2_OPUS, "01.log"),
+    ["# behaviour: 1", "# command: node fixture.test.ts --behaviour 1", "# exit: 1", "# at: 2026-10-02T03:00:00.000Z", `# sella: builder.${N2_OPUS}`, `# tree: ${tree}`, "", `TAP version 13\nnot ok 1 - ${N2_OPUS} behaviour 1: fixture\n  ---\n  code: 'ERR_ASSERTION'\n  ...\n`, ""].join("\n"),
+  );
+  commit(wt, `studio(${N2_OPUS}): red`);
+  const handoff = (): void => {
+    verb(["handoff", "--opus", N2_OPUS, "--sella", `builder.${N2_OPUS}`, "--next", "ready for review", "--studio", wtStudio, "--now", "2026-10-02T09:00:00.000Z"]);
+    commit(wt, `studio(${N2_OPUS}): builder handoff`);
+  };
+  const cut = (dir: string, cwd: string): void => {
+    writeFileSync(join(dir, "bisellium.yml"), N2_ALIASED);
+    commit(cwd, "chore: builder becomes an old id of engineering-builder");
+  };
+  if (cutover === "branch") {
+    // W-704's own case: the branch alone cuts over, so its handoff mints engineering-builder.W-900 under the branch manifest
+    cut(wtStudio, wt);
+    handoff();
+  } else {
+    // after the merge: a handover recorded as builder.W-900 before the cutover, then trunk and branch both alias builder
+    handoff();
+    cut(wtStudio, wt);
+    cut(studio, repo);
+    git(repo, "push", "-q", "origin", "master");
+  }
+  const sella = (): string => /^ {2}sella: "?([^"\n]+)"?$/m.exec(readFileSync(join(wtStudio, "opera", `${N2_OPUS}.md`), "utf8"))?.[1] ?? "(none)";
+  const next = () => {
+    const r = bis(["next", N2_OPUS, "--budget", "100000", "--repo", repo, "--studio", studio, "--now", "2026-10-02T12:00:00.000Z"]);
+    const kv = new Map<string, string>();
+    for (const line of r.out.split("\n")) {
+      const m = /^([A-Za-z_-]+): (.*)$/.exec(line);
+      if (m && !kv.has(m[1]!)) kv.set(m[1]!, m[2]!);
+    }
+    return { ...r, kv };
+  };
+  return { next, sella };
+}
+
+test("W-704-n2 a builder handover recorded under the branch's alias ends the build against a trunk that seats builder", { timeout: 1_800_000 }, () => {
+  const w = n2World("branch", "branch");
+  assert.equal(w.sella(), `engineering-builder.${N2_OPUS}`, "the branch manifest minted the handoff's canonical seat");
+  const o = w.next();
+  const ran = `--- exit ${o.status}\n--- stdout\n${o.out}\n--- stderr\n${o.err.slice(0, 600)}`;
+  assert.equal(o.kv.get("handoff"), `engineering-builder.${N2_OPUS} at 2026-10-02T09:00:00.000Z, after the newest red or review log`, `the builder's handover is read, not a second builder order\n${ran}`);
+  assert.equal(o.kv.has("role"), false, `no builder order\n${ran}`);
+});
+
+test("W-704-n2 a builder handover recorded as builder.<id> still ends the build against a trunk that aliases builder (guard: green before and after the fix)", { timeout: 1_800_000 }, () => {
+  const w = n2World("both", "both");
+  assert.equal(w.sella(), `builder.${N2_OPUS}`, "the handover was recorded before the cutover");
+  const o = w.next();
+  const ran = `--- exit ${o.status}\n--- stdout\n${o.out}\n--- stderr\n${o.err.slice(0, 600)}`;
+  // W-531's canonRecord (next.ts:181, :897) reads the record under the trunk roster, so the old id prints as its canonical seat
+  assert.equal(o.kv.get("handoff"), `engineering-builder.${N2_OPUS} at 2026-10-02T09:00:00.000Z, after the newest red or review log`, `the builder's handover is read, not a second builder order\n${ran}`);
+  assert.equal(o.kv.has("role"), false, `no builder order\n${ran}`);
+});
