@@ -20,7 +20,6 @@ import * as verdict from "@bisellium/commands/verdict.js";
 import type { HarnessProfile } from "@bisellium/shim";
 import * as branch from "./branch.js";
 import { checkStudio } from "./check.js";
-import { OPUS, briefPath, expectStep, putBrief, ran, review, sign, specNext, srWorld } from "./next-world.test.js";
 import { buildContext } from "@bisellium/commands/context.js";
 import * as opusModel from "@bisellium/commands/opus-model.js";
 import * as nextMod from "./next.js";
@@ -527,27 +526,136 @@ test("W-704-b3 behaviour 3, sweep S7: describeLifecycle refuses a production mag
 const SWEEP_SCALAR = "bisellium.yml: the manifest is not a mapping";
 const SWEEP_NOLIST = "bisellium.yml#collegia is not a list";
 
-// route w704-route3u-1123 item 2: next's D-061 §4 count survives a contract that moves and comes back (not a behaviour row)
+// route w704-route3u-1123 item 2, route w704-route3v-1123 item 1: next's D-061 §4 count survives a contract that moves and comes back (not a behaviour row).
+// The fixture is built here (a scratch repo, the real verdict and next verbs); it imports no other test file, so W-179-b1's next-row count does not see this file.
+const N1_OPUS = "W-900";
+const N1_BRIEF = [
+  `# ${N1_OPUS} fixture brief`,
+  "",
+  "## Intent",
+  "",
+  "Fixture.",
+  "",
+  "## Files owned",
+  "",
+  "- `source.txt`",
+  "",
+  "## Interfaces",
+  "",
+  "None.",
+  "",
+  "## Behaviours to test",
+  "",
+  "1. **Fixture behaviour 1.**",
+  "",
+  "## Acceptance",
+  "",
+  "Fixture.",
+  "",
+  "## Out of scope",
+  "",
+  "Fixture.",
+  "",
+].join("\n");
+const N1_MANIFEST = [
+  "bisellium: 1",
+  "studio: W-704 n1 fixture",
+  "patron: patron",
+  "collegia:",
+  "  - { id: production, name: Production, magister: producer }",
+  "  - { id: design, name: Design, magister: architect }",
+  "  - { id: engineering, name: Engineering, magister: eng-lead }",
+  "  - { id: qa, name: QA, magister: qa-lead }",
+  "sellae:",
+  "  - { id: producer, collegium: production, kind: orchestrator }",
+  "  - { id: architect, collegium: design, kind: agent }",
+  "  - { id: eng-lead, collegium: engineering, kind: agent }",
+  "  - { id: builder, collegium: engineering, kind: agent }",
+  "  - { id: qa-lead, collegium: qa, kind: agent }",
+  "  - { id: spec-reviewer, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }",
+  "probationes:",
+  "  - { id: spec, name: Spec, kind: agent }",
+  "  - { id: review, name: Lead review, kind: agent }",
+  "source_excludes: []",
+  "spec_reviewer: spec-reviewer",
+  "spec: { delta_review: on }",
+  "",
+].join("\n");
+
 test("W-704-n1 a reverted contract move keeps the D-061 split count: the signature that stood by the split still stands", { timeout: 1_800_000 }, () => {
-  const w = srWorld("w704-n1", { edit: (t) => `${t}spec: { delta_review: on }\n` });
-  putBrief(w);
-  const edit = (from: string, to: string): void => {
-    const text = readFileSync(briefPath(w), "utf8");
-    assert.ok(text.includes(from), `the fixture brief holds ${JSON.stringify(from)}`);
-    writeFileSync(briefPath(w), text.replace(from, to));
+  const root = mkdtempSync(join(tmpdir(), "w704-n1-"));
+  const repo = join(root, "repo");
+  const studio = join(repo, "studio");
+  const home = join(root, "home");
+  mkdirSync(home);
+  mkdirSync(join(studio, "opera"), { recursive: true });
+  mkdirSync(join(studio, "briefs"), { recursive: true });
+  mkdirSync(join(repo, "docs"), { recursive: true });
+  const env: NodeJS.ProcessEnv = {
+    PATH: process.env["PATH"] ?? "/usr/bin:/bin",
+    HOME: home,
+    TMPDIR: tmpdir(),
+    LANG: "C.UTF-8",
+    TZ: "UTC",
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_TERMINAL_PROMPT: "0",
+    BISELLIUM_SESSION: "w704-n1-fixture",
+    BISELLIUM_TEST_CLOCK: "1",
+    GIT_AUTHOR_NAME: "W-704 Test",
+    GIT_AUTHOR_EMAIL: "w704@example.invalid",
+    GIT_COMMITTER_NAME: "W-704 Test",
+    GIT_COMMITTER_EMAIL: "w704@example.invalid",
   };
-  sign(w, 1);
-  review(w, 2, "failed");
+  const git = (...args: string[]): void => void execFileSync("git", args, { cwd: repo, env, encoding: "utf8" });
+  const bis = (args: string[]): { status: number | null; out: string; err: string } => {
+    const r = spawnSync(process.execPath, ["--import", "tsx", MAIN, ...args], { cwd: HERE, env, encoding: "utf8", timeout: 120_000, maxBuffer: 16 * 1024 * 1024 });
+    return { status: r.status, out: r.stdout ?? "", err: r.stderr ?? "" };
+  };
+  const verb = (args: string[]): void => {
+    const r = bis(args);
+    assert.equal(r.status, 0, `fixture bisellium ${args.join(" ")} exited ${r.status}\n${r.err}\n${r.out}`);
+  };
+  git("init", "-q", "-b", "master");
+  writeFileSync(join(repo, ".gitignore"), ".bisellium/\nreceipts/\nnode_modules/\n");
+  writeFileSync(join(repo, "source.txt"), "candidate source\n");
+  writeFileSync(join(repo, "docs", "SESSION-HANDOFF.md"), "# Handoff\n\n## Queue\n\n- (nothing queued)\n");
+  writeFileSync(join(studio, "bisellium.yml"), N1_MANIFEST);
+  writeFileSync(join(studio, "opera", `${N1_OPUS}.md`), `---\nid: "${N1_OPUS}"\ntitle: "W-704 n1 fixture"\nkind: "opus"\ncollegium: "engineering"\nstate: "greenlit"\nprobationes: {}\n---\nFixture body.\n`);
+  git("add", "-A");
+  git("commit", "-q", "-m", "test: n1 fixture");
+  verb(["handoff", "--opus", N1_OPUS, "--sella", "producer", "--next", "resume from the handover artifact", "--studio", studio, "--now", "2026-10-02T09:00:00.000Z"]);
+  git("add", "-A");
+  git("commit", "-q", "-m", "studio: n1 handoff");
+  const briefFile = join(studio, "briefs", `${N1_OPUS}.md`);
+  writeFileSync(briefFile, N1_BRIEF);
+  const verdictOf = (round: number, sella: string, outcome: "passed" | "failed"): void => {
+    const from = join(root, `n1-${round}-${sella}.md`);
+    const body = outcome === "passed" ? "## Findings\nNo findings\n" : "## Findings\n1. blocking brief:7 the Input domain omits a record it reads [design: changes]. check: none: no rule\n";
+    writeFileSync(from, body);
+    const model = sella === "spec-reviewer" ? ["--model", "gpt-5.6-sol"] : [];
+    verb(["verdict", N1_OPUS, "--round", String(round), "--sella", sella, ...model, "--outcome", outcome, "--phase", "spec", "--from", from, "--studio", studio, "--now", "2026-10-02T01:00:00.000Z"]);
+  };
+  const sign = (round: number): void => verdictOf(round, "architect", "passed");
+  const review = (round: number): void => verdictOf(round, "spec-reviewer", "failed");
+  const edit = (from: string, to: string): void => {
+    const text = readFileSync(briefFile, "utf8");
+    assert.ok(text.includes(from), `the fixture brief holds ${JSON.stringify(from)}`);
+    writeFileSync(briefFile, text.replace(from, to));
+  };
+  sign(1);
+  review(2);
   edit("## Intent\n\nFixture.", "## Intent\n\nFixture, revised.");
-  sign(w, 3);
-  review(w, 4, "failed");
+  sign(3);
+  review(4);
   edit("## Intent\n\nFixture, revised.", "## Intent\n\nFixture, revised twice.");
-  for (let n = 5; n <= 10; n++) sign(w, n);
+  for (let n = 5; n <= 10; n++) sign(n);
   edit("## Intent\n\nFixture, revised twice.", "## Intent\n\nFixture, moved.");
-  sign(w, 11);
+  sign(11);
   edit("## Intent\n\nFixture, moved.", "## Intent\n\nFixture, revised twice.");
-  sign(w, 12);
-  const o = specNext(w);
-  assert.equal(o.kv.get("role"), undefined, ran(`the split gate stands over ci/${OPUS}-spec-2.log and ci/${OPUS}-spec-4.log: no reviewer is ordered (D-061 §4)`, o));
-  expectStep(o, "branch", "named", "the 12th signature stands without a third review");
+  sign(12);
+  const o = bis(["next", N1_OPUS, "--budget", "100000", "--repo", repo, "--studio", studio, "--now", "2026-10-02T12:00:00.000Z"]);
+  const ran = `--- exit ${o.status}\n--- stdout\n${o.out}\n--- stderr\n${o.err.slice(0, 600)}`;
+  assert.equal(/^role: /m.test(o.out), false, `the split gate stands over ci/${N1_OPUS}-spec-2.log and ci/${N1_OPUS}-spec-4.log: no reviewer is ordered (D-061 §4)\n${ran}`);
+  assert.equal(o.out.split("\n")[0], `next: ${N1_OPUS} branch named`, `the 12th signature stands without a third review\n${ran}`);
 });

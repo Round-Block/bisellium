@@ -434,20 +434,11 @@ function ownBrief(text: string, id: string, rel: string): string {
 function failedSpecReviews(read: { n: number; rel: string; text: string | undefined }[], id: string, reviewer: SpecReviewer, roster: SeatRoster, delta: boolean): string[] {
   const signed = read.map((l) => l.text !== undefined && !("error" in readSpecSignature(l.text, id, l.n, reviewer.design, ownBrief(l.text, id, l.rel), l.rel, roster)));
   let failed: string[] = [];
-  let stood: { rel: string; text: string | undefined } | undefined;
-  const newest = signed.lastIndexOf(true);
   read.forEach((l, i) => {
     if (l.text === undefined) return;
     if (signed[i]) {
       // W-699 (D-245 F3b): with the delta rule on, a re-signature of the same contract (equal `# contract:` headers) resets nothing
-      // D-061 §4: the count resets only when the newest signature's contract differs from the one the standing signature pinned
-      if (failed.length >= 2 && signed[i + 1] === true) {
-        stood ??= l;
-        if (!(delta && sameContract(stood.text!, read[newest]!.text!, id, stood.rel, read[newest]!.rel))) {
-          failed = [];
-          stood = undefined;
-        }
-      }
+      if (failed.length >= 2 && signed[i + 1] === true && !(delta && sameContract(l.text, read[i + 1]!.text!, id, l.rel, read[i + 1]!.rel))) failed = [];
       return;
     }
     const r = readSpecReview(l.text, id, l.n, reviewer, ownBrief(l.text, id, l.rel), l.rel, roster);
