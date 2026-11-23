@@ -1,0 +1,30 @@
+# opus: W-716
+# phase: spec
+# round: 3
+# sella: architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-23T00:50:47.601Z
+# tree: tree:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-716.md blob:58813a3ec1e86ab57f3f51a723272d2763cdd8f8
+# contract: intent:ba6f9d141ae070d3 behaviours:46058845b89a88ff domain:a4d408bbfbc128ef interfaces:d6ee9cd64fd74722 limits:dc6dd1944f8cc43f files:b0d5949bd736f6fc other:3cab72a4fdb4f815
+# ticket: {"opus":"W-716","step":"spec","action":"verdict-spec","round":3,"actor":"architect","studio":"studio","head":"50f023a0af6cc25a69ded75af3fbb66809b3f717","brief":"58813a3ec1e86ab57f3f51a723272d2763cdd8f8","at":"2026-11-23T00:50:38.820Z"}
+
+Gate log: /home/edckt/.bisellium-evidence/W-716-spec/r3/presign-gate.log
+Promise ledger: /home/edckt/.bisellium-evidence/W-716-spec/r3/promise-ledger.md
+
+DRAFT by the engineering architect (claude-opus-5-5), W-716 spec, brief revision 3
+(`/home/edckt/.bisellium-evidence/W-716-spec/brief-W-716.md`), the prototype proto w716-r3 32644039 on master 52a95b23, mbox
+/home/edckt/.bisellium-evidence/W-716-spec/r3/prototype.mbox sha256 19edb66325a3db4b2094baa64a931bc35823a16e7335a40e62f00802a9c6ae04 (19edb663); it applies on master 50f023a0 with the same series diff.
+
+## Findings
+
+1. advisory — Codex spec review r1 finding 1 (S1) is closed: both routes are refused by checkWriteAuth (401/403/415) before any passkey.prepare, passkey.split, passkey.recorded call or write, the review's replacement text adopted at brief:87, one refusal row per route (brief:94, brief:95), pinned in W-716-b3 and W-716-b4 by status, zero service calls and nothing written, killed by dropping each path from WRITE_PATHS — check: /home/edckt/.bisellium-evidence/W-716-spec/r3/answers.md, /home/edckt/.bisellium-evidence/W-716-spec/r3/kills/prepare-auth.out, /home/edckt/.bisellium-evidence/W-716-spec/r3/kills/send-auth.out
+2. advisory — finding 2 (S1) is closed, stricter than the replacement: credential ids canonical base64url and ids and derived keyIds each unique across credentials, readPasskeyPolicy refusing either duplicate by name (patron-receipt.ts:183-189), brief:48, brief:91 and interface.md §3, three new W-716-b1 cases failing on r2's code and each killed — check: /home/edckt/.bisellium-evidence/W-716-spec/r3/r2-head.out, /home/edckt/.bisellium-evidence/W-716-spec/r3/kills/policy-dup-id.out, /home/edckt/.bisellium-evidence/W-716-spec/r3/kills/policy-dup-key.out, /home/edckt/.bisellium-evidence/W-716-spec/r3/kills/policy-canonical.out
+3. advisory — finding 3 is closed: an empty or whitespace-only reply answers 400 `each answer needs a non-empty reply` in batchAnswers (http.ts:363), brief:52, brief:96, failing on r2's code and killed — check: /home/edckt/.bisellium-evidence/W-716-spec/r3/kills/reply-empty.out, /home/edckt/.bisellium-evidence/W-716-spec/r3/r2-head.out
+4. advisory — the sweep closed four further instances of the class: a reply `answer` cannot bind as given (untrimmed, a leading `--`, over 8192 characters, a lone surrogate) answers 400 by name (http.ts:364), the widest accepted reply recorded through the send route and checked clean (W-716-b4); an empty petitio answers 400; interface.md §3's phantom `names no key` refusal replaced by the code's own; the receipt-size limit (brief:77) restated with the reply bound — check: /home/edckt/.bisellium-evidence/W-716-spec/r3/answers.md, /home/edckt/.bisellium-evidence/W-716-spec/r3/kills-accept.out
+5. advisory — the series is rebuilt on master 52a95b23 with each edit folded into its own behaviour's commit (b1, b3, b4, b6), six reds each failing at its declared assertion on the previous commit, six greens; at the head 32644039 the full suite exits 0, 1283 TAP tests passing, 0 failing; the pre-sign gate at tree 4d1f3526 exits 0, all 10 rows 0; 23 of 23 cited kills killed at their pinned assertions; declared-reds-check 0 problems; admission none — check: /home/edckt/.bisellium-evidence/W-716-spec/r3/red-accept.out, /home/edckt/.bisellium-evidence/W-716-spec/r3/full-test.out, /home/edckt/.bisellium-evidence/W-716-spec/r3/full-test.exit, /home/edckt/.bisellium-evidence/W-716-spec/r3/presign-gate.log, /home/edckt/.bisellium-evidence/W-716-spec/r3/declared-reds-check.out, /home/edckt/.bisellium-evidence/W-716-spec/r3/admission.out, /home/edckt/.bisellium-evidence/W-716-spec/r3/mbox-applies.out
+
+## Verdict
+
+passed — brief revision 3 closes Codex spec review r1's two S1 findings and its advisory with rows, code and kills, sweeps the class for four more, and is green in the full suite and the pre-sign gate at the prototype head 32644039.
