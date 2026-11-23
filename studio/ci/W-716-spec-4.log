@@ -1,0 +1,22 @@
+# opus: W-716
+# phase: spec
+# round: 4
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a2059f-a690-70e3-b5ef-eb138a8f0586
+# outcome: passed
+# at: 2026-11-23T00:57:09.164Z
+# tree: tree:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-716.md blob:58813a3ec1e86ab57f3f51a723272d2763cdd8f8
+# ticket: {"opus":"W-716","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"50f023a0af6cc25a69ded75af3fbb66809b3f717","brief":"58813a3ec1e86ab57f3f51a723272d2763cdd8f8","at":"2026-11-23T00:57:04.500Z"}
+
+## Findings
+No findings
+
+## Earlier findings
+- ci/W-716-spec-2.log #1: closed — brief:87 and brief:94-95 now specify and test `checkWriteAuth` refusal for both routes before any service call or write.
+- ci/W-716-spec-2.log #2: closed — brief:91 now requires canonical, unique credential IDs and unique keyIds, with named refusals and pinned tests.
+
+## Verdict
+The required shell command returned “50f023a0 chore(studio): W-717 greenlit (Patron); L-334..L-336 (#1383)”; advisory #3 is closed at brief:52 and brief:96, and no new finding remains.
+VERDICT: PASS
