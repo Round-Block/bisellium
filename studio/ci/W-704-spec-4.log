@@ -1,0 +1,25 @@
+# opus: W-704
+# phase: spec
+# round: 4
+# sella: spec-reviewer
+# model: gpt-5.6-sol
+# session: 01a202c4-91ba-7891-bca0-37feea1fca3a
+# outcome: failed
+# at: 2026-11-22T23:38:30.746Z
+# tree: tree:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-704.md blob:6b4a867be926e58074ee806c1e585a3e31ed6b6b
+# ticket: {"opus":"W-704","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"98b830c330711b139cb56c2f2c0934568e41c915","brief":"6b4a867be926e58074ee806c1e585a3e31ed6b6b","at":"2026-11-22T23:38:27.377Z"}
+
+## Findings
+1. blocking — brief:112 [severity: S1] [design: keeps] With the plausible typo `legacy_signer: ghost`, `gather` still discards `readLegacySigner`’s error and assigns the design magister to `Facts.design`; `performReds`, a real caller that re-gathers after applying a behaviour patch, can consequently record and commit later reds under the wrong signer, and no test covers that path, so round-1 finding 2 remains open. Replace brief:112 with “`readLegacySigner`’s error is propagated by `readSpecSeats`/`readSpecReviewer`, `readDesignMagister`/verdict, retro’s `designMagister`/`readOpusVerdicts`, `briefAdmissionProblems`, `checkBriefStale`, and next’s `gather` before it assigns `Facts.design`; therefore `deriveNext`, next/next-all, ladder-read, ahead/further-along and every perform path refuse before any fallback”; the setting’s writer is `w704-roster.py`, while the unchanged instructions reader remains a reused `readSpecSeats` caller. [class: review×fail-open-on-malformed-records-patched-per-site] — check: packages/cli/src/w704.test.ts
+2. blocking — brief:115 [severity: S1] [design: changes] A plausibly empty/scalar manifest is admitted by `readManifest` and treated by `productionMagister` as having no production row, so the sweep launches `handoff` as built-in `producer`; duplicate production rows are likewise reduced to the first row by next, sweep and fix-route, and no test covers either runtime path. Replace brief:115 with “The manifest is a mapping whose `collegia` is a list containing zero or exactly one production row; zero uses built-in `producer`, while one has a `magister` resolving through a row or valid alias. `productionMagister` rejects a non-mapping manifest, a non-list `collegia`, duplicate production rows, or an unresolved magister before next, sweep or fix-route acts”; sites are `readManifest`, `checkStudio` (which already blocks duplicates), native `productionMagister` through next/deriveNext, the sweep and fix-route, and the sole writer `w704-roster.py`. [class: review×fail-open-on-malformed-records-patched-per-site] — check: packages/cli/src/w704.test.ts
+
+## Earlier findings
+- ci/W-704-spec-2.log #1: closed — brief:69/71 now requires one model per harness and whole-pair dispatch with conflicting explicit harnesses refused before dispatch.
+- ci/W-704-spec-2.log #2: open — brief:79/112 still lets `gather` discard a bad legacy signer and assign the design-magister fallback.
+- ci/W-704-spec-2.log #3: closed — brief:83/115-116 gives next, sweep and fix-route one production-magister resolution and converts failed handoffs to exit 2.
+- ci/W-704-spec-2.log #4: closed — brief:91/119 requires all three build scripts to preflight every input before their first write.
+
+## Verdict
+The required command returned `98b830c3 chore(studio): rank W-716 into E1 (D-258) (#1380)`; round-1 finding 1 is closed at brief:69/71, finding 2 remains open at brief:79/112, findings 3 and 4 are closed at brief:83/115-116 and brief:91/119, advisory 5 is closed at brief:75, and the new production-manifest blocker is at brief:115.
+VERDICT: FAIL
