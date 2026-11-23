@@ -8,7 +8,7 @@ kill: when every item here is enforced by a lex clause or a check rule
 
 # Production Lex
 
-Magister: `producer` (the Aedile) · Adopted: 2026-09-17 · Amended: see §12
+Magister: `production-lead` (the Aedile) · Adopted: 2026-09-17 · Amended: see §12
 
 ## 1. Mandate
 
@@ -153,11 +153,11 @@ names each step and writes the step ticket the next record write consumes
    replay cannot reproduce), for required fixes (D-086 A) and for fix
    rounds, and writes code, reds and their `handoff`, running `next` before
    each `red`. The engineering architect (Opus 5.5) signs engineering specs and stages the
-   prototype; the design lead (Codex `gpt-5.6-sol`) writes and signs UI specs and prototypes (D-150 C).
+   prototype; the design architect (`design-architect`, Codex `gpt-5.6-sol`) writes and signs UI specs and prototypes (D-262 A).
    Codex `gpt-5.6-sol` is the engineering spec and engineering build review gate (D-066 C);
    Claude Opus 5.5 reviews the UI spec and the UI build, and Codex `gpt-5.6-terra` builds `kind: ui` (D-150 C).
-   Until W-452 lands the old seat ids (`ui-architect`, `ui-spec-reviewer`, `ui-lead`) keep running,
-   and opera in flight finish on them (D-150 B). Each tags findings' classes (D-070);
+   Old seat ids read as their seats through `sella_aliases` (W-704), and opera in flight
+   finish on the seats they started under (D-150 B). Each tags findings' classes (D-070);
    the orchestrator records their verdicts. A clerk (no shell) edits handoff
    and dossier text only; a Haiku general-purpose agent republishes. The
    Patron greenlights, holds, and merges PRs touching `.claude/`,
@@ -174,7 +174,7 @@ names each step and writes the step ticket the next record write consumes
    the brief every existing test row or fixture it lists as flipped (W-162's
    and W-293's builders stopped on unnamed ones).
 2. **Spec review (D-046, W-162):** `next` orders the configured pair's reviewer: Codex `gpt-5.6-sol`
-   (`spec-reviewer`) for engineering, Claude Opus 5.5 (`ui-spec-reviewer`) for `kind: ui` (D-091 A), with
+   (`qa-reviewer-engineering`) for engineering, Claude Opus 5.5 (`qa-reviewer-design`) for `kind: ui` (D-091 A), with
    `studio/prompts/spec-review.md` filled per round; record with the sella, model and session `next` names.
    `--session` is present on every reviewer verdict, spec, build and handoff, or the W-215
    measurement counts nothing; later rounds resume that session, whose id the
@@ -378,3 +378,4 @@ cannot run, for required fixes and for fix rounds. UI layouts at spec: `gpt-6-as
 | 2026-11-08 | §9 steps 3 to 5: a builder runs only the test files it touches and typecheck, never the full suite or `ci --opus`; after its handoff `next` names a ladder-runner's `ci --opus` in a run session, once per review round (W-541; the leads' speed meet, D-189) | Leads (D-189); Patron at merge |
 | 2026-11-19 | §7 session hygiene: hand off at 200k, held by `next` and named by the prompt hook; §9 step 2: the contract-digest delta rule, its `spec.delta_review` switch, and the keeps definition of a config-value refusal (D-245 items 2, 3, 5; W-699) | Patron (D-245) |
 | 2026-11-21 | §9 steps 3-4: lint and `format:check` join the light gates; in `mode: merge-queue` a passed review of an opus that is not `kind: ui` goes to `pr` on them and certify is the one full suite; an unreadable merge mode holds; a queue failure stops with its certify log kept when it can be downloaded and validated, otherwise `log: unavailable (<why>)` (W-697; D-232 item 1, ci-local-run-meet-1117) | Patron |
+| 2026-11-22 | Seat ids are `{collegium}-{role}` (W-704): the magister is `production-lead`; the design architect signs UI specs; old ids read through `sella_aliases` | Patron (D-261, D-262) |

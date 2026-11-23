@@ -26,7 +26,7 @@ test("W-267-b1 behaviour 1: the runner is defined and the Claude censor is gone"
   assert.ok(!/Write|Edit/.test(key("tools") ?? ""));
   assert.equal(key("model"), "sonnet");
   assert.ok(body.includes("@studio/leges/production.md"));
-  assert.ok(body.includes("run: npm run -s bisellium -- context --sella producer studio"));
+  assert.ok(body.includes("run: npm run -s bisellium -- context --sella production-lead studio"));
   assert.ok(/one opus/.test(body));
   assert.ok(body.includes("npm run -s bisellium --"));
   assert.ok(body.includes("scripts/"));

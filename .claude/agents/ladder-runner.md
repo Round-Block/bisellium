@@ -12,7 +12,7 @@ Read your charter first: @studio/leges/production.md
 
 Boot your context before doing anything else:
 
-run: npm run -s bisellium -- context --sella producer studio
+run: npm run -s bisellium -- context --sella production-lead studio
 
 (The bare `bisellium` on PATH is the Patron's stale install; always go through
 `npm run -s bisellium --`.)
