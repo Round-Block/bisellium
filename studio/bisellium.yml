@@ -37,7 +37,7 @@ sellae:
   - { id: builder-c, collegium: engineering, kind: agent, model: claude-sonnet-5, retired: true }
   - { id: builder-d, collegium: engineering, kind: agent, model: claude-sonnet-5, retired: true }
   - { id: builder-sol, collegium: engineering, kind: agent, model: gpt-5.6-sol, harness: codex, retired: true }
-  - { id: qa-lead, collegium: qa, kind: agent, model: claude-opus-5-5 }
+  - { id: qa-lead, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }
   - { id: sec-lead, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }
   # W-162 (D-046): the live seat `spec_reviewer` names; exactly this model, never the design magister.
   - { id: spec-reviewer, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }
@@ -72,7 +72,7 @@ spec_seats:
   collegia:
     engineering: { signer: architect, reviewer: spec-reviewer }
     ops: { signer: ops-lead, reviewer: spec-reviewer }
-    qa: { signer: qa-lead, reviewer: spec-reviewer }
+    qa: { signer: qa-lead, reviewer: ui-spec-reviewer }
     production: { signer: ladder-lead, reviewer: spec-reviewer }
     design: { signer: design-lead, reviewer: ui-spec-reviewer }
 # W-127 (briefs/W-127.md): brief admission — one decree family per brief, at most
