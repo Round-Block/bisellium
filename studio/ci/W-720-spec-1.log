@@ -1,0 +1,27 @@
+# opus: W-720
+# phase: spec
+# round: 1
+# sella: architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-23T13:32:24.109Z
+# tree: tree:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-720.md blob:d9a34d3f5dbccd80f8b47aff46998f6747c76eef
+# contract: intent:a703f606d7c74fca behaviours:ee1ec5a4df0e2103 domain:7e8ca332d8e23e2a interfaces:f21dcf227eb76bec limits:e3b0c44298fc1c14 files:5c7cffb4badaced2 other:93fd2150cd69d74a
+# ticket: {"opus":"W-720","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"9dad35b769a09fb349469b6cd7e03a1881ba3953","brief":"d9a34d3f5dbccd80f8b47aff46998f6747c76eef","at":"2026-11-23T13:32:14.209Z"}
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-720-spec/promise-ledger.md
+Gate log: /home/edckt/.bisellium-evidence/W-720-spec/gate-sign.log
+
+## Findings
+
+1. advisory — scope binding (route w720-route-1159 item 2): Acceptance brief:87 now says Files owned (brief:60-63) supersedes the opus body's "No other line" (studio/opera/W-720.md:22) by citation (meet w720-shape-meet-1123 A; route item 1 amends route 3p item 4's stop to match); the `amend` verb has no body field (packages/commands/src/lifecycle.ts:1829, :1884), so the body stays as filed — check: none: an `amend --body` verb (route item 2's stop, filed by a leads' meet if the reviewer or check reads the body as the scope)
+2. advisory — sign-time edits beyond brief:87, each forced by verdict's ledger or red-command reader, none moving a promise, a file or the scope: "Unpinned" on Promise lines 32 and 34 and on Input domain rows 53, 55 and 56 (their limits were already stated); row 56 names the absent, wrong-type and unreadable roster forms (buildReviewDrift's unequal JSON, readWorktreeManifest's refusal at verdict.ts:1570, next.ts:754-755); brief:78 also cites red-b1-sign.out, headed with its command; admission and declared-reds stay 0 problems — check: none: brief admission does not run verdict's promise-ledger and red-command readers, so r2 passed admission and failed the signature
+3. advisory — W-720-b1 at its pin 0bf18646 exits 1 at its one assertion (qa-lead claude-opus-5-5 with no harness, qa's reviewer spec-reviewer on codex), exits 0 on c6e100bb, and the kill reverting c6e100bb's line 75 fails it at the same assertion — check: packages/cli/src/check.test.ts (W-720-b1); red-b1-sign.out, green-b1-sign.out, kill-75-b1-sign.out
+4. advisory — base drift: git diff d6fdf738 a7ecb7cc over studio/bisellium.yml and packages/cli/src/check.test.ts is empty, and 9dad35b7 adds only studio/lessons/L-340.md and a queue line, so the prototype was not rerun; the pre-sign gate on the series tree f082f7e7 passed check, typecheck and check.test.ts — check: base-drift-sign.out, gate-sign.log
+5. advisory — the Codex fixture census lists no flips (Unnamed: None) and 37 must-stay-green rows (delegate, instructions, docs, w589, spec-seats, next-spec, next-review, w610, w699, guard, ci-scope, next-queue and W-704-b4 on opus/W-704); only check.test.ts ran at sign, the rest is a stated limit that `ci` at land judges (brief:88) — check: none: the census's must-stay-green rows run at `ci`, not at the signature
+6. advisory — reused code the promises lean on is named as a limit, never promised (D-076 E): readSpecSeats (since route only), buildReviewDrift, censorSella, talk's seat row, check and instructions; ruling B (W-709 and W-667 not rebased before W-721 merges) is ordering only until W-721's check rule lands — check: none: W-721's rule refusing a recorded kind: ui build review not on an Opus seat
+
+## Verdict
+
+passed — signed by the architect (`claude-opus-5-5`, D-072), a fresh signer seat, brief revision 2 with the sign edits at `studio/briefs/W-720.md`, master 9dad35b7.
