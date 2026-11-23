@@ -58,15 +58,16 @@ Process slot order: studio/queue.yml (one source, D-268).
 
 D-233: interim rule stands (rank part superseded for W-183/W-529/W-250, deferred by keep list); full-suite runs (ci --opus, verify, host mint) wait on one host lock; UI lanes never pause.
 
-Lanes now (s104):
+Lanes now (s110):
 
 | Lane | Opus | Now | Next |
 |---|---|---|---|
-| E1 | W-716 (passkey proof for console answers) | spec passed; branch held by Files owned overlap with W-704 (D-192) | branches when W-704 is done, or a lead ranks a non-overlapping entry above it |
-| E2 | W-704 (all seats cleanup) | b4 red row committed (e4d33eee), its red refused: the b4 defect holds the ticket that records its own red | eng-lead route 3 (w704-route3-1123) names the fix order; run it |
-| UI1 | W-709 (Home "Needs you" titles readable at 960) | light gates pass (8af434b4); build review r3 held on master by W-704's branch alias shape | route 3 names the fix; then review r3 |
-| UI2 | W-667 (Console Inbox) | Sol sign pass 3: folds pass 2's b6 row repair into the signed prototype series | runners rerun b6 red, gate, b6 kills, verdict check; then sign --sella design-lead |
-| Records | queue order (D-268), D-266 approved, this handoff | landing | the next records PR after the running lanes settle |
+| E1 | W-716 (passkey proof for console answers) | spec passed; branch held by Files owned overlap with W-704 (D-192) | branches when W-704 is done |
+| E2 | W-704 (all seats cleanup) | D-061 split-count fix folded in: n1 red 41b2b388, fix 90d6981a; npm test 1 fail (W-179-b1) | eng-lead route 3v; pin move + Acceptance; sign 13, signature only |
+| E2b | W-720 (qa-lead's master row plain Sol) | greenlit s110; draft r2 admissible (b1 row in check.test.ts) | amend body :22 + route; sign; ladder; lands before W-704's rebase |
+| UI1 | W-709 (Home "Needs you" titles readable at 960) | no rebase before W-721 merges | build review r3 by the design reviewer after W-721 |
+| UI2 | W-667 (Console Inbox) | waits for W-721 (no branch) | build review by the design reviewer after W-721 |
+| Spec | W-721 (UI build reviews go to the design reviewer) | greenlit s110; draft r2 (b1-b4, check rule process.ui_build_seat) | sign from W-704's merged head |
 
 11-17: W-284 (studio runs an opus); W-051 (ex-halted).
 Greenlit (pending `process.handoff.queue` rank): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-280 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-375 W-380 W-383 W-393 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-467 W-469 W-470 W-471 W-476 W-478 W-480 W-616 W-617 W-618 W-619 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-629 W-630 W-631 W-632 W-633.
