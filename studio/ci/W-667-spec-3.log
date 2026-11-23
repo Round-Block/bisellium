@@ -1,0 +1,36 @@
+# opus: W-667
+# phase: spec
+# round: 3
+# sella: design-lead
+# model: gpt-5.6-sol
+# outcome: passed
+# at: 2026-11-23T06:22:37.926Z
+# tree: tree:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-667.md blob:cc2d322eaefcf438382da7bacc0c6c02cdb1efd9
+# contract: intent:59e9c848cb195230 behaviours:15f5c3fdfa523de5 domain:2354979c55c81676 interfaces:22cd15e699e815a1 limits:7eb90f42aa9b62a7 files:bfcfaf4c4b0515cf other:f065647fb5c5b7ef
+# ticket: {"opus":"W-667","step":"spec","action":"verdict-spec","round":3,"actor":"architect","studio":"studio","head":"1f20ee4d57a7f39215e56125623e1f64eecbaa7b","brief":"cc2d322eaefcf438382da7bacc0c6c02cdb1efd9","at":"2026-11-23T06:22:30.749Z"}
+
+# W-667 design-lead spec signature — revise pass 6
+
+Brief: /home/edckt/.bisellium-evidence/W-667-spec/revise-p6/brief-p6.md sha256:fa97e150d2125f2bc16efdba5ae5863a219cf26adaed11dfaec93d7313aa8794
+Prototype: /home/edckt/.bisellium-evidence/W-667-spec/revise-p6/prototype-p6.mbox sha256:7e3818131c82ebfd97c5c423ebee2959cfbd67459b512f182e66f5e3467d4dc2
+Promise ledger: /home/edckt/.bisellium-evidence/W-667-spec/revise-p6/promise-ledger.md
+Gate log: /home/edckt/.bisellium-evidence/W-667-spec/revise-p6/presign-gate-p6.log
+Gate row set: `check` and `typecheck` only
+Consumed interface: W-716 revision 3, signed at W-716 spec round 3; review passed round 4; interface sha256 `6f06b4c2bf06a7073fdf56df3566f3bb3d4c72097e308dece07d9d6c8d5ac38b`.
+
+The round-2 UI review findings are closed. `attentionTotal()` is the one D-070 C badge source for App, Home, Board and Inbox; `reviewWaits()` is its active/cleared review partition. Review cards remain confined to Inbox. `reviewWaits()` and `reconcileSelection()` now exist in `inboxLogic.ts` and their consumers route review partition and refresh/selected-detail fallback through them. The status describes the preceding round-1 signature and this replacement-signature step without claiming draft-only or unsigned state.
+
+The visible delta is the corrected badge number on Home, Board and other routes. The producer decides whether the comparison captures listed by the brief require a new Patron call; this signature does not claim that call occurred.
+
+The Selection input row is behaviorally killed by mutating `reconcileSelection()` to return the adjacent row; the existing b1 call-result assertion then fails at `selection reconciliation retains a live identity`. This replaces pass 4's unrelated b4 kill citation without changing the row, promise or prototype.
+
+The kept class census enumerates all six promises, all thirteen accepted Input-domain rows and each reachable prototype site. In particular it checks the shared attention badge through App, Home, Board/`board.ts` and Inbox. Its 65-line output reports only attained sites and stated limits, with no gap.
+
+## Findings
+
+No findings
+
+## Verdict
+
+passed — the revised six-behaviour UI contract is internally consistent, consumes signed W-716 interface revision 3, assigns every badge writer one trusted total, and has a twelve-commit prototype with genuine reds, focused greens, behavioral kills and the `check,typecheck` presign gate named for host execution.
