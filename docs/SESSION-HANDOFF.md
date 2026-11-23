@@ -33,7 +33,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-256 (Patron 2026-11-21): a design task with no UI change needs no fresh Patron approval; filed W-712, next in process slot.
 - D-258 (Patron 2026-11-22): W-667 answer buttons carry the proof (no signer step); passkey opus = W-716 (filed s97, E1, interface first); verifier code-owned (w667-signer-meet-1122); 2 Patron Qs to ops-lead meet.
 - D-260: ui-lead folds into design-lead (W-704); design-lead alone covers design/UI till then. D-262 (11-22): design-architect (Sol) signs specs; design-lead (Astra) holds UI rulings + input; engineering-*/eng-* interchangeable; qa-lead: Sol+Opus route, UI build review.
-- D-266 (proposed s98, Patron approval owed): W-704 no third spec round; both r2 S1 carry into build as required fixes + a census-wide fail-open sweep.
+- D-266 (Patron-approved on #1381): W-704 no third spec round; both r2 S1 carry into build as required fixes + a census-wide fail-open sweep.
 - Records dates are UTC; Patron reads SGT (UTC+8).
 6. Kept models: architect brief ~/.bisellium-evidence/architect-dispatch-model.md; builder brief `studio/prompts/builder-brief.md` (model: builder-brief-model.md); spec review `studio/prompts/spec-review.md`, via spec-review-d076/rn-run.sh <ID> (no packet: W-241-specreview/r8/run.sh); checkpoint checkpoint-w608.py (row 236); daily retro `npm run -s bisellium -- retro --daily --studio studio`; usage usage/usage-reading.sh <label>; UI Codex codex-passes/ui-run.sh.
 7. Use `npm run -s bisellium --` (PATH's `bisellium` is stale). `next` cleanup names a sandbox-held empty folder for the Patron but still deletes branches (W-227); never hand-delete. After a stray `cd` into `.worktrees/`, start a new process, not `/clear`. Notes: `~/.bisellium-evidence/current-state.md`.
@@ -54,19 +54,19 @@ Ranked/lanes/halted/cut/deferred: studio/queue.yml. Tracked (D-234): v1 walk 1/9
 
 Filing rule (D-234): default: lesson; else fold into a touched kept opus's brief; own opus only if it blocks a kept opus, recurs 3+, or Patron asks.
 
-Process slot (D-234/D-245): W-699 done -> W-697 done -> W-712 done (#1377, 611acd50) -> W-704 (spec review r2 failed, last round; D-266 carries both S1 into build, Patron approval) -> W-717 (shape linter pre-sign, method-cost-meet-1123) -> W-713 (pass cap) -> W-701 (checkout refusal) -> W-372 (own-run wait) -> W-557 (merge-cleanup chain).
+Process slot order: studio/queue.yml (one source, D-268).
 
 D-233: interim rule stands (rank part superseded for W-183/W-529/W-250, deferred by keep list); full-suite runs (ci --opus, verify, host mint) wait on one host lock; UI lanes never pause.
 
-Lanes now (s98):
+Lanes now (s104):
 
 | Lane | Opus | Now | Next |
 |---|---|---|---|
-| E1 | W-716 (passkey proof for console answers) | Codex spec review r1 failed (2 S1: routes skip checkWriteAuth; duplicate credential/key ids accepted); recording | architect revises r3 for both, re-sign, Codex review r2 (last) |
-| E2 | W-704 (all seats cleanup) | Codex spec review r2 failed (2 S1, last round); recording | D-266 Patron approval, then build with both fixes + census-wide fail-open sweep |
-| UI1 | W-709 (Home "Needs you" titles readable at 960) | spec signed round 9 (32 Sol passes); worktree records to commit | design-lead input, Terra rebuild |
-| UI2 | W-667 (Console Inbox) | Sol r6 aligns to W-716's interface r2 | signs after W-716's interface signs; builds after W-716 lands |
-| Records | W-717 filed, D-266, W-704 spec logs, lessons | landing | the next records PR after the running lanes settle |
+| E1 | W-716 (passkey proof for console answers) | spec passed; branch held by Files owned overlap with W-704 (D-192) | branches when W-704 is done, or a lead ranks a non-overlapping entry above it |
+| E2 | W-704 (all seats cleanup) | b4 red row committed (e4d33eee), its red refused: the b4 defect holds the ticket that records its own red | eng-lead route 3 (w704-route3-1123) names the fix order; run it |
+| UI1 | W-709 (Home "Needs you" titles readable at 960) | light gates pass (8af434b4); build review r3 held on master by W-704's branch alias shape | route 3 names the fix; then review r3 |
+| UI2 | W-667 (Console Inbox) | Sol sign pass 3: folds pass 2's b6 row repair into the signed prototype series | runners rerun b6 red, gate, b6 kills, verdict check; then sign --sella design-lead |
+| Records | queue order (D-268), D-266 approved, this handoff | landing | the next records PR after the running lanes settle |
 
 11-17: W-284 (studio runs an opus); W-051 (ex-halted).
 Greenlit (pending `process.handoff.queue` rank): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-280 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-375 W-380 W-383 W-393 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-467 W-469 W-470 W-471 W-476 W-478 W-480 W-616 W-617 W-618 W-619 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-629 W-630 W-631 W-632 W-633.
