@@ -23,7 +23,7 @@ import { createNextRecord, ensureRealDirectory, existingRealDirectory, requireRe
 import { editOpusFrontMatter } from "@bisellium/commands/frontmatter.js";
 import { conclusionProblem, patronDecisionProblem } from "@bisellium/commands/lifecycle.js";
 import { concludedResearch, readContainedRegularFile, titleProblem, titleWordsProblem, utcTimestampProblem } from "@bisellium/commands/opus-model.js";
-import { readSpecSeats, type SpecLogSource } from "@bisellium/commands/spec-seats.js";
+import { readLegacySigner, readSpecSeats, type SpecLogSource } from "@bisellium/commands/spec-seats.js";
 import { LOG_MAX_BYTES, parseVerdictLog, readUiSpecPairing, type RecordedFinding } from "@bisellium/commands/verdict.js";
 import { emitEvent, recordOwnerRefusal, safeItemPath } from "@bisellium/commands/writes.js";
 import { newItem } from "./new.js";
@@ -637,11 +637,16 @@ function designMagister(root: string, kind?: unknown): { design: string | undefi
     if (rows.length > 1) return { error: `bisellium.yml: the design collegium is declared ${rows.length} times; exactly one row names the magister` };
     const magister = rows[0]?.["magister"];
     if (rows.length === 1 && (typeof magister !== "string" || magister === "")) return { error: "bisellium.yml: the design collegium declares no magister" };
+    // W-704 (W-590): a legacy-route spec log is the legacy signer's signature when spec_seats.legacy_signer is set; a bad one
+    // refuses the measure before any other seat is read
+    const legacy = readLegacySigner(manifest);
+    if (legacy !== undefined && "error" in legacy) return legacy;
     if (kind === "ui") {
       const ui = readUiSpecPairing(manifest);
       if (isRefusal(ui)) return ui;
       if (ui.pairing !== undefined) return { design: ui.pairing.signer };
     }
+    if (legacy !== undefined) return { design: legacy.signer };
     return { design: typeof magister === "string" ? magister : undefined };
   } catch (e) {
     return { error: `bisellium.yml: ${(e as Error).message.split("\n")[0]}` };

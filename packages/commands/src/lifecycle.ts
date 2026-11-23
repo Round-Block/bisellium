@@ -51,6 +51,7 @@ import { cellRefusal, openCell, type Cell } from "./red-cell.js";
 import { wrongTreeRed } from "./red-tree.js";
 import { claimPending, recordTicket, releaseClaim, requireTicket, ticketsProblem } from "./ticket.js";
 import { countedFailures, readBuildReviewConfig, readBuildRounds, readSourceExcludes, type BuildReviewRound } from "./verdict.js";
+import { readLegacySigner } from "./spec-seats.js";
 import { webBuild, webBuildFailure } from "./web-build.js";
 import {
   emitEvent,
@@ -1590,8 +1591,13 @@ export function briefAdmissionProblems(
   const design = rows.find((c) => typeof c === "object" && c !== null && (c as { id?: unknown }).id === "design") as
     | { magister?: unknown }
     | undefined;
-  const magister = typeof design?.magister === "string" && design.magister.length > 0 ? design.magister : undefined;
+  // W-704 (W-590): the exception's author is the seat that signs legacy specs (the design magister when the ruling was made),
+  // spec_seats.legacy_signer when set, so moving the design magister does not move the exception authority; a bad one is a
+  // problem before any fallback (the admission refuses, as next and verdict do)
+  const legacy = readLegacySigner(manifest);
+  const magister = legacy !== undefined && "signer" in legacy ? legacy.signer : typeof design?.magister === "string" && design.magister.length > 0 ? design.magister : undefined;
   const { problems, exception } = readBriefAdmission(briefText, limit);
+  if (legacy !== undefined && "error" in legacy) return [legacy.error, ...problems];
   if (exception === undefined) return problems;
   const p = magister
     ? patronDecisionProblem(root, manifest, exception, { by: magister, mustName: opusId })
