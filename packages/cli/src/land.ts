@@ -94,14 +94,14 @@ function checkCommit(repo: string, head: string, commit: string, studioRel: stri
   }
 }
 
-/** A code-owned head waits for the Patron: the verb requests their review once, arms the queue so their approval alone sends it in, and says so. Once the owner's latest review is an approval of this head it goes on to the merge, asking nothing. */
+/** A patron-owned head waits for the Patron: the verb requests their review once, arms the queue so their approval alone sends it in, and says so. Once the owner's latest review is an approval of this head it goes on to the merge, asking nothing. */
 function codeOwnerPause(repo: string, head: string, command: string): (pr: Pr) => StepResult | undefined {
   return (pr) => {
     const screen = screenDiff(repo, TRUNK, `refs/heads/${head}`);
-    if ("error" in screen) return { ok: false, lines: [`why: PR #${pr.number}'s code-owned paths could not be screened (${screen.error}); nothing is merged`] };
+    if ("error" in screen) return { ok: false, lines: [`why: PR #${pr.number}'s patron-owned paths could not be screened (${screen.error}); nothing is merged`] };
     if (screen.paths.length === 0) return undefined;
     const read = readOwnerReview(repo, pr, screen.owners);
-    const patron = `patron: PR #${pr.number} touches code-owned paths, so the Patron must review it; land does not get round code-owner review (.github/CODEOWNERS)`;
+    const patron = `patron: PR #${pr.number} touches patron-owned paths, so the Patron must review it; land does not get round code-owner review (.github/CODEOWNERS)`;
     // an unreadable read may be an approval: it asks nothing and arms nothing, and the same command reads it again
     if (!read.ok) return { ok: false, lines: [`owner-review: unreadable (${read.reason}); read as not approved, so nothing is requested or armed`, `state=PATRON_REVIEW`, patron, `run: ${command}`] };
     const { approved, asked, armed, notes } = read.review;

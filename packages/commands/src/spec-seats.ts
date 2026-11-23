@@ -109,7 +109,7 @@ export function readSpecSeats(manifest: unknown, id: string, rec: Dict, logs: Sp
  * the Patron's, derived from the manifest: `spec_seats.collegia.design.ui_ruler` (W-704, D-262 A: the design lead rules, so the
  * spec writer never rules on its own spec), else `spec_seats.collegia.design.signer`, when it names one declared, live
  * `kind: agent` seat of the design collegium; otherwise none, and only `by: patron` rules (today's rule). The Patron keeps
- * control: the manifest is code-owned, and a `by: patron` ruling always reads as before.
+ * control: the manifest is patron-owned, and a `by: patron` ruling always reads as before.
  */
 export function uiRulingSeat(manifest: unknown): string | undefined {
   const s = isDict(manifest) ? manifest["spec_seats"] : undefined;

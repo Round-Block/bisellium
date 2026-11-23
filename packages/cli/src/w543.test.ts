@@ -150,7 +150,7 @@ const said = (w: World): string => w.lines.join("\n");
 /** A config rule as the launch passes it: `{agent}` and `{evidence}` read as `//` and the folder's real path. */
 const resolved = (w: World, r: string): string => r.replace("({agent}", `(/${realpathSync(w.agent)}`).replace("({evidence}", `(/${realpathSync(join(w.home, ".bisellium-evidence"))}`);
 
-test("W-543-b1 behaviour 1: launch runs only as the Patron's clone's CLI on a clean master, outside a session, with nothing agent-writable on PATH; --dry-run prints the claude command built from the code-owned allow list and writes nothing", async () => {
+test("W-543-b1 behaviour 1: launch runs only as the Patron's clone's CLI on a clean master, outside a session, with nothing agent-writable on PATH; --dry-run prints the claude command built from the patron-owned allow list and writes nothing", async () => {
   const cli = spawnSync(process.execPath, ["--import", "tsx", join(REPO, "packages", "cli", "src", "main.ts"), "launch", "--dry-run"], { cwd: REPO, encoding: "utf8", env: { ...process.env, AGENT_DIR: REPO, CLAUDECODE: "", SANDBOX_RUNTIME: "" } });
   assert.equal(cli.status, 1, "the agent clone's CLI refuses to launch");
   assert.match(cli.stdout, /launch: refused: this CLI is in .*, which an agent writes/, "the refusal names the agent clone's CLI");

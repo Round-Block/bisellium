@@ -331,7 +331,7 @@ test("W-403-b1 behaviour 1: greenlight --auto greenlights a D-061 §4 remainder 
   assert.equal(timeline(n), "", "W-526: a plain greenlight called with no Patron role writes no timeline line");
 });
 
-test("W-403-b2 behaviour 2: greenlight --auto refuses the Patron's reserved scope even for a remainder or a cause fix: kind ui, over 3 points or unsized, a title naming security, the sandbox, branch protection, architecture or a code-owned path, a security class, a ui parent, a record the screen cannot read, and a cause fix that carries a parent (W-417)", () => {
+test("W-403-b2 behaviour 2: greenlight --auto refuses the Patron's reserved scope even for a remainder or a cause fix: kind ui, over 3 points or unsized, a title naming security, the sandbox, branch protection, architecture or a patron-owned path, a security class, a ui parent, a record the screen cannot read, and a cause fix that carries a parent (W-417)", () => {
   const w = world();
   decided(w);
   for (const id of ["W-6", "W-7"]) w.review(id, 2, "failed", [S1("security×secret-leaked"), S1("tests×security-boundary-cases-uncovered")]);
@@ -340,7 +340,7 @@ test("W-403-b2 behaviour 2: greenlight --auto refuses the Patron's reserved scop
     assert.deepEqual(at.green(...args), { code: 2, out: "", err }, name);
     assert.deepEqual(at.snapshot(), before, `${name}: writes nothing`);
   };
-  const REASON = "security, the sandbox, branch protection, architecture and code-owned paths are the Patron's";
+  const REASON = "security, the sandbox, branch protection, architecture and patron-owned paths are the Patron's";
   w.opus("W-20", { title: "W-1's remainder, the screens", kind: "ui", parent: "W-1", value: 2 });
   refused("a kind ui remainder: refused", ["W-20", "--auto"], "W-20: greenlight --auto refused: W-20 is kind ui; a ui opus is the Patron's to greenlight");
   w.opus("W-22", { title: "a ui parent", kind: "ui", state: "done", value: 2 });
@@ -421,7 +421,7 @@ test("W-403-b2 behaviour 2: greenlight --auto refuses the Patron's reserved scop
     { code: 0, out: "W-34: greenlit (auto, D-1: D-076 D: a cause fix for tests×security-boundary-cases-uncovered, an S1 class in the failed reviews of 2 opera: W-6, W-7)", err: "" },
     "security inside a class slug, sandboxed and a glob's name are not reserved: greenlit",
   );
-  // a repository with no CODEOWNERS at HEAD: no path is code-owned
+  // a repository with no CODEOWNERS at HEAD: no path is patron-owned
   const bare = world({ git: false });
   decided(bare);
   bare.opus("W-30", { title: "W-1's remainder: edit .github/workflows/ci.yml", parent: "W-1", value: 2 });
@@ -430,19 +430,19 @@ test("W-403-b2 behaviour 2: greenlight --auto refuses the Patron's reserved scop
   const badConfig = world();
   decided(badConfig);
   writeFileSync(join(badConfig.repo, ".git", "config"), "[core\n");
-  refused("git failing (a bad .git/config): refused", ["W-2", "--auto"], "W-2: greenlight --auto refused: git rev-parse --show-toplevel failed (fatal: bad config line 1 in file .git/config), so the code-owned paths cannot be screened", badConfig);
+  refused("git failing (a bad .git/config): refused", ["W-2", "--auto"], "W-2: greenlight --auto refused: git rev-parse --show-toplevel failed (fatal: bad config line 1 in file .git/config), so the patron-owned paths cannot be screened", badConfig);
   const unborn = world({ git: "unborn" });
   decided(unborn);
-  refused("an unborn HEAD: refused", ["W-2", "--auto"], "W-2: greenlight --auto refused: git ls-tree HEAD -- .github/CODEOWNERS failed (fatal: Not a valid object name HEAD), so the code-owned paths cannot be screened", unborn);
+  refused("an unborn HEAD: refused", ["W-2", "--auto"], "W-2: greenlight --auto refused: git ls-tree HEAD -- .github/CODEOWNERS failed (fatal: Not a valid object name HEAD), so the patron-owned paths cannot be screened", unborn);
   const dir = world({ git: "codeowners-dir" });
   decided(dir);
-  refused("a CODEOWNERS at HEAD that is not a regular file: refused", ["W-2", "--auto"], "W-2: greenlight --auto refused: .github/CODEOWNERS at HEAD is not a regular file, so the code-owned paths cannot be screened", dir);
+  refused("a CODEOWNERS at HEAD that is not a regular file: refused", ["W-2", "--auto"], "W-2: greenlight --auto refused: .github/CODEOWNERS at HEAD is not a regular file, so the patron-owned paths cannot be screened", dir);
   const lost = world();
   decided(lost);
   const oid = spawnSync("git", ["rev-parse", "HEAD:.github/CODEOWNERS"], { cwd: lost.repo, encoding: "utf8" }).stdout.trim();
   assert.match(oid, /^[0-9a-f]{40}$/, "fixture: the CODEOWNERS blob's id");
   rmSync(join(lost.repo, ".git", "objects", oid.slice(0, 2), oid.slice(2)));
-  refused("a CODEOWNERS blob git cannot read: refused", ["W-2", "--auto"], `W-2: greenlight --auto refused: git cat-file blob .github/CODEOWNERS failed (fatal: git cat-file ${oid}: bad file), so the code-owned paths cannot be screened`, lost);
+  refused("a CODEOWNERS blob git cannot read: refused", ["W-2", "--auto"], `W-2: greenlight --auto refused: git cat-file blob .github/CODEOWNERS failed (fatal: git cat-file ${oid}: bad file), so the patron-owned paths cannot be screened`, lost);
   const plain = world({ git: "no-codeowners" });
   decided(plain);
   plain.opus("W-30", { title: "W-1's remainder: edit .github/workflows/ci.yml", parent: "W-1", value: 2 });

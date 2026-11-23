@@ -206,7 +206,7 @@ pr rungs`). Without `--title` and `--body-file` the call ends where `pr` is only
 starts at the rung the ladder derives, so nothing is performed twice. Limits: a throw outside the review perform (the
 `pr`'s) ends the call as `next: <opus> failed`, without the earlier rungs' lines, their commits standing; the `pr` rung
 in mode direct rebases onto a moved master and holds when the source tree changes, after which the ladder orders the
-build rung again. `docs/ADOPTION.md` is code-owned, so the Patron reviews a change to this paragraph.
+build rung again. `docs/ADOPTION.md` is patron-owned, so the Patron reviews a change to this paragraph.
 
 `gh` and `git` are spawned by bare name through `PATH` with argument arrays (no
 shell). Every `gh` read asks for a fixed `--json` field list, is bounded to
@@ -320,9 +320,9 @@ only, a bare name matches at any depth, and the last matching line names the
 owners (a line with none leaves the path unowned). A line the screen does not
 read (a glob, an escape, a negation, a `#` inside the pattern, a control or
 non-ASCII space, an empty, `.` or `..` segment) holds it, so no path passes as
-unowned through it. It prints `code-owned: <path>` per code-owned path
-(`code-owned: none` when there is none), reads the PR's title, leaves one notice
-line (`PR #<n> needs your review: <title> (code-owned: <up to five paths>[ and
+unowned through it. It prints `patron-owned: <path>` per patron-owned path
+(`patron-owned: none` when there is none), reads the PR's title, leaves one notice
+line (`PR #<n> needs your review: <title> (patron-owned: <up to five paths>[ and
 <k> more])`, cut to 500 characters) at `<git common dir>/bisellium/notice/<n>`,
 requests review from each `@login` or `@org/team` owner (`gh pr edit
 --add-reviewer`; any other owner is printed as skipped), and prints `notice:`
@@ -334,7 +334,7 @@ refuses that call once with their text, so the session sends each to the Patron
 with PushNotification. Limits: the push is the session's tool call, not the
 CLI's; a notice waits for the main thread's next guarded call; a PR opened by
 hand is screened only when `review-request` is run for it. W-702: `review-request`
-writes the PR's review snapshot the Inbox reads (`review-snapshot: <state>`) and removes it once the PR closes, merges, leaves master or touches no code-owned path.
+writes the PR's review snapshot the Inbox reads (`review-snapshot: <state>`) and removes it once the PR closes, merges, leaves master or touches no patron-owned path.
 
 ## bisellium lift (W-525)
 
@@ -420,7 +420,7 @@ and their contents, so the same command run again resumes. `check` runs on exact
 that commit's tree in a throwaway worktree. A blocking finding refuses, unless
 `--past-check` gives a reason, which rides the commit; CI's officina check still
 judges the merge. `performLanding` then pushes, opens or reuses the PR and runs the
-merge gate. A head with a code-owned path requests review once, arms the merge queue
+merge gate. A head with a patron-owned path requests review once, arms the merge queue
 and stops at `state=PATRON_REVIEW` (exit 1): the code owner's approval alone then sends
 it in, as GitHub holds an armed PR out until its code-owner rule is met. A rerun once it
 has merged brings the merge to the local master. An approval is the owner's latest

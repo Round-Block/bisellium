@@ -124,7 +124,7 @@ const takeNotice = (w: World): boolean => {
   return held;
 };
 const asks = (w: World): number => ghCalls(w).filter((c) => c[0] === "pr" && c[1] === "edit").length;
-/** A world whose decision is code-owned by `owner`, with land's head pushed and no PR yet. */
+/** A world whose decision is patron-owned by `owner`, with land's head pushed and no PR yet. */
 function ownedHead(tag: string, owner = "@edckt"): { w: World; head: string; oid: string } {
   const w = world(tag, "backlog", { github: true });
   put(w.repo, ".github/CODEOWNERS", `/studio/decisions/ ${owner}\n`);
@@ -309,7 +309,7 @@ test("W-509-b3 behaviour 3: land checks exactly the tree it carries; a block ref
   assert.equal(git(c.repo, ["log", "-1", "--format=%b", `refs/heads/${headOf(other)}`]).includes("Past check"), false, "no reason is recorded when none was given");
 });
 
-test("W-509-b4 behaviour 4: a code-owned path opens the PR, says the Patron must review it, and merges only once approved", { timeout: 1_800_000 }, () => {
+test("W-509-b4 behaviour 4: a patron-owned path opens the PR, says the Patron must review it, and merges only once approved", { timeout: 1_800_000 }, () => {
   const DECISION = "studio/decisions/D-999.md";
   const DECISION_TEXT = '---\nid: "D-999"\ntitle: "a fixture ruling"\nat: 2026-11-06T00:00:00Z\nprovenance: stated\nby: patron\nkill_when: "when the fixture goes"\n---\n\nA ruling.\n';
   const w = world("w509-b4", "backlog", { github: true });
@@ -323,9 +323,9 @@ test("W-509-b4 behaviour 4: a code-owned path opens the PR, says the Patron must
   const master = git(w.repo, ["rev-parse", "refs/heads/master"]);
   const waits = land(w, [DECISION]);
   isRefused(waits, /^state=PATRON_REVIEW$/m, "the wait");
-  assert.match(waits.out, /^code-owned: studio\/decisions\/D-999\.md$/m, ran("the path is named", waits));
+  assert.match(waits.out, /^patron-owned: studio\/decisions\/D-999\.md$/m, ran("the path is named", waits));
   assert.match(waits.out, /^review-requested: edckt$/m, ran("their review is requested", waits));
-  assert.match(waits.out, /^patron: PR #901 touches code-owned paths, so the Patron must review it; .*$/m, ran("it says so plainly", waits));
+  assert.match(waits.out, /^patron: PR #901 touches patron-owned paths, so the Patron must review it; .*$/m, ran("it says so plainly", waits));
   assert.ok(mutating(w).includes("gh pr create"), "the PR is opened");
   assert.equal(mutating(w).includes("gh pr merge --squash --auto"), false, "no merge is requested");
   assert.equal(git(w.repo, ["rev-parse", "refs/heads/master"]), master, "master does not move");

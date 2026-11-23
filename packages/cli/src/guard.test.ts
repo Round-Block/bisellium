@@ -580,7 +580,7 @@ test("W-542-b1 behaviour 1: a dispatched clerk writes only under the acta, decis
     for (const tool of ["Write", "Edit", "NotebookEdit"])
       for (const [target, code] of [["docs/x.md", 0], ["studio/opera/W-1.md", 2]] as const) {
         mkdirSync(notices, { recursive: true });
-        writeFileSync(join(notices, "901"), "PR #901 needs your review: first (code-owned: a)\n");
+        writeFileSync(join(notices, "901"), "PR #901 needs your review: first (patron-owned: a)\n");
         const r = await guard(write(join(repo, target), { agent_id: id, agent_type: "clerk" }, tool, repo));
         const label = `a clerk (agent_id ${JSON.stringify(id)}) with a notice pending: ${tool} ${target}`;
         assert.equal(r.code, code, label);
@@ -589,12 +589,12 @@ test("W-542-b1 behaviour 1: a dispatched clerk writes only under the acta, decis
         assert.ok(existsSync(join(notices, "901")), `${label} does not take the notice`);
       }
   mkdirSync(notices, { recursive: true });
-  writeFileSync(join(notices, "901"), "PR #901 needs your review: first (code-owned: a)\n");
+  writeFileSync(join(notices, "901"), "PR #901 needs your review: first (patron-owned: a)\n");
   const taken = await guard(write(join(repo, "docs/x.md"), { agent_id: "", agent_type: "builder" }, "Write", repo));
   assert.equal(taken.code, 2, "an empty agent_id that claims no clerk takes a pending notice, as the main thread: builder");
-  assert.equal(taken.err, "refused: a PR waits on the Patron's review (W-418): send the Patron each notice below with PushNotification, then rerun this call: 1) PR #901 needs your review: first (code-owned: a)", "an empty agent_id that claims no clerk takes a pending notice, as the main thread: builder (the W-418 refusal)");
+  assert.equal(taken.err, "refused: a PR waits on the Patron's review (W-418): send the Patron each notice below with PushNotification, then rerun this call: 1) PR #901 needs your review: first (patron-owned: a)", "an empty agent_id that claims no clerk takes a pending notice, as the main thread: builder (the W-418 refusal)");
   assert.ok(!existsSync(join(notices, "901")), "an empty agent_id that claims no clerk takes a pending notice, as the main thread: builder (the notice is removed)");
-  writeFileSync(join(notices, "901"), "PR #901 needs your review: first (code-owned: a)\n");
+  writeFileSync(join(notices, "901"), "PR #901 needs your review: first (patron-owned: a)\n");
   assert.deepEqual(await guard(write(join(repo, "docs/x.md"), BUILDER, "Write", repo)), { code: 0, err: "" }, "another subagent with a notice pending does not take it: builder");
   assert.ok(existsSync(join(notices, "901")), "another subagent with a notice pending does not take it: builder (the notice stays)");
 });
@@ -860,8 +860,8 @@ test("W-418-b3 behaviour 3: the guard hands the main thread every review notice 
   };
   const left = (...names: string[]): boolean[] => names.map((n) => existsSync(join(dir, n)));
   const once = "refused: a PR waits on the Patron's review (W-418): send the Patron each notice below with PushNotification, then rerun this call: ";
-  leave("902", "PR #902 needs your review: second (code-owned: a)\n");
-  leave("901", "PR #901 needs your review: first\u001b[31m (code-owned: .github/x)\n");
+  leave("902", "PR #902 needs your review: second (patron-owned: a)\n");
+  leave("901", "PR #901 needs your review: first\u001b[31m (patron-owned: .github/x)\n");
   for (const [name, text] of [[".903.77", "a temporary file\n"], ["abc", "not a PR\n"], ["0904", "a leading zero\n"], ["906", "x".repeat(4097)]] as const) leave(name, text);
   mkdirSync(join(dir, "905"));
   symlinkSync(join(repo, "README-not-here"), join(dir, "910"));
@@ -879,34 +879,34 @@ test("W-418-b3 behaviour 3: the guard hands the main thread every review notice 
   assert.deepEqual(left("901", "902"), [true, true], "neither takes a notice");
   assert.deepEqual(
     await guard(bash("ls", { cwd: repo })),
-    { code: 2, err: "refused: 2 PRs wait on the Patron's review (W-418): send the Patron each notice below with PushNotification, then rerun this call: 1) PR #901 needs your review: first [31m (code-owned: .github/x) 2) PR #902 needs your review: second (code-owned: a)" },
+    { code: 2, err: "refused: 2 PRs wait on the Patron's review (W-418): send the Patron each notice below with PushNotification, then rerun this call: 1) PR #901 needs your review: first [31m (patron-owned: .github/x) 2) PR #902 needs your review: second (patron-owned: a)" },
     "the main thread's call is refused with every notice, in PR order, controls stripped",
   );
   assert.deepEqual(left("901", "902", ...kept), [false, false, true, true, true, true, true, true], "both are taken; a name that is not a PR number, a directory, a symlink and an oversized file stay");
   assert.deepEqual(await guard(bash("ls", { cwd: repo })), { code: 0, err: "" }, "the rerun goes through: each notice is handed once");
 
-  leave("907", "PR #907 needs your review: from a worktree (code-owned: b)\n");
+  leave("907", "PR #907 needs your review: from a worktree (patron-owned: b)\n");
   assert.deepEqual(
     await guard({ hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: join(wt, "notes.txt"), content: "" }, cwd: wt }),
-    { code: 2, err: `${once}1) PR #907 needs your review: from a worktree (code-owned: b)` },
+    { code: 2, err: `${once}1) PR #907 needs your review: from a worktree (patron-owned: b)` },
     "a Write from a linked worktree reads the shared Git common directory",
   );
   leave("908", "\n");
   assert.deepEqual([await guard(bash("ls", { cwd: repo })), left("908")], [{ code: 0, err: "" }, [false]], "an empty notice is removed and hands nothing");
-  leave("909", "PR #909 needs your review: kept (code-owned: c)\n");
+  leave("909", "PR #909 needs your review: kept (patron-owned: c)\n");
   chmodSync(dir, 0o500);
   lockedDirs.push(dir);
   assert.deepEqual([await guard(bash("ls", { cwd: repo })), left("909")], [{ code: 0, err: "" }, [true]], "a notice that cannot be removed is not handed");
   chmodSync(dir, 0o700);
   assert.deepEqual(await guard(bash("ls", { cwd: tmp() })), { code: 0, err: "" }, "a cwd outside every checkout has none");
-  assert.deepEqual(await guard(bash("ls", { cwd: repo })), { code: 2, err: `${once}1) PR #909 needs your review: kept (code-owned: c)` }, "once removable, it is handed");
+  assert.deepEqual(await guard(bash("ls", { cwd: repo })), { code: 2, err: `${once}1) PR #909 needs your review: kept (patron-owned: c)` }, "once removable, it is handed");
 
   // fix round 1: a symlinked <common>/bisellium or <common>/bisellium/notice is neither read nor emptied
   const common = join(repo, ".git");
   const outside = tmp();
   const outsideNotice = join(outside, "notice");
   mkdirSync(outsideNotice);
-  writeFileSync(join(outsideNotice, "950"), "PR #950 needs your review: outside (code-owned: e)\n");
+  writeFileSync(join(outsideNotice, "950"), "PR #950 needs your review: outside (patron-owned: e)\n");
   const survives = (): boolean => existsSync(join(outsideNotice, "950"));
   rmSync(join(common, "bisellium"), { recursive: true, force: true });
   symlinkSync(outside, join(common, "bisellium"));
@@ -917,14 +917,14 @@ test("W-418-b3 behaviour 3: the guard hands the main thread every review notice 
   assert.deepEqual([await guard(bash("ls", { cwd: repo })), survives()], [{ code: 0, err: "" }, true], "a symlinked notice directory hands nothing and deletes nothing outside");
   rmSync(join(common, "bisellium", "notice"));
   mkdirSync(join(common, "bisellium", "notice"));
-  writeFileSync(join(outside, "951"), "PR #951 needs your review: a numeric file outside (code-owned: f)\n");
+  writeFileSync(join(outside, "951"), "PR #951 needs your review: a numeric file outside (patron-owned: f)\n");
   symlinkSync(join(outside, "951"), join(common, "bisellium", "notice", "951"));
   assert.deepEqual([await guard(bash("ls", { cwd: repo })), existsSync(join(outside, "951"))], [{ code: 0, err: "" }, true], "a notice file that is a symlink is neither read nor deleted");
 
   // fix round 1: a notice for a 10-15-digit PR (what the pr rung writes) is handed; a 16-digit name is not a PR number
-  leave("1234567890123", "PR #1234567890123 needs your review: a large number (code-owned: d)\n");
-  leave("1234567890123456", "PR #1234567890123456 needs your review: too large (code-owned: d)\n");
-  assert.deepEqual(await guard(bash("ls", { cwd: repo })), { code: 2, err: `${once}1) PR #1234567890123 needs your review: a large number (code-owned: d)` }, "a 13-digit PR number's notice is handed");
+  leave("1234567890123", "PR #1234567890123 needs your review: a large number (patron-owned: d)\n");
+  leave("1234567890123456", "PR #1234567890123456 needs your review: too large (patron-owned: d)\n");
+  assert.deepEqual(await guard(bash("ls", { cwd: repo })), { code: 2, err: `${once}1) PR #1234567890123 needs your review: a large number (patron-owned: d)` }, "a 13-digit PR number's notice is handed");
   assert.deepEqual(left("1234567890123", "1234567890123456"), [false, true], "the large notice is taken; a 16-digit name stays");
 });
 

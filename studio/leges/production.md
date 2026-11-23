@@ -67,7 +67,7 @@ detection. The Aedile owns the road, not the work travelling on it.
   on the Patron goes to a meet of the leads whose area it touches. Their
   recommendation is the default taken, reported at the next summary with the
   leads who met and any split, and vetoable there; the producer's recommendation
-  alone is not a default. It does not replace a code-owned approval or a ladder gate.
+  alone is not a default. It does not replace a patron-owned approval or a ladder gate.
   The guard holds it at the main thread's AskUserQuestion: each question cites
   the meet's collation by its path, or opens with a Patron-only tag, `[ui]`,
   `[architecture]`, `[code-owner]`, `[settings]` or `[veto]` (W-572) (check: hook.guard)

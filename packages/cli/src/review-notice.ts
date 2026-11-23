@@ -1,5 +1,5 @@
 /**
- * packages/cli/src/review-notice.ts — W-418: a PR whose diff touches a code-owned path names those paths, requests
+ * packages/cli/src/review-notice.ts — W-418: a PR whose diff touches a patron-owned path names those paths, requests
  * the code owners' review, and leaves a notice for the main session, which the guard (guard.ts) hands it once, so the
  * session pushes it to the Patron's phone. Node built-ins and the shared containment helper only (W-423: `ids.js`, itself
  * node built-ins only): the guard imports `takeNotices`, and a hook loads nothing heavy.
@@ -47,9 +47,9 @@ const strip = (text: string): string => text.replace(/[\u0000-\u001f\u007f-\u009
 const failed = (r: Run): string => (r.error !== undefined ? strip(r.error.message) : strip(r.stderr.trim().split("\n")[0] ?? "").slice(0, 200)) || `exit ${r.status}`;
 
 export interface Screen {
-  /** The diff's code-owned paths, sorted. */
+  /** The diff's patron-owned paths, sorted. */
   paths: string[];
-  /** The owners the last matching line of each code-owned path names, sorted. */
+  /** The owners the last matching line of each patron-owned path names, sorted. */
   owners: string[];
   /** The owners file read at the base ref; undefined when it holds none of OWNERS_FILES. */
   file: string | undefined;
@@ -93,9 +93,9 @@ function matches(r: Rule, path: string): boolean {
   return parts.some((part, k) => part === r.core && (!r.dir || k < parts.length - 1));
 }
 
-/** The code-owned paths among `paths` under an owners file's text and their owners, or the lines it does not read: any
+/** The patron-owned paths among `paths` under an owners file's text and their owners, or the lines it does not read: any
  *  such line fails the screen, since a path it owns would otherwise pass as unowned. Pure. */
-export function codeOwned(text: string, paths: readonly string[]): { paths: string[]; owners: string[] } | { unread: string[] } {
+export function patronOwned(text: string, paths: readonly string[]): { paths: string[]; owners: string[] } | { unread: string[] } {
   const { rules, unread } = readOwners(text);
   if (unread.length > 0) return { unread };
   const owned = new Set<string>();
@@ -122,16 +122,16 @@ export function screenDiff(cwd: string, base: string, head: string): Screen | { 
   if (text.error !== undefined || text.status !== 0) return { error: `git cat-file blob ${file} failed (${failed(text)})` };
   const diff = run("git", ["diff", "--name-only", "--no-renames", "--no-relative", "--ignore-submodules=none", "--no-ext-diff", "-z", `${base}...${head}`, "--"], cwd);
   if (diff.error !== undefined || diff.status !== 0) return { error: `git diff ${base}...${head} failed (${failed(diff)})` };
-  const owned = codeOwned(text.stdout, diff.stdout.split("\0").filter((p) => p !== ""));
+  const owned = patronOwned(text.stdout, diff.stdout.split("\0").filter((p) => p !== ""));
   if ("unread" in owned) return { error: `${file} ${owned.unread[0]}${owned.unread.length > 1 ? ` (and ${owned.unread.length - 1} more)` : ""}` };
   return { ...owned, file };
 }
 
-/** The notice's one line: the PR's number, its title (at most 120 characters) and up to five code-owned paths, cut whole
+/** The notice's one line: the PR's number, its title (at most 120 characters) and up to five patron-owned paths, cut whole
  *  to NOTICE_LINE characters. */
 export function noticeText(pr: number, title: string, paths: readonly string[]): string {
   const more = paths.length > SHOWN ? ` and ${paths.length - SHOWN} more` : "";
-  return strip(`PR #${pr} needs your review: ${strip(title).trim().slice(0, 120)} (code-owned: ${paths.slice(0, SHOWN).join(", ")}${more})`).slice(0, NOTICE_LINE);
+  return strip(`PR #${pr} needs your review: ${strip(title).trim().slice(0, 120)} (patron-owned: ${paths.slice(0, SHOWN).join(", ")}${more})`).slice(0, NOTICE_LINE);
 }
 
 /** The absolute Git common directory of the checkout at `cwd`: git's own line less its one newline, so a path that ends
@@ -223,27 +223,27 @@ export interface NoticeInput {
   resume: string;
 }
 
-/** W-418: the code-owned paths of PR `pr`'s diff, its notice and its review request, as printed lines. In order: the
+/** W-418: the patron-owned paths of PR `pr`'s diff, its notice and its review request, as printed lines. In order: the
  *  screen, the title (read from GitHub), the notice, then the request; the first that fails holds, naming `resume`.
  *  W-702: a run that passed the screen also returns it, so review-request's snapshot names the same paths and owners. */
 export function reviewNotice(o: NoticeInput): { ok: boolean; lines: string[]; screen?: Screen } {
   const lines: string[] = [];
   const hold = (why: string): { ok: boolean; lines: string[] } => ({ ok: false, lines: [...lines, `why: ${why}`, `run: ${o.resume}`] });
   const screen = screenDiff(o.cwd, o.base, o.head);
-  if ("error" in screen) return hold(`PR #${o.pr}'s code-owned paths could not be screened (${screen.error})`);
-  if (screen.paths.length === 0) return { ok: true, lines: [`code-owned: none${screen.file === undefined ? ` (no .github/CODEOWNERS, CODEOWNERS or docs/CODEOWNERS at ${o.base})` : ""}`], screen };
-  lines.push(...screen.paths.map((p) => `code-owned: ${strip(p)}`));
+  if ("error" in screen) return hold(`PR #${o.pr}'s patron-owned paths could not be screened (${screen.error})`);
+  if (screen.paths.length === 0) return { ok: true, lines: [`patron-owned: none${screen.file === undefined ? ` (no .github/CODEOWNERS, CODEOWNERS or docs/CODEOWNERS at ${o.base})` : ""}`], screen };
+  lines.push(...screen.paths.map((p) => `patron-owned: ${strip(p)}`));
   const title = readTitle(o.cwd, o.slug, o.pr);
-  if (typeof title !== "string") return hold(`PR #${o.pr} touches code-owned paths, but its title could not be read (${title.error})`);
+  if (typeof title !== "string") return hold(`PR #${o.pr} touches patron-owned paths, but its title could not be read (${title.error})`);
   const text = noticeText(o.pr, title, screen.paths);
   const written = writeNotice(o.cwd, o.pr, text);
-  if (written !== undefined) return hold(`PR #${o.pr} touches code-owned paths, but its notice could not be written (${written})`);
+  if (written !== undefined) return hold(`PR #${o.pr} touches patron-owned paths, but its notice could not be written (${written})`);
   lines.push(`notice: ${text}`);
   const requested = screen.owners.flatMap((owner) => REVIEWER.exec(owner)?.[1] ?? []);
   const skipped = screen.owners.filter((owner) => !REVIEWER.test(owner)).map((owner) => `review-request: skipped ${strip(owner)} (not an @login or @org/team)`);
   if (requested.length > 0) {
     const r = run("gh", ["pr", "edit", String(o.pr), "-R", o.slug, "--add-reviewer", requested.join(",")], o.cwd);
-    if (r.error !== undefined || r.status !== 0) return hold(`PR #${o.pr} touches code-owned paths, but the review request failed (${failed(r)})`);
+    if (r.error !== undefined || r.status !== 0) return hold(`PR #${o.pr} touches patron-owned paths, but the review request failed (${failed(r)})`);
   }
   return { ok: true, lines: [...lines, `review-requested: ${requested.length > 0 ? requested.join(", ") : "none"}`, ...skipped], screen };
 }
