@@ -257,6 +257,14 @@ test("W-704-b5 behaviour 5: the kept texts name the canonical seats", () => {
   assert.deepEqual(hits, [], "no kept text names an old seat id");
 });
 
+test("W-704-b6 behaviour 6: no kept text or source says code-owned", () => {
+  // this row and the kept rename script name the old term to find it, so they are outside the census
+  const grep = spawnSync("git", ["grep", "-l", "-E", "code-owned|code_owned|codeOwned|CODE_OWNED", "--", "packages", "apps", "adapters", "scripts", "docs", "studio/leges", "studio/prompts", ".claude", ".github", "CLAUDE.md", "AGENTS.md", ":!docs/design/dossier", ":!packages/cli/src/w704-texts.test.ts", ":!scripts/w704-patron-owned.mjs"], { cwd: REPO_ROOT, encoding: "utf8" });
+  assert.ok(grep.status === 0 || grep.status === 1, `git grep runs: ${grep.stderr}`);
+  const hits = grep.stdout.split("\n").filter((l) => l !== "");
+  assert.deepEqual(hits, [], "no kept text or source says code-owned");
+});
+
 /** A scratch git repository holding `files` (path -> text), committed to its index; returns its path. */
 function scratchRepo(prefix: string, files: Record<string, string>): string {
   const repo = mkdtempSync(join(tmpdir(), prefix));
@@ -295,6 +303,15 @@ test("W-704-b5 behaviour 5, all or none: the texts script refuses a drifted late
   );
   assert.equal(readFileSync(join(repo, ".claude", "agents", "clerk.md"), "utf8"), clerk, "no earlier file was written");
 });
+test("W-704-b6 behaviour 6, all or none: the rename script refuses an unwritable late file and writes no earlier one", () => {
+  const early = "// code-owned\n";
+  const repo = scratchRepo("w704-b6-rename-", { "packages/a.ts": early, "scripts/z.mjs": "// code-owned\n" });
+  chmodSync(join(repo, "scripts", "z.mjs"), 0o444);
+  const r = script(process.execPath, join(REPO_ROOT, "scripts", "w704-patron-owned.mjs"), repo);
+  assert.deepEqual([r.status, r.stderr.trim()], [2, "w704-patron-owned: refused: scripts/z.mjs is not readable and writable; nothing written"], "the rename script refuses an unwritable late file whole");
+  assert.equal(readFileSync(join(repo, "packages", "a.ts"), "utf8"), early, "no earlier file was written");
+});
+
 
 test("W-704-b4 behaviour 4, one roster: next judges every spec log under the roster that names the spec's seats (the opus worktree's), not the main checkout's", { timeout: 1_800_000 }, () => {
   // main: the old roster, two failed reviews between signatures (the D-061 §4 split), the delta rule on
