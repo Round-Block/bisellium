@@ -1,0 +1,88 @@
+/**
+ * W-704 behaviours 4-6 (studio/briefs/W-704.md): the real roster's cutover to {collegium}-{role} with every old id an alias,
+ * ui-lead folded into design-lead on gpt-6-astra, design-lead the design magister and eng-lead/eng-architect permanent
+ * names; the kept texts name the canonical seats; and no kept text or source says "code-owned". It reads the real officina
+ * and the tracked tree, so it is a test:record file, apart from w704.test.ts's fixture rows. Select a row with
+ * --test-name-pattern='^W-704-b<n>\s'. Each behaviour's kept script is also run on a scratch input it must refuse whole (its
+ * own test, named for the behaviour): a rejected input writes nothing.
+ */
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import * as native from "@bisellium/adapter-native";
+import { checkStudio } from "./check.js";
+
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const STUDIO = join(REPO_ROOT, "studio");
+
+/** The old ids of the role meet's roster (collated item 0(c)) and D-243 items 1, 3 and 4, each to its canonical seat. */
+const OLD_IDS: Record<string, string> = {
+  producer: "production-lead",
+  "ladder-lead": "production-architect",
+  guest: "production-guest",
+  "eng-lead": "engineering-lead",
+  "eng-architect": "engineering-architect",
+  architect: "engineering-architect",
+  builder: "engineering-builder",
+  "builder-codex": "engineering-builder",
+  "builder-terra": "design-builder",
+  "ui-lead": "design-lead",
+  "ui-architect": "design-architect",
+  "spec-reviewer": "qa-reviewer-engineering",
+  "ui-spec-reviewer": "qa-reviewer-design",
+  "sec-lead": "ops-reviewer-security",
+};
+/** D-262 B: the two permanent names, interchangeable with their seats' ids. */
+const PERMANENT = ["eng-lead", "eng-architect"];
+
+test("W-704-b4 behaviour 4: the real roster is {collegium}-{role}, every old id an alias", () => {
+  const m = native.readManifest(STUDIO);
+  const off = m.sellae.filter((r) => r.retired !== true && native.sellaNameProblem(r.id, r.collegium) !== undefined).map((r) => r.id);
+  assert.deepEqual(off, [], "every live seat on the real roster is {collegium}-{role}");
+  for (const [old, to] of Object.entries(OLD_IDS)) assert.equal(native.resolveSeat(m, old)?.seat.id, to, `${old} reads as ${to}`);
+  const now = new Date("2027-06-01T00:00:00Z");
+  for (const name of PERMANENT) assert.deepEqual(native.enterSeat(STUDIO, m, name, now), { id: OLD_IDS[name] }, `${name} is a permanent name: live, no notice, no expiry`);
+  const lead = m.sellae.find((r) => r.id === "design-lead");
+  assert.deepEqual([lead?.model, lead?.harness], ["gpt-6-astra", "codex"], "design-lead runs gpt-6-astra on codex");
+  assert.equal(m.collegia.find((c) => c.id === "design")?.magister, "design-lead", "design-lead is the design magister");
+  const qa = m.sellae.find((r) => r.id === "qa-lead");
+  assert.deepEqual([qa?.model, qa?.harness, qa?.routes], ["gpt-5.6-sol", "codex", [{ model: "claude-opus-5-5", harness: "claude-code" }]], "qa-lead runs Codex Sol, with the kind: ui build review's Claude route");
+  const s = (m as unknown as { spec_seats: { legacy_signer?: string; collegia: Record<string, { signer: string; ui_ruler?: string }> } }).spec_seats;
+  assert.deepEqual([s.collegia["design"]?.signer, s.collegia["design"]?.ui_ruler, s.legacy_signer], ["design-architect", "design-lead", "engineering-architect"], "design-architect signs design specs, design-lead rules, the architect signs legacy opera");
+  const blocks = checkStudio(STUDIO, new Date(), { repo: REPO_ROOT }).findings.filter((f) => f.level === "block");
+  assert.deepEqual(blocks, [], "check finds the cut-over roster clean");
+});
+
+/** The kept texts the census reads (records, docs/ and the producer's SESSION-HANDOFF are outside it). */
+const KEPT = ["studio/leges", "studio/prompts", ".claude/agents", "CLAUDE.md", "AGENTS.md"];
+
+/** A scratch git repository holding `files` (path -> text), committed to its index; returns its path. */
+function scratchRepo(prefix: string, files: Record<string, string>): string {
+  const repo = mkdtempSync(join(tmpdir(), prefix));
+  execFileSync("git", ["init", "-q", "-b", "master"], { cwd: repo });
+  for (const [rel, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(repo, rel)), { recursive: true });
+    writeFileSync(join(repo, rel), text);
+  }
+  execFileSync("git", ["add", "-A"], { cwd: repo });
+  return repo;
+}
+
+const script = (...words: string[]) => spawnSync(words[0]!, words.slice(1), { encoding: "utf8" });
+
+test("W-704-b4 behaviour 4, all or none: the roster script refuses a drifted manifest and writes nothing", () => {
+  const repo = scratchRepo("w704-b4-roster-", { "bisellium.yml": "hooks: { default_sella: guest }\ncollegia: []\n" });
+  const yml = join(repo, "bisellium.yml");
+  const before = readFileSync(yml, "utf8");
+  const r = script("python3", join(REPO_ROOT, "scripts", "w704-roster.py"), yml);
+  assert.deepEqual(
+    [r.status, r.stderr.trim()],
+    [2, 'w704-roster: refused: "magister: producer, lex: leges/production.md" occurs 0 times, not once; nothing written'],
+    "the roster script refuses a drifted manifest whole",
+  );
+  assert.equal(readFileSync(yml, "utf8"), before, "the manifest is unchanged");
+});
