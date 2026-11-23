@@ -79,8 +79,8 @@ test("W-589-b1 a spec_seats row the routing refuses renders as today", () => {
 
 test("W-589-b2 the real officina's Roles lines name each spec signer", () => {
   const { claude } = renderInstructions("studio", { now: NOW });
-  assert.ok(claude.includes("- design (magister: architect; spec signer: design-lead)\n"), "the real officina's Roles lines name each spec signer: design");
-  assert.ok(claude.includes("- engineering (magister: eng-lead; spec signer: architect)\n"), "the real officina's Roles lines name each spec signer: engineering");
+  assert.ok(claude.includes("- design (magister: design-lead; spec signer: design-architect)\n"), "the real officina's Roles lines name each spec signer: design");
+  assert.ok(claude.includes("- engineering (magister: engineering-lead; spec signer: engineering-architect)\n"), "the real officina's Roles lines name each spec signer: engineering");
 });
 
 test("W-589-b2 the committed CLAUDE.md and AGENTS.md are instructions --write output", () => {
@@ -97,7 +97,7 @@ test("W-589-b2 the committed CLAUDE.md and AGENTS.md are instructions --write ou
     assert.equal(code, 0);
     for (const name of ["CLAUDE.md", "AGENTS.md"]) {
       const committed = readFileSync(name, "utf8");
-      assert.ok(committed.includes("- design (magister: architect; spec signer: design-lead)\n") && committed === readFileSync(join(dir, name), "utf8"), `the committed CLAUDE.md and AGENTS.md are instructions --write output: ${name}`);
+      assert.ok(committed.includes("- design (magister: design-lead; spec signer: design-architect)\n") && committed === readFileSync(join(dir, name), "utf8"), `the committed CLAUDE.md and AGENTS.md are instructions --write output: ${name}`);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });

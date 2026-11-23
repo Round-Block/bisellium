@@ -455,7 +455,7 @@ test("W-704-b3 behaviour 3, sweep S3: the sweep refuses a manifest productionMag
   const before = readFileSync(join(studio, "opera", "W-001.md"), "utf8");
   const sweep = sweepRun(studio);
   assert.equal(sweep.status, 2, "the sweep exits 2 on an opus record whose front matter does not parse");
-  assert.match(sweep.stderr, /^sweep-traditio-stage: opera\/W-002\.md: front matter does not parse: /, "the sweep names the record");
+  assert.equal(sweep.stderr.startsWith("sweep-traditio-stage: opera/W-002.md: front matter does not parse: "), true, "the sweep names the record");
   assert.equal(readFileSync(join(studio, "opera", "W-001.md"), "utf8"), before, "no handoff ran before the refusal");
 });
 
