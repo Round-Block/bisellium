@@ -20,6 +20,7 @@ import * as verdict from "@bisellium/commands/verdict.js";
 import type { HarnessProfile } from "@bisellium/shim";
 import * as branch from "./branch.js";
 import { checkStudio } from "./check.js";
+import { OPUS, briefPath, expectStep, putBrief, ran, review, sign, specNext, srWorld } from "./next-world.test.js";
 import { buildContext } from "@bisellium/commands/context.js";
 import * as opusModel from "@bisellium/commands/opus-model.js";
 import * as nextMod from "./next.js";
@@ -525,3 +526,28 @@ test("W-704-b3 behaviour 3, sweep S7: describeLifecycle refuses a production mag
 
 const SWEEP_SCALAR = "bisellium.yml: the manifest is not a mapping";
 const SWEEP_NOLIST = "bisellium.yml#collegia is not a list";
+
+// route w704-route3u-1123 item 2: next's D-061 §4 count survives a contract that moves and comes back (not a behaviour row)
+test("W-704-n1 a reverted contract move keeps the D-061 split count: the signature that stood by the split still stands", { timeout: 1_800_000 }, () => {
+  const w = srWorld("w704-n1", { edit: (t) => `${t}spec: { delta_review: on }\n` });
+  putBrief(w);
+  const edit = (from: string, to: string): void => {
+    const text = readFileSync(briefPath(w), "utf8");
+    assert.ok(text.includes(from), `the fixture brief holds ${JSON.stringify(from)}`);
+    writeFileSync(briefPath(w), text.replace(from, to));
+  };
+  sign(w, 1);
+  review(w, 2, "failed");
+  edit("## Intent\n\nFixture.", "## Intent\n\nFixture, revised.");
+  sign(w, 3);
+  review(w, 4, "failed");
+  edit("## Intent\n\nFixture, revised.", "## Intent\n\nFixture, revised twice.");
+  for (let n = 5; n <= 10; n++) sign(w, n);
+  edit("## Intent\n\nFixture, revised twice.", "## Intent\n\nFixture, moved.");
+  sign(w, 11);
+  edit("## Intent\n\nFixture, moved.", "## Intent\n\nFixture, revised twice.");
+  sign(w, 12);
+  const o = specNext(w);
+  assert.equal(o.kv.get("role"), undefined, ran(`the split gate stands over ci/${OPUS}-spec-2.log and ci/${OPUS}-spec-4.log: no reviewer is ordered (D-061 §4)`, o));
+  expectStep(o, "branch", "named", "the 12th signature stands without a third review");
+});
