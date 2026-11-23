@@ -15,6 +15,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import * as native from "@bisellium/adapter-native";
 import { checkStudio } from "./check.js";
+import { BRANCH, OPUS, T, commit, git, handoffAt, landed, putBrief, ran, review, sign, specNext, srWorld, wtSpec } from "./next-world.test.js";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const STUDIO = join(REPO_ROOT, "studio");
@@ -112,4 +113,41 @@ test("W-704-b5 behaviour 5, all or none: the texts script refuses a drifted late
     "the texts script refuses a drifted late file whole",
   );
   assert.equal(readFileSync(join(repo, ".claude", "agents", "clerk.md"), "utf8"), clerk, "no earlier file was written");
+});
+
+test("W-704-b4 behaviour 4, one roster: next judges every spec log under the roster that names the spec's seats (the opus worktree's), not the main checkout's", { timeout: 1_800_000 }, () => {
+  // main: the old roster, two failed reviews between signatures (the D-061 §4 split), the delta rule on
+  const w = srWorld("w704-b4-owner-roster", { edit: (t) => `${t}spec: { delta_review: on }\n` });
+  putBrief(w);
+  sign(w, 1);
+  review(w, 2, "failed");
+  sign(w, 3);
+  review(w, 4, "failed");
+  sign(w, 5);
+  landed(w);
+  git(w.repo, ["branch", BRANCH]);
+  git(w.repo, ["worktree", "add", "-q", w.wt, BRANCH]);
+  // the worktree: the new roster, the old ids kept as aliases; the main manifest still names only the old ids
+  const yml = join(w.wtStudio, "bisellium.yml");
+  writeFileSync(
+    yml,
+    readFileSync(yml, "utf8")
+      .replace("magister: architect }", "magister: design-architect }")
+      .replace("{ id: architect, collegium: design", "{ id: design-architect, collegium: design")
+      .replace("{ id: spec-reviewer, collegium: qa", "{ id: qa-reviewer-engineering, collegium: qa")
+      .replace("spec_reviewer: spec-reviewer", "spec_reviewer: qa-reviewer-engineering")
+      .concat("sella_aliases:\n  since: 2026-11-01T00:00:00Z\n  live_until: 2027-02-18T00:00:00Z\n  ids: { architect: design-architect, spec-reviewer: qa-reviewer-engineering }\n"),
+  );
+  commit(w.wt, "studio: the new roster on opus/W-900");
+  handoffAt(w, "wt", T.handoffFresh);
+  // a re-signature by the new seat's own id, of the same contract (the brief is unchanged)
+  const resigned = wtSpec(w, 6, "design-architect", "passed");
+  assert.equal(resigned.status, 0, ran("the worktree verdict accepts the new signer", resigned));
+  const o = specNext(w);
+  // the spec stands (the signature 6 re-signs signature 5's contract; two failed reviews stand without a third): next orders the
+  // producer to commit the signed spec, never a round-7 review
+  assert.equal(o.kv.has("role"), false, ran("no reviewer is ordered: the old logs are judged under the roster that names the seats", o));
+  assert.equal(o.kv.get("actor"), "producer", ran("the producer commits the signed spec", o));
+  assert.match(o.kv.get("why") ?? "", /the signed spec on opus\/W-900 is not committed/, ran("the spec stands, awaiting its commit", o));
+  assert.equal(o.kv.get("command"), `bisellium next ${OPUS} --perform --expect spec`, ran("the commit step", o));
 });
