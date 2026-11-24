@@ -3,14 +3,15 @@
  * declaration (a seat's routes, a permanent name); spec_seats.legacy_signer signs legacy opera and every magister reader
  * reads the seat it means; next and the sweep refuse a production magister that does not resolve. node:test TAP, selected
  * by `--test-name-pattern=^W-704-b<n>\s` (a behaviour's row is every test named for it; each opens on its own pin). Fixtures are in-memory manifests or scratch directories under the OS tmp dir;
- * nothing here reads or writes the real officina.
+ * nothing here reads or writes the real officina. W-730's rows b1-b2 (studio/briefs/W-730.md) close the file, selected by
+ * `--test-name-pattern=^W-730-b<n>\s`.
  */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { test } from "node:test";
+import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import * as native from "@bisellium/adapter-native";
 import { briefAdmissionProblems } from "@bisellium/commands/lifecycle.js";
@@ -810,4 +811,107 @@ test("W-704-n2 a builder handover recorded as builder.<id> still ends the build 
   // W-531's canonRecord (next.ts:181, :897) reads the record under the trunk roster, so the old id prints as its canonical seat
   assert.equal(o.kv.get("handoff"), `engineering-builder.${N2_OPUS} at 2026-10-02T09:00:00.000Z, after the newest red or review log`, `the builder's handover is read, not a second builder order\n${ran}`);
   assert.equal(o.kv.has("role"), false, `no builder order\n${ran}`);
+});
+
+// ======== W-730 (studio/briefs/W-730.md): the W-704 seat-rename gaps in brief admission ========
+// Row b1: `check`'s brief admission reads `spec_seats.legacy_signer` and the seat rows, as `next` and `ready` do, so an
+// exception ruled by the legacy signer is admitted; b2: an exception's `by:` naming an old id of that seat (`sella_aliases`)
+// is that seat's. A row is selected by `--test-name-pattern='^W-730-b<n>\s'`. The fixtures are copies of
+// examples/sample-studio under the OS tmp dir; nothing under studio/ is read or written.
+const W730_SAMPLE = join(REPO_ROOT, "examples", "sample-studio");
+const W730_NOW = new Date("2026-11-24T12:00:00.000Z");
+const W730_W900 = "opera/W-900.md";
+const w730Dirs: string[] = [];
+after(() => {
+  for (const d of w730Dirs) rmSync(d, { recursive: true, force: true });
+});
+
+function w730Put(dir: string, rel: string, text: string): void {
+  mkdirSync(dirname(join(dir, rel)), { recursive: true });
+  writeFileSync(join(dir, rel), text);
+}
+
+/** A brief of three behaviours (the fixture's limit is 2) whose `Behaviour limit exception:` cites `decision`. */
+const w730Brief = (decision: string): string =>
+  [
+    "# W-900 fixture",
+    "",
+    "## Intent",
+    "",
+    "Decree family: seat-rename",
+    `Behaviour limit exception: ${decision}`,
+    "Red order: one at a time",
+    "Read enumeration: `enumerate-reads.mjs` -> `reads.txt`",
+    "",
+    "## Files owned",
+    "",
+    "- a.ts",
+    "",
+    "## Interfaces",
+    "",
+    "none",
+    "",
+    "## Input domain",
+    "",
+    "Each record has one valid domain and one rejecting function; a rejection fails closed.",
+    "",
+    "| Record | Valid domain | Rejected by |",
+    "|---|---|---|",
+    "| fixture record | a string | `readFixture` |",
+    "",
+    "## Behaviours to test",
+    "",
+    ...[1, 2, 3].flatMap((i) => [`${i}. Behaviour ${i} refuses a thing.`, `   **Genuine red:** row ${i} fails on its assertion, pinned by \`row ${i}\` "its assertion".`]),
+    "",
+    "## Acceptance",
+    "",
+    "green",
+    "",
+    "## Out of scope",
+    "",
+    "none",
+    "",
+  ].join("\n");
+
+/**
+ * A copy of the sample officina as the real one stands after W-704: the design magister is design-lead, the legacy signer is
+ * engineering-architect (`spec_seats.legacy_signer`), and `extra` is appended to bisellium.yml. W-900 is a building
+ * engineering opus whose brief's exception is `decision`, ruled `by`.
+ */
+function w730Studio(tag: string, decision: string, by: string, extra = ""): string {
+  const dir = mkdtempSync(join(tmpdir(), `w730-${tag}-`));
+  w730Dirs.push(dir);
+  cpSync(W730_SAMPLE, dir, { recursive: true });
+  const path = join(dir, "bisellium.yml");
+  const yml = readFileSync(path, "utf8")
+    .replace("  - { id: design, name: Design, magister: architect, lex: leges/design.md }", "  - { id: design, name: Design, magister: design-lead, lex: leges/design.md }")
+    .replace(
+      "  - { id: eng-lead, collegium: engineering, kind: agent, model: claude-opus-5 }\n",
+      "  - { id: eng-lead, collegium: engineering, kind: agent, model: claude-opus-5 }\n  - { id: engineering-architect, collegium: engineering, kind: agent, model: claude-opus-5 }\n  - { id: design-lead, collegium: design, kind: agent, model: gpt-6-astra }\n",
+    );
+  assert.ok(yml.includes("magister: design-lead") && yml.includes("id: engineering-architect"), "the fixture manifest took both edits");
+  writeFileSync(path, `${yml}brief_behaviour_limit: 2\nspec_seats:\n  since: 2026-11-01T00:00:00Z\n  legacy_signer: engineering-architect\n  collegia: {}\n${extra}`);
+  w730Put(dir, W730_W900, "---\nid: W-900\ntitle: Seat rename fixture\nkind: feature\ncollegium: engineering\nstate: building\nprobationes: {}\nspec: briefs/W-900.md\n---\nbody\n");
+  w730Put(dir, "briefs/W-900.md", w730Brief(decision));
+  w730Put(dir, `decisions/${decision}.md`, `---\nid: ${decision}\nby: ${by}\n---\nThe behaviour limit is lifted for W-900 only.\n`);
+  return dir;
+}
+/** `check`'s brief.admission messages on W-900. */
+const w730Admission = (dir: string): string[] => checkStudio(dir, W730_NOW).findings.filter((f) => f.rule === "brief.admission" && f.where === W730_W900).map((f) => f.message);
+const W730_EXC = "briefs/W-900.md behaviour limit exception:";
+
+// ---- row b1 ----
+test("W-730-b1 behaviour 1: check reads spec_seats.legacy_signer as the exception's author, as next and ready do", () => {
+  const ruled = w730Studio("b1", "D-900", "engineering-architect");
+  assert.deepEqual(w730Admission(ruled), [], "check admits a brief whose exception the legacy signer ruled");
+  assert.deepEqual(briefAdmissionProblems(ruled, native.readManifest(ruled), "W-900", readFileSync(join(ruled, "briefs/W-900.md"), "utf8"), 2), [], "next and ready's reading agrees");
+  const magister = w730Studio("b1-magister", "D-900", "design-lead");
+  assert.deepEqual(w730Admission(magister), [`${W730_EXC} decision "D-900" is by "design-lead", not "engineering-architect"`], "an exception by the design magister is refused once the legacy signer is set");
+  const ghost = w730Studio("b1-ghost", "D-900", "engineering-architect");
+  const path = join(ghost, "bisellium.yml");
+  writeFileSync(path, readFileSync(path, "utf8").replace("legacy_signer: engineering-architect", "legacy_signer: ghost"));
+  assert.ok(
+    w730Admission(ghost).includes("briefs/W-900.md bisellium.yml#spec_seats: legacy_signer: ghost is not a declared seat"),
+    `a legacy signer that is no seat refuses the admission, never falls back to the design magister: ${JSON.stringify(w730Admission(ghost))}`,
+  );
 });
