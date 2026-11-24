@@ -1,0 +1,20 @@
+# opus: W-726
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a20c93-8ca5-7961-b2c1-0ff477eaf695
+# outcome: passed
+# at: 2026-11-24T11:54:15.694Z
+# tree: tree:29572d13da0c5e433a3e8d193fd18f71040749f8
+# brief: briefs/W-726.md blob:a7985c864935cb0ab4d2b2a6dcc4280f5658862a
+# ticket: {"opus":"W-726","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"1c96d662200d0024fdb4fb09c9f31485a17c380e","brief":"a7985c864935cb0ab4d2b2a6dcc4280f5658862a","at":"2026-11-24T11:54:14.349Z"}
+
+## Findings
+1. advisory — brief:114 [severity: S2] The re-pointed red is genuine, but it does not show the claimed `550faa8e` base: `rev3/reds.summary` records replay base `947572fbbca4e3546d3b92ae2471150ed996a9b5`, and `red-b1.out` records its row commit. This is the only provenance mismatch among the eight re-pointed lines. Replace “failing on 550faa8e plus the row” with “failing on revision 3’s replay base 947572fbbca4e3546d3b92ae2471150ed996a9b5 plus the row”. [class: spec×stale-citation-residue] — check: none: compare each claimed red base with `reds.summary`
+2. advisory — brief:55 [severity: S2] The ledger’s brief:55 entry collapses two distinct pins: K12 fails “the runner half's verify fails a guard the runner can write”, while K13 fails “the runner half's verify fails a patron's clone the runner cannot enter”, which the entry never names; this is the only pin/kill mismatch among its 26 entries. Replace that entry with separate clauses mapping line 742 and K12 to the writable-guard pin, and line 741 and K13 to the cannot-enter pin. [class: spec×evidence-census-collapses-distinct-occurrences] — check: packages/cli/src/w726.test.ts W-726-b6
+
+## Verdict
+Revision 4 preserves every behaviour, row, kill and promise, and its evidence is sufficient; the two provenance-ledger corrections are advisory.
+
+VERDICT: PASS
