@@ -1,7 +1,7 @@
 /**
  * W-704 behaviours 4-6 (studio/briefs/W-704.md): the real roster's cutover to {collegium}-{role} with every old id an alias,
- * ui-lead folded into design-lead on gpt-6-astra, design-lead the design magister and eng-lead/eng-architect permanent
- * names; the kept texts name the canonical seats; and no kept text or source says "code-owned". It reads the real officina
+ * ui-lead folded into design-lead on gpt-6-astra, design-lead the design magister and eng-lead/eng-architect ordinary aliases on this branch (permanence returns in W-725);
+ * the kept texts name the canonical seats; and no kept text or source says "code-owned". It reads the real officina
  * and the tracked tree, so it is a test:record file, apart from w704.test.ts's fixture rows. Select a row with
  * --test-name-pattern='^W-704-b<n>\s'. Each behaviour's kept script is also run on a scratch input it must refuse whole (its
  * own test, named for the behaviour): a rejected input writes nothing.
@@ -212,7 +212,7 @@ const OLD_IDS: Record<string, string> = {
   "ui-spec-reviewer": "qa-reviewer-design",
   "sec-lead": "ops-reviewer-security",
 };
-/** D-262 B: the two permanent names, interchangeable with their seats' ids. */
+/** D-262 B's two names; on this branch they are ordinary aliases (permanence returns in W-725). */
 const PERMANENT = ["eng-lead", "eng-architect"];
 
 /** Red order is one at a time: until 05.log and 06.log exist, this opus's own missing-red finding for b5/b6 alone is in flight. */
@@ -226,8 +226,8 @@ test("W-704-b4 behaviour 4: the real roster is {collegium}-{role}, every old id 
   const off = m.sellae.filter((r) => r.retired !== true && native.sellaNameProblem(r.id, r.collegium) !== undefined).map((r) => r.id);
   assert.deepEqual(off, [], "every live seat on the real roster is {collegium}-{role}");
   for (const [old, to] of Object.entries(OLD_IDS)) assert.equal(native.resolveSeat(m, old)?.seat.id, to, `${old} reads as ${to}`);
-  const now = new Date("2027-06-01T00:00:00Z");
-  for (const name of PERMANENT) assert.deepEqual(native.enterSeat(STUDIO, m, name, now), { id: OLD_IDS[name] }, `${name} is a permanent name: live, no notice, no expiry`);
+  const now = new Date("2026-12-01T00:00:00Z"); // before live_until (studio/bisellium.yml), so the notice reads live
+  for (const name of PERMANENT) assert.deepEqual(native.enterSeat(STUDIO, m, name, now), { id: OLD_IDS[name], notice: `sella "${name}" is now "${OLD_IDS[name]}"; this write records "${OLD_IDS[name]}"` }, `${name} is an ordinary alias on this branch; permanence returns in W-725`);
   const lead = m.sellae.find((r) => r.id === "design-lead");
   assert.deepEqual([lead?.model, lead?.harness], ["gpt-6-astra", "codex"], "design-lead runs gpt-6-astra on codex");
   assert.equal(m.collegia.find((c) => c.id === "design")?.magister, "design-lead", "design-lead is the design magister");
