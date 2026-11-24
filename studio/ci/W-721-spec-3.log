@@ -1,0 +1,27 @@
+# opus: W-721
+# phase: spec
+# round: 3
+# sella: engineering-architect
+# outcome: passed
+# at: 2026-11-24T17:13:32.716Z
+# tree: tree:29572d13da0c5e433a3e8d193fd18f71040749f8
+# brief: briefs/W-721.md blob:0e5a169eb95868c9c8fc645b140d59597b918f0c
+# contract: intent:8795aef8eeb27673 behaviours:1d1c2d00864493e2 domain:a791559c64fd59ac interfaces:8597d02ba7690f18 limits:5454e700b734ebf0 files:25c3f614de9a4be9 other:96a49178d9abcb86
+# ticket: {"opus":"W-721","step":"spec","action":"verdict-spec","round":3,"actor":"architect","studio":"studio","head":"807eb5acdee4978ad253a1babeb42180b7f87652","brief":"0e5a169eb95868c9c8fc645b140d59597b918f0c","at":"2026-11-24T17:13:30.594Z"}
+
+Signed by the engineering architect (`claude-opus-5-5`, D-072, D-150 C), the engineering spec signer, as its own judgement: sign round 5 on W-721 draft revision 4, a heading-only re-sign after sign 4 (`/home/edckt/.bisellium-evidence/W-721-spec/sign4/signature-final.md`) and Codex Sol spec review r2 passed, because `next W-721` refuses sign 4's brief for lacking the six design-lex sections (brief:162 read `## Out of scope (deferred to W-722, ...)`; next.ts:107,323 need the heading alone). The brief is `/home/edckt/.bisellium-evidence/W-721-spec/sign5/W-721.md` (sha256 4ddee4b4475a68b812fbcfb6885680247b4659588839a8ce32df98529351b7ea; sign 4's copy plus `sign5/brief.diff`, by `sign5/scripts/edit-brief.py`). Prototype `/home/edckt/.bisellium-evidence/W-721-spec/sign4/prototype.mbox` sha256 c9a75991ca35b97244b0f483d449f570008188e9682ddf0bf5579c456ae3affe, unchanged (as brief:5 names it). Base master 5c0bbc82. Clone `/home/edckt/.bisellium-evidence/W-721-spec/sign4/clone` on the named branch sign4-w721 at head fd9af4dc, clean. DRY: no record, branch or commit outside the clone.
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-721-spec/sign5/promise-ledger.md
+Gate log: /home/edckt/.bisellium-evidence/W-721-spec/sign5/gates.out
+
+## Findings
+
+1. advisory — The heading is fixed and nothing else moves. brief:162 is now `## Out of scope`, and the W-722 pointer (Deferred to W-722, `studio/opera/W-722.md`) is the first line of that section's text (brief:164); the diff is that one hunk. next.ts's own SECTIONS list (line 107) and heading regex (line 323), applied from the clone to the sign 5 brief, find all six sections; on sign 4's brief they miss `Out of scope`. Lines 1-161 are byte-identical, so every cited line (the ledger's last is brief:159) keeps its number — check: /home/edckt/.bisellium-evidence/W-721-spec/sign5/sections.out, /home/edckt/.bisellium-evidence/W-721-spec/sign5/brief.diff, /home/edckt/.bisellium-evidence/W-721-spec/sign5/scripts/edit-brief.py
+2. advisory — Code, series and reds are sign 4's. The clone is clean at fd9af4dc, sign 4's head, and the mbox's sha256 is unchanged. Master moved 5c0bbc82 -> 66efa3df by records only: `git diff --stat 5c0bbc82 66efa3df -- packages apps adapters scripts` is empty. Sign 4's reds (b1-b4) and its 18 kills stand unchanged and were not re-run — check: /home/edckt/.bisellium-evidence/W-721-spec/sign5/sha.out, /home/edckt/.bisellium-evidence/W-721-spec/sign4/reds.summary, /home/edckt/.bisellium-evidence/W-721-spec/sign4/kills.summary
+3. advisory — The pre-sign gate ran as sign 4 ran it (same series, base 5c0bbc82, the clone's named branch) at the same series tree 6226e204: 35 rows, every one exit 0, none deferred, 14.8 minutes, and it ordered no full suite. Light gates only; the clone stayed clean — check: /home/edckt/.bisellium-evidence/W-721-spec/sign5/gates.out
+4. advisory — Declared reds show 0 problems. Admission on the sign 5 brief, run by sign 4's script from the clone's code, is byte-identical to sign 4's: formless, pathGaps and surfaceGaps are empty and prototype is true. The ledger is sign 4's with only its title and brief pointer re-pointed to sign 5 — check: /home/edckt/.bisellium-evidence/W-721-spec/sign5/declared-reds-check.out, /home/edckt/.bisellium-evidence/W-721-spec/sign5/admission.out, /home/edckt/.bisellium-evidence/W-721-spec/sign5/promise-ledger.diff
+5. advisory — Limits, not guarantees (D-076 E), carried from sign 4 unchanged. Unpinned: no row drifts `ui_build_review`, `ui_spec_reviewer` or the reviewer's row. Not shown at sign: other kinds' keys are unchanged; the build's full suite owes that. Named and not promised: the reused unchanged code (`readUiSpecPairing`, `canonicalSella`, `readContainedRegularFile`, `censorSella`, `modelRefusal`, `reviewSession`, `sameSella`, the packet builder, `checkStudio`'s plumbing), the claude-code record substep, and the `since` listing at the merge head. The heading fix changes the brief's contract digest (lines 162-170 leave the `other` digest), so Sol r2's pass is not carried by delta review; a fresh Sol review is owed — check: `sed -n '40p;150p;157p' /home/edckt/.bisellium-evidence/W-721-spec/sign5/W-721.md`, /home/edckt/.bisellium-evidence/W-721-spec/sign5/promise-ledger.md
+
+## Verdict
+
+passed — Revision 4 is unchanged but for the one heading next requires: `## Out of scope` stands alone and all six design-lex sections now read the way next reads them. The series, head, reds and kills are sign 4's. The pre-sign gate passes, and declared reds and admission show 0 problems; the ledger moves only its brief pointer.
