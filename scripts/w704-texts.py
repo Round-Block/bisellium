@@ -2,7 +2,7 @@
 """W-704 behaviour 5: the kept texts name the canonical seats. In studio/leges, studio/prompts and .claude/agents, every
 old seat id used as a seat argument (`--sella <old>`, `--sella <old>.<ID>`) or a code span (`<old>`, `<old>.<ID>`) becomes
 its canonical seat; a lex's amendment-log row (a line starting "| 20") is a record and keeps its words. eng-lead and
-eng-architect are permanent names (D-262 B) and stay as written. Then the ui input prompt's seat lines. Usage:
+eng-architect stay as written: on this branch they are ordinary live aliases, and W-725 makes them permanent names again (D-262 B). Then the ui input prompt's seat lines. Usage:
 w704-texts.py <repo>; prints each file it changed. All or none: `git ls-files` must exit 0, every listed file must be
 readable and writable and every exact phrase must occur once; each is checked before the first write, and a rejection exits 2
 naming it, with nothing written."""

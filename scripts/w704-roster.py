@@ -79,8 +79,8 @@ sella_aliases:
     producer: production-lead
     ladder-lead: production-architect
     guest: production-guest
-    eng-lead: { to: engineering-lead, permanent: true }
-    eng-architect: { to: engineering-architect, permanent: true }
+    eng-lead: engineering-lead
+    eng-architect: engineering-architect
     architect: engineering-architect
     builder: engineering-builder
     builder-codex: { to: engineering-builder, model: gpt-5.6-sol, harness: codex }
