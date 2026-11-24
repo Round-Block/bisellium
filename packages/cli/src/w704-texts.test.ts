@@ -295,7 +295,7 @@ test("W-704-b4 behaviour 4, all or none: the roster script refuses a drifted man
 test("W-704-b4 behaviour 4: the roster script writes the committed sella_aliases table line for line", () => {
   const yml = readFileSync(join(REPO_ROOT, "studio", "bisellium.yml"), "utf8").split("\n");
   const start = yml.indexOf("sella_aliases:");
-  assert.ok(start >= 3, "the manifest has a sella_aliases table");
+  assert.ok(3 <= start && start <= yml.length - 1, "the manifest has a sella_aliases table, with the three comment lines above it");
   const end = yml.findIndex((l, i) => i > start && /^\S/.test(l));
   assert.ok(end > start, "sella_aliases ends at the next top-level key");
   const roster = readFileSync(join(REPO_ROOT, "scripts", "w704-roster.py"), "utf8").split("\n");
