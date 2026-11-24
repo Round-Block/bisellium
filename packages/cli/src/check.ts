@@ -361,13 +361,17 @@ export function checkStudio(root: string, now: Date = new Date(), opts: CheckOpt
   const briefLimit = "limit" in briefLimitRead ? briefLimitRead.limit : undefined;
   // Only what admission reads, rebuilt from the raw manifest: a missing, null or non-list `collegia` is the
   // manifest.collegia rule's finding, and here just means no design magister.
-  const admissionManifest: Pick<Manifest, "patron" | "collegia"> = {
+  // W-730: spec_seats and the seat rows ride along raw, as next and ready pass them, so readLegacySigner names the exception's
+  // author here as there (the manifest's own rules judge their shape)
+  const admissionManifest: Pick<Manifest, "patron" | "collegia"> & { spec_seats?: unknown; sellae: { id: string }[] } = {
     ...(str(m["patron"]) === undefined ? {} : { patron: str(m["patron"])! }),
     collegia: (Array.isArray(m["collegia"]) ? m["collegia"] : []).filter(isDict).map((c) => ({
       id: str(c["id"]) ?? "",
       name: str(c["name"]) ?? "",
       magister: str(c["magister"]) ?? "",
     })),
+    ...(m["spec_seats"] === undefined ? {} : { spec_seats: m["spec_seats"] }),
+    sellae: sellae.map((s) => ({ ...s, id: str(s["id"]) ?? "" })),
   };
   if ("error" in briefLimitRead) add("manifest.shape", "block", "bisellium.yml#brief_behaviour_limit", briefLimitRead.error);
   // W-137: the `retro` setting is validated by its one reader, `owedRetros`; a refusal is a shape block.
