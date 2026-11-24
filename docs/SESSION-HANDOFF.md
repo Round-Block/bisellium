@@ -78,6 +78,6 @@ W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-488 W-500 W-503 W-504 W-
 W-636, W-662, W-665, W-681/W-682.
 Filed 11-14..16: W-646 W-649 W-650 W-651 W-652 W-653 W-654 W-656 W-657 W-658 W-659 W-663 W-667 W-668 W-670 W-671 W-672 W-673 W-675 W-676 W-677 W-678 W-679 W-680.
 11-17: W-284 W-051 W-683 W-684 W-685 W-686 W-687 W-688 W-689 W-690 W-691 W-692 W-693 W-694 W-695 W-696 W-697 W-698 W-700; D-226/D-227 land with W-687.
-11-21: W-709. 11-23: W-716 W-717 W-718 W-720 W-721 W-722. 11-24: W-725.
+11-21: W-709. 11-23: W-716 W-717 W-718 W-720 W-721 W-722. 11-24: W-725 W-730.
 
 Research is its own lane. Codex is the one gate (D-066 C). Unruled notes: top NOW of ~/.bisellium-evidence/current-state.md; older: current-state-until-1106.md there.
