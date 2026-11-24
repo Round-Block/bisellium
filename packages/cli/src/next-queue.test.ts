@@ -585,7 +585,7 @@ test("W-384-b2 behaviour 2: the merge step counts a PR as landed when arming aut
 });
 
 // ---------------------------------------------------------------------------
-// W-418 (studio/briefs/W-418.md): a PR that touches a code-owned path names the paths, leaves a notice for the Patron
+// W-418 (studio/briefs/W-418.md): a PR that touches a patron-owned path names the paths, leaves a notice for the Patron
 // and requests the code owners' review. Shared by rows b1 (review-request) and b2 (the pr rung).
 // ---------------------------------------------------------------------------
 const W418_TITLE = "W-900: notify the Patron";
@@ -608,13 +608,13 @@ const w418Notice = (w: World, pr: number): string => join(git(w.repo, ["rev-pars
 const w418Read = (path: string): string | undefined => (existsSync(path) ? readFileSync(path, "utf8") : undefined);
 const w418Edits = (w: World): string[][] => ghCalls(w).filter((a) => a[0] === "pr" && a[1] === "edit");
 const w418Views = (w: World): string[][] => ghCalls(w).filter((a) => a[0] === "pr" && a[1] === "view");
-/** The opus branch's code-owned and unowned changes (a rename out of .github/; a space, a quote, non-ASCII and a newline in
+/** The opus branch's patron-owned and unowned changes (a rename out of .github/; a space, a quote, non-ASCII and a newline in
  *  a name; a symlink), committed with a current receipt. */
 function w418Touch(w: World): void {
   git(w.wt, ["mv", ".github/workflows/ci.yml", "ci-moved.yml"]);
   for (const rel of [".github/workflows/new.yml", "docs/ADOPTION.md", "docs/ADOPTION.md.bak", "docs/a b'\"é.md", "docs/new\nline.md", "docs/public/index.md", "pkg/leges/x.md", "lib/leges", "pkg/owners.txt", "vendor/lib.js", "a.secret", "src/plain.ts"]) put(w.wt, rel, `${rel}\n`);
   symlinkSync("../src/plain.ts", join(w.wt, "docs", "link"));
-  commit(w.wt, "feat: touch code-owned and unowned paths");
+  commit(w.wt, "feat: touch patron-owned and unowned paths");
   writeReceipt(w, "current");
 }
 /** A side clone of the world's origin that moves master: each file written, or removed when null, in one pushed commit. */
@@ -634,7 +634,7 @@ function w418Master(w: World): (files: Record<string, string | null>) => void {
   };
 }
 const W418_PATHS = [".github/workflows/ci.yml", ".github/workflows/new.yml", "docs/ADOPTION.md", "docs/ADOPTION.md.bak", "docs/a b'\"é.md", "docs/link", "docs/new line.md", "pkg/leges/x.md", "pkg/owners.txt", "vendor/lib.js"];
-const W418_TEXT = `PR #901 needs your review: ${W418_TITLE} (code-owned: .github/workflows/ci.yml, .github/workflows/new.yml, docs/ADOPTION.md, docs/ADOPTION.md.bak, docs/a b'"é.md and 5 more)`;
+const W418_TEXT = `PR #901 needs your review: ${W418_TITLE} (patron-owned: .github/workflows/ci.yml, .github/workflows/new.yml, docs/ADOPTION.md, docs/ADOPTION.md.bak, docs/a b'"é.md and 5 more)`;
 
 test("W-418-b1 behaviour 1: review-request screens an open PR's head against master's owners file, leaves the notice and requests review", { timeout: 3_600_000 }, () => {
   const w = reviewed("w418-b1", { mainOnMaster: false, github: true }, w418Touch, true);
@@ -660,12 +660,12 @@ test("W-418-b1 behaviour 1: review-request screens an open PR's head against mas
   };
   const lines = (o: Out): string[] => o.out.split("\n").filter((l) => l !== "");
   const resume = `run: bisellium review-request 901 --repo ${w.repo}`;
-  const one = (p: string): string => `PR #901 needs your review: ${W418_TITLE} (code-owned: ${p})`;
-  const whole = ["review-request: PR #901", ...W418_PATHS.map((p) => `code-owned: ${p}`), `notice: ${W418_TEXT}`, "review-requested: org/leads, patron, writer", "review-request: skipped someone@example.com (not an @login or @org/team)", "review-snapshot: pending"];
+  const one = (p: string): string => `PR #901 needs your review: ${W418_TITLE} (patron-owned: ${p})`;
+  const whole = ["review-request: PR #901", ...W418_PATHS.map((p) => `patron-owned: ${p}`), `notice: ${W418_TEXT}`, "review-requested: org/leads, patron, writer", "review-request: skipped someone@example.com (not an @login or @org/team)", "review-snapshot: pending"];
 
   // the screen: every pattern form, a rename's old side, a newline in a name; the notice and the request
   const o = request(["901"], [view(), title]);
-  assert.deepEqual(lines(o), whole, ran("the code-owned paths, the notice and the request", o));
+  assert.deepEqual(lines(o), whole, ran("the patron-owned paths, the notice and the request", o));
   assert.equal(o.status, 0, ran("exit 0", o));
   assert.equal(w418Read(notice), `${W418_TEXT}\n`, "the notice is left under the Git common directory");
   assert.deepEqual(w418Edits(w), [["pr", "edit", "901", "-R", SLUG, "--add-reviewer", "org/leads,patron,writer"]], "one review request names every @owner");
@@ -677,7 +677,7 @@ test("W-418-b1 behaviour 1: review-request screens an open PR's head against mas
   const sub = request(["901", "--repo", w.studio], [view(), title], { stdout: "" }, { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "diff.relative", GIT_CONFIG_VALUE_0: "true" });
   assert.deepEqual([sub.status, lines(sub)], [0, whole], ran("a --repo inside the checkout, under diff.relative", sub));
 
-  // a PR touching no code-owned path: none, and nothing left or requested
+  // a PR touching no patron-owned path: none, and nothing left or requested
   const side = join(scratch("w418-b1-side"), "c");
   git(dirname(side), ["clone", "-q", w.origin, side]);
   put(side, "src/only.ts", "only\n");
@@ -685,21 +685,21 @@ test("W-418-b1 behaviour 1: review-request screens an open PR's head against mas
   git(side, ["push", "-q", "origin", "HEAD:refs/pull/902/head"]);
   const plain = git(side, ["rev-parse", "HEAD"]);
   const none = request(["902"], [{ stdout: { number: 902, state: "OPEN", baseRefName: "master", headRefOid: plain } }]);
-  assert.deepEqual(lines(none), ["review-request: PR #902", "code-owned: none"], ran("no code-owned path", none));
+  assert.deepEqual(lines(none), ["review-request: PR #902", "patron-owned: none"], ran("no patron-owned path", none));
   assert.equal(none.status, 0, ran("exit 0", none));
   assert.equal(w418Read(w418Notice(w, 902)), undefined, "no notice");
   assert.deepEqual([w418Edits(w), w418Views(w).length], [[], 1], "no request, no title read");
 
-  // a PR touching six long code-owned paths: the notice line is cut whole to 500 characters, within the guard's 4096 bytes
+  // a PR touching six long patron-owned paths: the notice line is cut whole to 500 characters, within the guard's 4096 bytes
   const long = [0, 1, 2, 3, 4, 5].map((i) => `docs/${"n".repeat(200)}-${i}.md`);
   for (const rel of long) put(side, rel, "long\n");
   commit(side, "docs: six long names");
   git(side, ["push", "-q", "origin", "HEAD:refs/pull/904/head"]);
-  const longText = `PR #904 needs your review: ${W418_TITLE} (code-owned: ${long.slice(0, 5).join(", ")} and 1 more)`.slice(0, 500);
+  const longText = `PR #904 needs your review: ${W418_TITLE} (patron-owned: ${long.slice(0, 5).join(", ")} and 1 more)`.slice(0, 500);
   const cut = request(["904"], [{ stdout: { number: 904, state: "OPEN", baseRefName: "master", headRefOid: git(side, ["rev-parse", "HEAD"]) } }, title]);
   assert.deepEqual(
     [cut.status, lines(cut), w418Read(w418Notice(w, 904)), longText.length],
-    [0, ["review-request: PR #904", ...long.map((p) => `code-owned: ${p}`), `notice: ${longText}`, "review-requested: writer", "review-snapshot: pending"], `${longText}\n`, 500],
+    [0, ["review-request: PR #904", ...long.map((p) => `patron-owned: ${p}`), `notice: ${longText}`, "review-requested: writer", "review-snapshot: pending"], `${longText}\n`, 500],
     ran("a long notice is cut to 500 characters", cut),
   );
 
@@ -744,16 +744,16 @@ test("W-418-b1 behaviour 1: review-request screens an open PR's head against mas
   // holds after the screen: exit 1, the steps after the failing one not run, the resume line
   const held = (label: string, views: Reply[], edit: Reply, tail: string[], left: string | undefined, edits: number): void => {
     const r = request(["901"], views, edit);
-    assert.deepEqual([r.status, lines(r)], [1, ["review-request: PR #901", ...W418_PATHS.map((p) => `code-owned: ${p}`), ...tail, resume]], ran(label, r));
+    assert.deepEqual([r.status, lines(r)], [1, ["review-request: PR #901", ...W418_PATHS.map((p) => `patron-owned: ${p}`), ...tail, resume]], ran(label, r));
     assert.deepEqual([w418Read(notice), w418Edits(w).length], [left, edits], `${label}: what is left and requested`);
   };
-  held("a failing title read", [view(), { exit: 1, stderr: "HTTP 502\n" }], { stdout: "" }, ["why: PR #901 touches code-owned paths, but its title could not be read (gh pr view failed (HTTP 502))"], undefined, 0);
-  held("a title that is not a string", [view(), { stdout: { title: 7 } }], { stdout: "" }, ["why: PR #901 touches code-owned paths, but its title could not be read (gh pr view returned no string title)"], undefined, 0);
-  held("a failing review request", [view(), title], { exit: 1, stderr: "could not request reviewer: 'writer' not found\n" }, [`notice: ${W418_TEXT}`, "why: PR #901 touches code-owned paths, but the review request failed (could not request reviewer: 'writer' not found)"], `${W418_TEXT}\n`, 1);
+  held("a failing title read", [view(), { exit: 1, stderr: "HTTP 502\n" }], { stdout: "" }, ["why: PR #901 touches patron-owned paths, but its title could not be read (gh pr view failed (HTTP 502))"], undefined, 0);
+  held("a title that is not a string", [view(), { stdout: { title: 7 } }], { stdout: "" }, ["why: PR #901 touches patron-owned paths, but its title could not be read (gh pr view returned no string title)"], undefined, 0);
+  held("a failing review request", [view(), title], { exit: 1, stderr: "could not request reviewer: 'writer' not found\n" }, [`notice: ${W418_TEXT}`, "why: PR #901 touches patron-owned paths, but the review request failed (could not request reviewer: 'writer' not found)"], `${W418_TEXT}\n`, 1);
   rmSync(dirname(notice), { recursive: true, force: true });
   mkdirSync(dirname(dirname(notice)), { recursive: true });
   writeFileSync(dirname(notice), "a file where the notice directory belongs\n");
-  held("a notice that cannot be written", [view(), title], { stdout: "" }, [`why: PR #901 touches code-owned paths, but its notice could not be written (record directory must be a real directory, not a symbolic link: ${dirname(notice)})`], undefined, 0);
+  held("a notice that cannot be written", [view(), title], { stdout: "" }, [`why: PR #901 touches patron-owned paths, but its notice could not be written (record directory must be a real directory, not a symbolic link: ${dirname(notice)})`], undefined, 0);
   rmSync(dirname(notice), { force: true });
 
   // fix round 1: a symlinked <common>/bisellium or <common>/bisellium/notice holds, and nothing is written outside it
@@ -761,26 +761,26 @@ test("W-418-b1 behaviour 1: review-request screens an open PR's head against mas
   const away = scratch("w418-b1-away");
   rmSync(bis, { recursive: true, force: true });
   symlinkSync(away, bis);
-  held("a symlinked bisellium directory", [view(), title], { stdout: "" }, [`why: PR #901 touches code-owned paths, but its notice could not be written (record directory must be a real directory, not a symbolic link: ${bis})`], undefined, 0);
+  held("a symlinked bisellium directory", [view(), title], { stdout: "" }, [`why: PR #901 touches patron-owned paths, but its notice could not be written (record directory must be a real directory, not a symbolic link: ${bis})`], undefined, 0);
   assert.deepEqual(readdirSync(away), [], "nothing is written outside through the bisellium link");
   rmSync(bis);
   mkdirSync(bis);
   symlinkSync(away, dirname(notice));
-  held("a symlinked notice directory", [view(), title], { stdout: "" }, [`why: PR #901 touches code-owned paths, but its notice could not be written (record directory must be a real directory, not a symbolic link: ${dirname(notice)})`], undefined, 0);
+  held("a symlinked notice directory", [view(), title], { stdout: "" }, [`why: PR #901 touches patron-owned paths, but its notice could not be written (record directory must be a real directory, not a symbolic link: ${dirname(notice)})`], undefined, 0);
   assert.deepEqual(readdirSync(away), [], "nothing is written outside through the notice link");
   rmSync(bis, { recursive: true, force: true });
 
   // the owners file GitHub reads: with no .github/CODEOWNERS, the root's before docs/'s, then docs/'s alone
   master({ ".github/CODEOWNERS": null, CODEOWNERS: "/src/ @patron\n", "docs/CODEOWNERS": "/vendor/ @writer\n" });
   const root = request(["901"], [view(), title]);
-  assert.deepEqual([root.status, lines(root)], [0, ["review-request: PR #901", "code-owned: src/plain.ts", `notice: ${one("src/plain.ts")}`, "review-requested: patron", "review-snapshot: pending"]], ran("an owners file at the root is read before docs/'s", root));
+  assert.deepEqual([root.status, lines(root)], [0, ["review-request: PR #901", "patron-owned: src/plain.ts", `notice: ${one("src/plain.ts")}`, "review-requested: patron", "review-snapshot: pending"]], ran("an owners file at the root is read before docs/'s", root));
   master({ CODEOWNERS: null });
   const docs = request(["901"], [view(), title]);
-  assert.deepEqual([docs.status, lines(docs)], [0, ["review-request: PR #901", "code-owned: vendor/lib.js", `notice: ${one("vendor/lib.js")}`, "review-requested: writer", "review-snapshot: pending"]], ran("docs/CODEOWNERS is read when it is the only one", docs));
+  assert.deepEqual([docs.status, lines(docs)], [0, ["review-request: PR #901", "patron-owned: vendor/lib.js", `notice: ${one("vendor/lib.js")}`, "review-requested: writer", "review-snapshot: pending"]], ran("docs/CODEOWNERS is read when it is the only one", docs));
 
   // an owners line the screen does not read holds before the title, the notice or the request: never a silent pass
   const unreadHold = (o: Out, why: string): void => {
-    assert.deepEqual([o.status, lines(o)], [1, ["review-request: PR #901", `why: PR #901's code-owned paths could not be screened (.github/CODEOWNERS line 9 is not a plain pattern: ${why})`, resume]], ran("an unread owners line holds", o));
+    assert.deepEqual([o.status, lines(o)], [1, ["review-request: PR #901", `why: PR #901's patron-owned paths could not be screened (.github/CODEOWNERS line 9 is not a plain pattern: ${why})`, resume]], ran("an unread owners line holds", o));
     assert.deepEqual([w418Read(notice), w418Edits(w), w418Views(w).length], [undefined, [], 1], "an unread owners line holds: nothing left, requested or read after the screen");
   };
   for (const form of W418_UNREAD) {
@@ -795,7 +795,7 @@ test("W-418-b1 behaviour 1: review-request screens an open PR's head against mas
   const dir = request(["901"], [view(), title]);
   assert.deepEqual(
     [dir.status, lines(dir)],
-    [1, ["review-request: PR #901", "why: PR #901's code-owned paths could not be screened (.github/CODEOWNERS at refs/remotes/origin/master is not a regular file)", resume]],
+    [1, ["review-request: PR #901", "why: PR #901's patron-owned paths could not be screened (.github/CODEOWNERS at refs/remotes/origin/master is not a regular file)", resume]],
     ran("an owners directory", dir),
   );
   assert.deepEqual([w418Read(notice), w418Edits(w), w418Views(w).length], [undefined, [], 1], "nothing left, requested or read after the screen");
@@ -807,7 +807,7 @@ function w418PrWorld(tag: string, edit: Reply = { stdout: "" }, pr: number = PR_
   const touch = (w: World): void => {
     put(w.wt, "docs/ADOPTION.md", "adoption\n");
     put(w.wt, "src/plain.ts", "plain\n");
-    commit(w.wt, "feat: touch a code-owned path");
+    commit(w.wt, "feat: touch a patron-owned path");
     writeReceipt(w, "current");
   };
   const w = queueWorld(tag, { stdout: QUEUE_RULES }, true, touch);
@@ -829,13 +829,13 @@ const w418After = (o: Out): string[] => {
   const end = all.findIndex((l) => l.startsWith("next-step:"));
   return at === -1 ? [] : all.slice(at + 1, end === -1 ? undefined : end);
 };
-const W418_ONE = `PR #${PR_NUMBER} needs your review: ${W418_TITLE} (code-owned: docs/ADOPTION.md)`;
+const W418_ONE = `PR #${PR_NUMBER} needs your review: ${W418_TITLE} (patron-owned: docs/ADOPTION.md)`;
 
 test("W-418-b2 behaviour 2: the pr rung screens the pushed head it opens or updates a PR on, leaves the notice and requests review", { timeout: 3_600_000 }, () => {
   const w = w418PrWorld("w418-b2-owned");
   const notice = w418Notice(w, PR_NUMBER);
   const o = performPr(w);
-  assert.deepEqual(w418After(o), ["code-owned: docs/ADOPTION.md", `notice: ${W418_ONE}`, "review-requested: patron"], ran("a created PR: the code-owned path, the notice and the request", o));
+  assert.deepEqual(w418After(o), ["patron-owned: docs/ADOPTION.md", `notice: ${W418_ONE}`, "review-requested: patron"], ran("a created PR: the patron-owned path, the notice and the request", o));
   assert.equal(o.status, 0, ran("performed", o));
   assert.equal(w418Read(notice), `${W418_ONE}\n`, "the notice is left under the Git common directory");
   assert.deepEqual(w418Edits(w), [["pr", "edit", String(PR_NUMBER), "-R", SLUG, "--add-reviewer", "patron"]], "one review request");
@@ -849,14 +849,14 @@ test("W-418-b2 behaviour 2: the pr rung screens the pushed head it opens or upda
   rmSync(notice, { force: true });
   scenario(w, { rules: { stdout: QUEUE_RULES }, list: openList(w, { state: "OPEN", oid: old }), view: { stdout: { title: W418_TITLE } } });
   const u = performPr(w);
-  assert.deepEqual(w418After(u), ["code-owned: docs/ADOPTION.md", `notice: ${W418_ONE}`, "review-requested: patron"], ran("an updated PR: screened again", u));
+  assert.deepEqual(w418After(u), ["patron-owned: docs/ADOPTION.md", `notice: ${W418_ONE}`, "review-requested: patron"], ran("an updated PR: screened again", u));
   assert.equal(u.status, 0, ran("performed", u));
   assert.deepEqual([mutating(w), w418Edits(w).length, w418Read(notice)], [["git fetch master:master", "git push --force-with-lease"], 1, `${W418_ONE}\n`], ran("pushed, no PR created, requested and left again", u));
 
   // no owners file at master: none, nothing read, left or requested
   const plain = queueWorld("w418-b2-none", { stdout: QUEUE_RULES });
   const p = performPr(plain);
-  assert.deepEqual(w418After(p), ["code-owned: none (no .github/CODEOWNERS, CODEOWNERS or docs/CODEOWNERS at refs/heads/master)"], ran("no owners file", p));
+  assert.deepEqual(w418After(p), ["patron-owned: none (no .github/CODEOWNERS, CODEOWNERS or docs/CODEOWNERS at refs/heads/master)"], ran("no owners file", p));
   assert.equal(p.status, 0, ran("performed", p));
   assert.deepEqual([w418Read(w418Notice(plain, PR_NUMBER)), w418Edits(plain), w418Views(plain)], [undefined, [], []], "nothing left, requested or read");
 
@@ -864,8 +864,8 @@ test("W-418-b2 behaviour 2: the pr rung screens the pushed head it opens or upda
   const big = 1234567890123;
   const bw = w418PrWorld("w418-b2-big", { stdout: "" }, big);
   const bo = performPr(bw);
-  const bigText = `PR #${big} needs your review: ${W418_TITLE} (code-owned: docs/ADOPTION.md)`;
-  assert.deepEqual(w418After(bo), ["code-owned: docs/ADOPTION.md", `notice: ${bigText}`, "review-requested: patron"], ran("a large PR number: the notice and the request", bo));
+  const bigText = `PR #${big} needs your review: ${W418_TITLE} (patron-owned: docs/ADOPTION.md)`;
+  assert.deepEqual(w418After(bo), ["patron-owned: docs/ADOPTION.md", `notice: ${bigText}`, "review-requested: patron"], ran("a large PR number: the notice and the request", bo));
   assert.equal(w418Read(w418Notice(bw, big)), `${bigText}\n`, "the large number's notice is left");
   assert.deepEqual(takeNotices(bw.repo), [bigText], "takeNotices hands the large number's notice over");
 
@@ -874,7 +874,7 @@ test("W-418-b2 behaviour 2: the pr rung screens the pushed head it opens or upda
   const bho = performPr(bh);
   assert.deepEqual(
     w418After(bho),
-    ["code-owned: docs/ADOPTION.md", `notice: ${bigText}`, `why: PR #${big} touches code-owned paths, but the review request failed (could not request reviewer)`, `run: bisellium next ${OPUS} --perform --expect pr --title "<title>" --body-file <a file> (review-request takes a PR number of at most nine digits)`],
+    ["patron-owned: docs/ADOPTION.md", `notice: ${bigText}`, `why: PR #${big} touches patron-owned paths, but the review request failed (could not request reviewer)`, `run: bisellium next ${OPUS} --perform --expect pr --title "<title>" --body-file <a file> (review-request takes a PR number of at most nine digits)`],
     ran("a held 13-digit PR names the pr rung as its resume", bho),
   );
 
@@ -883,7 +883,7 @@ test("W-418-b2 behaviour 2: the pr rung screens the pushed head it opens or upda
   const h = performPr(f);
   assert.deepEqual(
     w418After(h),
-    ["code-owned: docs/ADOPTION.md", `notice: ${W418_ONE}`, "why: PR #901 touches code-owned paths, but the review request failed (could not request reviewer)", `run: bisellium review-request ${PR_NUMBER} --repo ${f.repo}`],
+    ["patron-owned: docs/ADOPTION.md", `notice: ${W418_ONE}`, "why: PR #901 touches patron-owned paths, but the review request failed (could not request reviewer)", `run: bisellium review-request ${PR_NUMBER} --repo ${f.repo}`],
     ran("a failing request holds", h),
   );
   assert.deepEqual([h.status, h.first], [1, `next: ${OPUS} pr held`], ran("held, exit 1", h));
@@ -1187,7 +1187,7 @@ test("W-462-b3 behaviour 3: after the Patron's leased push the rung rebinds the 
   const failed = performPr(w);
   assert.deepEqual(
     [failed.status, w462Why(failed), outLines(failed).includes(`run: bisellium next ${OPUS} --perform --expect pr`), binding()],
-    [1, `why: PR #${PR_NUMBER} touches code-owned paths, but the review request failed (HTTP 502: bad gateway)`, true, `${reviewed}\n`],
+    [1, `why: PR #${PR_NUMBER} touches patron-owned paths, but the review request failed (HTTP 502: bad gateway)`, true, `${reviewed}\n`],
     ran("a failed review request leaves the old binding", failed),
   );
   expectStep(next(w, [OPUS]), "pr", "named", "after a failed review request the rung is still the rebind");
@@ -1196,8 +1196,8 @@ test("W-462-b3 behaviour 3: after the Patron's leased push the rung rebinds the 
   rmSync(notice, { force: true });
   rebindScenario({ stdout: "" });
   const r = performPr(w);
-  const W462_ONE = `PR #${PR_NUMBER} needs your review: ${W418_TITLE} (code-owned: docs/ADOPTION.md)`;
-  assert.deepEqual(outLines(r).slice(1, 5), [`rebound: PR #${PR_NUMBER} ${w462Short(head)}`, "code-owned: docs/ADOPTION.md", `notice: ${W462_ONE}`, "review-requested: patron"], ran("rebound, the notice left and the review requested again", r));
+  const W462_ONE = `PR #${PR_NUMBER} needs your review: ${W418_TITLE} (patron-owned: docs/ADOPTION.md)`;
+  assert.deepEqual(outLines(r).slice(1, 5), [`rebound: PR #${PR_NUMBER} ${w462Short(head)}`, "patron-owned: docs/ADOPTION.md", `notice: ${W462_ONE}`, "review-requested: patron"], ran("rebound, the notice left and the review requested again", r));
   assert.deepEqual([r.status, mutating(w), w418Edits(w), w418Read(notice)], [0, ["git fetch master:master"], [["pr", "edit", String(PR_NUMBER), "-R", SLUG, "--add-reviewer", "patron"]], `${W462_ONE}\n`], ran("one review request, no push", r));
   assert.equal(binding(), `${head}\n`, "the queue binding holds the pushed head");
 
@@ -1259,7 +1259,7 @@ test("W-462-b3 behaviour 3: after the Patron's leased push the rung rebinds the 
 // ---------------------------------------------------------------------------
 // W-702 (studio/briefs/W-702.md): review-request leaves each waiting PR's review snapshot, the facts the console's Inbox
 // reads, at <git common dir>/bisellium/review-requests/<number>.json. Rows b1 (the write) and b2 (retention), on the
-// W-418 world: its opus branch touches code-owned paths (a space, a quote, a non-ASCII byte, a newline, a symlink).
+// W-418 world: its opus branch touches patron-owned paths (a space, a quote, a non-ASCII byte, a newline, a symlink).
 // ---------------------------------------------------------------------------
 function w702Dir(w: World): string {
   return join(git(w.repo, ["rev-parse", "--path-format=absolute", "--git-common-dir"]), "bisellium", "review-requests");
@@ -1328,7 +1328,7 @@ test("W-702-b1 behaviour 1: review-request writes the waiting PR's review snapsh
   const before = Date.now();
   const o = request(w702Facts(901, head));
   const after = Date.now();
-  const paths = w702Lines(o).flatMap((l) => (l.startsWith("code-owned: ") ? [l.slice("code-owned: ".length)] : []));
+  const paths = w702Lines(o).flatMap((l) => (l.startsWith("patron-owned: ") ? [l.slice("patron-owned: ".length)] : []));
   assert.deepEqual([o.status, w702Lines(o).at(-1)], [0, "review-snapshot: pending"], ran("the snapshot is written: pending", o));
   const s = snap();
   const observed = Date.parse(String(s?.["observedAt"]));
@@ -1340,7 +1340,7 @@ test("W-702-b1 behaviour 1: review-request writes the waiting PR's review snapsh
       number: 901,
       title: W418_TITLE,
       url: `https://github.com/${SLUG}/pull/901`,
-      reason: `Changes ${paths.length} code-owned paths owned by @patron`,
+      reason: `Changes ${paths.length} patron-owned paths owned by @patron`,
       protectedPaths: paths,
       checks: [
         { name: "build", status: "passed" },
@@ -1455,12 +1455,12 @@ test("W-702-b2 behaviour 2: a PR that no longer waits on its code owners into ma
   const again = request(w702Facts(901, head), { state: "MERGED" });
   assert.deepEqual([again.status, w702Lines(again)], [1, ["review-request: PR #901", 'why: PR #901 is "MERGED", not OPEN; only an open PR is screened']], ran("no snapshot left: the refusal alone", again));
 
-  // a head that touches no code-owned path any more: the snapshot goes, exit 0
+  // a head that touches no patron-owned path any more: the snapshot goes, exit 0
   plant();
   owners("/nothing/ @patron\n");
   const unowned = request(w702Facts(901, head));
-  assert.deepEqual([unowned.status, w702Lines(unowned)], [0, ["review-request: PR #901", "code-owned: none", "review-snapshot: removed"]], ran("no code-owned path: removed", unowned));
-  assert.deepEqual(readdirSync(w702Dir(w)), ["902.json"], "no code-owned path: removed, another PR's is kept");
+  assert.deepEqual([unowned.status, w702Lines(unowned)], [0, ["review-request: PR #901", "patron-owned: none", "review-snapshot: removed"]], ran("no patron-owned path: removed", unowned));
+  assert.deepEqual(readdirSync(w702Dir(w)), ["902.json"], "no patron-owned path: removed, another PR's is kept");
 
   // a snapshot entry that is a symlink is unlinked, never followed
   const outside = join(scratch("w702-b2-outside"), "kept.json");
@@ -1487,8 +1487,8 @@ test("W-702-b2 behaviour 2: a PR that no longer waits on its code owners into ma
   const held = request(w702Facts(901, head));
   assert.deepEqual(
     [held.status, w702Lines(held)],
-    [1, ["review-request: PR #901", "code-owned: none", `why: PR #901 touches no code-owned path, but its review snapshot could not be removed (record directory must be a real directory, not a symbolic link: ${dir})`, `run: bisellium review-request 901 --repo ${w.repo}`]],
-    ran("no code-owned path, a symlinked directory: the hold", held),
+    [1, ["review-request: PR #901", "patron-owned: none", `why: PR #901 touches no patron-owned path, but its review snapshot could not be removed (record directory must be a real directory, not a symbolic link: ${dir})`, `run: bisellium review-request 901 --repo ${w.repo}`]],
+    ran("no patron-owned path, a symlinked directory: the hold", held),
   );
 });
 

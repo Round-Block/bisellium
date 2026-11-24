@@ -1,0 +1,27 @@
+# opus: W-704
+# phase: spec
+# round: 6
+# sella: production-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-23T02:51:23.523Z
+# tree: unknown
+# brief: briefs/W-704.md blob:39e778ffd9a5c0fd7665fe98e660bd78b8c7afff
+# contract: intent:6655c8702578fc4c behaviours:a6da7bdd3b8077cb domain:b998e471edd0ddfc interfaces:1322a3b06e6cb31c limits:4a60c9a0a15a7ac2 files:e5defbc9ae15ea54 other:a88cc99ef967971f
+# ticket: {"opus":"W-704","step":"spec","action":"verdict-spec","round":6,"actor":"architect","studio":".worktrees/W-704/studio","head":"8f84ab508066a3b0a439872a941750713ce9db01","brief":"39e778ffd9a5c0fd7665fe98e660bd78b8c7afff","at":"2026-11-23T02:51:12.975Z"}
+
+Gate log: /home/edckt/.bisellium-evidence/W-704-spec/r8/presign-gate.log
+Promise ledger: /home/edckt/.bisellium-evidence/W-704-spec/r10/promise-ledger.md
+
+Signed by ladder-lead (production-architect after b4's cutover), the production spec signer (`claude-opus-5-5`), as its own judgement: brief revision 10 at
+`studio/briefs/W-704.md` on opus/W-704 8f84ab50 (brief unchanged since 579451e3; equal to `/home/edckt/.bisellium-evidence/W-704-spec/r10/brief-W-704.md`, sha256 9b699ce7…); the prototype is r8's, unchanged (sha256 ab8e9620…), so the gate log is r8's pre-sign gate; the promise ledger is r9's with brief:191 and later moved one line down for the inserted bullet, plus brief:191's row, scoped (`r10/scripts/ledger.py`).
+
+## Findings
+
+1. advisory — revision 10 is r9's committed brief plus only the ladder amendment the causal lead routed (cause: spec): the Status line (brief:3) and one Acceptance bullet (brief:191), both outside the contract digests (production.md:186-188); no promise, behaviour, input domain, interface, limit, Files owned or D-266 line changes — check: /home/edckt/.bisellium-evidence/W-704-spec/r10/amend.diff, /home/edckt/.bisellium-evidence/W-704-spec/r10/scripts/edit-brief.py
+2. advisory — no lex clause requires master's CLI for next, red or verify; §9 asks only for the main checkout's absolute --studio/--repo from a worktree (production.md:137-143), which the pinned form keeps — check: /home/edckt/.bisellium-evidence/W-704-spec/r10/lex-check.md
+3. advisory — from b5's red on the opus's own code at 96d442b5 judges its own ladder, a stated limit until build review round 1, which judges these rungs with D-266's sweep; reds 01-04 stand and the declared-reds check reads 0 problems — check: /home/edckt/.bisellium-evidence/W-704-spec/r10/declared-reds-check.out, /home/edckt/.bisellium-evidence/w704-route-1123/eng-lead.route.md
+
+## Verdict
+
+passed — the ladder amendment the route /home/edckt/.bisellium-evidence/w704-route-1123/eng-lead.route.md names (cause: spec), under D-266 unchanged: the remaining rungs run through the CLI pinned at b4's commit 96d442b5, with the self-judging limit stated. No blocker stands.

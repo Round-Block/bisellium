@@ -3,51 +3,73 @@ studio: Bisellium
 patron: patron
 timezone: UTC
 auto_greenlit_by: D-114
-hooks: { default_sella: guest }
+hooks: { default_sella: production-guest }
 collegia:
-  - { id: production, name: Production, magister: producer, lex: leges/production.md }
-  - { id: design, name: Design, magister: architect, lex: leges/design.md }
-  - { id: engineering, name: Engineering, magister: eng-lead, fallback: producer, lex: leges/engineering.md }
+  - { id: production, name: Production, magister: production-lead, lex: leges/production.md }
+  - { id: design, name: Design, magister: design-lead, lex: leges/design.md }
+  - { id: engineering, name: Engineering, magister: engineering-lead, fallback: production-lead, lex: leges/engineering.md }
   - { id: qa, name: QA, magister: qa-lead, lex: leges/qa.md }
   - { id: ops, name: Ops, magister: ops-lead, lex: leges/ops.md }
 sellae:
-  - { id: producer, collegium: production, kind: orchestrator, model: claude-opus-5-5 }
+  # W-704 (D-241, D-243, D-260, D-262): every live seat is {collegium}-{role}; old ids live on in sella_aliases below.
+  - { id: production-lead, collegium: production, kind: orchestrator, model: claude-opus-5-5 }
   # W-452 (D-129 C): production's spec signer; the orchestrator never signs specs for the ladder it runs.
-  - { id: ladder-lead, collegium: production, kind: agent, model: claude-opus-5-5 }
-  # W-452 (D-150 C): the engineering spec signer, moved out of design; still the design magister for opera started before spec_seats.since.
-  - { id: architect, collegium: engineering, kind: agent, model: claude-opus-5-5 }
-  # W-452 (D-150 C): the design lead, signer of the design collegium's specs; the kind: ui pair below keeps the UI lane until its slice.
-  - { id: design-lead, collegium: design, kind: agent, model: gpt-5.6-sol, harness: codex }
-  # D-091 A: the UI lane's spec signer; the design magister stays the engineering signer.
-  - { id: ui-architect, collegium: design, kind: agent, model: gpt-5.6-sol, harness: codex }
-  - { id: ui-lead, collegium: design, kind: agent, model: gpt-6-astra, harness: codex }
-  - { id: eng-lead, collegium: engineering, kind: agent, model: claude-opus-5-5 }
+  - { id: production-architect, collegium: production, kind: agent, model: claude-opus-5-5 }
+  # W-452 (D-150 C): the engineering spec signer; spec_seats.legacy_signer, so it signs every opus started before spec_seats.since.
+  - { id: engineering-architect, collegium: engineering, kind: agent, model: claude-opus-5-5 }
+  # D-260, D-262 A: the design magister (ui-lead folded in): gives the UI input and holds the delegated UI rulings.
+  - { id: design-lead, collegium: design, kind: agent, model: gpt-6-astra, harness: codex }
+  # D-091 A, D-262 A: the design spec signer (kind: ui and design specs), never ruling on its own spec.
+  - { id: design-architect, collegium: design, kind: agent, model: gpt-5.6-sol, harness: codex }
+  - { id: engineering-lead, collegium: engineering, kind: agent, model: claude-opus-5-5 }
   # W-089: seats are templates, not enumerated builders — one row per build
   # tier, instance identity minted at dispatch as `<seat>.<opus-id>`
   # (resolveSeat/seatInstance, @bisellium/adapter-native). The five lettered
   # rows below are retired tombstones: kept declared so every record that
   # ever named one stays readable and blocking-clean, refused as a live
-  # dispatch target.
-  - { id: builder, collegium: engineering, kind: agent, model: claude-sonnet-5 }
-  - { id: builder-codex, collegium: engineering, kind: agent, model: gpt-5.6-sol, harness: codex }
+  # dispatch target. W-704 (D-243 items 1-2): a Codex build is a route of the one builder seat.
+  - { id: engineering-builder, collegium: engineering, kind: agent, model: claude-sonnet-5, routes: [ { model: gpt-5.6-sol, harness: codex } ] }
   # D-099 B: the kind: ui builder.
-  - { id: builder-terra, collegium: engineering, kind: agent, model: gpt-5.6-terra, harness: codex }
+  - { id: design-builder, collegium: design, kind: agent, model: gpt-5.6-terra, harness: codex }
   - { id: builder-a, collegium: engineering, kind: agent, model: claude-sonnet-5, retired: true }
   - { id: builder-b, collegium: engineering, kind: agent, model: claude-sonnet-5, retired: true }
   - { id: builder-c, collegium: engineering, kind: agent, model: claude-sonnet-5, retired: true }
   - { id: builder-d, collegium: engineering, kind: agent, model: claude-sonnet-5, retired: true }
   - { id: builder-sol, collegium: engineering, kind: agent, model: gpt-5.6-sol, harness: codex, retired: true }
   - { id: qa-lead, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }
-  - { id: sec-lead, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }
+  # SPLIT 2 (D-148): the security reviewer is an ops seat.
+  - { id: ops-reviewer-security, collegium: ops, kind: agent, model: gpt-5.6-sol, harness: codex }
   # W-162 (D-046): the live seat `spec_reviewer` names; exactly this model, never the design magister.
-  - { id: spec-reviewer, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }
+  - { id: qa-reviewer-engineering, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }
   # D-091 A: the UI lane's spec reviewer, distinct from its Codex signer.
-  - { id: ui-spec-reviewer, collegium: qa, kind: agent, model: claude-opus-5-5, harness: claude-code }
+  - { id: qa-reviewer-design, collegium: qa, kind: agent, model: claude-opus-5-5, harness: claude-code }
   # D-033: declared so the closed codex lane's records (W-102–W-109) stay
   # readable and blocking-clean; not a live dispatch target.
-  - { id: pre-reviewer, collegium: qa, kind: agent, model: gpt-5.6-terra, harness: codex }
+  - { id: pre-reviewer, collegium: qa, kind: agent, model: gpt-5.6-terra, harness: codex, retired: true }
   - { id: ops-lead, collegium: ops, kind: agent, model: claude-opus-5-5 }
-  - { id: guest, collegium: production, kind: human }
+  - { id: production-guest, collegium: production, kind: human }
+# W-704 (W-531, D-241): the role contract's table. Every old id reads as its seat forever and runs live, with a notice,
+# until live_until (or past it while an opus at or below last_opus is in flight); a permanent name (D-262 B) is the
+# seat's own, interchangeable with its id. An entry's model and harness are the routing the old id ran on.
+sella_aliases:
+  since: 2026-11-22T00:00:00Z
+  live_until: 2027-02-20T00:00:00Z
+  last_opus: W-714
+  ids:
+    producer: production-lead
+    ladder-lead: production-architect
+    guest: production-guest
+    eng-lead: engineering-lead
+    eng-architect: engineering-architect
+    architect: engineering-architect
+    builder: engineering-builder
+    builder-codex: { to: engineering-builder, model: gpt-5.6-sol, harness: codex }
+    builder-terra: { to: design-builder, model: gpt-5.6-terra, harness: codex }
+    ui-lead: { to: design-lead, model: gpt-6-astra, harness: codex }
+    ui-architect: design-architect
+    spec-reviewer: qa-reviewer-engineering
+    ui-spec-reviewer: qa-reviewer-design
+    sec-lead: ops-reviewer-security
 probationes:
   - { id: tests, name: Tests, kind: automated, command: "npm test -s" }
   - { id: lint, name: Lint, kind: automated, command: "npm run -s lint" }
@@ -58,23 +80,27 @@ wip_limit: 4
 # W-700: from this UTC day on a lesson with no addressed_by blocks check (lesson.unfixed); absent, every one blocks.
 defaults: { lesson_fix_required_from: "2026-11-20" }
 # W-162 (D-046): `next` names no branch until this seat's review has passed after the architect's newest signature.
-spec_reviewer: spec-reviewer
+spec_reviewer: qa-reviewer-engineering
 # W-699 (D-246 item 2): the delta rule's switch, read by next; off on an escape, at once, by a Patron-merged PR. Missing or
 # malformed: next reads it as off and check blocks (spec.delta_review).
 spec: { delta_review: on }
 # W-348 (D-091 D): atomic override for kind: ui; both keys or neither.
-ui_spec_signer: ui-architect
-ui_spec_reviewer: ui-spec-reviewer
+ui_spec_signer: design-architect
+ui_spec_reviewer: qa-reviewer-design
 # W-452 (D-150 C, D-129 A): each collegium's spec signer and reviewer, for opera whose first spec log is at or after since
 # (D-150 B: an opus in flight keeps the keys above). A kind: ui opus keeps the UI pair.
+# W-704 (W-590): legacy_signer signs every opus started before since, so the design magister moves without moving them.
+# D-262 A: design-architect signs design specs; design-lead holds the delegated UI rulings (ui_ruler).
+# qa-lead's row is plain Sol (D-269 s109): the qa spec pair is qa-lead signs, qa-reviewer-design reviews, interim until the follow-on's qa-architect (D-269 s109).
 spec_seats:
   since: 2026-11-01T04:24:32.000Z
+  legacy_signer: engineering-architect
   collegia:
-    engineering: { signer: architect, reviewer: spec-reviewer }
-    ops: { signer: ops-lead, reviewer: spec-reviewer }
-    qa: { signer: qa-lead, reviewer: ui-spec-reviewer }
-    production: { signer: ladder-lead, reviewer: spec-reviewer }
-    design: { signer: design-lead, reviewer: ui-spec-reviewer }
+    engineering: { signer: engineering-architect, reviewer: qa-reviewer-engineering }
+    ops: { signer: ops-lead, reviewer: qa-reviewer-engineering }
+    qa: { signer: qa-lead, reviewer: qa-reviewer-design }
+    production: { signer: production-architect, reviewer: qa-reviewer-engineering }
+    design: { signer: design-architect, reviewer: qa-reviewer-design, ui_ruler: design-lead }
 # W-127 (briefs/W-127.md): brief admission — one decree family per brief, at most
 # this many numbered behaviours, one genuine red each; `ready` and `check` enforce it.
 brief_behaviour_limit: 6

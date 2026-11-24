@@ -260,7 +260,8 @@ function checkRedEvidence(root: string): Finding[] {
     const noSella: string[] = [];
     for (const [nn, logText] of logTexts) {
       const sella = parseLogHeader(logText).get("sella")?.trim();
-      if (sella === undefined || sella === "" || sella === "guest") noSella.push(`${String(nn).padStart(2, "0")}.log`);
+      // W-704: a guest seat is {collegium}-guest under the role contract (production-guest is hooks.default_sella)
+      if (sella === undefined || sella === "" || sella === "guest" || /^[a-z0-9]+(?:-[a-z0-9]+)*-guest$/.test(sella)) noSella.push(`${String(nn).padStart(2, "0")}.log`);
     }
     if (noSella.length)
       findings.push({

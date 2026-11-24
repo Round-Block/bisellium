@@ -1,0 +1,279 @@
+# behaviour: 2
+# command: node --test-reporter=tap --test-name-pattern=^W-704-b2\s --import tsx packages/cli/src/w704.test.ts
+# exit: 1
+# at: 2026-11-23T01:00:19.254Z
+# sella: builder.W-704
+# tree: tree:1eea4e2a8b545b3d425968f8cbb1389fe7333bf7
+# ticket: {"opus":"W-704","step":"reds","action":"red","round":2,"actor":"builder","studio":".worktrees/W-704/studio","head":"d486b18cd9153a221f09533668b5cdfd9caac45e","brief":"20e05f1890e4a5d7982b9a4fb74cba7b849b2d4f","at":"2026-11-23T01:00:12.941Z"}
+
+TAP version 13
+# Subtest: W-704-b2 behaviour 2: a legacy opus is signed by spec_seats.legacy_signer, and each magister reader reads the seat it means
+not ok 1 - W-704-b2 behaviour 2: a legacy opus is signed by spec_seats.legacy_signer, and each magister reader reads the seat it means
+  ---
+  duration_ms: 3.709336
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:1:5571'
+  failureType: 'testCodeFailure'
+  error: |-
+    a legacy opus is signed by the legacy signer
+    + actual - expected
+    
+    + 'design-lead'
+    - 'engineering-architect'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'engineering-architect'
+  actual: 'design-lead'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:121:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-704-b2 behaviour 2, no fallback: a bad legacy signer refuses every reader before it reads a seat
+not ok 2 - W-704-b2 behaviour 2, no fallback: a bad legacy signer refuses every reader before it reads a seat
+  ---
+  duration_ms: 620.485127
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:5:1450'
+  failureType: 'testCodeFailure'
+  error: |-
+    the brief admission refuses a bad legacy signer
+    + actual - expected
+    
+    + []
+    - [
+    -   'bisellium.yml#spec_seats: legacy_signer: ghost is not a declared seat'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'bisellium.yml#spec_seats: legacy_signer: ghost is not a declared seat'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:215:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+  ...
+# Subtest: W-704-b2 behaviour 2, fail closed: brief.stale blocks an open opus whose spec seats readSpecSeats refuses
+not ok 3 - W-704-b2 behaviour 2, fail closed: brief.stale blocks an open opus whose spec seats readSpecSeats refuses
+  ---
+  duration_ms: 2.126859
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:9:1271'
+  failureType: 'testCodeFailure'
+  error: |-
+    brief.stale blocks an opus whose spec seats are refused
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'brief.stale',
+    -     'block',
+    -     'opera/W-170.md',
+    -     'bisellium.yml#spec_seats: collegia declares no seats for ops'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'brief.stale'
+      1: 'block'
+      2: 'opera/W-170.md'
+      3: 'bisellium.yml#spec_seats: collegia declares no seats for ops'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:246:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-704-b2 behaviour 2, sweep S1: gather refuses a bad legacy signer before it assigns Facts.design
+not ok 4 - W-704-b2 behaviour 2, sweep S1: gather refuses a bad legacy signer before it assigns Facts.design
+  ---
+  duration_ms: 632.446582
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:24:438'
+  failureType: 'testCodeFailure'
+  error: |-
+    gather assigns no Facts.design while the legacy signer is refused (never the design magister)
+    
+    'design-lead' !== ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: 'design-lead'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:301:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    node:internal/test_runner/test:1133:31
+    node:internal/process/task_queues:150:7
+    AsyncResource.runInAsyncScope (node:async_hooks:226:14)
+    AsyncResource.runMicrotask (node:internal/process/task_queues:147:8)
+  ...
+# Subtest: W-704-b2 behaviour 2, sweep S5: next refuses duplicate design collegium rows with no spec_reviewer set
+not ok 5 - W-704-b2 behaviour 2, sweep S5: next refuses duplicate design collegium rows with no spec_reviewer set
+  ---
+  duration_ms: 652.910115
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:24:1076'
+  failureType: 'testCodeFailure'
+  error: |-
+    gather's design default is no first-of-duplicates row
+    
+    'design-lead' !== ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: 'design-lead'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:313:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-704-b2 behaviour 2, sweep S6: brief.stale blocks duplicate design collegium rows
+not ok 6 - W-704-b2 behaviour 2, sweep S6: brief.stale blocks duplicate design collegium rows
+  ---
+  duration_ms: 0.800297
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:25:479'
+  failureType: 'testCodeFailure'
+  error: |-
+    brief.stale blocks duplicate design collegium rows
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'brief.stale',
+    -     'block',
+    -     'bisellium.yml#collegia',
+    -     'bisellium.yml#collegia declares the design collegium 2 times; exactly one row names the magister'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'brief.stale'
+      1: 'block'
+      2: 'bisellium.yml#collegia'
+      3: 'bisellium.yml#collegia declares the design collegium 2 times; exactly one row names the magister'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:329:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-704-b2 behaviour 2, sweep S9: censorSella refuses duplicate qa rows and next names no built-in qa-lead
+not ok 7 - W-704-b2 behaviour 2, sweep S9: censorSella refuses duplicate qa rows and next names no built-in qa-lead
+  ---
+  duration_ms: 0.240758
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:25:1166'
+  failureType: 'testCodeFailure'
+  error: |-
+    opus-model exports censorRefusal
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:333:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-704-b2 behaviour 2, sweep S10: the context bundle refuses duplicate collegium rows
+not ok 8 - W-704-b2 behaviour 2, sweep S10: the context bundle refuses duplicate collegium rows
+  ---
+  duration_ms: 315.124679
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:25:2411'
+  failureType: 'testCodeFailure'
+  error: |-
+    the context bundle refuses duplicate collegium rows, naming them
+    + actual - expected
+    
+      [
+    +   '## CLI usage\n' +
+    +     'Run `bisellium` with no arguments for the exact flag shapes before any CLI call, and before writing one into a subagent brief. The allowlists are strict; a recalled invocation is usually wrong, and a wrong one can write real bookkeeping before it fails.',
+    +   [],
+    +   undefined
+    -   '',
+    -   [
+    -     'not a studio'
+    -   ],
+    -   'bisellium.yml#collegia declares the production collegium 2 times; exactly one row names the lex a seat boots with'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: ''
+    1:
+      0: 'not a studio'
+    2: 'bisellium.yml#collegia declares the production collegium 2 times; exactly one row names the lex a seat boots with'
+  actual:
+    0: |-
+      ## CLI usage
+      Run `bisellium` with no arguments for the exact flag shapes before any CLI call, and before writing one into a subagent brief. The allowlists are strict; a recalled invocation is usually wrong, and a wrong one can write real bookkeeping before it fails.
+    1:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704.test.ts:348:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 0
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2242.326261

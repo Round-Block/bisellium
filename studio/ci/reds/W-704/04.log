@@ -1,0 +1,108 @@
+# behaviour: 4
+# command: node --test-reporter=tap --test-name-pattern=^W-704-b4\s --import tsx packages/cli/src/w704-texts.test.ts
+# exit: 1
+# at: 2026-11-23T01:39:20.082Z
+# sella: builder.W-704
+# tree: tree:b9e340638d9e28e76acc43bbd3ac867c69a2034b
+# ticket: {"opus":"W-704","step":"reds","action":"red","round":4,"actor":"builder","studio":".worktrees/W-704/studio","head":"5f236a5676e06badfc45e080c3ba8a764389663e","brief":"20e05f1890e4a5d7982b9a4fb74cba7b849b2d4f","at":"2026-11-23T01:39:14.588Z"}
+
+TAP version 13
+# Subtest: W-704-b4 behaviour 4: the real roster is {collegium}-{role}, every old id an alias
+not ok 1 - W-704-b4 behaviour 4: the real roster is {collegium}-{role}, every old id an alias
+  ---
+  duration_ms: 14.416529
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704-texts.test.ts:1:1137'
+  failureType: 'testCodeFailure'
+  error: |-
+    every live seat on the real roster is {collegium}-{role}
+    + actual - expected
+    
+    + [
+    +   'producer',
+    +   'ladder-lead',
+    +   'architect',
+    +   'ui-architect',
+    +   'ui-lead',
+    +   'eng-lead',
+    +   'builder',
+    +   'builder-codex',
+    +   'builder-terra',
+    +   'sec-lead',
+    +   'spec-reviewer',
+    +   'ui-spec-reviewer',
+    +   'pre-reviewer',
+    +   'guest'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'producer'
+    1: 'ladder-lead'
+    2: 'architect'
+    3: 'ui-architect'
+    4: 'ui-lead'
+    5: 'eng-lead'
+    6: 'builder'
+    7: 'builder-codex'
+    8: 'builder-terra'
+    9: 'sec-lead'
+    10: 'spec-reviewer'
+    11: 'ui-spec-reviewer'
+    12: 'pre-reviewer'
+    13: 'guest'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704-texts.test.ts:45:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-704-b4 behaviour 4, all or none: the roster script refuses a drifted manifest and writes nothing
+not ok 2 - W-704-b4 behaviour 4, all or none: the roster script refuses a drifted manifest and writes nothing
+  ---
+  duration_ms: 21.474621
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704-texts.test.ts:1:3277'
+  failureType: 'testCodeFailure'
+  error: |-
+    the roster script refuses a drifted manifest whole
+    + actual - expected
+    
+      [
+        2,
+    +   "python3: can't open file '/home/edckt/agents/bisellium/.worktrees/W-704/scripts/w704-roster.py': [Errno 2] No such file or directory"
+    -   'w704-roster: refused: "magister: producer, lex: leges/production.md" occurs 0 times, not once; nothing written'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 2
+    1: 'w704-roster: refused: "magister: producer, lex: leges/production.md" occurs 0 times, not once; nothing written'
+  actual:
+    0: 2
+    1: "python3: can't open file '/home/edckt/agents/bisellium/.worktrees/W-704/scripts/w704-roster.py': [Errno 2] No such file or directory"
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704-texts.test.ts:82:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43.559532

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// W-288 part 1 (D-083 B): split docs/ADOPTION.md by its `## ` sections into the code-owned contract and six per-command
+// W-288 part 1 (D-083 B): split docs/ADOPTION.md by its `## ` sections into the patron-owned contract and six per-command
 // reference files. Each section moves whole and byte for byte, in its original order; the only edits are the two
 // `### ` headings that leave their parent section, written as `## `, a header on each new file, and one pointer line in
 // ADOPTION.md. An argv other than none or `--repo <dir>`, an unreadable ADOPTION.md, a heading outside SECTIONS, or a

@@ -27,18 +27,18 @@ import { appendFileSync, closeSync, constants, fstatSync, lstatSync, mkdirSync, 
 import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { STATES, parseFrontMatter, readManifest, resolveSeat, type Manifest, canonicalSella, sameSella, type SeatRoster } from "@bisellium/adapter-native";
+import { STATES, parseFrontMatter, productionMagister as nativeProductionMagister, readManifest, resolveSeat, type Manifest, canonicalSella, sameSella, type SeatRoster } from "@bisellium/adapter-native";
 import { codexProfile, redact, sourceTreeHash } from "@bisellium/shim";
 import { editOpusFrontMatter } from "@bisellium/commands/frontmatter.js";
 import { HOST_RUN_TIMEOUT_MS, admitCurrentGates } from "@bisellium/commands/builder-run.js";
 import { admitLightGates, currentLightCommands, fullGateRuns, lightLogRel, literal, officinaRel, runLightGates, type LightAdmission } from "@bisellium/commands/light-gates.js";
 import { webBuild, webBuildReason } from "@bisellium/commands/web-build.js";
-import { branchUiRuling, censorSella, effectiveProbationes, inspectUiDesignInput, isNativeOpusKind, isUiLeadLog, readContainedRegularFile, terminalHalt, tookLadder, uiReviewSuperseded, unliftableHalt, utcTimestampProblem, type NativeRecord } from "@bisellium/commands/opus-model.js";
+import { branchUiRuling, censorRefusal, censorSella, effectiveProbationes, inspectUiDesignInput, isNativeOpusKind, isUiLeadLog, readContainedRegularFile, terminalHalt, tookLadder, uiReviewSuperseded, unliftableHalt, utcTimestampProblem, type NativeRecord } from "@bisellium/commands/opus-model.js";
 import { ownedFiles, readBriefForm, readBriefLimit, readRedOrder } from "@bisellium/commands/brief-admission.js";
 import { contractHeader, isContractHeader, readDeltaReview } from "@bisellium/commands/brief-contract.js";
 import { briefAdmissionProblems } from "@bisellium/commands/lifecycle.js";
 import { CLASS_TAG, SESSION_ID, buildReviewDrift, designOf, readSequence, parseVerdictLog, readBuildReviewConfig, readBuildRounds, readDesignMagister, readSourceExcludes, readUiSpecPairing, readWorktreeManifest, type BuildReviewConfig, type BuildReviewRound } from "@bisellium/commands/verdict.js";
-import { readSpecSeats } from "@bisellium/commands/spec-seats.js";
+import { readLegacySigner, readSpecSeats } from "@bisellium/commands/spec-seats.js";
 import { actionFacts, parseTicketLine, readStepTickets, setPendingTicket, type TicketAction } from "@bisellium/commands/ticket.js";
 import { mintDispatchSella, openStudio, parseFlags, safeItemPath } from "@bisellium/commands/writes.js";
 import { ensureRealDirectory, existingRealDirectory, requireRealDirectory } from "@bisellium/commands/ids.js";
@@ -280,7 +280,10 @@ export function readSpecReviewer(manifest: Manifest, rec: Dict, logs?: { id: str
     }
   }
   const designs = declared(m["collegia"], "design");
-  const magister = str(designs[0]?.["magister"]);
+  // W-704 (W-590): the legacy route's signer is spec_seats.legacy_signer when set (readSpecSeats has refused a bad one)
+  const legacy = readLegacySigner(m);
+  if (legacy !== undefined && "error" in legacy) return legacy;
+  const magister = legacy?.signer ?? str(designs[0]?.["magister"]);
   const signer = magister ?? "architect";
   if (!("spec_reviewer" in m)) return "error" in designDomain ? { error: designDomain.error } : { signer, reviewer: undefined };
   const bad = (why: string): { error: string } => ({ error: `bisellium.yml#spec_reviewer: ${why}` });
@@ -431,11 +434,20 @@ function ownBrief(text: string, id: string, rel: string): string {
 function failedSpecReviews(read: { n: number; rel: string; text: string | undefined }[], id: string, reviewer: SpecReviewer, roster: SeatRoster, delta: boolean): string[] {
   const signed = read.map((l) => l.text !== undefined && !("error" in readSpecSignature(l.text, id, l.n, reviewer.design, ownBrief(l.text, id, l.rel), l.rel, roster)));
   let failed: string[] = [];
+  let stood: { rel: string; text: string | undefined } | undefined;
+  const newest = signed.lastIndexOf(true);
   read.forEach((l, i) => {
     if (l.text === undefined) return;
     if (signed[i]) {
       // W-699 (D-245 F3b): with the delta rule on, a re-signature of the same contract (equal `# contract:` headers) resets nothing
-      if (failed.length >= 2 && signed[i + 1] === true && !(delta && sameContract(l.text, read[i + 1]!.text!, id, l.rel, read[i + 1]!.rel))) failed = [];
+      // D-061 §4: the count resets only when the newest signature's contract differs from the one the standing signature pinned
+      if (failed.length >= 2 && signed[i + 1] === true) {
+        stood ??= l;
+        if (!(delta && sameContract(stood.text!, read[newest]!.text!, id, stood.rel, read[newest]!.rel))) {
+          failed = [];
+          stood = undefined;
+        }
+      }
       return;
     }
     const r = readSpecReview(l.text, id, l.n, reviewer, ownBrief(l.text, id, l.rel), l.rel, roster);
@@ -573,6 +585,8 @@ export interface Facts {
   studioAbs: string;
   excludes: string[];
   design: string;
+  /** W-704 (D-266 S1, S5): why `design` is unassigned (a bad spec_seats.legacy_signer, duplicate design rows); `design` is "" then. */
+  designError?: string;
   tip: string | undefined;
   /** The tip as read: an unreadable ref is an error, never an absent branch. */
   tipRead?: TipRead;
@@ -881,7 +895,11 @@ export function gather(repo: string, studioAbs: string, id: string, states: Map<
   const branch = usable ? fsSrc(wt.studio) : tip !== undefined ? gitSrc(repo, branchRef, studioRel) : undefined;
   const trunkRecord = canonRecord(recordOf(trunk, id), manifest);
   const branchRecord = canonRecord(recordOf(branch, id), manifest);
-  const defaultDesign = manifest.collegia.find((c) => c.id === "design")?.magister ?? "architect";
+  // W-704 (D-266 S1, S5): a bad legacy signer or duplicate design rows assign no Facts.design (never a fallback or the first row)
+  const legacySigner = readLegacySigner(manifest);
+  const designRows = manifest.collegia.filter((c) => c.id === "design");
+  const designError = legacySigner !== undefined && "error" in legacySigner ? legacySigner.error : designRows.length > 1 ? `bisellium.yml#collegia declares the design collegium ${designRows.length} times; exactly one row names the magister` : undefined;
+  const defaultDesign = (legacySigner !== undefined && "signer" in legacySigner ? legacySigner.signer : undefined) ?? designRows[0]?.magister ?? "architect";
   // W-355: the spec's kind and seat pairing come from the checkout that owns its evidence, read strictly
   const ownerWhere = tip === undefined ? `the main checkout (${studioRel})` : usable ? join(".worktrees", id, studioRel) : `opus/${id}`;
   const specOwner = readSpecOwner(tip === undefined ? fsSrc(studioAbs) : branch, id, ownerWhere, () => (tip === undefined ? { manifest } : usable ? readWorktreeManifest(wt.studio) : branchManifest(branch, id)));
@@ -889,7 +907,7 @@ export function gather(repo: string, studioAbs: string, id: string, states: Map<
   // W-433: the ui-lead's input is judged against the spec owner's record (the one ownerUi and the verdict writer read), never the trunk's
   const ownerRecord = "error" in specOwner ? undefined : specOwner.record;
   const pairing = "error" in specOwner ? undefined : readSpecReviewer(specOwner.manifest, { ...specOwner.record, state: trunkRecord?.["state"], probationes: trunkRecord?.["probationes"] }, { id, src: tip === undefined ? fsSrc(studioAbs) : branch });
-  const design = pairing !== undefined && !("error" in pairing) ? pairing.signer : defaultDesign;
+  const design = designError !== undefined ? "" : pairing !== undefined && !("error" in pairing) ? pairing.signer : defaultDesign;
   const remoteTracking = refExists(repo, `refs/remotes/origin/opus/${id}`);
   const choreRef = `refs/heads/chore/done-${id}`;
   const choreDone = trunkRecord?.["state"] !== "done" && refExists(repo, choreRef) && recordOf(gitSrc(repo, choreRef, studioRel), id)?.["state"] === "done";
@@ -900,6 +918,7 @@ export function gather(repo: string, studioAbs: string, id: string, states: Map<
     studioAbs,
     excludes,
     design,
+    ...(designError === undefined ? {} : { designError }),
     tip,
     tipRead,
     wt,
@@ -1160,11 +1179,46 @@ function petitioHold(d: Derived, f: Facts): Derived {
 
 /** W-298: the derivation every next.ts path acts on: the ladder (`deriveNext`), then the petitio hold. */
 export function derivedStep(f: Facts): Derived {
-  return petitioHold(deriveNext(f), f);
+  const p = factsProduction(f);
+  return "error" in p ? deriveNext(f) : producedBy(petitioHold(deriveNext(f), f), p.id);
+}
+
+/** W-704 (D-243 item 5): the production collegium's magister as its canonical seat, the actor of every rung the ladder names
+ *  "producer", by the one resolution the sweep and fix-route read too (`@bisellium/adapter-native`'s `productionMagister`);
+ *  why not, naming that next names no step for it. */
+export function productionMagister(manifest: Manifest): { id: string } | { error: string } {
+  const p = nativeProductionMagister(manifest);
+  return "error" in p ? { error: `${p.error}; next names no step for it` } : p;
+}
+
+/** The production magister of a derivation's facts. `gather` always supplies a manifest; facts built without one (a fixture
+ *  that derives a rung from evidence alone) read the built-in producer. */
+function factsProduction(f: Facts): { id: string } | { error: string } {
+  return (f.manifest as Manifest | undefined) === undefined ? { id: "producer" } : productionMagister(f.manifest);
+}
+
+/** W-704: a derived step with the ladder's "producer" read as the production magister `id` (actor and `--sella` argument). */
+function producedBy(d: Derived, id: string): Derived {
+  if (id === "producer") return d;
+  const sella = (text: string): string => text.replace(/--sella producer(?![\p{L}\p{M}\p{N}_.-])/gu, `--sella ${id}`);
+  return { ...d, actor: d.actor === "producer" ? id : d.actor, why: sella(d.why), ...(d.command === undefined ? {} : { command: sella(d.command) }) };
 }
 
 /** The one legal next step, from facts alone (the only I/O is the lazy `pr()` read). */
 export function deriveNext(f: Facts): Derived {
+  // W-704 (W-590): a bad spec_seats.legacy_signer holds every rung, naming it, before gather's design fallback is read
+  const legacy = readLegacySigner(f.manifest);
+  if (legacy !== undefined && "error" in legacy) return { step: deriveLadder(f).step, status: "held", actor: "patron", why: legacy.error, extra: [] };
+  // W-704 (D-266 S5): duplicate design rows hold with the ladder's own refusal when it names one (spec_reviewer's), else with theirs
+  const ladder = deriveLadder(f);
+  // W-704 (D-243 item 5): a production magister that does not resolve holds every rung, naming it
+  const magister = factsProduction(f);
+  if ("error" in magister) return { step: ladder.step, status: "held", actor: "patron", why: magister.error, extra: [] };
+  if (f.designError !== undefined && ladder.status !== "held") return { step: ladder.step, status: "held", actor: "patron", why: f.designError, extra: [] };
+  return producedBy(ladder, magister.id);
+}
+
+function deriveLadder(f: Facts): Derived {
   const { id } = f;
   const rec = f.branchRecord ?? f.trunkRecord ?? {};
   const named = (step: Step, actor: string, why: string, command?: string, extra: [string, string][] = [], pr?: Pr): Derived => ({ step, status: "named", actor, why, ...(command === undefined ? {} : { command }), ...(pr === undefined ? {} : { pr }), extra });
@@ -1239,22 +1293,22 @@ export function deriveNext(f: Facts): Derived {
       const text = f.branch?.read(rel);
       if (text === undefined) return true;
       // W-338: on a kind: ui opus the ui-lead's input is judged by uiSpecProblems, after the spec, never as a signature or a review
-      if (ownerUi && isUiLeadLog(text, f.manifest)) return false;
+      if (ownerUi && isUiLeadLog(text, owner.manifest)) return false;
       const brief = ownBrief(text, id, rel);
       // ponytail: the pin's shape only; an intermediate brief is never in Git, so which blob it names is not checked
       if (!new RegExp(`^${esc(briefRel(id))} blob:[0-9a-f]{40}$`).test(brief)) return true;
-      return "error" in readSpecSignature(text, id, Number(n), reviewer.design, brief, rel, f.manifest) && "error" in readSpecReview(text, id, Number(n), reviewer, brief, rel, f.manifest);
+      return "error" in readSpecSignature(text, id, Number(n), reviewer.design, brief, rel, owner.manifest) && "error" in readSpecReview(text, id, Number(n), reviewer, brief, rel, owner.manifest);
     });
     if (loose !== undefined) return hold("spec", `${loose} is not a valid signature or spec review`);
   }
   // an unlistable worktree ci/ cannot carry the spec, so the committed branch is judged instead: once it has passed, the later rungs'
   // worktree handling is unchanged (the review rung holds on the same ci/); until then nothing can be ordered
   const ciProblem = onOpus && f.wt.usable ? f.wtCiProblem() : undefined;
-  const committed = ciProblem === undefined ? undefined : specEvidence(gitSrc(f.repo, `refs/heads/opus/${id}`, f.studioRel), id, signer, reviewer, admit, ownerUi, f.manifest, delta);
+  const committed = ciProblem === undefined ? undefined : specEvidence(gitSrc(f.repo, `refs/heads/opus/${id}`, f.studioRel), id, signer, reviewer, admit, ownerUi, owner.manifest, delta);
   if (ciProblem !== undefined && !committed!.ok) return hold("spec", ciProblem);
   // pending spec work (an edited brief or a new log) cannot be judged beside an unlistable ci/: only an unchanged worktree goes on
   if (ciProblem !== undefined && changed !== undefined && !("error" in changed) && changed.spec.length > 0) return hold("spec", `${ciProblem}; the spec work pending in the worktree is not committed`);
-  const spec = committed ?? specEvidence(pending, id, signer, reviewer, admit, ownerUi, f.manifest, delta, pre);
+  const spec = committed ?? specEvidence(pending, id, signer, reviewer, admit, ownerUi, owner.manifest, delta, pre);
   // W-381 (D-070 C, D-076 D): the newest failed spec review (a revision's, a keeps-only branch's, or the two-review split's)
   // whose S1 blocker names a class seen before in another opus holds the spec until a title names the class
   const g = spec.gate;
@@ -1272,7 +1326,7 @@ export function deriveNext(f: Facts): Derived {
   // W-338: a pending ui-lead log (or prompt) that uiSpecProblems refuses is never carried as spec evidence: the ui-lead is ordered below
   const uiPending = ui.length > 0 && ownerUi && changed !== undefined && !("error" in changed) && changed.spec.some((p) => {
     const m = /(?:^|\/)(ci\/[^/]+-(?:ui-prompt-[1-9][0-9]*\.md|spec-[1-9][0-9]*\.log))$/.exec(p);
-    return m !== null && (m[1]!.endsWith(".md") || isUiLeadLog(f.branch?.read(m[1]!) ?? "", f.manifest));
+    return m !== null && (m[1]!.endsWith(".md") || isUiLeadLog(f.branch?.read(m[1]!) ?? "", owner.manifest));
   });
   if (onOpus && !uiPending && changed !== undefined && !("error" in changed) && changed.spec.length > 0) return { ...named("spec", "producer", `the signed spec on opus/${id} is not committed (${changed.spec.length} path(s))`, `bisellium next ${id} --perform --expect spec`), act: "commit-opus" };
   // W-338: a signed (and reviewed) kind: ui spec still needs the ui-lead's input on the current brief, where the spec is carried
@@ -1368,7 +1422,9 @@ export function deriveNext(f: Facts): Derived {
     if (gate !== undefined && "error" in gate) return hold("review", gate.error);
     if (gate !== undefined && "unrecorded" in gate) {
       const n = gate.unrecorded.n;
-      const censor = censorSella(f.manifest) ?? "qa-lead";
+      const qa = reviewCensor(f.manifest);
+      if ("error" in qa) return hold("review", qa.error);
+      const censor = qa.censor;
       const studio = f.wt.usable ? join(".worktrees", id, f.studioRel) : f.studioRel;
       return { ...named("review", "producer", `build-review round ${n} is recorded but the review gate does not cite it`, `bisellium review ${id} --pass|--fail --evidence ci/${id}-review-${n}.log --round ${n} --sella ${censor} --studio ${studio}`), ticket: { action: "review", round: n } };
     }
@@ -1513,7 +1569,9 @@ export function deriveNext(f: Facts): Derived {
       }
       const rounds = reviewRounds(f);
       const uiIn = f.uiReviewInput();
-      const session = reviewSession(f.branch, id, "review", censorSella(f.manifest) ?? "qa-lead", f.manifest);
+      const qa = reviewCensor(f.manifest);
+      if ("error" in qa) return hold("review", qa.error);
+      const session = reviewSession(f.branch, id, "review", qa.censor, f.manifest);
       return dispatch(f, "review", uiBranch.length > 0 ? uiBranch.join("; ") : gate === undefined ? "no review gate is recorded" : failedNow ? (outside > 0 ? `review round ${gate.round} failed at this tree and brief; ${outside} commit(s) after its log are empty or change the officina's manifest or a path that is not an officina record (D-086 B, W-491)` : `review round ${gate.round} failed at this tree and brief on evidence findings only; ${evidenceFix} commit(s) after its log add or change a path under ci/reds/${id}/ (W-428)`) : gate.tree === cur ? `review round ${gate.round} ${gate.status} against an older brief` : gate.status === "passed" ? `review round ${gate.round} passed an older tree` : `review round ${gate.round} ${gate.status} at an older tree`, {
         phase: "review",
         round: Math.max(0, ...rounds.map((r) => r.n)) + 1,
@@ -1669,7 +1727,17 @@ function builderHandover(f: Facts, b: Dict): string | undefined {
   const at = handoverAt(t);
   if (typeof at === "string" || at < f.evidenceAt()) return undefined;
   const sella = (t as Dict)["sella"];
-  return sella === builderSella(f.manifest, f.id) ? `${sella} at ${new Date(at).toISOString()}, after the newest red or review log` : undefined;
+  // W-704 (route w704-route5-1123): the recorded seat is the builder's when it resolves, under the trunk or the branch manifest,
+  // to that manifest's builder seat for this opus; the branch manifest is read as readSpecOwner's (:905), and one that cannot be
+  // read matches nothing
+  const branch = f.wt.usable ? readWorktreeManifest(f.wt.studio) : branchManifest(f.branch, f.id);
+  const isBuilder = (m: Manifest): boolean => {
+    const builder = resolveSeat(m, "builder");
+    const recorded = typeof sella === "string" ? resolveSeat(m, sella) : undefined;
+    return builder !== undefined && recorded?.seat.id === builder.seat.id && recorded.instance === f.id;
+  };
+  const ours = sella === builderSella(f.manifest, f.id) || isBuilder(f.manifest) || ("manifest" in branch && isBuilder(branch.manifest));
+  return ours ? `${String(sella)} at ${new Date(at).toISOString()}, after the newest red or review log` : undefined;
 }
 
 /** W-699: whether the gate evidence at `cur` admits review after the newest red (`stale` says why not, `full` when only the
@@ -2205,7 +2273,8 @@ function dispatch(f: Facts, step: "spec" | "reds" | "build" | "review", why: str
   const { id, manifest } = f;
   const studioRel = o.studio ?? f.studioRel;
   const builder = builderSella(manifest, id);
-  const censor = censorSella(manifest) ?? "qa-lead";
+  const qa = reviewCensor(manifest);
+  const censor = "censor" in qa ? qa.censor : "";
   const inputs = [...o.inputs, ...(o.reviewer === undefined && o.uiLead !== true ? [`${recordRel(id)}#traditio`] : [])];
   let role: string;
   let sella: string;
@@ -2271,6 +2340,8 @@ function dispatch(f: Facts, step: "spec" | "reds" | "build" | "review", why: str
     sella = builder;
     command = `dispatch ${sella} (phase ${o.phase === "fix" ? "fix" : "2"}) through the host seam: bisellium run --sella builder --opus ${id} --studio ${studioRel} -- <builder command…>${o.phase === "fix" ? "; the fix round stops after its fix commits, with no handoff and no ci --opus: next orders the fix check first (D-086 D)" : ""}`;
   } else {
+    // W-704 (D-266 S9): no review order names a built-in qa-lead
+    if ("error" in qa) return { step, status: "held", actor: "producer", why: qa.error, extra: [] };
     role = "censor";
     sella = censor;
     command = `${o.session === undefined ? `dispatch ${sella}` : `resume ${sella}'s session ${o.session} with the packet's prompt`}; ${packetLine("build", id, o.round, sella, studioRel)}; ${disputeLine(f.studioRel)}; record the transcript with: bisellium verdict ${id} --round ${o.round} --sella ${sella} --outcome <passed|failed>${o.uiInput === undefined ? "" : ` --ui-input ${o.uiInput}`} --studio ${studioRel} --session ${o.session ?? SESSION_PLACEHOLDER}; close out with: bisellium review ${id} --pass|--fail --evidence ci/${id}-review-${o.round}.log --round ${o.round} --sella ${sella} --studio ${studioRel}. Use the word class in a blocker that recurs across sites (L-069).`;
@@ -2702,6 +2773,18 @@ async function captureAsync(fn: () => Promise<{ exitCode: number }>): Promise<{ 
   }
 }
 
+/** W-704 (D-266 S1): the seat a red is recorded under: the design seat gather assigned, or the refusal that left it unassigned. */
+export function redSella(f: Pick<Facts, "design" | "designError">): string | { error: string } {
+  return f.designError !== undefined ? { error: f.designError } : f.design;
+}
+
+/** W-704 (D-266 S9): the QA magister next names in a review order, or why it names none (never a built-in qa-lead). */
+export function reviewCensor(manifest: Pick<Manifest, "collegia">): { censor: string } | { error: string } {
+  const refusal = censorRefusal(manifest);
+  const censor = censorSella(manifest);
+  return refusal !== undefined || censor === undefined ? { error: `${refusal ?? "bisellium.yml#collegia: the qa collegium declares no magister (the censor)"}; next names no review step for it` } : { censor };
+}
+
 /**
  * W-326: the reds rung performed from the brief's signed prototype. For each behaviour in order: its test patch committed
  * (`git am`, no three-way merge), its red recorded with its own ticket on that commit under the design sella and the log
@@ -2738,8 +2821,11 @@ async function performReds(f0: Facts, nowMs: number, testClock: boolean, log: (l
     if (tested !== undefined) return held(tested);
     const at = testClock ? nowMs : Date.now();
     const f = gather(repo, studioAbs, id);
+    // W-704 (D-266 S1): the re-gather after each test patch records no red under a design seat gather refused to assign
+    const sella = redSella(f);
+    if (typeof sella !== "string") return held(`behaviour ${k}'s red was not recorded: ${sella.error}`);
     for (const l of refreshTicket(f, { step: "reds", status: "named", actor: "producer", why: "", extra: [], ticket: { action: "red", round: k } }, at)) log(l);
-    const red = await captureAsync(() => runRed([id, "--behaviour", String(k), "--sella", f.design, "--studio", f.wt.studio, "--cwd", wt, ...(testClock ? ["--now", new Date(at).toISOString()] : []), "--", ...replay.argv[k - 1]!]));
+    const red = await captureAsync(() => runRed([id, "--behaviour", String(k), "--sella", sella, "--studio", f.wt.studio, "--cwd", wt, ...(testClock ? ["--now", new Date(at).toISOString()] : []), "--", ...replay.argv[k - 1]!]));
     if (red.exit !== 0) return held(`behaviour ${k}'s red was not recorded: ${one(red.err.find((l) => l.trim() !== "") ?? `red exited ${red.exit}`)}`);
     const name = `ci/reds/${id}/${pad(k)}.log`;
     const text = f.branch?.read(name);
@@ -3066,7 +3152,9 @@ async function reviewSteps(f: Facts, d: Readonly<Derived>, nowMs: number, testCl
   // an interrupted round's own verdict log is the one untracked file it finishes
   const stray = strayCiHold(wt.dir, studioRel, d.order === undefined && d.ticket?.action === "review" ? `${studioRel}/ci/${id}-review-${d.ticket.round}.log` : undefined);
   if (stray !== undefined) return stray;
-  const censor = censorSella(f.manifest) ?? "qa-lead";
+  const qa = reviewCensor(f.manifest);
+  if ("error" in qa) return heldResult(`refusing: ${qa.error}`);
+  const censor = qa.censor;
   let round: number;
   if (d.order !== undefined) {
     round = d.order.round ?? 0;

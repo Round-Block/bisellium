@@ -175,13 +175,13 @@ for (const fixtureName of ["manifest-flow.yml", "manifest-block.yml", "manifest-
   const dir = freshManifestOnly("4-live", readFileSync(realManifest));
   const manifestPath = join(dir, "bisellium.yml");
   const before = readFileSync(manifestPath, "utf8");
-  const r = runDelegate(["--sella", "builder", "--model", "gpt-5.6-sol", "--studio", dir], { now: NOW });
+  const r = runDelegate(["--sella", "engineering-builder", "--model", "gpt-5.6-sol", "--studio", dir], { now: NOW });
   check(4, "live studio/bisellium.yml: --sella exit 0", r.exitCode === 0, String(r.exitCode));
   const after = readFileSync(manifestPath, "utf8");
 
   const beforeParsed = parseYaml(before) as Record<string, unknown>;
   const afterParsed = parseYaml(after) as Record<string, unknown>;
-  (beforeParsed["sellae"] as { id: string; model?: string }[]).find((s) => s.id === "builder")!.model = "gpt-5.6-sol";
+  (beforeParsed["sellae"] as { id: string; model?: string }[]).find((s) => s.id === "engineering-builder")!.model = "gpt-5.6-sol";
   check(4, "live studio/bisellium.yml: parse(after) deep-equals parse(before) with only the target changed", JSON.stringify(afterParsed) === JSON.stringify(beforeParsed));
 
   const beforeLines = before.split("\n");

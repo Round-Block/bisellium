@@ -19,7 +19,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { isSeq, parse as parseYaml } from "yaml";
-import { defaultSella, parseFrontMatter, readFront, resolveSeat, type Manifest, sameSella } from "@bisellium/adapter-native";
+import { defaultSella, modelRefusal, parseFrontMatter, readFront, resolveSeat, type Manifest, sameSella } from "@bisellium/adapter-native";
 import { isDirtyOutside, sourceTreeHash } from "@bisellium/shim";
 import { MILESTONE_VALUES } from "@bisellium/core";
 import { WF, instant } from "@bisellium/schema";
@@ -51,6 +51,7 @@ import { cellRefusal, openCell, type Cell } from "./red-cell.js";
 import { wrongTreeRed } from "./red-tree.js";
 import { claimPending, recordTicket, releaseClaim, requireTicket, ticketsProblem } from "./ticket.js";
 import { countedFailures, readBuildReviewConfig, readBuildRounds, readSourceExcludes, type BuildReviewRound } from "./verdict.js";
+import { readLegacySigner } from "./spec-seats.js";
 import { webBuild, webBuildFailure } from "./web-build.js";
 import {
   emitEvent,
@@ -734,6 +735,12 @@ export function runReview(args: string[], opts: RunReviewOptions = {}): WriteRes
   }
   const status = pass ? "passed" : "failed";
   const model = values.get("--model");
+  // W-704: the recorded model is one the seat's row declares (its model or a route), refused before any write
+  const undeclared = modelRefusal(manifest, sella, model);
+  if (undeclared !== undefined) {
+    console.error(`${opusId}: review ${undeclared}`);
+    return { exitCode: 2 };
+  }
   const currentGates =
     typeof currentFront.probationes === "object" && currentFront.probationes !== null && !Array.isArray(currentFront.probationes)
       ? (currentFront.probationes as Record<string, unknown>)
@@ -1584,8 +1591,13 @@ export function briefAdmissionProblems(
   const design = rows.find((c) => typeof c === "object" && c !== null && (c as { id?: unknown }).id === "design") as
     | { magister?: unknown }
     | undefined;
-  const magister = typeof design?.magister === "string" && design.magister.length > 0 ? design.magister : undefined;
+  // W-704 (W-590): the exception's author is the seat that signs legacy specs (the design magister when the ruling was made),
+  // spec_seats.legacy_signer when set, so moving the design magister does not move the exception authority; a bad one is a
+  // problem before any fallback (the admission refuses, as next and verdict do)
+  const legacy = readLegacySigner(manifest);
+  const magister = legacy !== undefined && "signer" in legacy ? legacy.signer : typeof design?.magister === "string" && design.magister.length > 0 ? design.magister : undefined;
   const { problems, exception } = readBriefAdmission(briefText, limit);
+  if (legacy !== undefined && "error" in legacy) return [legacy.error, ...problems];
   if (exception === undefined) return problems;
   const p = magister
     ? patronDecisionProblem(root, manifest, exception, { by: magister, mustName: opusId })

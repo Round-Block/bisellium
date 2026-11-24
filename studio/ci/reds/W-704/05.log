@@ -1,0 +1,79 @@
+# behaviour: 5
+# command: node --test-reporter=tap --test-name-pattern=^W-704-b5\s --import tsx packages/cli/src/w704-texts.test.ts
+# exit: 1
+# at: 2026-11-23T07:20:13.663Z
+# sella: engineering-builder.W-704
+# tree: tree:5e4025f7fea5069a58c8913946f37da73c0af036
+# ticket: {"opus":"W-704","step":"reds","action":"red","round":5,"actor":"builder","studio":".worktrees/W-704/studio","head":"092cc37e86635ccac4f53fd9700e05ae7a9930bb","brief":"91295854af533c5b21646c9a90637e4fc437cc29","at":"2026-11-23T07:20:07.922Z"}
+
+TAP version 13
+# Subtest: W-704-b5 behaviour 5: the kept texts name the canonical seats
+not ok 1 - W-704-b5 behaviour 5: the kept texts name the canonical seats
+  ---
+  duration_ms: 3.057787
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704-texts.test.ts:20:4634'
+  failureType: 'testCodeFailure'
+  error: |-
+    the ui input prompt seats design-lead
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704-texts.test.ts:248:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-704-b5 behaviour 5, all or none: the texts script refuses a drifted late file and writes no earlier one
+not ok 2 - W-704-b5 behaviour 5, all or none: the texts script refuses a drifted late file and writes no earlier one
+  ---
+  duration_ms: 22.734931
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704-texts.test.ts:20:6802'
+  failureType: 'testCodeFailure'
+  error: |-
+    the texts script refuses a drifted late file whole
+    + actual - expected
+    
+      [
+        2,
+    +   "python3: can't open file '/home/edckt/agents/bisellium/.worktrees/W-704/scripts/w704-texts.py': [Errno 2] No such file or directory"
+    -   `w704-texts: refused: studio/prompts/ui-input.md: "# UI input prompt: the ui-lead's dispatch" occurs 0 times, not once; nothing written`
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 2
+    1: `w704-texts: refused: studio/prompts/ui-input.md: "# UI input prompt: the ui-lead's dispatch" occurs 0 times, not once; nothing written`
+  actual:
+    0: 2
+    1: "python3: can't open file '/home/edckt/agents/bisellium/.worktrees/W-704/scripts/w704-texts.py': [Errno 2] No such file or directory"
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-704/packages/cli/src/w704-texts.test.ts:291:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    node:internal/test_runner/test:1133:31
+    node:internal/process/task_queues:150:7
+    AsyncResource.runInAsyncScope (node:async_hooks:226:14)
+    AsyncResource.runMicrotask (node:internal/process/task_queues:147:8)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33.633283

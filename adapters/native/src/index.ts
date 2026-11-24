@@ -65,7 +65,7 @@ export interface Manifest {
    *  every record that ever named it stays readable and its typo-catching
    *  membership rules stay blocking forever, but `resolveSeat`'s callers
    *  must refuse it as a live dispatch target (S3). Absent means live. */
-  sellae: { id: string; collegium: string; kind?: ActorKind; model?: string; harness?: string; retired?: boolean }[];
+  sellae: { id: string; collegium: string; kind?: ActorKind; model?: string; harness?: string; retired?: boolean; routes?: SeatRoute[] }[];
   /** W-531 (D-241): the role contract's switch and migration table. `since` is the cutover; `ids` maps each old
    *  sella id to its canonical seat (read forever); `live_until`, when set, ends an old id's live use. */
   sella_aliases?: SellaAliases;
@@ -216,13 +216,125 @@ function posture(allowance: number | undefined, burn: number | undefined): Provi
 }
 
 export function readManifest(root: string): Manifest {
-  const m = parseYaml(readFileSync(join(root, "bisellium.yml"), "utf8")) as Manifest;
+  return readManifestText(readFileSync(join(root, "bisellium.yml"), "utf8"));
+}
+
+/** W-704 (review r1 finding 1): `readManifest`'s checks on manifest text, so a copy read from a branch is admitted or
+ *  refused by the same rules as the checkout's. */
+export function readManifestText(text: string): Manifest {
+  const m = parseYaml(text) as Manifest;
   // W-531: a refused alias table refuses the manifest, so no runtime reader resolves, writes or dispatches through it
   if (typeof m === "object" && m !== null && (m as { sella_aliases?: unknown }).sella_aliases !== undefined) {
     const read = readSellaAliases(m);
     if ("error" in read) throw new Error(`${SELLA_ALIASES_REFUSED}: ${read.error.join("; ")}`);
   }
+  // W-704: a seat row's declared routes are read strictly, so no dispatch runs on a route the row never declared
+  const routes = typeof m === "object" && m !== null && Array.isArray(m.sellae) ? routesProblems(m.sellae) : [];
+  if (routes.length > 0) throw new Error(`${SEAT_ROUTES_REFUSED}: ${routes.join("; ")}`);
   return m;
+}
+
+/** W-704: the prefix of `readManifest`'s refusal of a bad seat row `routes`. */
+export const SEAT_ROUTES_REFUSED = "bisellium.yml#sellae routes are refused";
+
+/** W-704 (D-243 item 2): one other model/harness pair a dispatch of a seat may run on. */
+export interface SeatRoute {
+  model: string;
+  harness?: string;
+}
+
+/** W-704: why each row's `routes` is malformed: absent, or a list of `{ model, harness? }` mappings with non-empty string
+ *  values in which each harness occurs once, the row's own harness included (a missing harness reads as claude-code), so a
+ *  harness selects one whole model/harness pair. check reports these as manifest.shape. */
+export function routesProblems(sellae: readonly unknown[]): string[] {
+  const out: string[] = [];
+  sellae.forEach((row, i) => {
+    if (typeof row !== "object" || row === null || !("routes" in row)) return;
+    const routes = (row as { routes?: unknown }).routes;
+    const at = `sellae[${i}].routes`;
+    if (!Array.isArray(routes)) return void out.push(`${at} must be a list of { model, harness? }`);
+    const own = (row as { harness?: unknown }).harness;
+    const seen = new Set<string>([typeof own === "string" ? own : "claude-code"]);
+    routes.forEach((r, j) => {
+      const ok = typeof r === "object" && r !== null && !Array.isArray(r) && Object.keys(r).every((k) => k === "model" || k === "harness");
+      const { model, harness } = (ok ? r : {}) as { model?: unknown; harness?: unknown };
+      if (!ok || typeof model !== "string" || model === "" || (harness !== undefined && (typeof harness !== "string" || harness === "")))
+        return void out.push(`${at}[${j}] must be { model, harness? } with non-empty strings`);
+      const on = typeof harness === "string" ? harness : "claude-code";
+      if (seen.has(on)) out.push(`${at}[${j}] repeats harness ${on}: a seat runs one model per harness (its row's own pair or one route)`);
+      seen.add(on);
+    });
+  });
+  return out;
+}
+
+/** W-704: whether a seat row declares `{ model, harness }` as a route of its own (a missing harness is claude-code). */
+function declaresRoute(seat: { routes?: unknown }, model: string | undefined, harness: string): boolean {
+  return Array.isArray(seat.routes) && seat.routes.some((r) => typeof r === "object" && r !== null && (r as SeatRoute).model === model && ((r as SeatRoute).harness ?? "claude-code") === harness);
+}
+
+/** W-704: why `model`, recorded by `sella` (`verdict --model`, `review --model`), is refused: the seat's row declares a model
+ *  or routes and `model` is none of them, so a row cannot drift from what the seat really runs. Undefined when `model` is
+ *  absent, the sella resolves to no row (the verb's own refusal), or the row declares no model and no routes. */
+export function modelRefusal(manifest: { sellae?: readonly SeatLike[]; sella_aliases?: unknown }, sella: string, model: string | undefined): string | undefined {
+  if (model === undefined || !Array.isArray(manifest.sellae)) return undefined;
+  const seat = resolveSeat(manifest, sella)?.seat as (SeatLike & { model?: unknown; routes?: unknown }) | undefined;
+  if (seat === undefined) return undefined;
+  const routes = Array.isArray(seat.routes) ? seat.routes.map((r) => (typeof r === "object" && r !== null ? (r as { model?: unknown }).model : undefined)) : [];
+  const declared = [seat.model, ...routes].filter((m): m is string => typeof m === "string");
+  if (declared.length === 0 || declared.includes(model)) return undefined;
+  return `--model ${model} is not a model sella "${seat.id}" declares (${declared.join(", ")}): name its row's model or one of its routes, or declare the route in bisellium.yml`;
+}
+
+/** W-704 (D-243 item 2): the model and harness a dispatch of `resolved` runs on: the routing its old id recorded when the seat
+ *  declares that route (`routes`), else the seat row's own. A routing the seat does not declare is aliasLiveUse's refusal. */
+export function seatRoute(
+  manifest: { sellae?: readonly SeatLike[]; sella_aliases?: unknown },
+  resolved: { seat: SeatLike & { model?: string; harness?: string; routes?: unknown }; alias?: string },
+): { model: string | undefined; harness: string } {
+  const own = { model: resolved.seat.model, harness: resolved.seat.harness ?? "claude-code" };
+  const was = resolved.alias === undefined ? undefined : aliasRouting(manifest, resolved.alias);
+  if (was === undefined) return own;
+  const route = { model: was.model ?? own.model, harness: was.harness ?? own.harness };
+  return declaresRoute(resolved.seat, route.model, route.harness) ? route : own;
+}
+
+/** W-704 (D-243 item 2): the pair a talk dispatch of `resolved` (an id as named, before `enterSeat`) runs on. With no
+ *  `harness`, `seatRoute`'s. An explicit harness selects one whole declared pair: the route on that harness, else the row's
+ *  own model (master's reading); it is refused when the old id names a declared route on another harness. */
+export function dispatchRoute(
+  manifest: { sellae?: readonly SeatLike[]; sella_aliases?: unknown },
+  resolved: { seat: SeatLike & { model?: string; harness?: string; routes?: unknown }; alias?: string },
+  harness?: string,
+): { model: string | undefined; harness: string } | { error: string } {
+  const route = seatRoute(manifest, resolved);
+  if (harness === undefined) return route;
+  const own = { model: resolved.seat.model, harness: resolved.seat.harness ?? "claude-code" };
+  if ((route.model !== own.model || route.harness !== own.harness) && harness !== route.harness)
+    return { error: `--harness ${harness} conflicts with the route "${resolved.alias ?? resolved.seat.id}" names (${route.model ?? "no declared model"} on ${route.harness}): name "${resolved.seat.id}" with --harness ${harness}, or drop --harness` };
+  if (harness === route.harness) return route;
+  const routes = Array.isArray(resolved.seat.routes) ? (resolved.seat.routes as unknown[]) : [];
+  const declared = routes.find((r): r is SeatRoute => typeof r === "object" && r !== null && ((r as SeatRoute).harness ?? "claude-code") === harness);
+  return { model: declared?.model ?? own.model, harness };
+}
+
+/** W-704 (D-243 item 5; D-266 required fix 2): the production collegium's magister as its canonical seat, the one resolution
+ *  next, the sweep (scripts/sweep-traditio-stage.mjs) and fix-route read: a row or a valid `sella_aliases` old id
+ *  (`resolveSeat`, on a manifest `readManifest` admitted); why not when it resolves through neither. The manifest is a mapping
+ *  whose `collegia` is a list with zero production rows (the built-in "producer") or exactly one; a scalar manifest, a
+ *  `collegia` that is no list and duplicate production rows are refused, naming the form. */
+export function productionMagister(manifest: { collegia?: readonly unknown[]; sellae?: readonly SeatLike[]; sella_aliases?: unknown }): { id: string } | { error: string } {
+  const m: unknown = manifest;
+  if (typeof m !== "object" || m === null || Array.isArray(m)) return { error: "bisellium.yml: the manifest is not a mapping" };
+  const collegia = (m as { collegia?: unknown }).collegia;
+  if (!Array.isArray(collegia)) return { error: "bisellium.yml#collegia is not a list" };
+  const rows = (collegia as unknown[]).filter((c) => typeof c === "object" && c !== null && (c as { id?: unknown }).id === "production");
+  if (rows.length === 0) return { id: "producer" };
+  if (rows.length > 1) return { error: `bisellium.yml#collegia declares the production collegium ${rows.length} times; exactly one row names the magister` };
+  const magister = (rows[0] as { magister?: unknown }).magister;
+  if (typeof magister !== "string" || resolveSeat(manifest, magister) === undefined)
+    return { error: `bisellium.yml: the production collegium's magister ${JSON.stringify(magister ?? null)} is not a declared sella (a row or a sella_aliases id)` };
+  return { id: canonicalSella(manifest, magister) };
 }
 
 /** W-531: the prefix of `readManifest`'s refusal of a bad `sella_aliases` table. */
@@ -322,7 +434,7 @@ export function rosterAt(root: string): SeatRoster {
   try {
     return readManifest(root);
   } catch (e) {
-    if ((e as Error).message.startsWith(SELLA_ALIASES_REFUSED)) throw e;
+    if ((e as Error).message.startsWith(SELLA_ALIASES_REFUSED) || (e as Error).message.startsWith(SEAT_ROUTES_REFUSED)) throw e;
     return {};
   }
 }
@@ -468,6 +580,8 @@ export interface AliasEntry {
   to: string;
   model?: string;
   harness?: string;
+  /** W-704 (D-262 B): a permanent name of the seat, interchangeable with its id: live forever, no notice, no expiry. */
+  permanent?: true;
 }
 
 /** W-531: a fully valid `sella_aliases` table (readSellaAliases). */
@@ -520,8 +634,10 @@ export function readSellaAliases(manifest: { sellae?: readonly (SeatLike & { col
   if (!isMap(raw)) errors.push("ids must be a mapping of old sella id to canonical sella id");
   else
     for (const [from, entry] of Object.entries(raw)) {
-      const shaped = typeof entry === "string" || (isMap(entry) && Object.keys(entry).every((k) => ["to", "model", "harness"].includes(k)) && ["model", "harness"].every((k) => entry[k] === undefined || (typeof entry[k] === "string" && entry[k] !== "")));
-      if (!shaped) errors.push(`alias "${from}" must be a sella id or { to, model?, harness? } with non-empty strings`);
+      const shaped =
+        typeof entry === "string" ||
+        (isMap(entry) && Object.keys(entry).every((k) => ["to", "model", "harness", "permanent"].includes(k)) && ["model", "harness"].every((k) => entry[k] === undefined || (typeof entry[k] === "string" && entry[k] !== "")) && (entry["permanent"] === undefined || entry["permanent"] === true) && !(entry["permanent"] === true && (entry["model"] !== undefined || entry["harness"] !== undefined)));
+      if (!shaped) errors.push(`alias "${from}" must be a sella id or { to, model?, harness? } or { to, permanent: true } with non-empty strings`);
       if (!PLAIN_SELLA_RE.test(from)) errors.push(`alias "${from}" must be a plain sella id`);
       if (rows.some((r) => r.id === from)) errors.push(`alias "${from}" is a declared sella; an old id is a row or an alias, never both`);
       const to = typeof entry === "string" ? entry : isMap(entry) ? entry["to"] : undefined;
@@ -529,7 +645,7 @@ export function readSellaAliases(manifest: { sellae?: readonly (SeatLike & { col
       if (target === undefined || target.retired === true) errors.push(`alias "${from}" must name a live declared sella, not ${JSON.stringify(to)}`);
       else if (shaped) {
         const e = entry as string | Record<string, unknown>;
-        ids.set(from, typeof e === "string" ? { to: e } : { to: target.id, ...(typeof e["model"] === "string" ? { model: e["model"] } : {}), ...(typeof e["harness"] === "string" ? { harness: e["harness"] } : {}) });
+        ids.set(from, typeof e === "string" ? { to: e } : { to: target.id, ...(typeof e["model"] === "string" ? { model: e["model"] } : {}), ...(typeof e["harness"] === "string" ? { harness: e["harness"] } : {}), ...(e["permanent"] === true ? { permanent: true as const } : {}) });
       }
     }
   if (errors.length > 0) return { error: errors };
@@ -589,10 +705,15 @@ export function aliasLiveUse(
 ): { notice: string } | { error: string } | undefined {
   if (resolved.alias === undefined) return undefined;
   const said = `sella "${resolved.alias}" is now "${resolved.seat.id}"`;
-  // a dispatch never silently changes model or harness: an old id whose entry names another routing is refused live
+  const read0 = readSellaAliases(manifest);
+  // W-704 (D-262 B): a permanent name is the seat's own: live with no notice and no expiry
+  if (!("error" in read0) && read0.table?.ids.get(resolved.alias)?.permanent === true) return undefined;
+  // a dispatch never silently changes model or harness: an old id whose entry names another routing is refused live,
+  // unless the seat declares that routing as one of its routes (W-704, D-243 item 2): the dispatch then runs it (seatRoute)
   const was = aliasRouting(manifest, resolved.alias);
   const runs = { model: resolved.seat.model, harness: resolved.seat.harness ?? "claude-code" };
-  if (was !== undefined && ((was.model !== undefined && was.model !== runs.model) || (was.harness !== undefined && was.harness !== runs.harness)))
+  const declared = was !== undefined && declaresRoute(resolved.seat as { routes?: unknown }, was.model ?? runs.model, was.harness ?? runs.harness);
+  if (was !== undefined && !declared && ((was.model !== undefined && was.model !== runs.model) || (was.harness !== undefined && was.harness !== runs.harness)))
     return { error: `${said}, which runs ${runs.model ?? "no declared model"} on ${runs.harness}, not ${was.model ?? runs.model ?? "?"} on ${was.harness ?? runs.harness}: name "${resolved.seat.id}" and dispatch its routing explicitly` };
   const read = readSellaAliases(manifest);
   if ("error" in read) return { error: `${SELLA_ALIASES_REFUSED}: ${read.error.join("; ")}` };
@@ -623,7 +744,13 @@ export function enterSeat(
 export function describeLifecycle(manifest: Manifest): Lifecycle {
   const gates: Probatio[] = manifest.probationes.map((g) => ({ id: g.id, name: g.name, kind: g.kind, command: g.command }));
   const patron = manifest.patron ?? "patron";
-  const production = manifest.collegia.find((d) => d.id === "production")?.magister ?? "production";
+  // W-704 (D-266 S7): the halted actor is the production magister productionMagister resolves; one it refuses refuses here too
+  let production = "production";
+  if (manifest.collegia.some((d) => d.id === "production")) {
+    const magister = productionMagister(manifest);
+    if ("error" in magister) throw new Error(magister.error);
+    production = magister.id;
+  }
   const actorsFor = (to: string): string[] | undefined =>
     to === "greenlit" ? [patron] : to === "done" ? ["merge-script"] : to === "halted" ? [production] : undefined;
   const transitions: Lifecycle["transitions"] = ORDER.slice(1).map((to, i) => ({ from: ORDER[i]!, to, actors: actorsFor(to) }));

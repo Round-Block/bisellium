@@ -13,6 +13,7 @@ import { dirname, join } from "node:path";
 import type { Finding, RuleOpts } from "../check.js";
 import { collectDocFiles, DOC_FRONT_KEYS, DOC_KINDS, type DocFile } from "../docs.js";
 import { instant } from "@bisellium/schema";
+import { resolveSeat, type SeatRoster } from "@bisellium/adapter-native";
 
 type Dict = Record<string, unknown>;
 const isDict = (v: unknown): v is Dict => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -51,7 +52,8 @@ function checkFields(doc: DocFile, opts: RuleOpts): Finding[] {
   const owner = doc.data["owner"];
   if (isString(owner)) {
     const { ids, patron } = declaredSellae(opts.manifest);
-    if (owner !== patron && !ids.has(owner))
+    // W-704: an owner named by an old id or a permanent name reads through sella_aliases, as every record does (W-531)
+    if (owner !== patron && !ids.has(owner) && resolveSeat(isDict(opts.manifest) ? (opts.manifest as SeatRoster) : {}, owner) === undefined)
       out.push({ rule: "doc.fields", level: "advise", where: doc.path, message: `owner "${owner}" is not a declared sella or the patron` });
   }
 

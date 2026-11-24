@@ -85,8 +85,17 @@ export function isNativeOpusKind(value: unknown): value is NativeOpusKind {
 
 /** D-014's sole review gate is the magister of the manifest's QA collegium. */
 export function censorSella(manifest: Pick<Manifest, "collegia">): string | undefined {
-  const qa = manifest.collegia.find((collegium) => collegium.id === "qa");
+  // W-704 (D-266 S9): duplicate qa rows name no censor (never the first of them)
+  const rows = manifest.collegia.filter((collegium) => collegium.id === "qa");
+  const qa = rows.length === 1 ? rows[0] : undefined;
   return typeof qa?.magister === "string" && qa.magister.length > 0 ? qa.magister : undefined;
+}
+
+/** W-704 (D-266 S9): why `censorSella` names no censor, or undefined when exactly one qa row names its magister. */
+export function censorRefusal(manifest: Pick<Manifest, "collegia">): string | undefined {
+  const rows = manifest.collegia.filter((collegium) => collegium.id === "qa");
+  if (rows.length > 1) return `bisellium.yml#collegia declares the qa collegium ${rows.length} times; exactly one row names the censor`;
+  return censorSella(manifest) === undefined ? "bisellium.yml#collegia: the qa collegium declares no magister (the censor)" : undefined;
 }
 
 /** Frozen W-096 set, deliberately independent of the runtime's Unicode data. */

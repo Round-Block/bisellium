@@ -244,7 +244,8 @@ test("W-162-b3 behaviour 3: only a passed review after the newest architect sign
     ["another model", { model: "gpt-5.6-terra" }],
     ["another sella with the right model", { sella: "qa-lead" }],
   ] as const) {
-    const s = srWorld(`w162-b3-model-${name.replace(/\W+/g, "-")}`);
+    // W-704: verdict records only a model the row declares, so the other model is a declared route here (on claude-code: one model per harness)
+    const s = srWorld(`w162-b3-model-${name.replace(/\W+/g, "-")}`, "model" in opts ? { row: SR_ROW.replace(" }", ", routes: [{ model: gpt-5.6-terra, harness: claude-code }] }") } : {});
     putBrief(s);
     sign(s, 1);
     review(s, 2, "passed", opts);

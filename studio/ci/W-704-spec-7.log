@@ -1,0 +1,27 @@
+# opus: W-704
+# phase: spec
+# round: 7
+# sella: production-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-23T03:42:22.864Z
+# tree: unknown
+# brief: briefs/W-704.md blob:91295854af533c5b21646c9a90637e4fc437cc29
+# contract: intent:6655c8702578fc4c behaviours:a6da7bdd3b8077cb domain:b998e471edd0ddfc interfaces:1322a3b06e6cb31c limits:4a60c9a0a15a7ac2 files:e5defbc9ae15ea54 other:a88cc99ef967971f
+# ticket: {"opus":"W-704","step":"spec","action":"verdict-spec","round":7,"actor":"architect","studio":".worktrees/W-704/studio","head":"925ce5ecc6332f62d81c3011e96f9befdd903ca6","brief":"91295854af533c5b21646c9a90637e4fc437cc29","at":"2026-11-23T03:42:06.970Z"}
+
+Gate log: /home/edckt/.bisellium-evidence/W-704-spec/r8/presign-gate.log
+Promise ledger: /home/edckt/.bisellium-evidence/W-704-spec/r11/promise-ledger.md
+
+Signed by ladder-lead (production-architect after b4's cutover), the production spec signer (`claude-opus-5-5`), as its own judgement: brief revision 11 at
+`studio/briefs/W-704.md` on opus/W-704 925ce5ec (the brief commit; equal to `/home/edckt/.bisellium-evidence/W-704-spec/r11/brief-W-704.md`, sha256 7e545751…); the prototype is r8's, unchanged (sha256 ab8e9620…), so the gate log is r8's pre-sign gate; the promise ledger is r10's with only brief:191's row re-pinned to 9f85dddc and one revision note, no brief line moved and no promise row added or dropped (`r11/scripts/ledger.py`).
+
+## Findings
+
+1. advisory — revision 11 is r10's committed brief plus only the pin change the causal lead routed (cause: code, route3 item 10): the Status line (brief:3) and the Acceptance ladder bullet (brief:191) edited in place, both free text outside the contract digests (brief-contract.ts SECTIONS at 9f85dddc: `Status:` and `## Acceptance`); the recomputed `# contract:` equals spec-6's — check: /home/edckt/.bisellium-evidence/W-704-spec/r11/amend.diff, /home/edckt/.bisellium-evidence/W-704-spec/r11/contract-check.out, /home/edckt/.bisellium-evidence/W-704-spec/r11/scripts/edit-brief.py
+2. advisory — the pinned CLI moves from b4's commit 96d442b5 to the fix commit 9f85dddc because b4's pinned CLI held the ticket that records b4's own red; A1's regression row fails by assertion at e4d33eee and passes at 9f85dddc, and the pin is reused code from that commit, a stated limit, not a guarantee (D-076 E); from b5's red the opus's own code still judges its own ladder until build review round 1 (brief:191's Limit) — check: /home/edckt/.bisellium-evidence/w704-route3-1123/stepA1/summary.txt, /home/edckt/.bisellium-evidence/w704-route3-1123/eng-lead.route.md
+3. advisory — reds 01-04 and b5's red on 3426fb12 stand; the W-089 b1/b7 rows block only on `opus.red_evidence` for behaviours 5 and 6, expected until b6's red (route3b items 1, 4-8); the declared-reds check reads 0 problems — check: /home/edckt/.bisellium-evidence/W-704-spec/r11/declared-reds-check.out, /home/edckt/.bisellium-evidence/s8-records/kit-1039/w089.out, /home/edckt/.bisellium-evidence/w704-route3b-1123/eng-lead.route.md
+
+## Verdict
+
+passed — the pin change the routes /home/edckt/.bisellium-evidence/w704-route3-1123/eng-lead.route.md (item 10) and /home/edckt/.bisellium-evidence/w704-route3b-1123/eng-lead.route.md (item 7) name (cause: code), under D-266 unchanged: the remaining rungs run through the CLI pinned at the fix commit 9f85dddc, the contract equal to spec-6's. No blocker stands.

@@ -1,0 +1,18 @@
+# opus: W-704
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a20938-6df9-7db1-b4cc-746213685606
+# outcome: failed
+# at: 2026-11-24T01:50:14.955Z
+# tree: tree:4085beef292b0f83ce85a30771af5283bf3dd7e5
+# brief: briefs/W-704.md blob:86377cdd4740161fc8a1e6263659aa9d291cef19
+# ticket: {"opus":"W-704","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":".worktrees/W-704/studio","head":"e16466884e506819d1220e114223754889d49ff7","brief":"86377cdd4740161fc8a1e6263659aa9d291cef19","at":"2026-11-24T01:50:10.670Z"}
+
+## Findings
+1. blocking — studio/briefs/W-704.md:141 [severity: S1] `packages/cli/src/w704-texts.test.ts` is only the second span of a Files-owned bullet, so `ownedPathSlots`/`lightGateCommands` omit it; consequently `studio/ci/W-704-light-4085beef.log` runs `next-spec.test.ts` and `w704.test.ts` but none of the b4–b6 rows, leaving the required reviewed-tree light evidence false (brief:191, brief:195). Every site is the declaration at brief:141, `ownedPathSlots` at packages/commands/src/brief-admission.ts:759, command reader/composer and evidence writer/reader `commandsAt`/`lightGateCommands`/`runLightGates`/`admitLightGates` in packages/commands/src/light-gates.ts:41-145, omitted path `packages/cli/src/w704-texts.test.ts`, and evidence path `studio/ci/W-704-light-4085beef.log`. — check: packages/cli/src/w610.test.ts [class: review×evidence-backfilled-or-absent]
+
+## Verdict
+The required `git log --oneline master..HEAD` output began `e1646688 chore(studio): W-704 builder handoff after the rebase onto 53ce4088 (route 5c)` and ended `fbe13bd8 spec(W-704): signed`; the implementation rows and n2 fix stand, but the required light evidence omits b4–b6.
+VERDICT: FAIL

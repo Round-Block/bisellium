@@ -15,6 +15,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { tsImport } from "tsx/esm/api";
 import { parse as parseYaml } from "yaml";
 
 function parseArgs(argv) {
@@ -30,15 +31,17 @@ function parseArgs(argv) {
 }
 
 /** Front matter between the first two `---` lines, parsed as YAML.
- *  Undefined for a file with no (or malformed) front matter block. */
+ *  Throws for a file with no (or malformed) front matter block. */
 function readFrontMatter(path) {
   const text = readFileSync(path, "utf8");
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(text);
-  if (!m) return undefined;
+  // W-704 (D-266 S3, review r1 finding 2): a missing or unclosed delimiter is refused, never skipped as if it were swept
+  if (!m) throw new Error("front matter delimiters are missing or malformed");
   try {
     return parseYaml(m[1]);
-  } catch {
-    return undefined;
+  } catch (e) {
+    // W-704 (D-266 S3): a record whose front matter does not parse is refused, never skipped as if it were swept
+    throw new Error(`front matter does not parse: ${e.message}`);
   }
 }
 
@@ -49,7 +52,12 @@ export function findStaleTraditio(operaDir) {
   for (const entry of readdirSync(operaDir)) {
     if (!entry.endsWith(".md")) continue;
     const path = join(operaDir, entry);
-    const data = readFrontMatter(path);
+    let data;
+    try {
+      data = readFrontMatter(path);
+    } catch (e) {
+      throw new Error(`opera/${entry}: ${e.message}`);
+    }
     if (!data || typeof data !== "object") continue;
     if (data.state !== "done") continue;
     const stage = data.traditio?.stage;
@@ -58,10 +66,33 @@ export function findStaleTraditio(operaDir) {
   return stale.sort();
 }
 
-function main() {
+/** W-704 (D-243 item 5): the production collegium's magister, the sella every handoff here records, by next's own
+ *  resolution: `@bisellium/adapter-native`'s `readManifest` (which refuses a bad alias table) and `productionMagister` (a row
+ *  or a valid old id, read as its canonical seat). Throws the refusal. */
+export async function productionMagister(studio) {
+  const native = await tsImport("../adapters/native/src/index.ts", import.meta.url);
+  const p = native.productionMagister(native.readManifest(resolve(studio)));
+  if ("error" in p) throw new Error(p.error);
+  return p.id;
+}
+
+async function main() {
   const { studio, repo, dryRun } = parseArgs(process.argv.slice(2));
+  let producer;
+  try {
+    producer = await productionMagister(studio);
+  } catch (e) {
+    console.error(`sweep-traditio-stage: ${e.message}`);
+    process.exit(2);
+  }
   const operaDir = join(resolve(studio), "opera");
-  const ids = findStaleTraditio(operaDir);
+  let ids;
+  try {
+    ids = findStaleTraditio(operaDir);
+  } catch (e) {
+    console.error(`sweep-traditio-stage: ${e.message}`);
+    process.exit(2);
+  }
 
   if (ids.length === 0) {
     console.log("sweep-traditio-stage: nothing to do");
@@ -69,7 +100,7 @@ function main() {
   }
 
   const cliEntry = join(resolve(repo), "packages/cli/src/main.ts");
-  for (const id of ids) {
+  for (const [k, id] of ids.entries()) {
     const args = [
       "--import",
       "tsx",
@@ -78,7 +109,7 @@ function main() {
       "--opus",
       id,
       "--sella",
-      "producer",
+      producer,
       "--stage",
       "done",
       "--next",
@@ -88,8 +119,17 @@ function main() {
     ];
     console.log(`sweep-traditio-stage: ${id} -> ${dryRun ? "(dry-run) " : ""}node ${args.join(" ")}`);
     if (dryRun) continue;
-    execFileSync("node", args, { stdio: "inherit", cwd: resolve(repo) });
+    try {
+      execFileSync("node", args, { stdio: "inherit", cwd: resolve(repo) });
+    } catch (e) {
+      // W-704: the reused handoff verb's nonzero exit stops the sweep with 2, before the next opus
+      const rest = ids.slice(k + 1);
+      console.error(
+        `sweep-traditio-stage: handoff ${id} exited ${e.status ?? "abnormally"}; ${rest.length > 0 ? `${rest.join(", ")} not swept` : "nothing left to sweep"}`,
+      );
+      process.exit(2);
+    }
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (import.meta.url === `file://${process.argv[1]}`) await main();

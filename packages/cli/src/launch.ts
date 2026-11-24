@@ -3,7 +3,7 @@
  * clone from a landed handoff (studio/briefs/W-543.md). It runs only as the Patron's clone's CLI (the installed
  * `bisellium`, W-379), reads its allow list, prompt and scripts from that clone alone, and judges the agent clone only by
  * reading it: it runs nothing an agent can write. It starts `claude -p` with every hook (never a Stop-hook relaunch, never
- * scripts/cascade-loop.sh), under `--permission-mode dontAsk` and the code-owned allow list in `.claude/refresh/`.
+ * scripts/cascade-loop.sh), under `--permission-mode dontAsk` and the patron-owned allow list in `.claude/refresh/`.
  * Before its first child process it judges PATH: every entry, and the real target of every link in a PATH folder, lies
  * outside both agent-writable folders, and git, bash, gh and claude run by the absolute paths found there, each judged by
  * its real target whether or not its PATH folder can be listed. A refusal is one `launch: refused:` line and exit 1. Each
@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 export const LAUNCH_USAGE = "usage: bisellium launch [--dry-run]";
 
-/** The code-owned launch inputs, relative to the CLI's own checkout (the Patron's clone). */
+/** The patron-owned launch inputs, relative to the CLI's own checkout (the Patron's clone). */
 export const LAUNCH_CONFIG = ".claude/refresh/launch.json";
 export const LAUNCH_PROMPT = ".claude/refresh/prompt.md";
 /** The GitHub tokens an ambient environment would let override the agent's own gh config (agent-workspace.sh agent_gh). */
@@ -317,7 +317,7 @@ export async function runLaunch(argv: readonly string[], deps: LaunchDeps = defa
   const dirty = git("--no-optional-locks", "status", "--porcelain", "--untracked-files=no");
   if (dirty.status !== 0 || dirty.stdout.trim() !== "") return refuse(`${clone} has uncommitted tracked changes or git status failed; launch runs only from a clean master`);
 
-  // the code-owned allow list and prompt, read from the Patron's clone alone
+  // the patron-owned allow list and prompt, read from the Patron's clone alone
   let config: unknown;
   try {
     config = JSON.parse(readFileSync(join(clone, LAUNCH_CONFIG), "utf8"));

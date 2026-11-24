@@ -82,7 +82,8 @@ export function waitOf(d: Derived): WaitKind | undefined {
   if (role === "builder" || role === "architect" || role === "ui-lead") return "agent";
   if (d.step === "merge" || (d.step === "done" && d.act === "land")) return "merge-queue";
   if (d.step === "review" && d.act === "fix-check") return "codex-review";
-  if ((d.step === "build" && d.actor === "producer" && CI_OPUS.test(d.command ?? "")) || (d.step === "reds" && d.act === "replay") || (d.step === "pr" && d.act === "rewrite")) return "suite";
+  // W-704: the producer's rung is named for the production magister (productionMagister), whatever its id
+  if ((d.step === "build" && d.actor !== "patron" && CI_OPUS.test(d.command ?? "")) || (d.step === "reds" && d.act === "replay") || (d.step === "pr" && d.act === "rewrite")) return "suite";
   return undefined;
 }
 

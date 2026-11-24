@@ -77,9 +77,9 @@ commit with a `Co-Authored-By:` trailer naming the sella that wrote it.
 
 ## Roles
 
-- production (magister: producer; spec signer: ladder-lead)
-- design (magister: architect; spec signer: design-lead)
-- engineering (magister: eng-lead; spec signer: architect)
+- production (magister: production-lead; spec signer: production-architect)
+- design (magister: design-lead; spec signer: design-architect)
+- engineering (magister: engineering-lead; spec signer: engineering-architect)
 - qa (magister: qa-lead; spec signer: qa-lead)
 - ops (magister: ops-lead; spec signer: ops-lead)
 

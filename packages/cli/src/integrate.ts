@@ -801,7 +801,7 @@ export interface Ctx {
   own?: readonly string[];
   /** W-530: the daily retro's unstaged entry in the main checkout, which the merge leaves in place */
   rider?: string;
-  /** W-509: `land`: read once before the merge gate of an OPEN PR; a result stops there (a code-owned head waiting for the Patron). */
+  /** W-509: `land`: read once before the merge gate of an OPEN PR; a result stops there (a patron-owned head waiting for the Patron). */
   beforeMerge?(pr: Pr): StepResult | undefined;
   id: string;
   /** The head branch this call carries to the trunk: `opus/<id>` or `chore/done-<id>`. */
@@ -985,7 +985,7 @@ export function openPr(ctx: Ctx, existing: Pr | undefined, title: string | undef
     }
     if (number === undefined) return held("no PR number");
     const short = (ref: string): string => git(wt, ["rev-parse", "--short", ref]).stdout.trim();
-    // W-418: the pushed head's code-owned paths, the notice for the Patron and the code owners' review request
+    // W-418: the pushed head's patron-owned paths, the notice for the Patron and the code owners' review request
     const notice = reviewNotice({ cwd: wt, slug: slug.slug, pr: number, base: TRUNK_REF, head: "HEAD", resume: number > 999_999_999 ? `bisellium next ${id} --perform --expect pr --title "<title>" --body-file <a file> (review-request takes a PR number of at most nine digits)` : `bisellium review-request ${number} --repo ${quoted(repo)}` });
     return { ok: notice.ok, lines: [`PR=${number} base=${short("master")} head=${short("HEAD")}`, ...notice.lines] };
   };

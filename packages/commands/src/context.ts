@@ -116,6 +116,9 @@ export function buildContext(root: string, sella: string, opts: { now: Date; max
   // directly; this CLI-facing boot path cannot.
   if (!isPatron && resolved?.seat.retired) return unknownSella;
   const sellaRow = resolved?.seat;
+  // W-704 (D-266 S10): duplicate collegium rows would boot the seat with the first one's lex; refuse (main.ts prints the notice)
+  const rows = sellaRow === undefined ? [] : manifest.collegia.filter((d) => d.id === sellaRow.collegium);
+  if (rows.length > 1) return { ...notAStudio, notice: `bisellium.yml#collegia declares the ${rows[0]!.id} collegium ${rows.length} times; exactly one row names the lex a seat boots with` };
 
   try {
     const bundle = buildContextFor(root, manifest, sella, sellaRow, maxTokens, opts.now);

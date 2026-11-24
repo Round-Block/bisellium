@@ -149,7 +149,7 @@ function causeFix(root: string, id: string, title: unknown): Reading {
 }
 
 /** W-403 behaviour 2: the words naming what stays the Patron's, matched in a title caseless as a whole token. */
-const RESERVED = ["security", "sandbox", "architecture", "branch protection", "branch-protection", "codeowners", "code-owned"];
+const RESERVED = ["security", "sandbox", "architecture", "branch protection", "branch-protection", "codeowners", "patron-owned"];
 /** W-403 behaviour 2: the points an auto greenlight may carry (`value:`); anything over 3, or unsized, is the Patron's. */
 const AUTO_VALUES = new Set([1, 2, 3]);
 /** The tail of a refusal for a record the screen cannot read. */
@@ -175,7 +175,7 @@ function recordForm(id: string, rec: Dict): { kind: NativeOpusKind; title: strin
  *  skipped). None only for a confirmed non-repository (git's own "not a git repository") or a HEAD whose tree confirms
  *  no such file; every other git result (no git, dubious ownership, a bad config, an unborn HEAD, a file that is not a
  *  regular blob) is an error, and the screen refuses. */
-function codeOwnedNames(root: string): string[] | { error: string } {
+function patronOwnedNames(root: string): string[] | { error: string } {
   const git = (args: string[]): { code: number; out: string; err: string } => {
     const r = spawnSync("git", args, { cwd: root, encoding: "utf8", timeout: 30_000, env: { ...process.env, LC_ALL: "C" } });
     return { code: r.error === undefined && typeof r.status === "number" ? r.status : -1, out: r.stdout ?? "", err: (r.stderr ?? "").split("\n")[0]?.trim() ?? "" };
@@ -204,10 +204,10 @@ function reserved(root: string, id: string, form: { kind: NativeOpusKind; title:
   if (typeof value !== "number" || !AUTO_VALUES.has(value)) return `${id}'s value is ${show(value)}, not 1, 2 or 3 points; anything larger, or unsized, is the Patron's`;
   const security = [...form.title.matchAll(CLASS_TOKEN)].map((m) => m[1]!).find((c) => c.startsWith("security×"));
   if (security !== undefined) return `${id}'s title names the security class ${security}; security is the Patron's`;
-  const owned = codeOwnedNames(root);
-  if (!Array.isArray(owned)) return `${owned.error}, so the code-owned paths cannot be screened`;
+  const owned = patronOwnedNames(root);
+  if (!Array.isArray(owned)) return `${owned.error}, so the patron-owned paths cannot be screened`;
   const word = [...RESERVED, ...owned].find((w) => namesWord(form.title, w));
-  if (word !== undefined) return `${id}'s title names "${word}"; security, the sandbox, branch protection, architecture and code-owned paths are the Patron's`;
+  if (word !== undefined) return `${id}'s title names "${word}"; security, the sandbox, branch protection, architecture and patron-owned paths are the Patron's`;
   // W-417: the parent, before both kinds, so no mistyped parent reaches either: a record that exists and reads, with a
   // native kind that is not ui and a lifecycle state (backlog and halted are valid: no remainder's parent, but a cause fix's)
   if (form.parent !== undefined) {

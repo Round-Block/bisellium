@@ -1,11 +1,11 @@
 /**
  * packages/cli/src/review-request.ts — W-418: `bisellium review-request <pr> [--repo <dir>]`, the `pr` rung's
- * code-owned screen, notice and review request (review-notice.ts) for any open PR into master, one opened by hand (a
+ * patron-owned screen, notice and review request (review-notice.ts) for any open PR into master, one opened by hand (a
  * records PR, `gh pr create`) included. It reads the PR from GitHub, fetches master and the PR's head
  * (`refs/pull/<pr>/head`) from origin, and screens `origin/master...<head>`. Exit 0 when every step ran, 1 at the
- * first refusal or hold, 2 on a usage error. W-702: a PR whose head touches a code-owned path then gets its review
+ * first refusal or hold, 2 on a usage error. W-702: a PR whose head touches a patron-owned path then gets its review
  * snapshot (review-snapshot.ts), the facts the console's Inbox shows; a snapshot that cannot be read or written holds.
- * A PR that is not open, not into master or touches no code-owned path loses its snapshot (retention).
+ * A PR that is not open, not into master or touches no patron-owned path loses its snapshot (retention).
  */
 import { resolve } from "node:path";
 import { parseFlags } from "@bisellium/commands/writes.js";
@@ -73,7 +73,7 @@ export function runReviewRequest(argv: string[]): { exitCode: number } {
   const hold = (why: string): { exitCode: number } => say(1, [...r.lines, `why: ${why}`, `run: ${resume}`]);
   if (r.screen.paths.length === 0) {
     const d = dropReviewSnapshot(repo, pr);
-    if ("error" in d) return hold(`PR #${pr} touches no code-owned path, but its review snapshot could not be removed (${d.error})`);
+    if ("error" in d) return hold(`PR #${pr} touches no patron-owned path, but its review snapshot could not be removed (${d.error})`);
     return say(0, [...r.lines, ...(d.removed ? ["review-snapshot: removed"] : [])]);
   }
   const facts = readReviewFacts({ cwd: repo, slug: slug.slug, pr, head, screen: r.screen, now: new Date() });

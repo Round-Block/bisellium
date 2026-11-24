@@ -2,7 +2,7 @@
  * packages/commands/src/patron-receipt.ts — W-666: a Patron answer is authorized by a receipt the Patron signed, never by
  * the role a process claims. A receipt binds one answer: the petitio id, the digest of the question as it stood, the named
  * option (the reply), the mode (resolve or ask-back), the charter-gap flag, a nonce and a time. It verifies against a
- * public key `bisellium.yml` names under `patron_receipts.keys` (a code-owned file: a change to it needs the Patron's
+ * public key `bisellium.yml` names under `patron_receipts.keys` (a patron-owned file: a change to it needs the Patron's
  * review), Ed25519 or ECDSA P-256, by node:crypto alone. The private key and the signer live with the Patron, outside the
  * agent clone and its read set; nothing here signs.
  *

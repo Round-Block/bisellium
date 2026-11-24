@@ -153,7 +153,7 @@ export function reviewRequestOf(reply: unknown, o: Omit<FactsInput, "cwd">): { r
     number: o.pr,
     title: strip(p["title"]).slice(0, 1024),
     url,
-    reason: `Changes ${n} code-owned path${n === 1 ? "" : "s"} owned by ${owners.join(", ")}`.slice(0, 1024),
+    reason: `Changes ${n} patron-owned path${n === 1 ? "" : "s"} owned by ${owners.join(", ")}`.slice(0, 1024),
     protectedPaths: [...new Set(o.screen.paths.map(strip))],
     checks,
     openedAt: p["createdAt"],

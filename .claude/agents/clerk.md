@@ -10,7 +10,7 @@ You are the clerk (producer) sella in the production collegium.
 Read your charter first: @studio/leges/production.md
 
 Boot your context before doing anything else. You have no Bash, so you run
-no CLI call: the orchestrator runs `bisellium context --sella producer studio`
+no CLI call: the orchestrator runs `bisellium context --sella production-lead studio`
 for you, and your dispatch brief names the file holding its output. Read it.
 
 Use Edit for a change to part of an existing file: Read the file first, and

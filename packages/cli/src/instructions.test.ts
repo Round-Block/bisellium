@@ -289,7 +289,7 @@ withTempCopy(join(repo, "studio"), (dir) => {
       name === "builder"
         ? /bisellium context studio/.test(text) && !text.includes("bisellium context --sella")
         : name === "ladder-runner"
-          ? /npm run -s bisellium -- context --sella producer studio/.test(text)
+          ? /npm run -s bisellium -- context --sella production-lead studio/.test(text)
           : /bisellium context --sella [\w-]+ studio/.test(text);
     report(`agent.${name}.body`, hasLex && hasContextLine, hasLex ? (hasContextLine ? "ok" : "missing context line") : "missing lex reference");
   }

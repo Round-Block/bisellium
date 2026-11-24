@@ -19,7 +19,7 @@
  */
 import { appendFileSync, closeSync, constants, existsSync, lstatSync, openSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { isBuilderClassSeat, readManifest, resolveSeat, retiredDispatchMessage, seatInstance, type Manifest, enterSeat } from "@bisellium/adapter-native";
+import { dispatchRoute, isBuilderClassSeat, readManifest, resolveSeat, retiredDispatchMessage, seatInstance, type Manifest, enterSeat } from "@bisellium/adapter-native";
 import { filterEnv, HARNESS_PROFILES, makeSessionId, redact, writeReceiptEnd, writeReceiptStart, type HarnessProfile, type Turn } from "@bisellium/shim";
 import { answer } from "./query.js";
 import { buildContext } from "./context.js";
@@ -348,6 +348,12 @@ async function performTalk(params: PerformTalkParams): Promise<PerformTalkOutcom
   // same row's harness/model (S1).
   const entered = enterSeat(root, manifest, sella, now);
   if ("error" in entered) return { ok: false, exitCode: 2, message: entered.error };
+  // W-704 (D-243 item 2): the one declared pair this dispatch runs on, picked before the old id is read as its seat; an
+  // explicit --harness that conflicts with the old id's route is refused here, before any dispatch
+  const named = resolveSeat(manifest, sella);
+  const picked = named === undefined ? undefined : dispatchRoute(manifest, named, params.harness);
+  if (picked !== undefined && "error" in picked) return { ok: false, exitCode: 2, message: `${sella}: talk ${picked.error}` };
+  const route = picked;
   if (entered.notice !== undefined) console.error(entered.notice);
   sella = entered.id;
   const resolvedTalkSella = resolveSeat(manifest, sella);
@@ -393,7 +399,7 @@ async function performTalk(params: PerformTalkParams): Promise<PerformTalkOutcom
   }
 
   // 2. Pick and validate the harness.
-  const harnessId = params.harness ?? sellaRow.harness ?? "claude-code";
+  const harnessId = route?.harness ?? params.harness ?? sellaRow.harness ?? "claude-code";
   const registry = params.harnesses ?? HARNESS_PROFILES;
   const profile = registry[harnessId];
   if (!profile) {
@@ -425,7 +431,8 @@ async function performTalk(params: PerformTalkParams): Promise<PerformTalkOutcom
   // W-046: the decreed model (sellae[].model) travels into the profile
   // verbatim — never read from process.env, a vendor config file, or the
   // session being resumed. Absent means no bisellium override.
-  const requestedModel = sellaRow.model;
+  // W-704: the picked pair's model (dispatchRoute: the route its harness selects, or the row's own)
+  const requestedModel = route === undefined ? sellaRow.model : route.model;
 
   let turn: Turn;
   try {

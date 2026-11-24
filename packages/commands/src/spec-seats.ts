@@ -52,6 +52,20 @@ function startedBefore(id: string, since: Date, logs: SpecLogSource | undefined)
 }
 
 /**
+ * W-704 (W-590): `spec_seats.legacy_signer`, the seat that signs every legacy-route spec (an opus started before `since`, or
+ * any opus with no `spec_seats`), so the design magister can move without moving those signatures. Undefined when absent
+ * (the design magister signs, as before); otherwise one declared, live `kind: agent` seat with a model, or why not.
+ */
+export function readLegacySigner(manifest: unknown): { signer: string } | { error: string } | undefined {
+  const s = isDict(manifest) ? manifest["spec_seats"] : undefined;
+  if (!isDict(s) || !("legacy_signer" in s)) return undefined;
+  const id = str(s["legacy_signer"]);
+  if (id === undefined) return { error: "bisellium.yml#spec_seats: legacy_signer must be the id of one declared seat (a non-empty string)" };
+  const signed = seat(manifest as Dict, id, "signer");
+  return "error" in signed ? { error: `bisellium.yml#spec_seats: legacy_signer: ${signed.error}` } : { signer: id };
+}
+
+/**
  * The spec seats of one opus: `legacy` (today's routing, read by the caller as before), its collegium's pair, or why the setting
  * cannot be read (next holds at spec; verdict refuses). Every form but a mapping `{ since, collegia }` is refused; a row is
  * `{ signer, reviewer }`, two declared live agent seats on different models (D-150 C: one writes, another checks), the signer a
@@ -66,6 +80,8 @@ export function readSpecSeats(manifest: unknown, id: string, rec: Dict, logs: Sp
   if (since === undefined) return bad("since must be an ISO instant: the opera whose first spec log is earlier keep today's seats (D-150 B)");
   const collegia = s["collegia"];
   if (!isDict(collegia)) return bad("collegia must be a mapping of collegium id to { signer, reviewer }");
+  const legacy = readLegacySigner(manifest);
+  if (legacy !== undefined && "error" in legacy) return legacy;
   if (rec["kind"] === "ui") return { route: "legacy" };
   const started = startedBefore(id, since, logs);
   if (typeof started !== "boolean") return started;
@@ -90,15 +106,16 @@ export function readSpecSeats(manifest: unknown, id: string, rec: Dict, logs: Sp
 
 /**
  * W-452 (Patron 2026-11-01: UI screen rulings are delegated to the design lead): the seat whose structured UI ruling counts beside
- * the Patron's, derived from the manifest: `spec_seats.collegia.design.signer` when it names one declared, live `kind: agent`
- * seat of the design collegium; otherwise none, and only `by: patron` rules (today's rule). The Patron keeps control: the
- * manifest is code-owned, and a `by: patron` ruling always reads as before.
+ * the Patron's, derived from the manifest: `spec_seats.collegia.design.ui_ruler` (W-704, D-262 A: the design lead rules, so the
+ * spec writer never rules on its own spec), else `spec_seats.collegia.design.signer`, when it names one declared, live
+ * `kind: agent` seat of the design collegium; otherwise none, and only `by: patron` rules (today's rule). The Patron keeps
+ * control: the manifest is patron-owned, and a `by: patron` ruling always reads as before.
  */
 export function uiRulingSeat(manifest: unknown): string | undefined {
   const s = isDict(manifest) ? manifest["spec_seats"] : undefined;
   const collegia = isDict(s) ? s["collegia"] : undefined;
   const design = isDict(collegia) ? collegia["design"] : undefined;
-  const signer = isDict(design) ? str(design["signer"]) : undefined;
+  const signer = isDict(design) ? (design["ui_ruler"] !== undefined ? str(design["ui_ruler"]) : str(design["signer"])) : undefined;
   if (signer === undefined || !isDict(manifest)) return undefined;
   const rows = (Array.isArray(manifest["sellae"]) ? manifest["sellae"] : []).filter((r): r is Dict => isDict(r) && r["id"] === signer);
   const row = rows[0];

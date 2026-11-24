@@ -1,0 +1,29 @@
+# opus: W-704
+# phase: spec
+# round: 5
+# sella: ladder-lead
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-23T00:20:41.306Z
+# tree: tree:a0f665a5282604a575257a4d437e97dc831e7d5c
+# brief: briefs/W-704.md blob:20e05f1890e4a5d7982b9a4fb74cba7b849b2d4f
+# contract: intent:6655c8702578fc4c behaviours:a6da7bdd3b8077cb domain:b998e471edd0ddfc interfaces:1322a3b06e6cb31c limits:4a60c9a0a15a7ac2 files:e5defbc9ae15ea54 other:a88cc99ef967971f
+# ticket: {"opus":"W-704","step":"spec","action":"verdict-spec","round":5,"actor":"architect","studio":"studio","head":"50f023a0af6cc25a69ded75af3fbb66809b3f717","brief":"20e05f1890e4a5d7982b9a4fb74cba7b849b2d4f","at":"2026-11-23T00:20:27.229Z"}
+
+Gate log: /home/edckt/.bisellium-evidence/W-704-spec/r8/presign-gate.log
+Promise ledger: /home/edckt/.bisellium-evidence/W-704-spec/r9/promise-ledger.md
+
+Signed by ladder-lead, the production spec signer (`claude-opus-5-5`), as its own judgement: brief revision 9 at
+`studio/briefs/W-704.md` (equal to `/home/edckt/.bisellium-evidence/W-704-spec/r9/brief-W-704.md`, sha256 da817e5d…), on
+master 52a95b23; the prototype is r8's, unchanged (sha256 ab8e9620…), so the gate log is r8's pre-sign gate.
+
+## Findings
+
+1. advisory — revision 9 is r8's brief plus only D-266's carry: nine lines edited in place (brief:79, :83, :112, :115, :134, :141, :158, :163, :168, so no r8 line moves and every r8 ledger line still cites its code and kills) and the section "## Required fixes (D-266)" at brief:219-236; spec review r2's two S1 findings (ci/W-704-spec-4.log #1 and #2) are carried with their replacement text verbatim (brief:112, :115, :223, :224), each tied to a named w704.test.ts row, and finding 2's manifest domain is written into Promise one-resolution (brief:83), its Input domain row (brief:115) and behaviour 3 (brief:168) — check: /home/edckt/.bisellium-evidence/W-704-spec/r9/scripts/edit-brief.py, /home/edckt/.bisellium-evidence/W-704-specreview/r2c/verdict.md
+2. advisory — the sweep (D-266 item 3) names ten readers by file:line at the prototype head, one build-owed row each (brief:225-235); beyond the four D-266 names, a grep over packages/, adapters/ and scripts/ found branch.ts's `resolveIntegration`, whose fallback on a refused manifest drops `integration.pr.required` at merge, the sweep's discarded front-matter parse error, duplicate-row first-reads in fix-route, next, brief.stale, `describeLifecycle`, `censorSella` and context, and next's `?? "qa-lead"` fallbacks; their three new files join Files owned (brief:134); the build review judges the sweep complete (brief:236) — check: /home/edckt/.bisellium-evidence/W-704-spec/r9/sweep.md
+3. advisory — the D-266 rows are build reds, not prototype reds: none is a behaviour's declared failing assertion, and the declared-reds check reads 0 problems (each behaviour keeps its one pin); each edited pinned line keeps its r8 pins and kills, and its new pin is marked build-owed and scoped in the ledger — check: /home/edckt/.bisellium-evidence/W-704-spec/r9/declared-reds-check.out, /home/edckt/.bisellium-evidence/W-704-spec/r9/promise-ledger.md
+4. advisory — before this signature next named the spec rung round 5 for ladder-lead with no class-repeat hold (qa-lead's repeatHold caveat, next.ts:1261-1263); with this one signature the two counted failures stand and the split gate names branch, not a third review (next.ts:438, :523; w704-carry-meet-1123 B) — check: /home/edckt/.bisellium-evidence/W-704-spec/r9/next-dry.out
+
+## Verdict
+
+passed — under D-266 (approved by the Patron on PR #1381) and the route w704-carry-meet-1123 ruled: no third spec round; both r2 S1 findings carry into the build as required fixes, each pinned to a w704.test.ts row, with the fail-open class swept census-wide (brief:219-236) and judged complete by the build review. No blocker stands.

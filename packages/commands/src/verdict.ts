@@ -12,11 +12,11 @@ import { CLASS_TAG, censusProblems, repeatedClasses } from "./class-census.js";
 import { codexHome, codexModels, sessionRan, validTurnRan, type TurnRan } from "./codex-run.js";
 import { ensureRealDirectory } from "./ids.js";
 import { wrongTreeRed } from "./red-tree.js";
-import { readSpecSeats, type SpecLogSource } from "./spec-seats.js";
+import { readLegacySigner, readSpecSeats, type SpecLogSource } from "./spec-seats.js";
 import { claimPending, releaseClaim, requireTicket } from "./ticket.js";
 import { USAGE } from "./usage.js";
 import { openStudio, parseFlags, recordOwnerRefusal, resolveNow, safeItemPath, type WriteOptions, type WriteResult } from "./writes.js";
-import { isBuilderClassSeat, readFront, readManifest, resolveSeat, type Manifest, rosterAt, sameSella, type SeatRoster } from "@bisellium/adapter-native";
+import { isBuilderClassSeat, modelRefusal, readFront, readManifest, resolveSeat, type Manifest, rosterAt, sameSella, type SeatRoster } from "@bisellium/adapter-native";
 import {
   censorSella,
   contentLines,
@@ -482,6 +482,14 @@ const SCOPED = wholeWord("scoped");
 /** W-306: the design collegium's magister: no design row is `architect`; exactly one row needs a nonblank string magister. */
 /** W-306's design-collegium domain; W-355: next's `readSpecReviewer` applies it too, so next and verdict agree on the signer. */
 export function readDesignMagister(manifest: unknown): { magister: string } | { error: string } {
+  const read = readDesignRow(manifest);
+  if ("error" in read) return read;
+  // W-704 (W-590): a legacy-route spec is signed by spec_seats.legacy_signer when set, not the design magister
+  const legacy = readLegacySigner(manifest);
+  return legacy === undefined ? read : "error" in legacy ? legacy : { magister: legacy.signer };
+}
+
+function readDesignRow(manifest: unknown): { magister: string } | { error: string } {
   const collegia = typeof manifest === "object" && manifest !== null ? (manifest as Record<string, unknown>)["collegia"] : undefined;
   if (!Array.isArray(collegia)) return { error: "bisellium.yml#collegia must be a list" };
   const rows = collegia.filter((r): r is Record<string, unknown> => typeof r === "object" && r !== null && (r as Record<string, unknown>)["id"] === "design");
@@ -1072,6 +1080,13 @@ export function runVerdict(args: string[], opts: VerdictOptions = {}): WriteResu
   const now = nowRaw !== undefined && utcTimestampProblem(nowRaw) ? undefined : resolveNow(nowRaw, opts.now);
   if (now === undefined) {
     console.error("--now must match the exact UTC timestamp profile");
+    return { exitCode: 2 };
+  }
+
+  // W-704: the recorded model is one the seat's row declares (its model or a route), refused before any read or write
+  const undeclared = modelRefusal(manifest, sella, model);
+  if (undeclared !== undefined) {
+    console.error(`${opusId}: verdict ${undeclared}`);
     return { exitCode: 2 };
   }
 

@@ -638,16 +638,18 @@ try {
     const readSellae = (path: string): RawSella[] => (parseYaml(readFileSync(path, "utf8")) as { sellae: RawSella[] }).sellae;
 
     const realSellae = readSellae(join(realStudio, "bisellium.yml"));
-    const builderTemplate = realSellae.find((s) => s.id === "builder");
-    b89("studio: a 'builder' template row is declared", builderTemplate?.collegium === "engineering", JSON.stringify(builderTemplate));
-    const builderCodex = realSellae.find((s) => s.id === "builder-codex");
-    b89("studio: a 'builder-codex' template row is declared", builderCodex?.collegium === "engineering" && builderCodex?.harness === "codex", JSON.stringify(builderCodex));
+    // W-704: the builder template is engineering-builder; its Codex build is a declared route, no longer a row
+    const builderTemplate = realSellae.find((s) => s.id === "engineering-builder");
+    b89("studio: an 'engineering-builder' template row is declared", builderTemplate?.collegium === "engineering", JSON.stringify(builderTemplate));
+    const builderCodex = (builderTemplate as { routes?: { model?: string; harness?: string }[] } | undefined)?.routes?.find((r) => r.harness === "codex");
+    b89("studio: the template declares its Codex route", builderCodex?.model === "gpt-5.6-sol", JSON.stringify(builderCodex));
     for (const letter of ["builder-a", "builder-b", "builder-c", "builder-d", "builder-sol"]) {
       const row = realSellae.find((s) => s.id === letter);
       b89(`studio: "${letter}" keeps its row, now retired: true`, row?.retired === true, JSON.stringify(row));
     }
     const retiredCount = realSellae.filter((s) => s.retired === true).length;
-    b89("studio: exactly the five lettered rows carry retired: true", retiredCount === 5, String(retiredCount));
+    // W-704: pre-reviewer is a tombstone too
+    b89("studio: exactly the five lettered rows and pre-reviewer carry retired: true", retiredCount === 6, String(retiredCount));
 
     const sampleSellae = readSellae(join(sampleStudio, "bisellium.yml"));
     const sampleBuilder = sampleSellae.find((s) => s.id === "builder");
