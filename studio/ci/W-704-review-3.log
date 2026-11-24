@@ -1,0 +1,27 @@
+# opus: W-704
+# phase: build
+# round: 3
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a20ca6-440c-7752-8cbc-1dfa8c94c648
+# session_reason: round 3 is a fresh qa-lead Sol session (D-066 C): the delta review after round 2s pass (session 01a20ba8), not resumed
+# outcome: failed
+# at: 2026-11-24T08:34:04.645Z
+# tree: tree:8e1328cce86ae1d026c21c8f602263d73f19a87b
+# brief: briefs/W-704.md blob:ca3d0217dfce2c7889d7fcc1eb94eb43d574ab57
+# ticket: {"opus":"W-704","step":"review","action":"verdict-build","round":3,"actor":"censor","studio":".worktrees/W-704/studio","head":"bd48070abebaca123fb6b2642c0fe2c41bf78685","brief":"ca3d0217dfce2c7889d7fcc1eb94eb43d574ab57","at":"2026-11-24T08:33:58.529Z"}
+
+## Findings
+1. blocking — scripts/w704-roster.py:82-83 The declared valid-input writer still emits `permanent: true` for both real aliases, while `scripts/w704-texts.py:4-5` still calls them permanent; running it would recreate the master-parser refusal and contradict `studio/bisellium.yml:62-63` (brief:119, brief:136). The full duplicated-state set is the roster writer, the text migration, the stored manifest, and the b4 reader at `packages/cli/src/w704-texts.test.ts:224-230`. — check: packages/cli/src/w704-texts.test.ts [severity: S1] [class: design×indirection-duplicates-source-of-truth]
+
+## Verdict
+The required `git log --oneline aefe4eaa..HEAD` output was:
+```text
+bd48070a chore(studio): W-704 light gates
+6b42cfe7 test(W-704): b4 asserts the old seat names enter as ordinary aliases with a notice (route w704-route5k-1124 item 1, as amended by w704-fable-1274 (a))
+b0545967 fix(W-704): plain-string eng-lead/eng-architect aliases so master's certify parser reads the manifest (route w704-route5j-1124 item 2)
+7466ff00 chore(studio): W-704 gates
+73d5b2c1 chore(studio): W-704 builder handoff after review round 2 (route 5e)
+```
+Both parsers accept the current manifest and b4 pins `{id, notice}` exactly, but the active roster writer still recreates the deferred incompatible form.
+VERDICT: FAIL
