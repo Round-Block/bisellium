@@ -3,6 +3,7 @@ queues:
     lanes: { E1: W-712, E2: W-704 }
     next:
       - { opus: W-726, says: "agent-workspace.sh two-user layout (patron + runner) for the remote box (D-270 amendment); builder static findings A-H; land by Thu 11-26; spec by architect (setup chat); s115" }
+      - { opus: W-730, says: "Check admission reads spec_seats and seat rows as next does, and an exception's by: accepts an old alias of its author (route w726-admission-route-1363; L-350); lands by Wed 11-25; s125" }
       - { opus: W-727, says: "Remote box host settings: per-host heavy slots, 6 h refresh cap, all-day timer, launch host refusal, disk-alarm check row, pull-timer failure push (remote-ops-meet-1124); before Fri 11-27; s115" }
       - { opus: W-712, says: "unchanged ui opus carries its Patron UI ruling forward at pr and done (D-256); process slot after W-697, ahead of W-701 (w712-slot-meet-1121 3/3); engineering; filed s80" }
       - { opus: W-718, says: "Unreviewed lane manifests never hold another opus's review: next.ts reviewedAtTip skips a lane with no review log; unblocks W-709 (w704-route3-1123 B, D-234 filing rule); s104" }
@@ -12,7 +13,7 @@ queues:
       - { opus: W-725, says: "eng-lead/eng-architect aliases back to permanent: true, two bisellium.yml lines (route w704-route5j-1124 item 4); after W-704 merges; s115" }
       - { opus: W-721, says: "UI build reviews go to design-reviewer on Opus, qa-lead reviews no builds (D-269 s109 (b), route w704-route3s-1123); after W-704; unblocks W-709 r3, W-667; s109" }
       - { opus: W-722, says: "Every collegium gets lead/architect/reviewer seats, reviewer model != signer, check rule (D-269 s109); after W-721; + production reviewer seat (L-340); s109" }
-      - { opus: W-730, says: "Verdict refuses a spec-review --sella that is not the collegium's spec reviewer, and a decision's by: accepts the canonical seat (route w726-sella-route-1354 item 3; L-350, L-351); s124" }
+      - { opus: W-731, says: "Verdict refuses a spec-review --sella that is neither signer nor the collegium's spec reviewer; cut from W-730 sign r1 (route 1354 item 3; L-351); after W-730; s125" }
       - { opus: W-719, says: "Judges W-704's census fail-open sweep complete (D-266 item 5) and fixes any reader found later; S3-S10 stay in W-704 (D-269 amended, Patron s106); after W-704; s105" }
       - { opus: W-717, says: "Shape linter runs verdict --check parsers before any sign, all refusals at once; check rule + lex 9 clause (method-cost-meet-1123 C); after W-704, before W-713; s98 + D-267 items 3,6" }
       - { opus: W-554, says: "meet verb asks relevant leads with why; seats boot as real sellae; context refuses unknown; check refuses a cited meet missing one; undeferred (Patron s70-s71): E1 after W-700, W-702" }
