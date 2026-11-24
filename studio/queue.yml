@@ -5,6 +5,7 @@ queues:
       - { opus: W-726, says: "agent-workspace.sh two-user layout (patron + runner) for the remote box (D-270 amendment); builder static findings A-H; land by Thu 11-26; spec by architect (setup chat); s115" }
       - { opus: W-730, says: "Check admission reads spec_seats and seat rows as next does, and an exception's by: accepts an old alias of its author (route w726-admission-route-1363; L-350); lands by Wed 11-25; s125" }
       - { opus: W-727, says: "Remote box host settings: per-host heavy slots, 6 h refresh cap, all-day timer, launch host refusal, disk-alarm check row, pull-timer failure push (remote-ops-meet-1124); before Fri 11-27; s115" }
+      - { opus: W-721, says: "UI build reviews go to the design reviewer; spec rounds 1-4 done (Sol r2 pass); ranked #4 by queue-fri-meet-1378 A (3/3), after W-727; unblocks UI1 W-709, UI2 W-667; s126" }
       - { opus: W-732, says: "Remote box off-box backup: restic keep-daily 7 of the live subset, retention rule, hash-checked restore run, dry-run total Thu (D-270 item 6; queue-fri-meet-1378 B1); ops-lead owns; E2; s126" }
       - { opus: W-733, says: "Check row reads claude auth status and pushes before the login expires, fails loud if unreadable (D-270 item 3; queue-fri-meet-1378 B2); engineering-lead owns; E2; fallback manual step Fri; s126" }
       - { opus: W-712, says: "unchanged ui opus carries its Patron UI ruling forward at pr and done (D-256); process slot after W-697, ahead of W-701 (w712-slot-meet-1121 3/3); engineering; filed s80" }
@@ -13,7 +14,6 @@ queues:
       - { opus: W-720, says: "qa-lead's master row plain Sol + qa spec reviewer ui-spec-reviewer, two bisellium.yml lines (D-269 s109); lands before W-704's rebase; s109" }
       - { opus: W-704, says: "All seats cleanup in one opus (D-261): ui-lead->design-lead on astra (D-260), W-714's routing + magister check, s70-s71 aliases, code-owned->patron-owned; after W-712" }
       - { opus: W-725, says: "eng-lead/eng-architect aliases back to permanent: true, two bisellium.yml lines (route w704-route5j-1124 item 4); after W-704 merges; s115" }
-      - { opus: W-721, says: "UI build reviews go to design-reviewer on Opus, qa-lead reviews no builds (D-269 s109 (b), route w704-route3s-1123); after W-704; unblocks W-709 r3, W-667; s109" }
       - { opus: W-722, says: "Every collegium gets lead/architect/reviewer seats, reviewer model != signer, check rule (D-269 s109); after W-721; + production reviewer seat (L-340); s109" }
       - { opus: W-731, says: "Verdict refuses a spec-review --sella that is neither signer nor the collegium's spec reviewer; cut from W-730 sign r1 (route 1354 item 3; L-351); after W-730; s125" }
       - { opus: W-719, says: "Judges W-704's census fail-open sweep complete (D-266 item 5) and fixes any reader found later; S3-S10 stay in W-704 (D-269 amended, Patron s106); after W-704; s105" }
