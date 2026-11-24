@@ -915,3 +915,15 @@ test("W-730-b1 behaviour 1: check reads spec_seats.legacy_signer as the exceptio
     `a legacy signer that is no seat refuses the admission, never falls back to the design magister: ${JSON.stringify(w730Admission(ghost))}`,
   );
 });
+
+// ---- row b2 ----
+test("W-730-b2 behaviour 2: an exception ruled under an old id of the legacy signer (sella_aliases) is that seat's", () => {
+  const ALIASES = "sella_aliases:\n  since: 2026-11-22T00:00:00Z\n  ids:\n    eng-architect: engineering-architect\n    old-design: design-lead\n";
+  const old = w730Studio("b2", "D-901", "eng-architect", ALIASES);
+  assert.deepEqual(w730Admission(old), [], "check admits an exception by an old id of the legacy signer");
+  assert.deepEqual(briefAdmissionProblems(old, native.readManifest(old), "W-900", readFileSync(join(old, "briefs/W-900.md"), "utf8"), 2), [], "next and ready read the old id as the seat too");
+  const other = w730Studio("b2-other", "D-901", "old-design", ALIASES);
+  assert.deepEqual(w730Admission(other), [`${W730_EXC} decision "D-901" is by "old-design", not "engineering-architect"`], "an old id of another seat is still refused");
+  const unaliased = w730Studio("b2-none", "D-901", "eng-architect");
+  assert.deepEqual(w730Admission(unaliased), [`${W730_EXC} decision "D-901" is by "eng-architect", not "engineering-architect"`], "with no alias table the id is compared exactly");
+});
