@@ -12,6 +12,7 @@ queues:
       - { opus: W-725, says: "eng-lead/eng-architect aliases back to permanent: true, two bisellium.yml lines (route w704-route5j-1124 item 4); after W-704 merges; s115" }
       - { opus: W-721, says: "UI build reviews go to design-reviewer on Opus, qa-lead reviews no builds (D-269 s109 (b), route w704-route3s-1123); after W-704; unblocks W-709 r3, W-667; s109" }
       - { opus: W-722, says: "Every collegium gets lead/architect/reviewer seats, reviewer model != signer, check rule (D-269 s109); after W-721; + production reviewer seat (L-340); s109" }
+      - { opus: W-730, says: "Verdict refuses a spec-review --sella that is not the collegium's spec reviewer, and a decision's by: accepts the canonical seat (route w726-sella-route-1354 item 3; L-350, L-351); s124" }
       - { opus: W-719, says: "Judges W-704's census fail-open sweep complete (D-266 item 5) and fixes any reader found later; S3-S10 stay in W-704 (D-269 amended, Patron s106); after W-704; s105" }
       - { opus: W-717, says: "Shape linter runs verdict --check parsers before any sign, all refusals at once; check rule + lex 9 clause (method-cost-meet-1123 C); after W-704, before W-713; s98 + D-267 items 3,6" }
       - { opus: W-554, says: "meet verb asks relevant leads with why; seats boot as real sellae; context refuses unknown; check refuses a cited meet missing one; undeferred (Patron s70-s71): E1 after W-700, W-702" }
