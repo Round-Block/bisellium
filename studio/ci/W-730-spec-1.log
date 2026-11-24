@@ -1,0 +1,28 @@
+# opus: W-730
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# outcome: passed
+# at: 2026-11-24T13:30:52.843Z
+# tree: tree:29572d13da0c5e433a3e8d193fd18f71040749f8
+# brief: briefs/W-730.md blob:c4757ad8f4d0aa7faeeaa69dd2b6284ade1132a0
+# contract: intent:9672f866d505329b behaviours:88800244cd68fdaf domain:ca9dd2a956f11bd1 interfaces:43f3202386ea7c3e limits:a178a7b9f0172a32 files:bf5a47aee4f70632 other:7be595f7074cf9e3
+# ticket: {"opus":"W-730","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"b6f1e79fa75020926574754e09b5eef1bc6b2cb7","brief":"c4757ad8f4d0aa7faeeaa69dd2b6284ade1132a0","at":"2026-11-24T13:30:49.164Z"}
+
+Signed by the engineering architect (`claude-opus-5-5`, D-072, D-150 C), the engineering spec signer, as its own judgement: sign round 1 on W-730 draft 1, the brief `/home/edckt/.bisellium-evidence/W-730-spec/W-730.md` (sha256 71b3ad6297e76366c52d3f507a03c58af78f9c7718a9708c2fd8b65fedaf8d34), copied uncommitted to `/home/edckt/agents/bisellium/studio/briefs/W-730.md`. Prototype `/home/edckt/.bisellium-evidence/W-730-spec/prototype.mbox` sha256 e705a0fa675d09eab6c5fac1de9532ea74d238fc36ddcc74d92d6f0f5b6e149b (as brief:5 names it). Base master 048ef6e8 (048ef6e84dc3bf7fac09bc8cdc3b215994a31f3d). Clone `/home/edckt/.bisellium-evidence/W-730-spec/clone` on the named branch proto-w730 at head f3ba2919, clean. DRY: this seat writes no record, branch or commit outside the clone; W-730's record is untracked in the main checkout and not on master.
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-730-spec/promise-ledger.md
+Gate log: /home/edckt/.bisellium-evidence/W-730-spec/gates.out
+
+## Findings
+
+1. advisory — Scope cut at spec, as the dispatch allows: the record's titled change (verdict refuses a spec-review seat that is neither signer nor reviewer, route 1354 item 3) is Out of scope for a follow-on. Prototyped with the admission fixes, it flips W-452-b3, W-348-b3, W-162-b3 and W-338-b6 (three files, two rows in the next family, the rest of that family unrun), which would push the urgent admission fix past Wed 2026-11-25 SGT; its verdict.ts hunk, row and flipped-row edits are kept for the follow-on. The producer retitles or re-scopes the record through the CLI — check: /home/edckt/.bisellium-evidence/W-730-spec/probe-all3/summary, /home/edckt/.bisellium-evidence/W-730-spec/probe-all3/all3.diff, /home/edckt/.bisellium-evidence/W-730-spec/followon-verdict-seat.rows.ts, /home/edckt/.bisellium-evidence/W-730-spec/scripts/apply-test.py, `sed -n '3p;83p' /home/edckt/.bisellium-evidence/W-730-spec/W-730.md`
+2. advisory — The route's smallest fix (copy spec_seats alone) is not enough: readLegacySigner then refuses `legacy_signer: engineering-architect is not a declared seat`, since the rebuilt manifest drops the seat rows too; the prototype copies spec_seats, the rows and sella_aliases. On a copy of W-726's own studio the base gives W-726's block and the head gives none — check: /home/edckt/.bisellium-evidence/W-730-spec/spec-seats-only.out, /home/edckt/.bisellium-evidence/W-730-spec/w726-admission.out, /home/edckt/.bisellium-evidence/W-730-spec/scripts/w726-admission.sh
+3. advisory — Reds: b1 and b2 each exit 1 at their test commit with one failing test whose first error is the declared pin (b1 on master gives W-726's own message), and exit 0 at their feat commit; all six kills exit 1 at a pinned assertion of the ledger lines citing them — check: /home/edckt/.bisellium-evidence/W-730-spec/reds.summary, /home/edckt/.bisellium-evidence/W-730-spec/kills.summary, /home/edckt/.bisellium-evidence/W-730-spec/scripts/reds.sh, /home/edckt/.bisellium-evidence/W-730-spec/scripts/kills.sh
+4. advisory — No existing row flips: Codex's test check lists Flips None and Unnamed None; the fourteen files run alone on the head pass whole, and `npm run -s check -- studio --repo .` on the head is 0 blocking — check: /home/edckt/.bisellium-evidence/W-730-spec/fixture-census.md, /home/edckt/.bisellium-evidence/W-730-spec/regress.summary, /home/edckt/.bisellium-evidence/W-730-spec/check-head.out
+5. advisory — Pre-sign gate on the named branch at the series' tree aa9a33aa: 57 rows, every one exit 0, none deferred (check, typecheck, the reads row and the test rows of every file importing a touched path), 5.7 minutes; declared reds 0 problems; full admission against the real studio's manifest 0 problems; verdict's read-only sign checks 0 problems each — check: /home/edckt/.bisellium-evidence/W-730-spec/gates.out, /home/edckt/.bisellium-evidence/W-730-spec/declared-reds-check.out, /home/edckt/.bisellium-evidence/W-730-spec/admission-studio.out, /home/edckt/.bisellium-evidence/W-730-spec/admission.out, /home/edckt/.bisellium-evidence/W-730-spec/sign-checks.out
+6. advisory — Limits, not guarantees (D-076 E): the reused unchanged code (readLegacySigner, readSpecSeats, sameSella, canonicalSella, readSellaAliases, aliasTable, patronDecisionProblem's other clauses, readBriefAdmission, checkStudio's other rules) is named and not promised; a refused legacy_signer is now a brief.admission block per active opus beside brief.stale's one; the Patron comparisons stay exact — check: `sed -n '27p;29p;31,36p' /home/edckt/.bisellium-evidence/W-730-spec/W-730.md`
+
+## Verdict
+
+passed — Draft 1 holds at master 048ef6e8 with two behaviours: check's brief admission reads spec_seats.legacy_signer and the seat rows as next and ready do (W-726's block goes), and an exception ruled under an old id of the author is the author's. Reds, kills, the census, the regress runs and the pre-sign gate support it; the verdict seat refusal is cut to a follow-on by the dispatch's deadline rule.
