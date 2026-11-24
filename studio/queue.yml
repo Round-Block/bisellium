@@ -10,6 +10,8 @@ queues:
       - { opus: W-733, says: "Check row reads claude auth status and pushes before the login expires, fails loud if unreadable (D-270 item 3; queue-fri-meet-1378 B2); engineering-lead owns; E2; fallback manual step Fri; s126" }
       - { opus: W-249, says: "Lighter test scaffolding: test:suite to a node --test glob, lint-rule containment/mutant suites, TMPDIR cleanup; lifted by D-275; starts after Fri 11-27, top of process work; s126" }
       - { opus: W-068, says: "Task dependencies: an opus records what it depends on; next refuses to start it while unmet, check flags unknown ids/cycles; lifted by D-275; starts after Fri 11-27, top of process work; s126" }
+      - { opus: W-735, says: "Next orders the light rerun after studio-only commits; light gates refuse to start without traditio (route w730-lightgate-route-1411 3a; blocked W-730); after Fri 11-27; s128" }
+      - { opus: W-736, says: "Spec signature refuses a brief whose headings next cannot read; one shared heading reader; check rule (route w721-sections-route-1413 3; blocked W-721); after Fri 11-27; s128" }
       - { opus: W-712, says: "unchanged ui opus carries its Patron UI ruling forward at pr and done (D-256); process slot after W-697, ahead of W-701 (w712-slot-meet-1121 3/3); engineering; filed s80" }
       - { opus: W-718, says: "Unreviewed lane manifests never hold another opus's review: next.ts reviewedAtTip skips a lane with no review log; unblocks W-709 (w704-route3-1123 B, D-234 filing rule); s104" }
       - { opus: W-716, says: "Passkey proof for console answers: a WebAuthn assertion per reviewed Send-all batch, second receipt form beside W-666's; code-owned verifier; before W-667 signs (D-259 item 5); v1 S4; + D-267 item 4" }
@@ -193,7 +195,8 @@ deferred:
   - { opus: W-600, says: "check refuses a stray </content> line in records and the handoff; process (daily retro 2026-11-11); deferred by End state v1 (D-234)" }
   - { opus: W-602, says: "a census test refuses a static import of a heavy package on the CLI start path (W-563 cost 0.4 s per process); process (daily retro 2026-11-11); deferred by End state v1 (D-234)" }
   - { opus: W-605, says: "certify's replay and the pr rung's rewrite check read fix-round reds; split-first (W-323); high, after W-551 (w551-gate-meet-1112); deferred by End state v1 (D-234)" }
-  - { opus: W-606, says: "check flags changed usage lines, rule ids or paths whose docs are untouched (advise, then block); spec-draft and review lines; lex 9 gate pointer…; deferred by End state v1 (D-234)" }
+  - { opus: W-606, says: "check flags docs drifting from code: usage parity with VERBS.md, rule ids, link fragments, stale paths; advise then block; spec-draft/review lines (D-276 split); docs lane after Fri 11-27" }
+  - { opus: W-734, says: "check keeps docs reread on time: block 14 d overdue, every .md owned or exempt, tick row due <=7 d, owner-attested reread (D-276 split from W-606); after W-606, before W-607" }
   - { opus: W-607, says: "top-level and docs/ markdown audited, unowned docs brought current, CHANGELOG retired; after W-606, process (docdrift-meet-1112); deferred by End state v1 (D-234)" }
   - { opus: W-609, says: "no new lane opens while first-run ci fails over 30% or 2+ of the last 5 round-1 reviews have an S1; until it lands, E2 opens on the qa-lead's retro reading…; deferred by End state v1 (D-234)" }
   - { opus: W-611, says: "W-494 guard clears a resumed runner's finished background run via the live task list; TaskStop 'no task' clears a stale record [absorbs W-629 W-538]; process (D-221); deferred by End state v1 (D-234)" }
