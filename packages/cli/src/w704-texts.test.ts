@@ -292,6 +292,16 @@ test("W-704-b4 behaviour 4, all or none: the roster script refuses a drifted man
   assert.equal(readFileSync(yml, "utf8"), before, "the manifest is unchanged");
 });
 
+test("W-704-b4 behaviour 4: the roster script writes the committed sella_aliases table line for line", () => {
+  const yml = readFileSync(join(REPO_ROOT, "studio", "bisellium.yml"), "utf8").split("\n");
+  const start = yml.indexOf("sella_aliases:");
+  assert.ok(start >= 3, "the manifest has a sella_aliases table");
+  const end = yml.findIndex((l, i) => i > start && /^\S/.test(l));
+  assert.ok(end > start, "sella_aliases ends at the next top-level key");
+  const roster = readFileSync(join(REPO_ROOT, "scripts", "w704-roster.py"), "utf8").split("\n");
+  for (const line of yml.slice(start - 3, end)) assert.ok(roster.includes(line), `w704-roster.py writes ${JSON.stringify(line)}`);
+});
+
 test("W-704-b5 behaviour 5, all or none: the texts script refuses a drifted late file and writes no earlier one", () => {
   const clerk = "run: bisellium context --sella producer studio\n";
   const repo = scratchRepo("w704-b5-texts-", { ".claude/agents/clerk.md": clerk, "studio/prompts/ui-input.md": "a drifted prompt\n" });
