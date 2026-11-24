@@ -1,0 +1,21 @@
+# opus: W-704
+# phase: build
+# round: 4
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a20ca6-440c-7752-8cbc-1dfa8c94c648
+# outcome: passed
+# at: 2026-11-24T09:55:15.731Z
+# tree: tree:29572d13da0c5e433a3e8d193fd18f71040749f8
+# brief: briefs/W-704.md blob:ca3d0217dfce2c7889d7fcc1eb94eb43d574ab57
+# ticket: {"opus":"W-704","step":"review","action":"verdict-build","round":4,"actor":"censor","studio":".worktrees/W-704/studio","head":"6d69b2acafcea7af573567c3b6db31f66564258a","brief":"ca3d0217dfce2c7889d7fcc1eb94eb43d574ab57","at":"2026-11-24T09:55:10.472Z"}
+
+## Findings
+No findings
+
+## Earlier findings
+- ci/W-704-review-3.log #1: closed — `scripts/w704-roster.py:82-83` now writes plain-string aliases, `scripts/w704-texts.py:4-5` describes them as ordinary aliases, and the new row is red at db93262c and green at 5de84833.
+
+## Verdict
+The required `git log --oneline 434748ef..HEAD` output was “5de84833 fix(W-704): the roster script writes plain-string eng-lead/eng-architect aliases, w704-texts.py wording (route w704-route6-1285 item 4); db93262c test(W-704): bound the sella_aliases row's start on both sides (test.one_sided); fc3c7f17 test(W-704): roster script writes the committed sella_aliases table line for line (route w704-route6-1285 item 3); e44021ed chore(studio): W-704 builder handoff after review round 3 (route 6); 82cf7c7a chore(studio): W-704 title names its cause-fix class,” and the delta closes the prior blocker with matching red/green evidence.
+VERDICT: PASS
