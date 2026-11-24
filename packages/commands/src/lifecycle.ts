@@ -19,7 +19,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { isSeq, parse as parseYaml } from "yaml";
-import { defaultSella, modelRefusal, parseFrontMatter, readFront, resolveSeat, type Manifest, sameSella } from "@bisellium/adapter-native";
+import { defaultSella, modelRefusal, parseFrontMatter, readFront, resolveSeat, type Manifest, sameSella, type SeatRoster } from "@bisellium/adapter-native";
 import { isDirtyOutside, sourceTreeHash } from "@bisellium/shim";
 import { MILESTONE_VALUES } from "@bisellium/core";
 import { WF, instant } from "@bisellium/schema";
@@ -1580,7 +1580,7 @@ export function runConclude(args: string[], opts: WriteOptions = {}): WriteResul
  *  predicate `ready`, `check` and `next`'s spec-review order (W-196) share. */
 export function briefAdmissionProblems(
   root: string,
-  manifest: Pick<Manifest, "patron" | "collegia">,
+  manifest: Pick<Manifest, "patron" | "collegia"> & SeatRoster,
   opusId: string,
   briefText: string,
   limit: number,
@@ -1600,7 +1600,7 @@ export function briefAdmissionProblems(
   if (legacy !== undefined && "error" in legacy) return [legacy.error, ...problems];
   if (exception === undefined) return problems;
   const p = magister
-    ? patronDecisionProblem(root, manifest, exception, { by: magister, mustName: opusId })
+    ? patronDecisionProblem(root, manifest, exception, { by: magister, mustName: opusId, roster: manifest })
     : "no design collegium declares a magister";
   // Where clause 2's problem sits: after clause 1's family problem (at most one), before everything else.
   // ponytail: the index reads clause 1's message prefix; a reworded family message moves it.
@@ -1625,7 +1625,7 @@ export function patronDecisionProblem(
   root: string,
   manifest: Pick<Manifest, "patron">,
   decisionId: unknown,
-  opts?: { by?: string; mustName?: string; rulingNames?: string; grantLine?: string; after?: number; afterWhat?: string },
+  opts?: { by?: string; mustName?: string; rulingNames?: string; grantLine?: string; after?: number; afterWhat?: string; roster?: SeatRoster },
 ): string | undefined {
   if (typeof decisionId !== "string" || decisionId.trim().length === 0) return `waived_by is missing or not a string`;
   const decisionPath = safeItemPath(join(root, "decisions"), decisionId);
@@ -1644,7 +1644,8 @@ export function patronDecisionProblem(
   if (typeof by !== "string" || by.length === 0) return `decision "${decisionId}" has no "by"`;
   // W-127: `opts.by` swaps the expected author (a brief's exception is the architect's); no opts means the Patron.
   if (opts?.by !== undefined) {
-    if (by !== opts.by) return `decision "${decisionId}" is by "${by}", not "${opts.by}"`;
+    // W-730: with `opts.roster`, a by: naming an old id of the expected seat (sella_aliases) is that seat (sameSella)
+    if (by !== opts.by && !(opts.roster !== undefined && sameSella(opts.roster, by, opts.by))) return `decision "${decisionId}" is by "${by}", not "${opts.by}"`;
   } else {
     const patronId = manifest.patron ?? "patron";
     if (by !== patronId) return `decision "${decisionId}" is by "${by}", not patron "${patronId}"`;
