@@ -59,24 +59,25 @@ Process slot order: studio/queue.yml (one source, D-268).
 
 D-233: interim rule stands (rank part superseded for W-183/W-529/W-250, deferred by keep list); full-suite runs (ci --opus, verify, host mint) wait on one host lock; UI lanes never pause.
 
-Lanes now (s114):
+Lanes now (s115):
 
 | Lane | Opus | Now | Next |
 |---|---|---|---|
 | E1 | W-716 (passkey proof) | passed; held, overlaps W-704 (D-192); W-718 ahead, same | branches after W-704 |
-| E2 | W-704 (seats cleanup) | r1 FAIL recorded; rev 14b 2e14f646; sign 15b refused: class census line owed | route 5g, sign 15, light gates, push, Sol r2, ci, PR |
+| E2 | W-704 (seats cleanup) | #1406 kicked from the merge queue: certify refused the branch's `permanent:` aliases; route 5j: plain-string aliases (b0545967), master parser reads it | ci, Sol r3 on that diff, force-push, Patron re-approves, re-queue; follow-up opus restores `permanent: true` |
 | UI1 | W-709 (Home "Needs you" @960) | worktree removed, branch kept | re-add + rebase after W-721; review r3 |
 | UI2 | W-667 (Console Inbox) | waits for W-721 (no branch) | build review, design reviewer, after W-721 |
-| Spec | W-721 (build review to design reviewer) | draft r2 | sign after W-704 merges |
+| Spec | W-721 (build review to design reviewer) | draft r2 | sign now in a dry clone off opus/W-704 |
 | Spec | W-722/717 (seats, shape linter) | r1 done | sign/build after W-704 merges |
-| Research | Remote hosting | calls settled D-270 (DO SG 8/16 $96; two users; Tailscale Personal) | Day 1-4 setup plan; Patron makes the DO account |
-| DR | daily retro 2026-11-23 | landed #1404 | next run 20261125 (after UTC 11-24 closes) |
+| Spec | W-727 (remote box host settings) | architect draft (W-727-spec) | sign, build, land before Fri 11-27 |
+| Research | Remote box (D-270) | ops meet 1124 settled Day 2-4 calls; W-726 (two-user workspace script) spec by the setup chat's architect | W-726 lands by Thu 11-26; box setup Fri 11-27; move script filed after Day 4 |
+| DR | daily retro 2026-11-24 | not run | run 20261125 after 08:00 SGT 11-25 |
 
 Greenlit (rank pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-280 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-375 W-380 W-383 W-393 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-467 W-469 W-470 W-471 W-476 W-478 W-480 W-616 W-617 W-618 W-619 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-629 W-630 W-631 W-632 W-633.
 W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-488 W-500 W-503 W-504 W-506 W-507 W-510 W-511 W-513 W-514 W-516 W-518 W-519 W-529 W-531 W-532 W-533 W-534 W-535 W-536 W-537 W-538 W-539 W-540 W-544 W-545 W-546 W-548 W-549 W-550 W-551 W-553 W-554 W-555 W-556 W-557 W-559 W-560 W-561 W-564 W-565 W-566 W-567 W-569 W-570 W-574 W-575 W-576 W-577 W-578 W-579 W-580 W-581 W-582 W-583 W-584 W-585 W-586 W-587 W-588 W-590 W-591 W-592 W-593 W-594 W-595 W-596 W-597 W-598 W-599 W-600 W-601 W-602 W-603 W-605 W-606 W-607 W-609 W-610 W-611 W-612 W-613 W-614 W-615 W-644.
 W-636, W-662, W-665, W-681/W-682.
 Filed 11-14..16: W-646 W-649 W-650 W-651 W-652 W-653 W-654 W-656 W-657 W-658 W-659 W-663 W-667 W-668 W-670 W-671 W-672 W-673 W-675 W-676 W-677 W-678 W-679 W-680.
 11-17: W-284 W-051 W-683 W-684 W-685 W-686 W-687 W-688 W-689 W-690 W-691 W-692 W-693 W-694 W-695 W-696 W-697 W-698 W-700; D-226/D-227 land with W-687.
-11-21: W-709. 11-23: W-716 W-717 W-718 W-720 W-721 W-722.
+11-21: W-709. 11-23: W-716 W-717 W-718 W-720 W-721 W-722. 11-24: W-725.
 
 Research is its own lane. Codex is the one gate (D-066 C). Unruled notes: top NOW of ~/.bisellium-evidence/current-state.md; older: current-state-until-1106.md there.

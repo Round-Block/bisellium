@@ -7,6 +7,7 @@ queues:
       - { opus: W-716, says: "Passkey proof for console answers: a WebAuthn assertion per reviewed Send-all batch, second receipt form beside W-666's; code-owned verifier; before W-667 signs (D-259 item 5); v1 S4; + D-267 item 4" }
       - { opus: W-720, says: "qa-lead's master row plain Sol + qa spec reviewer ui-spec-reviewer, two bisellium.yml lines (D-269 s109); lands before W-704's rebase; s109" }
       - { opus: W-704, says: "All seats cleanup in one opus (D-261): ui-lead->design-lead on astra (D-260), W-714's routing + magister check, s70-s71 aliases, code-owned->patron-owned; after W-712" }
+      - { opus: W-725, says: "eng-lead/eng-architect aliases back to permanent: true, two bisellium.yml lines (route w704-route5j-1124 item 4); after W-704 merges; s115" }
       - { opus: W-721, says: "UI build reviews go to design-reviewer on Opus, qa-lead reviews no builds (D-269 s109 (b), route w704-route3s-1123); after W-704; unblocks W-709 r3, W-667; s109" }
       - { opus: W-722, says: "Every collegium gets lead/architect/reviewer seats, reviewer model != signer, check rule (D-269 s109); after W-721; + production reviewer seat (L-340); s109" }
       - { opus: W-719, says: "Judges W-704's census fail-open sweep complete (D-266 item 5) and fixes any reader found later; S3-S10 stay in W-704 (D-269 amended, Patron s106); after W-704; s105" }
@@ -33,6 +34,8 @@ queues:
       - { opus: W-705, says: "ops: context-stop guard ships first, file-set with W-706 (D-252 ruling item 2); after W-546 (file overlap, both edit guard.ts)" }
       - { opus: W-706, says: "ops: memory-write guard ships file-set with W-705 (D-252 ruling item 2); after W-705 and W-546 (file overlap, both edit guard.ts)" }
       - { opus: W-631, says: "ladder steps run exactly what next prints; prompt templates require the fields verdict and next refuse without (D-206, stepback-meet-1113) [absorbs W-614]; reactivated D-267 item 9" }
+      - { opus: W-726, says: "agent-workspace.sh two-user layout (patron + runner) for the remote box (D-270 amendment); builder static findings A-H; land by Thu 11-26; spec by architect (setup chat); s115" }
+      - { opus: W-727, says: "Remote box host settings: per-host heavy slots, 6 h refresh cap, all-day timer, launch host refusal, disk-alarm check row, pull-timer failure push (remote-ops-meet-1124); before Fri 11-27; s115" }
   research:
     lanes: { R1: ~ }
     next: []
