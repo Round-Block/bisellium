@@ -2,6 +2,8 @@ queues:
   engineering:
     lanes: { E1: W-712, E2: W-704 }
     next:
+      - { opus: W-726, says: "agent-workspace.sh two-user layout (patron + runner) for the remote box (D-270 amendment); builder static findings A-H; land by Thu 11-26; spec by architect (setup chat); s115" }
+      - { opus: W-727, says: "Remote box host settings: per-host heavy slots, 6 h refresh cap, all-day timer, launch host refusal, disk-alarm check row, pull-timer failure push (remote-ops-meet-1124); before Fri 11-27; s115" }
       - { opus: W-712, says: "unchanged ui opus carries its Patron UI ruling forward at pr and done (D-256); process slot after W-697, ahead of W-701 (w712-slot-meet-1121 3/3); engineering; filed s80" }
       - { opus: W-718, says: "Unreviewed lane manifests never hold another opus's review: next.ts reviewedAtTip skips a lane with no review log; unblocks W-709 (w704-route3-1123 B, D-234 filing rule); s104" }
       - { opus: W-716, says: "Passkey proof for console answers: a WebAuthn assertion per reviewed Send-all batch, second receipt form beside W-666's; code-owned verifier; before W-667 signs (D-259 item 5); v1 S4; + D-267 item 4" }
@@ -34,9 +36,7 @@ queues:
       - { opus: W-705, says: "ops: context-stop guard ships first, file-set with W-706 (D-252 ruling item 2); after W-546 (file overlap, both edit guard.ts)" }
       - { opus: W-706, says: "ops: memory-write guard ships file-set with W-705 (D-252 ruling item 2); after W-705 and W-546 (file overlap, both edit guard.ts)" }
       - { opus: W-631, says: "ladder steps run exactly what next prints; prompt templates require the fields verdict and next refuse without (D-206, stepback-meet-1113) [absorbs W-614]; reactivated D-267 item 9" }
-      - { opus: W-726, says: "agent-workspace.sh two-user layout (patron + runner) for the remote box (D-270 amendment); builder static findings A-H; land by Thu 11-26; spec by architect (setup chat); s115" }
       - { opus: W-676, says: "greenlight --auto applies D-216 (Patron-approved 11-16): non-ui eng/ops/production opus <=3 points auto-greenlights; ranked into E1 right after W-726 (Patron s116); s117" }
-      - { opus: W-727, says: "Remote box host settings: per-host heavy slots, 6 h refresh cap, all-day timer, launch host refusal, disk-alarm check row, pull-timer failure push (remote-ops-meet-1124); before Fri 11-27; s115" }
       - { opus: W-728, says: "ops: host lock refuses a second full-suite run (npm test, ci --opus, verify, host mint), naming the holder (D-233; s116 two suites at once flaked W-309-b2); Patron asked; s117" }
       - { opus: W-729, says: "spec/sign gates and the architect brief model never order a full suite (production.md:210), plus a check rule refusing such a brief; Patron asked s116; s117" }
   research:
