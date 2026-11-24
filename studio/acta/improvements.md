@@ -1911,3 +1911,73 @@ D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), 
 - w712-cycle×ruled-case: Change: a clerk files one lesson of class tests×ruled-case-uncovered with `addressed_by: "W-414"`, naming W-712 spec r2 (finding 2) and review r1 (finding 1). W-712 took 749 min with 2 failed rounds (S1 4). Every blocker in those rounds belongs to a class above or to this one, all fixed in-opus, and W-712 is done. So it needs no W-712-specific change. W-414's title also names this class (3 opera). Evidence: acta/improvements.md:1836; acta/improvements.md:1846; acta/improvements.md:1850; acta/improvements.md:1879; ci/W-712-spec-2.log:15; ci/W-712-review-1.log:14; opera/W-712.md:6; opera/W-414.md:3. Owner: eng-lead. Route: lesson (fold target W-414).
 - owed×unchanged: Change: none new, because the three OWED lines repeat unchanged and 2026-11-20's owed-restamps-unrun×records-pr still covers them unrun. lessons/L-115.md:8 still names W-201, not W-659. Evidence: acta/improvements.md:1883; acta/improvements.md:1884; acta/improvements.md:1885; acta/improvements.md:1738; lessons/L-115.md:8. Owner: producer. Route: lesson (the next records PR).
 - d246-measure: Change: none, because the window is full (5 of 5 opera): median 2 is at its bound (at most 2), max 3 is within at most 4, and escapes are 0. It stays PENDING only while W-704 and W-716 specs are open. D-266 caps W-704 at no third spec round, so W-716's further rounds are the one count that can still move. Evidence: acta/improvements.md:1901; decisions/D-266.md:25. Owner: qa-lead. Route: none.
+
+### 2026-11-23
+
+| Opus | Cycle min | Failed rounds | Blockers by severity |
+|---|---|---|---|
+| none done | | | |
+
+#### Review and spec rounds
+
+| Opus | Phase | Round | Outcome | Min since previous round | Blockers (class severity) |
+|---|---|---|---|---|---|
+| W-667 | spec | 1 | passed | - |  |
+| W-667 | spec | 2 | failed | 35 | spec×promise-unattainable-under-accepted-domain S1 |
+| W-667 | spec | 3 | passed | 125 |  |
+| W-667 | spec | 4 | passed | 57 |  |
+| W-716 | spec | 3 | passed | 66 |  |
+| W-716 | spec | 4 | passed | 6 |  |
+| W-720 | spec | 1 | passed | - |  |
+| W-720 | spec | 2 | passed | 10 |  |
+
+- no loop
+
+#### Gate failures
+
+| Opus | Log | Class | Failing rows |
+|---|---|---|---|
+| none | | | |
+
+Classes in more than one opus, 2026-11-10..2026-11-23:
+- class gate×tests seen in 5 opera: W-531, W-558, W-563, W-572, W-648
+- class mechanism×red-certifies-wrong-tree seen in 2 opera: W-503, W-645
+- class review×census-misses-ordinary-direct-binding-forms seen in 2 opera: W-531, W-563
+- class review×evidence-backfilled-or-absent seen in 3 opera: W-488, W-669, W-675
+- class review×fail-open-on-malformed-records-patched-per-site seen in 6 opera: W-546, W-563, W-699, W-702, W-704, W-712
+- class review×fix-round-census-misses-reachable-paths seen in 2 opera: W-531, W-675
+- class spec×input-domain-missing-or-unenforceable seen in 11 opera: W-301, W-531, W-573, W-610, W-612, W-644, W-665, W-666, W-697, W-704, W-712
+- class spec×input-without-named-rejector seen in 4 opera: W-531, W-612, W-700, W-716
+- class spec×promise-unattainable-under-accepted-domain seen in 8 opera: W-488, W-512, W-531, W-604, W-612, W-667, W-704, W-716
+- class tests×one-sided-bound-assertion seen in 3 opera: W-604, W-645, W-700
+- class tests×ruled-case-uncovered seen in 2 opera: W-608, W-712
+
+#### Owed cause fixes
+
+- OWED class gate×tests (W-531, W-558, W-563, W-572, W-648): no lesson of it names a greenlit cause-fix opus in addressed_by
+- OWED class review×fix-round-census-misses-reachable-paths (W-531, W-675): no lesson of it names a greenlit cause-fix opus in addressed_by
+- OWED class tests×one-sided-bound-assertion (W-604, W-645, W-700): no lesson of it names a greenlit cause-fix opus in addressed_by
+
+#### Spec measure (D-246, the qa-lead's)
+
+Window: the first 5 opera whose spec starts after W-699 was done (2026-11-20T08:31:05.055Z). Escapes: lessons of class escape×delta-rule naming the opus. Spec hours: greenlit to the spec gate passed, reported, not gated.
+
+| Opus | Kind | Spec review rounds | Skipped reviews | Escapes | Spec hours |
+|---|---|---|---|---|---|
+| W-702 | engineering | 1 | 0 | 0 | n/a |
+| W-546 | engineering | 2 | 0 | 0 | n/a |
+| W-712 | engineering | 3 | 0 | 0 | n/a |
+| W-704 | engineering | 2 (spec open) | 0 | 0 | n/a |
+| W-716 | engineering | 2 (spec open) | 0 | 0 | n/a |
+
+- ui: 0 opera; median n/a, max n/a
+- engineering: 5 opera; median 2, max 3
+D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), escapes 0 (pass 0): PENDING
+
+#### Proposed improvements
+
+- retro-input: Change: none, because both retro inputs dated 2026-11-19 or later are closed and no open point remains (2026-11-19's points went to L-225..L-245, 2026-11-20's to L-246..L-265), as 2026-11-22's retro-input already found. Evidence: acta/2026-11-19-retro-input.md:48; acta/2026-11-20-retro-input.md:50; acta/improvements.md:1905. Owner: qa-lead. Route: none.
+- promise×w667: Change: the clerk filing 2026-11-22's promise×w395 (still unrun: no lesson names W-395) adds W-667 spec r2 (finding 1) as a third sighting in that same lesson, `addressed_by: "W-395"`. It is not a new lesson. The Inbox badge promise had four writers but only one was in Files owned, so a counter-input row would have shown that the promise could not be met. W-667 fixed it in-opus (spec r4 closed it). The class is in 8 opera this window. Evidence: acta/improvements.md:1926; acta/improvements.md:1951; acta/improvements.md:1910; ci/W-667-spec-2.log:14; ci/W-667-spec-4.log:15; opera/W-395.md:3. Owner: design-lead. Route: lesson (fold target W-395; the producer ranks it).
+- w720-uncarriable×lesson: Change: a clerk files one lesson of class process×opus-filed-for-uncarriable-change for W-720, with prose `addressed_by`. W-720 was filed at 11:35Z and ran two spec rounds (13:32Z, 13:42Z), then was halted at 14:11Z. The reason: buildReviewDrift refuses any opus whose qa-lead row differs from master's, so no opus could ever carry that row. Fix line: before filing an opus that changes a roster row the review checker pins, the producer checks it against buildReviewDrift and routes the change to a hand PR. It is a single-opus class, so it gets no own opus under D-234. Evidence: acta/improvements.md:1931; acta/improvements.md:1932; ci/W-720-spec-1.log:8; ci/W-720-spec-2.log:8; opera/W-720.md; decisions/D-269.md:136-139. Owner: producer. Route: lesson.
+- owed×unchanged: Change: none new, because the three OWED lines repeat unchanged and 2026-11-22's owed×unchanged (from 2026-11-20's owed-restamps-unrun×records-pr) still covers them unrun. lessons/L-115.md:8 still names W-201, not W-659. Evidence: acta/improvements.md:1957-1959; acta/improvements.md:1912; lessons/L-115.md:8. Owner: producer. Route: lesson (the next records PR).
+- d246-measure: Change: none, because the window is still 5 of 5 opera with median 2 (at most 2), max 3 (at most 4) and 0 escapes. W-716's spec r4 passed (2026-11-23T00:57Z) and its reviewer-round count is 2, so it holds at the bound. It stays PENDING while W-704 and W-716 are marked spec open, which leaves 2026-11-22's d246-measure as it was. Evidence: acta/improvements.md:1971; acta/improvements.md:1975; ci/W-716-spec-4.log:7; acta/improvements.md:1913. Owner: qa-lead. Route: none.
