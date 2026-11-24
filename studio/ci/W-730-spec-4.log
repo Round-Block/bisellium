@@ -1,0 +1,18 @@
+# opus: W-730
+# phase: spec
+# round: 4
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a20db8-78a4-71e3-a106-87cc7e4b44ed
+# outcome: passed
+# at: 2026-11-24T14:17:33.875Z
+# tree: tree:29572d13da0c5e433a3e8d193fd18f71040749f8
+# brief: briefs/W-730.md blob:1dc6d00d33041a6a9ca83b4fae8cf8a9eeb71774
+# ticket: {"opus":"W-730","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"9fdf95bce8fd8c99c46c2bc7fd293d1cb372e4d5","brief":"1dc6d00d33041a6a9ca83b4fae8cf8a9eeb71774","at":"2026-11-24T14:17:32.607Z"}
+
+## Findings
+No findings
+
+## Verdict
+The relocated rows preserve round 1’s coverage and reds, leave W-704’s rows intact, and remove the W-726 Files-owned overlap.
+VERDICT: PASS
