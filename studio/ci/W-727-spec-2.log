@@ -1,0 +1,18 @@
+# opus: W-727
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a20cb1-4fba-70c3-9331-9203a13f9023
+# outcome: failed
+# at: 2026-11-24T11:54:19.677Z
+# tree: tree:29572d13da0c5e433a3e8d193fd18f71040749f8
+# brief: briefs/W-727.md blob:8206e08550a9b22498c6f502fb3bc8246d5c985d
+# ticket: {"opus":"W-727","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"1c96d662200d0024fdb4fb09c9f31485a17c380e","brief":"8206e08550a9b22498c6f502fb3bc8246d5c985d","at":"2026-11-24T11:54:18.375Z"}
+
+## Findings
+1. blocking — brief:71 [severity: S1] [design: keeps] The named accepted form “no `heavy_slots` reads 3” is neither exercised by the unchanged prototype nor declared unpinned: `W-727-b1` tests absent folders/files and explicit `heavy_slots`, while `forms-probe.out` is not a prototype assertion. Add a `W-727-b1` assertion for a valid host file containing `disk` but omitting `heavy_slots`, proving it returns `heavySlots: 3`. — check: W-727-b1
+
+## Verdict
+The placement-only move and all other scoped rows, limits, pins, promises, kills, and behaviors check out, but row 71 lacks required pin evidence for one accepted input form.
+VERDICT: FAIL
