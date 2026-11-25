@@ -662,3 +662,26 @@ test("W-735-b1 behaviour 1: an evidence-only round failed at this tree whose blo
   buildFix(next(typo("w735-b1-scalar", " npm test"), [OPUS, ...BUDGET]), "a light_gates that is a scalar: build, phase fix");
   buildFix(next(typo("w735-b1-empty", " []"), [OPUS, ...BUDGET]), "a light_gates that is an empty list: build, phase fix");
 });
+
+test("W-735-b2 behaviour 2: before any review, a failed light log at this tree whose later commits change only officina records orders the light gates again, not a builder", { timeout: 1_800_000 }, () => {
+  const w = lightBeforeHandoff("w735-b2");
+  builderOrder(next(w, [OPUS, ...BUDGET]), "no commit after the failed light log: the builder's, as before");
+  handoffW735(w, "2026-10-02T04:00:00.000Z", "handoff before the build perform");
+  rerunOrder(next(w, [OPUS, ...BUDGET]), w, "W-730's ladder after the handoff");
+  assert.equal(performLight(w).status, 0, "the perform runs the light gates again and they pass");
+  expectStep(next(w, [OPUS, ...BUDGET]), "review", "named", "the light pass at this tree admits review");
+
+  // a commit of the branch's manifest after the failed log is not a records-only commit: the builder's, as before
+  const manifest = lightBeforeHandoff("w735-b2-manifest");
+  appendFileSync(join(manifest.wtStudio, "bisellium.yml"), "# a branch manifest edit\n");
+  commit(manifest.wt, `studio(${OPUS}): the branch manifest`);
+  handoffW735(manifest, "2026-10-02T04:00:00.000Z", "handoff after the manifest");
+  builderOrder(next(manifest, [OPUS, ...BUDGET]), "a manifest commit after the failed log: the builder's");
+  // a failed light log with no head: line (before W-699) is not read as a rerun's input: the builder's, as before
+  const legacy = lightBeforeHandoff("w735-b2-headless");
+  const path = join(legacy.wtStudio, lightRelOf(legacy));
+  writeFileSync(path, readFileSync(path, "utf8").replace(/^head: [0-9a-f]{40}\n/m, ""));
+  commit(legacy.wt, `chore(studio): ${OPUS} the light log without its head line`);
+  handoffW735(legacy, "2026-10-02T04:00:00.000Z", "handoff after it");
+  builderOrder(next(legacy, [OPUS, ...BUDGET]), "a failed light log with no head: line: the builder's");
+});
