@@ -2,7 +2,8 @@ queues:
   engineering:
     lanes: { E1: W-712, E2: W-704 }
     next:
-      - { opus: W-735, says: "Next orders the light rerun after studio-only commits; light gates refuse to start without traditio (route 1411 3a); unblocks W-730; greenlit by the Patron 11-25; E1 #1 ahead of W-726; s130" }
+      - { opus: W-738, says: "Tests gate timeout 30 -> 45 min (index.ts:56), red first, so certify stops passing by luck (run 45530514297); lands first; ops-lead owns; E1; suite-length-meet-1452 B 3/3; s131" }
+      - { opus: W-739, says: "Suite back under 20 min on CI: parallel chains + compile cache, every row kept; cap back to 30; margin warn + check rule; ops-lead owns; E1 after W-738; ahead of W-730 (meet 1452 A, C); s131" }
       - { opus: W-730, says: "Check admission reads spec_seats and seat rows as next does, and an exception's by: accepts an old alias of its author (route w726-admission-route-1363; L-350); lands by Wed 11-25; s125" }
       - { opus: W-726, says: "agent-workspace.sh two-user layout (patron + runner) for the remote box (D-270 amendment); builder static findings A-H; land by Thu 11-26; spec by architect (setup chat); s115" }
       - { opus: W-737, says: "verdict --check judges a spec log against its own brief; check refuses a new signature over an unrecorded round (w735-record-meet-1435 C; L-352); after W-726; s130" }
