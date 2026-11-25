@@ -1,0 +1,18 @@
+# opus: W-735
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a20ed4-05ef-7350-b4a0-d2f7e04267b6
+# outcome: passed
+# at: 2026-11-25T01:48:15.964Z
+# tree: tree:29572d13da0c5e433a3e8d193fd18f71040749f8
+# brief: briefs/W-735.md blob:584852d8ca5e42b23ebe96f083dd12a905b7a368
+# ticket: {"opus":"W-735","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"a541e5f107de55d67ef4f9330ce2fef2753cf1f2","brief":"584852d8ca5e42b23ebe96f083dd12a905b7a368","at":"2026-11-25T01:48:14.627Z"}
+
+## Findings
+1. advisory — brief:56 [severity: S2] The row names the persisted log and later decision, but not the reused subprocess boundary shared by both sites: b1 and b2 route through `lightOrder → performLightGates → runLightGates`, which executes configured commands and writes `studio/ci/<id>-light-<tree8>.log`; `performLightGates` converts a non-zero command exit into a failed perform. Replace brief:56 with: “| the reused `performLightGates → runLightGates` call reached by both rerun orders, and its committed light log | every command exits zero; the log is committed unchanged with line 3 `exit code: 0`, and where applicable its writer strictly descends from the round-log writer | `performLightGates` returns a failed step for a non-zero command exit after committing the failed log; on the following derivation `lightRerun` refuses a same-tip rerun and `lightPassedSince` refuses re-review |” [class: spec×reused-code-read-enumerated-instead-of-exit-boundary] — check: packages/cli/src/w699.test.ts W-735-b1/W-735-b2
+
+## Verdict
+The sign-3 b1/b2 design is feasible and supported by its prototype, rows, kills, and evidence; the remaining input-boundary omission is advisory.
+VERDICT: PASS
