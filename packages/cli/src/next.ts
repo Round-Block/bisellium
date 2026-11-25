@@ -34,7 +34,7 @@ import { HOST_RUN_TIMEOUT_MS, admitCurrentGates } from "@bisellium/commands/buil
 import { admitLightGates, currentLightCommands, fullGateRuns, lightLogRel, literal, officinaRel, runLightGates, type LightAdmission } from "@bisellium/commands/light-gates.js";
 import { webBuild, webBuildReason } from "@bisellium/commands/web-build.js";
 import { branchUiRuling, censorRefusal, censorSella, effectiveProbationes, inspectUiDesignInput, isNativeOpusKind, isUiLeadLog, readContainedRegularFile, terminalHalt, tookLadder, uiReviewSuperseded, unliftableHalt, utcTimestampProblem, type NativeRecord } from "@bisellium/commands/opus-model.js";
-import { ownedFiles, readBriefForm, readBriefLimit, readRedOrder } from "@bisellium/commands/brief-admission.js";
+import { behaviourItems, ownedFiles, readBriefForm, readBriefLimit, readRedOrder } from "@bisellium/commands/brief-admission.js";
 import { contractHeader, isContractHeader, readDeltaReview } from "@bisellium/commands/brief-contract.js";
 import { briefAdmissionProblems } from "@bisellium/commands/lifecycle.js";
 import { CLASS_TAG, SESSION_ID, buildReviewDrift, designOf, readSequence, parseVerdictLog, readBuildReviewConfig, readBuildRounds, readDesignMagister, readSourceExcludes, readUiSpecPairing, readWorktreeManifest, type BuildReviewConfig, type BuildReviewRound } from "@bisellium/commands/verdict.js";
@@ -1433,7 +1433,12 @@ function deriveLadder(f: Facts): Derived {
     const specText = specRel === undefined ? undefined : bs.read(specRel);
     const pin = specRel === undefined || specText === undefined ? undefined : `${one(specRel)} blob:${blobOf(specText)}`;
     const current = (g: Gate): boolean => g.tree === cur && (g.brief === undefined || g.brief === pin);
-    const failedNow = gate !== undefined && gate.status === "failed" && current(gate);
+    // W-741 (w726-cligap-meet-1505 item 2): a round failed at this tree against an older brief pin, whose blockers cite no red
+    // of this opus, is still the fix basis once a spec log passed the current brief after its log (a signed, reviewed re-spec)
+    const olderRound = gate !== undefined && gate.status === "failed" && gate.brief !== undefined && pin !== undefined && gate.brief !== pin ? read.rounds.find((r) => r.n === gate.round) : undefined;
+    const respec = olderRound === undefined || olderRound.brief !== gate?.brief || citedReds(id, olderRound).length > 0 ? false : respecAfter(f, olderRound, pin!);
+    if (typeof respec !== "boolean") return hold("build", respec.why);
+    const failedNow = gate !== undefined && gate.status === "failed" && (current(gate) || (respec && gate.tree === cur));
     const boundary = failedNow ? boundaryExtra(id, read.rounds.find((r) => r.n === gate.round)) : [];
     // W-297 (D-085 C): a class loop goes to the architect to state the limit, not back to a builder
     const loop = failedNow ? classLoop(f, read.rounds) : undefined;
@@ -1446,9 +1451,13 @@ function deriveLadder(f: Facts): Derived {
     // before any fix order; once every cited red is recorded after the round's log, the ladder goes on as before. Only a round
     // of the current brief is read (`ofBrief`): a round of another brief, or of none known, follows the review path as before
     const citing = gate !== undefined && gate.status === "failed" ? read.rounds.find((r) => r.n === gate.round) : undefined;
-    const reRed = citing === undefined || !ofBrief(citing, pin, specRel, bs, id) ? [] : staleCitedReds(id, citing, bs, n);
+    // W-741: a round of an older brief after which the re-spec passed: the behaviours the re-spec changed whose red is not
+    // recorded since the round's log are recorded again first, on W-468's order and ticket, at any tree
+    const changed = citing !== undefined && respec ? changedStaleReds(f, citing, bs, n, specText ?? "") : [];
+    if (!Array.isArray(changed)) return hold("build", changed.why);
+    const reRed = citing === undefined ? [] : respec ? changed : !ofBrief(citing, pin, specRel, bs, id) ? [] : staleCitedReds(id, citing, bs, n);
     if (citing !== undefined && reRed.length > 0)
-      return dispatch(f, "reds", `review round ${citing.n} failed citing the red evidence of behaviour(s) ${reRed.join(", ")}, not recorded since ${citing.log}; the red is recorded again before the fix check (W-468)`, {
+      return dispatch(f, "reds", respec ? `review round ${citing.n} failed against an older brief; the re-spec passed after ${citing.log} changes behaviour(s) ${reRed.join(", ")}, whose red is not recorded since it; the red is recorded again before the fix (W-741)` : `review round ${citing.n} failed citing the red evidence of behaviour(s) ${reRed.join(", ")}, not recorded since ${citing.log}; the red is recorded again before the fix check (W-468)`, {
         phase: "fix",
         resume: true,
         inputs: [briefRel(id), citing.log],
@@ -1878,17 +1887,64 @@ function replayed(f: Facts, bs: Src, n: number): boolean {
  * round's log: ascending, each once. Advisories, other opera's logs and numbers outside 1..n are not read.
  */
 function staleCitedReds(id: string, round: BuildReviewRound, bs: Src, n: number): number[] {
+  return citedReds(id, round)
+    .filter((k) => k >= 1 && k <= n)
+    .sort((a, b) => a - b)
+    .filter((k) => staleRed(id, k, round, bs));
+}
+
+/** W-468: behaviour k's red log on the branch is absent, not a usable red, or recorded (`# at:`) no later than `round`'s log. */
+function staleRed(id: string, k: number, round: BuildReviewRound, bs: Src): boolean {
+  const text = bs.read(`ci/reds/${id}/${pad(k)}.log`);
+  const at = text === undefined ? undefined : exactRedAt(text);
+  return text === undefined || !usableRed(text) || at === undefined || at <= round.at;
+}
+
+/**
+ * W-741: the behaviours 1..n whose item text (`behaviourItems`, admission's parser) in `brief` differs from that behaviour's
+ * in the brief `round` was judged against (its `# brief:` pin's blob, read from the repository), and whose red is stale
+ * (`staleRed`): ascending. A pin with no blob, or a blob git cannot read, is a hold's why.
+ */
+function changedStaleReds(f: Facts, round: BuildReviewRound, bs: Src, n: number, brief: string): number[] | { why: string } {
+  const blob = /^\S+ blob:([0-9a-f]{40})$/.exec(round.brief ?? "")?.[1];
+  const old = blob === undefined ? undefined : git(f.repo, ["cat-file", "blob", blob]);
+  if (old === undefined || old.status !== 0 || old.error !== undefined) return { why: `the brief ${round.log} was judged against (${round.brief ?? "no pin"}) is not a readable blob, so the behaviours the re-spec changed cannot be read (W-741)` };
+  const was = behaviourItems(old.stdout).map((l) => l.join("\n"));
+  const now = behaviourItems(brief).map((l) => l.join("\n"));
+  return Array.from({ length: n }, (_, i) => i + 1).filter((k) => was[k - 1] !== now[k - 1] && staleRed(f.id, k, round, bs));
+}
+
+/** W-468: every behaviour number a standing blocker of `round` cites as `ci/reds/<id>/<nn>.log` (staleCitedReds' reading), each once. */
+function citedReds(id: string, round: BuildReviewRound): number[] {
   const cite = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_.-])ci/reds/${esc(id)}/([0-9]{2})\\.log(?![\\p{L}\\p{M}\\p{N}_-]|\\.[\\p{L}\\p{M}\\p{N}])`, "gu");
   const cited = new Set<number>();
   for (const b of round.blockers) for (const m of b.text.matchAll(cite)) cited.add(Number(m[1]));
-  return [...cited]
-    .filter((k) => k >= 1 && k <= n)
-    .sort((a, b) => a - b)
-    .filter((k) => {
-      const text = bs.read(`ci/reds/${id}/${pad(k)}.log`);
-      const at = text === undefined ? undefined : exactRedAt(text);
-      return text === undefined || !usableRed(text) || at === undefined || at <= round.at;
-    });
+  return [...cited];
+}
+
+/**
+ * W-741: a spec log on opus/<id> (`ci/<id>-spec-<n>.log`, phase spec, this opus, outcome passed, `# brief:` exactly `pin`)
+ * was last written by a commit that descends strictly from the one that last changed `round`'s log: the current brief was
+ * signed or reviewed after the round failed. A log not committed on the branch is not read; a git read that fails holds.
+ */
+function respecAfter(f: Facts, round: BuildReviewRound, pin: string): boolean | { why: string } {
+  const uncounted = "so a re-spec after it cannot be read (W-741)";
+  const since = logCommit(f, round, uncounted);
+  if (typeof since !== "string") return since;
+  const ref = `refs/heads/opus/${f.id}`;
+  for (const name of f.branch?.list("ci") ?? []) {
+    if (!new RegExp(`^${esc(f.id)}-spec-[1-9][0-9]{0,14}\\.log$`).test(name)) continue;
+    const h = parseLogHeader(f.branch!.read(`ci/${name}`) ?? "");
+    if (h.get("phase") !== "spec" || h.get("opus") !== f.id || h.get("outcome") !== "passed" || h.get("brief") !== pin) continue;
+    const wrote = git(f.repo, ["log", "-1", "--format=%H", ref, "--", literal(officinaRel(f.studioRel, `ci/${name}`))]);
+    if (wrote.status !== 0 || wrote.error !== undefined) return { why: `git cannot read which commit on opus/${f.id} last wrote ci/${name}, ${uncounted}` };
+    const oid = wrote.stdout.trim();
+    if (oid === "" || oid === since) continue;
+    const after = git(f.repo, ["merge-base", "--is-ancestor", since, oid]);
+    if (after.error !== undefined || (after.status !== 0 && after.status !== 1)) return { why: `git cannot order ci/${name} and ${round.log} on opus/${f.id}, ${uncounted}` };
+    if (after.status === 0) return true;
+  }
+  return false;
 }
 
 /**

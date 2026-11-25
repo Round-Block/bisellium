@@ -764,7 +764,10 @@ test("W-206-b3 behaviour 3: a build review of an older brief is not current", { 
   wtSpec(f, 4, SR, "passed", SR_MODEL);
   next(f, [OPUS, "--perform", "--expect", "spec"]);
   handoffAt(f, "wt", "2026-10-02T09:30:00.000Z");
-  expectStep(next(f, [OPUS, ...BUDGET]), "review", "named", "a failed review of the older brief at this tree orders review, not a build fix");
+  // W-741: the re-spec passed after round 1 failed at this tree, so round 1 is still the fix basis
+  const fixed = next(f, [OPUS, ...BUDGET]);
+  expectStep(fixed, "build", "named", "a failed review of the older brief at this tree, after a passed re-spec, orders the build fix");
+  assert.equal(fixed.kv.get("phase"), "fix", ran("phase fix", fixed));
 
   const log = join(w.wtStudio, "ci", `${OPUS}-review-2.log`);
   const text = readFileSync(log, "utf8");
@@ -1707,4 +1710,106 @@ test("W-468-b3 behaviour 3: only a failed round of the current brief orders its 
   w468Custom(copy, true);
   w468Pin(copy, w468Ticket(w468Blob(copy)));
   w468NoReRed(next(copy, [OPUS, ...BUDGET]), "a custom spec pointer to the same bytes: no re-red");
+});
+
+// ---------------------------------------------------------------------------
+// W-741 (w726-cligap-meet-1505 item 2): after a signed, reviewed re-spec, a build round that failed at the same SOURCE tree
+// stays the fix basis; a behaviour the re-spec changed has its red recorded again, on its own ticket, before the fix
+// ---------------------------------------------------------------------------
+/** W-206-b3's failed world, its brief re-signed and re-reviewed after round 1 failed (`edit` the amendment), committed by the spec perform. */
+function w741Respec(tag: string, edit: (w: World) => void, tickets = false): World {
+  const w = w206World(tag, "review", "failed");
+  if (tickets) {
+    ticketed(w);
+    // W-491: the tickets setting rides in round 1's log commit, so it is the studio's configuration, never a fix after the round
+    const logAt = git(w.wt, ["log", "-1", "--format=%H", "--", `studio/ci/${OPUS}-review-1.log`]).trim();
+    git(w.wt, ["reset", "-q", "--soft", `${logAt}^`]);
+    git(w.wt, ["commit", "-q", "-m", `studio(${OPUS}): review round 1 failed, tickets required`]);
+  }
+  edit(w);
+  // in a ticketed studio each spec verdict is recorded on the ticket next mints for its order (W-233)
+  if (tickets) expectStep(next(w, [OPUS, ...BUDGET]), "spec", "named", "the architect's re-sign is ordered");
+  assert.equal(wtSpec(w, 3, "architect", "passed").status, 0, "signature 3");
+  if (tickets) expectStep(next(w, [OPUS, ...BUDGET]), "spec", "named", "the spec review is ordered");
+  assert.equal(wtSpec(w, 4, SR, "passed", SR_MODEL).status, 0, "review 4");
+  expectStep(next(w, [OPUS, "--perform", "--expect", "spec"]), "spec", "performed", "the re-spec is committed");
+  handoffAt(w, "wt", "2026-10-02T09:30:00.000Z");
+  return w;
+}
+/** Behaviour 2's text revised in the worktree's brief: the re-spec changes behaviour 2 and nothing else in Behaviours to test. */
+const w741Revise = (w: World): void => writeFileSync(WT_BRIEF(w), readFileSync(WT_BRIEF(w), "utf8").replace("2. **Fixture behaviour 2.**", "2. **Fixture behaviour 2, revised.**"));
+
+test("W-741-b1 behaviour 1: after a passed re-spec, a round failed at this tree is the fix basis, not a review", { timeout: 1_800_000 }, () => {
+  const w = w741Respec("w741-b1", amend);
+  const o = next(w, [OPUS, ...BUDGET]);
+  expectStep(o, "build", "named", "after a passed re-spec at this tree the failed round is the fix basis: build, phase fix");
+  assert.equal(o.kv.get("phase"), "fix", ran("phase fix", o));
+  assert.equal(o.kv.get("why"), "review round 1 failed at this tree", ran("the fix's why", o));
+  assert.equal(o.kv.has("re-red"), false, ran("a re-spec changing no behaviour: no re-red", o));
+
+  // a source change after the round: the fix check at that tree, as before (D-086 D)
+  w468TestFix(w);
+  const moved = next(w, [OPUS, ...BUDGET]);
+  expectStep(moved, "review", "named", "a source change after the round: the fix check, as before");
+  assert.equal(moved.kv.get("why"), "review round 1 failed at an older tree and no fix check of its findings is recorded at this tree (D-086 D)", ran("the fix check's why", moved));
+
+  // the round's log rewritten after the re-spec (its pin an unknown brief): no passed spec log comes after it, so review
+  const late = w741Respec("w741-b1-late", amend);
+  const log = join(late.wtStudio, "ci", `${OPUS}-review-1.log`);
+  writeFileSync(log, readFileSync(log, "utf8").replace(/^# brief: (\S+) blob:[0-9a-f]{40}$/m, `# brief: $1 blob:${"e".repeat(40)}`));
+  commit(late.wt, `studio(${OPUS}): round 1 pinned to another brief, after the re-spec`);
+  handoffAt(late, "wt", "2026-10-02T09:40:00.000Z");
+  const r = next(late, [OPUS, ...BUDGET]);
+  expectStep(r, "review", "named", "no passed re-spec after the round's log: review, as before");
+  assert.equal(r.kv.get("why"), "review round 1 failed against an older brief", ran("the older-brief why", r));
+
+  // a malformed outcome is no passed re-spec: a spec log after the round reading `passed with notes` keeps master's review order
+  const notes = w741Respec("w741-b1-notes", amend);
+  const nlog = join(notes.wtStudio, "ci", `${OPUS}-review-1.log`);
+  writeFileSync(nlog, readFileSync(nlog, "utf8").replace(/^# brief: (\S+) blob:[0-9a-f]{40}$/m, `# brief: $1 blob:${"e".repeat(40)}`));
+  commit(notes.wt, `studio(${OPUS}): round 1 pinned to another brief, after the re-spec`);
+  // spec-1 lies below the anchor (history): rewritten after the round it reads as the current brief's log with a malformed outcome
+  const hist = join(notes.wtStudio, "ci", `${OPUS}-spec-1.log`);
+  const sig = join(notes.wtStudio, "ci", `${OPUS}-spec-3.log`);
+  assert.ok(existsSync(hist) && existsSync(sig), `ci/${OPUS}-spec-1.log and spec-3.log exist`);
+  const pinned = /^# brief: .*$/m.exec(readFileSync(sig, "utf8"))?.[0] ?? "";
+  writeFileSync(hist, readFileSync(hist, "utf8").replace(/^# outcome: .*$/m, "# outcome: passed with notes").replace(/^# brief: .*$/m, pinned));
+  commit(notes.wt, `studio(${OPUS}): an older spec log reading passed with notes, after the round`);
+  handoffAt(notes, "wt", "2026-10-02T09:50:00.000Z");
+  const m = next(notes, [OPUS, ...BUDGET]);
+  expectStep(m, "review", "named", "a re-spec outcome of passed with notes is not passed: review, as before");
+  assert.equal(m.kv.get("why"), "review round 1 failed against an older brief", ran("the older-brief why", m));
+});
+
+test("W-741-b2 behaviour 2: a behaviour the re-spec changed has its red recorded again, on its ticket, before the fix", { timeout: 1_800_000 }, () => {
+  const w = w741Respec("w741-b2", w741Revise, true);
+  const o = next(w, [OPUS, ...BUDGET]);
+  expectStep(o, "reds", "named", "the behaviour the re-spec changed: its red is ordered again before the fix");
+  assert.equal(o.kv.get("phase"), "fix", ran("phase fix", o));
+  assert.equal(o.kv.get("re-red"), "ci/reds/W-900/02.log", ran("the changed behaviour's red", o));
+  assert.equal(o.kv.get("why"), `review round 1 failed against an older brief; the re-spec passed after ci/${OPUS}-review-1.log changes behaviour(s) 2, whose red is not recorded since it; the red is recorded again before the fix (W-741)`, ran("why", o));
+  assert.equal(lastLine(o), "ticket: red round 2", ran("the red ticket names the behaviour", o));
+  assert.deepEqual({ ...ticketOf(w), at: undefined, brief: undefined }, { opus: OPUS, step: "reds", action: "red", round: 2, actor: "builder", studio: WT_STUDIO_REL, head: git(w.wt, ["rev-parse", "HEAD"]), brief: undefined, at: undefined });
+
+  // the changed behaviour's test commits (a new tree): the red still comes first, its ticket bound to the new HEAD
+  w468TestFix(w);
+  const o2 = next(w, [OPUS, ...BUDGET]);
+  expectStep(o2, "reds", "named", "after the test commit the red still comes first");
+  assert.equal(lastLine(o2), "ticket: red round 2", ran("the ticket at the new HEAD", o2));
+  const red = w468Red(w, 2, W468_LATER);
+  assert.equal(red.status, 0, ran("red accepts the ticket and records the changed behaviour's red", red));
+  commit(w.wt, `studio(${OPUS}): red b2 again`);
+  const o3 = next(w, [OPUS, ...BUDGET]);
+  expectStep(o3, "review", "named", "after the recorded red at the new tree: the fix check, then the fix");
+  assert.equal(o3.kv.get("why"), "review round 1 failed at an older tree and no fix check of its findings is recorded at this tree (D-086 D)", ran("the fix check's why", o3));
+
+  // at the round's own tree: after the recorded red, the fix
+  const same = w741Respec("w741-b2-same", w741Revise, true);
+  expectStep(next(same, [OPUS, ...BUDGET]), "reds", "named", "the changed behaviour's red first");
+  assert.equal(w468Red(same, 2, W468_LATER).status, 0, "the red on its ticket");
+  commit(same.wt, `studio(${OPUS}): red b2 again`);
+  handoffAt(same, "wt", "2026-10-02T12:20:00.000Z");
+  const fix = next(same, [OPUS, ...BUDGET]);
+  expectStep(fix, "build", "named", "after the recorded red at the round's tree: build, phase fix");
+  assert.equal(fix.kv.get("phase"), "fix", ran("phase fix after the red", fix));
 });
