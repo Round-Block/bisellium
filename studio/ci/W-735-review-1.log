@@ -1,0 +1,31 @@
+# opus: W-735
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a2106d-fbb9-7aa1-9f87-dc4ac32d0e8e
+# outcome: passed
+# at: 2026-11-25T02:02:22.888Z
+# tree: tree:35516fdc8a502056b168e5358cd6adf168836d85
+# brief: briefs/W-735.md blob:584852d8ca5e42b23ebe96f083dd12a905b7a368
+# ticket: {"opus":"W-735","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":".worktrees/W-735/studio","head":"5a6e48a14a4c78acebf8250e79db266e12121e25","brief":"584852d8ca5e42b23ebe96f083dd12a905b7a368","at":"2026-11-25T02:02:10.417Z"}
+
+## Findings
+1. advisory — studio/briefs/W-735.md:56 [severity: S2] The row and tests cover successful performs but omit the non-zero subprocess boundary shared by b1’s post-round route and b2’s prereview route: `lightOrder → performLightGates → runLightGates`; `runLightGates` writes the failed log, `performLightGates` commits it and returns failure, then `admitLightGates` reads it and `lightRerun` refuses a same-tip rerun, with b1 also reaching `lightPassedSince`. Assert that a commanded rerun failing through the actual perform produces the committed failed receipt and subsequently derives b1’s fix-builder and b2’s phase-2-builder paths. [class: spec×reused-code-read-enumerated-instead-of-exit-boundary] — check: packages/cli/src/w699.test.ts W-735-b1/W-735-b2
+
+## Verdict
+The implementation, owned-file boundary, genuine reds, kills, and passed rerun receipt support acceptance; the remaining failed-perform regression gap is advisory. `git -C /home/edckt/agents/bisellium/.worktrees/W-735 log --oneline master..HEAD` returned:
+```text
+5a6e48a1 chore(studio): W-735 light gates
+f869606c chore(studio): W-735 handoff before the build perform
+84116c38 chore(studio): W-735 light gates
+73609971 feat(W-735): behaviour 2
+0281f832 chore(studio): W-735 red b2
+5fee9e17 test(W-735): row b2, red
+626b1858 feat(W-735): behaviour 1
+ac87e0a5 chore(studio): W-735 red b1
+e2a28504 test(W-735): row b1, red
+e489fed6 chore(studio): W-735 ready
+85514e2d spec(W-735): signed
+```
+VERDICT: PASS
