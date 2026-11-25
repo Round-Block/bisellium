@@ -1,0 +1,29 @@
+# opus: W-742
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-25T13:43:12.070Z
+# tree: tree:e1fab15e9a955ceb05828cba7a6309fb581c5c97
+# brief: briefs/W-742.md blob:4b93c8b23943c1031ae64e5f988d99b9ee857dfc
+# contract: intent:46c1968f6661d3ca behaviours:6f511b31971ff7aa domain:53f14e547ef0f28c interfaces:6dbd36c1cf48aa95 limits:7846b2d1f82f6d15 files:67eea51b478ee7f2 other:c6576f7b787f91f6
+# ticket: {"opus":"W-742","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"ca87dc46d89c17848d4b40c8c8a9ba53eb1b98a8","brief":"4b93c8b23943c1031ae64e5f988d99b9ee857dfc","at":"2026-11-25T13:43:10.079Z"}
+
+Signed by the engineering architect (`claude-opus-5-5`, D-072, D-150 C), the engineering spec signer, as its own judgement: sign round 1 on W-742 draft 1, `/home/edckt/.bisellium-evidence/W-742-spec/W-742.md`. Prototype `/home/edckt/.bisellium-evidence/W-742-spec/prototype.mbox` sha256 aed0fdb02926f02209a3c9cf008bc8242781533de382b5d123f8c722ba22bc32 (as brief:5 names it). Base master 501aa221 (501aa221f043c337e1456052ceb6aa044d36289a). Scratch worktree `/home/edckt/agents/bisellium/.worktrees/W-742-spec` on the named branch spec-scratch/W-742 at head 884fa00a. DRY: this seat writes no record, branch push or commit outside the scratch worktree.
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-742-spec/promise-ledger.md
+Gate log: /home/edckt/.bisellium-evidence/W-742-spec/gates.out
+
+## Findings
+
+1. advisory — Design: next is the only writer that knows a re-red answers required fixes, so it says so on the one record `red` already reads, the step ticket (`fixes`, optional, red tickets only, written by `dispatch` for step reds, phase fix, with a `required-fixes` extra); under it `red` accepts a first `ERR_ASSERTION` inside the declared row (`rowAssertion`) and heads the log `# failed-at:`. No verb flag, so no caller can claim a fix round by hand; with no ticket the W-473 rule is unchanged — check: `git -C /home/edckt/agents/bisellium/.worktrees/W-742-spec diff 501aa221 spec-scratch/W-742 -- packages/commands packages/cli/src/next.ts`
+2. advisory — Reds: row b1 (red-order.test.ts) exits 1 at its test commit (master plus the row) at its declared pin and 0 at its feat commit; row b2 (next-branch.test.ts) exits 1 at its test commit and on master's source with the series' test file, at its pin, and 0 at its feat commit; each read by red's own `redFailsAt` — check: /home/edckt/.bisellium-evidence/W-742-spec/reds.summary, /home/edckt/.bisellium-evidence/W-742-spec/reds.sh
+3. advisory — Kills K1 to K10, each a one-hunk mutation of an owned source file (lifecycle.ts, brief-admission.ts, ticket.ts, next.ts), fail their rows at a pinned assertion; the guard "a fix round's re-red with no required fixes: its ticket names none" has no kill of its own (no one-hunk mutation writes fixes without a required-fixes extra) — check: /home/edckt/.bisellium-evidence/W-742-spec/kills.summary, /home/edckt/.bisellium-evidence/W-742-spec/kills.sh
+4. advisory — Codex's test check lists no flip and Unnamed None; ready's brief admission, run on the brief with the studio's manifest, shows 0 problems — check: /home/edckt/.bisellium-evidence/W-742-spec/fixture-census.md, /home/edckt/.bisellium-evidence/W-742-spec/ready-admission.out
+5. advisory — Pre-sign gate on the named branch at the series' tree 9798bdbe: 21 rows, every one exit 0, none deferred (check, typecheck, red-order, safe-helpers, brief-admission, the next family once as its shared command, run, w531, w704 and the rest), 10.2 minutes; no full suite run. A first gate run failed its check row on test.one_sided (a pattern anchored at its end only in row b1); the row now anchors both ends and the series was rebuilt and every red, kill and gate re-run — check: /home/edckt/.bisellium-evidence/W-742-spec/gates.out, /home/edckt/.bisellium-evidence/W-742-spec/rerun.sh
+6. advisory — Limits, not guarantees (D-076 E): the reused unchanged code (`requireTicket`'s matching, `claimPending`, `setPendingTicket`'s store, `redFailsAt`, `firstFailure`, `tapValue`, `declaredReds`, `cellRefusal`, `wrongTreeRed`, W-297's keeps gate, W-468's and W-741's re-red orders and `fixRed`'s text) is named and not promised; a studio without `step_tickets: required` keeps W-473's rule; W-726 needs the installed bisellium at master and `next W-726` re-run before its red — check: `sed -n '35,38p' /home/edckt/.bisellium-evidence/W-742-spec/W-742.md`
+
+## Verdict
+
+passed — Draft 1 holds at master 501aa221: two behaviours, each red at its declared pin on the commit before it and green after; ten kills fail their pins; no row flips; the pre-sign gate's 21 rows pass.
