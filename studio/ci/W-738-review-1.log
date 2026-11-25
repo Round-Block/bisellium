@@ -1,0 +1,28 @@
+# opus: W-738
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a21147-1881-7d91-94f0-6cac86f308ce
+# outcome: passed
+# at: 2026-11-25T06:00:22.269Z
+# tree: tree:eaad4b35ee6744e306d0e7c850f43b89dd4c4db9
+# brief: briefs/W-738.md blob:9b99bbccb026911abd325c698a63aba317173bbd
+# ticket: {"opus":"W-738","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":".worktrees/W-738/studio","head":"e1ee0e29a2632a08aa20bb4395d0f0ae7f5b7070","brief":"9b99bbccb026911abd325c698a63aba317173bbd","at":"2026-11-25T06:00:09.501Z"}
+
+## Findings
+1. advisory — brief:41 [severity: S4] The carried input-domain advisory remains: “None” omits `GATE_TIMEOUT_MS`, newly read by `W-738-b1`. Sites are the writer `packages/pipeline/src/index.ts:57`; verify path `index.ts:284` → `runWatched` at `:127,:176`, and `index.ts:290` → `gateStatusLine` at `:217-218` → log writer `:298`; CI import/readers `packages/commands/src/ci.ts:50,156,170`; and test readers `gate-timeout.test.ts:23,217` and `w610-retro.test.ts:162,175-176`; the new equality assertion rejects every value except 45 minutes, so this remains advisory. [class: spec×input-domain-missing-or-unenforceable] — check: packages/pipeline/test/gate-timeout.test.ts
+2. advisory — packages/pipeline/src/index.ts:263 [severity: S4] `localPipeline`’s comment still promises a “30-minute timeout,” while the writer at `:57` now supplies 45 minutes through `:284`; the related status path is `:290,217-218,298`, and the other consumers at `packages/commands/src/ci.ts:50,156,170`, `gate-timeout.test.ts:23,217`, and `w610-retro.test.ts:162,175-176` contain no conflicting numeric prose. This is documentation drift, not wrong runtime behavior. [class: docs×timeout-comment-stale] — check: none: a documentation consistency check should reject numeric timeout claims that disagree with `GATE_TIMEOUT_MS`
+
+## Verdict
+The two-file source diff, genuine red, green row, K1–K3 kills, fixture census, and light gates support the promised 45-minute behavior; `git log --oneline master..HEAD` returned:
+```text
+e1ee0e29 chore(studio): W-738 light gates
+79d33c7b chore(studio): W-738 handoff before the build perform
+7b60e886 feat(W-738): behaviour 1
+b940cf88 chore(studio): W-738 red b1
+42b0c0da test(W-738): row b1, red
+de93293c chore(studio): W-738 ready
+2c91814e spec(W-738): signed
+```
+VERDICT: PASS

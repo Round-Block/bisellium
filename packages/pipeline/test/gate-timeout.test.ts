@@ -4,6 +4,7 @@
  * `--test-name-pattern=W-142-b1`.
  *
  * W-466 adds two rows on the tests gate's log (`--test-name-pattern='^W-466-b1\s'`, `'^W-466-b2\s'`).
+ * W-738 adds one row on the stopgap cap (`--test-name-pattern='^W-738-b1\s'`).
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -200,4 +201,21 @@ test("W-466-b2 behaviour 2: no-vendor.test.mjs's row-3 fixture reports on its ow
   assert.doesNotMatch(r.stderr, /row3-violation|vendor-spend violation/, "none of the row 3 sentinel report reaches the stderr of behaviour 9");
   const report = "vendor-sentinel: 1 vendor-spend violation(s) detected:\n  row3-violation\n";
   assert.ok(r.stdout.split("\n").includes(`PASS  [9] row 3 (W-466): A's own stderr, piped, is exactly its sentinel report of the violation ${JSON.stringify(report)}`), "behaviour 9 asserts the row 3 report on its own pipe, exactly");
+});
+
+// W-738 (studio/briefs/W-738.md): the stopgap cap until W-739 brings the suite back under 30 minutes. Measured on hosted
+// CI (ubuntu-24.04), PR #1430's merge group: certify run 45530514297's tests gate ended "after 38m12s" (the slowest
+// measured), and that certify job took 40m42s, so 2m30s of it was outside the tests gate; the passing rerun 45535862265's
+// tests gate took 25m44s in a 27m49s job (2m05s outside). The cap binds inside certify's mint, whose `ci --offline --opus`
+// call has its own 60-minute timeout (scripts/run-builder-host.mjs); the gates job's is also 60 (.github/workflows/ci.yml,
+// `gates`, which runs `npm test` with no cap) and certify's job timeout is 100.
+const SLOWEST_CI_TESTS_GATE_MS = (38 * 60 + 12) * 1000;
+const CERTIFY_OUTSIDE_GATE_MS = (2 * 60 + 30) * 1000;
+const JOB_TIMEOUT_MS = 60 * 60_000;
+
+test("W-738-b1 behaviour 1: the gate timeout is 45 minutes, above the slowest measured CI tests gate, and fits the 60-minute job timeout with the certify job's other time", () => {
+  const ms = pipeline.GATE_TIMEOUT_MS;
+  assert.equal(ms, 45 * 60_000, "the gate timeout is 45 minutes");
+  assert.ok(ms > SLOWEST_CI_TESTS_GATE_MS, `${ms} <= ${SLOWEST_CI_TESTS_GATE_MS}: the cap is not above the slowest measured CI tests gate`);
+  assert.ok(ms + CERTIFY_OUTSIDE_GATE_MS <= JOB_TIMEOUT_MS, `${ms} + ${CERTIFY_OUTSIDE_GATE_MS} > ${JOB_TIMEOUT_MS}: the cap and the certify job's other time pass the job timeout`);
 });
