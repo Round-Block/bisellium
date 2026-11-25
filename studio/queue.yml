@@ -4,6 +4,7 @@ queues:
     next:
       - { opus: W-721, says: "UI build reviews go to the design reviewer; own lane UI0 at #1 (codex-usage-meet-1494 P1, D-277); built by Codex Terra on trial (P2); unblocks UI1 W-709, UI2 W-667; s133" }
       - { opus: W-739, says: "Suite back under 20 min on CI: parallel chains + compile cache, every row kept; cap back to 30; margin warn + check rule; ops-lead owns; E1 after W-738; ahead of W-730 (meet 1452 A, C); s131" }
+      - { opus: W-741, says: "next orders the fix, not review r(n+1), after an approved re-spec; reds ticket for an un-cited changed behaviour (w726-cligap-meet-1505); blocks W-726; E2 next; s134" }
       - { opus: W-726, says: "agent-workspace.sh two-user layout (patron + runner) for the remote box (D-270 amendment); builder static findings A-H; land by Thu 11-26; spec by architect (setup chat); s115" }
       - { opus: W-737, says: "verdict --check judges a spec log against its own brief; check refuses a new signature over an unrecorded round (w735-record-meet-1435 C; L-352); after W-726; s130" }
       - { opus: W-727, says: "Remote box host settings: per-host heavy slots, 6 h refresh cap, all-day timer, launch host refusal, disk-alarm check row, pull-timer failure push (remote-ops-meet-1124); before Fri 11-27; s115" }
