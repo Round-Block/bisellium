@@ -1,0 +1,18 @@
+# opus: W-739
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a21147-11b0-7250-9336-0cb9fea6d354
+# outcome: passed
+# at: 2026-11-25T07:38:06.435Z
+# tree: tree:eaad4b35ee6744e306d0e7c850f43b89dd4c4db9
+# brief: briefs/W-739.md blob:d51c09425fd160dbe4c7c77367d8519808a3f008
+# ticket: {"opus":"W-739","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"830d366c71246c4c4a7c250f5eb6f9cb961f0f02","brief":"d51c09425fd160dbe4c7c77367d8519808a3f008","at":"2026-11-25T07:38:05.132Z"}
+
+## Findings
+1. advisory — brief:44 [severity: S3] The new `SHELL_STATE` boundary misses state-changing commands preceded by assignments or `command`: `CDPATH=apps cd web` and `command export X=1` are accepted by `package.json → main → chainedSuite → suiteChains`, although both alter later shell state; the direct exported entry points share the gap, and W-739-b1 covers neither form. Replace brief:44 with its current row except replace both shell-state clauses with: `no top-level segment whose effective command changes shell state, including a state builtin after leading NAME=value words or command; SHELL_STATE makes suiteChains return undefined and chainedSuite return the original suite, pinned for CDPATH=apps cd web and command export X=1` [class: spec×input-domain-missing-or-unenforceable] — check: scripts/w739.test.mjs
+
+## Verdict
+Round-1 finding 1 is closed by the restricted grammar and rebuilt b1 evidence, finding 2 by the unordered-output limit, finding 3 is reversed but closed by the bounded arguments and explicit backward-clock behavior, and finding 4 by the cache preflight and fixture rows; the remaining shell-state wrapper gap is unlikely and advisory.
+VERDICT: PASS
