@@ -1,14 +1,13 @@
 queues:
   engineering:
-    lanes: { E1: W-712, E2: W-704 }
+    lanes: { E1: W-712, E2: W-704, UI0: W-721 }
     next:
-      - { opus: W-738, says: "Tests gate timeout 30 -> 45 min (index.ts:56), red first, so certify stops passing by luck (run 45530514297); lands first; ops-lead owns; E1; suite-length-meet-1452 B 3/3; s131" }
+      - { opus: W-721, says: "UI build reviews go to the design reviewer; own lane UI0 at #1 (codex-usage-meet-1494 P1, D-277); built by Codex Terra on trial (P2); unblocks UI1 W-709, UI2 W-667; s133" }
       - { opus: W-739, says: "Suite back under 20 min on CI: parallel chains + compile cache, every row kept; cap back to 30; margin warn + check rule; ops-lead owns; E1 after W-738; ahead of W-730 (meet 1452 A, C); s131" }
-      - { opus: W-730, says: "Check admission reads spec_seats and seat rows as next does, and an exception's by: accepts an old alias of its author (route w726-admission-route-1363; L-350); lands by Wed 11-25; s125" }
       - { opus: W-726, says: "agent-workspace.sh two-user layout (patron + runner) for the remote box (D-270 amendment); builder static findings A-H; land by Thu 11-26; spec by architect (setup chat); s115" }
       - { opus: W-737, says: "verdict --check judges a spec log against its own brief; check refuses a new signature over an unrecorded round (w735-record-meet-1435 C; L-352); after W-726; s130" }
       - { opus: W-727, says: "Remote box host settings: per-host heavy slots, 6 h refresh cap, all-day timer, launch host refusal, disk-alarm check row, pull-timer failure push (remote-ops-meet-1124); before Fri 11-27; s115" }
-      - { opus: W-721, says: "UI build reviews go to the design reviewer; spec rounds 1-4 done (Sol r2 pass); ranked #4 by queue-fri-meet-1378 A (3/3), after W-727; unblocks UI1 W-709, UI2 W-667; s126" }
+      - { opus: W-740, says: "Check pins each .claude/agents model line to an allowed value, fails loud if missing (codex-usage-meet-1494 P3, D-277); rides the Haiku hand PR; ops-lead owns; s133" }
       - { opus: W-732, says: "Remote box off-box backup: restic keep-daily 7 of the live subset, retention rule, hash-checked restore run, dry-run total Thu (D-270 item 6; queue-fri-meet-1378 B1); ops-lead owns; E2; s126" }
       - { opus: W-733, says: "Check row reads claude auth status and pushes before the login expires, fails loud if unreadable (D-270 item 3; queue-fri-meet-1378 B2); engineering-lead owns; E2; fallback manual step Fri; s126" }
       - { opus: W-249, says: "Lighter test scaffolding: test:suite to a node --test glob, lint-rule containment/mutant suites, TMPDIR cleanup; lifted by D-275; starts after Fri 11-27, top of process work; s126" }
