@@ -1764,3 +1764,35 @@ test("W-741-b1 behaviour 1: after a passed re-spec, a round failed at this tree 
   assert.equal(r.kv.get("why"), "review round 1 failed against an older brief", ran("the older-brief why", r));
 });
 
+test("W-741-b2 behaviour 2: a behaviour the re-spec changed has its red recorded again, on its ticket, before the fix", { timeout: 1_800_000 }, () => {
+  const w = w741Respec("w741-b2", w741Revise, true);
+  const o = next(w, [OPUS, ...BUDGET]);
+  expectStep(o, "reds", "named", "the behaviour the re-spec changed: its red is ordered again before the fix");
+  assert.equal(o.kv.get("phase"), "fix", ran("phase fix", o));
+  assert.equal(o.kv.get("re-red"), "ci/reds/W-900/02.log", ran("the changed behaviour's red", o));
+  assert.equal(o.kv.get("why"), `review round 1 failed against an older brief; the re-spec passed after ci/${OPUS}-review-1.log changes behaviour(s) 2, whose red is not recorded since it; the red is recorded again before the fix (W-741)`, ran("why", o));
+  assert.equal(lastLine(o), "ticket: red round 2", ran("the red ticket names the behaviour", o));
+  assert.deepEqual({ ...ticketOf(w), at: undefined, brief: undefined }, { opus: OPUS, step: "reds", action: "red", round: 2, actor: "builder", studio: WT_STUDIO_REL, head: git(w.wt, ["rev-parse", "HEAD"]), brief: undefined, at: undefined });
+
+  // the changed behaviour's test commits (a new tree): the red still comes first, its ticket bound to the new HEAD
+  w468TestFix(w);
+  const o2 = next(w, [OPUS, ...BUDGET]);
+  expectStep(o2, "reds", "named", "after the test commit the red still comes first");
+  assert.equal(lastLine(o2), "ticket: red round 2", ran("the ticket at the new HEAD", o2));
+  const red = w468Red(w, 2, W468_LATER);
+  assert.equal(red.status, 0, ran("red accepts the ticket and records the changed behaviour's red", red));
+  commit(w.wt, `studio(${OPUS}): red b2 again`);
+  const o3 = next(w, [OPUS, ...BUDGET]);
+  expectStep(o3, "review", "named", "after the recorded red at the new tree: the fix check, then the fix");
+  assert.equal(o3.kv.get("why"), "review round 1 failed at an older tree and no fix check of its findings is recorded at this tree (D-086 D)", ran("the fix check's why", o3));
+
+  // at the round's own tree: after the recorded red, the fix
+  const same = w741Respec("w741-b2-same", w741Revise, true);
+  expectStep(next(same, [OPUS, ...BUDGET]), "reds", "named", "the changed behaviour's red first");
+  assert.equal(w468Red(same, 2, W468_LATER).status, 0, "the red on its ticket");
+  commit(same.wt, `studio(${OPUS}): red b2 again`);
+  handoffAt(same, "wt", "2026-10-02T12:20:00.000Z");
+  const fix = next(same, [OPUS, ...BUDGET]);
+  expectStep(fix, "build", "named", "after the recorded red at the round's tree: build, phase fix");
+  assert.equal(fix.kv.get("phase"), "fix", ran("phase fix after the red", fix));
+});
