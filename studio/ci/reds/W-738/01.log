@@ -1,0 +1,44 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-738-b1\s --import tsx packages/pipeline/test/gate-timeout.test.ts
+# exit: 1
+# at: 2026-11-25T04:35:44.531Z
+# sella: engineering-architect
+# tree: tree:6212c3442357395801534de274b808c7f4c1fe11
+# ticket: {"opus":"W-738","step":"reds","action":"red","round":1,"actor":"producer","studio":".worktrees/W-738/studio","head":"42b0c0da66948f6152261e5dae9e3f79772b3aa3","brief":"9b99bbccb026911abd325c698a63aba317173bbd","at":"2026-11-25T04:35:44.481Z"}
+
+TAP version 13
+# Subtest: W-738-b1 behaviour 1: the gate timeout is 45 minutes, above the slowest measured CI tests gate, and fits the 60-minute job timeout with the certify job's other time
+not ok 1 - W-738-b1 behaviour 1: the gate timeout is 45 minutes, above the slowest measured CI tests gate, and fits the 60-minute job timeout with the certify job's other time
+  ---
+  duration_ms: 3.795138
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-738/packages/pipeline/test/gate-timeout.test.ts:22:1273'
+  failureType: 'testCodeFailure'
+  error: |-
+    the gate timeout is 45 minutes
+    + actual - expected
+    
+    + 1800000
+    - 2700000
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2700000
+  actual: 1800000
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-738/packages/pipeline/test/gate-timeout.test.ts:218:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 304.770179
