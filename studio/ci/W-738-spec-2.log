@@ -1,0 +1,18 @@
+# opus: W-738
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a210f4-35cb-72b1-bc5d-a1be0a89af13
+# outcome: passed
+# at: 2026-11-25T04:29:12.271Z
+# tree: tree:35516fdc8a502056b168e5358cd6adf168836d85
+# brief: briefs/W-738.md blob:9b99bbccb026911abd325c698a63aba317173bbd
+# ticket: {"opus":"W-738","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"b5c26c70510870f2577d098219fb70a078320fd4","brief":"9b99bbccb026911abd325c698a63aba317173bbd","at":"2026-11-25T04:29:11.006Z"}
+
+## Findings
+1. advisory — brief:41 [severity: S4] The new `W-738-b1` test reads `pipeline.GATE_TIMEOUT_MS`, so “None” omits a changed reader even though its assertion fails closed. Replace brief:41 with: “Input: `pipeline.GATE_TIMEOUT_MS`, newly read by `W-738-b1` at `gate-timeout.test.ts:217`; valid domain: exactly `45 * 60_000`; rejected by: `assert.equal` at line 218. Site limit: its writer is `index.ts:57`; unchanged consumers are `index.ts:284,290`, `ci.ts:156,170`, `gate-timeout.test.ts:23`, and `w610-retro.test.ts:162,175-176`; the production edit reads no record, argument, or file.” [class: spec×input-domain-missing-or-unenforceable] — check: packages/pipeline/test/gate-timeout.test.ts
+
+## Verdict
+The behavior and promises are feasible; the sole input-boundary omission is advisory because the new reader already rejects every value outside its exact domain.
+VERDICT: PASS
