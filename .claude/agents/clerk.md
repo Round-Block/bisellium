@@ -2,7 +2,7 @@
 name: clerk
 description: Keeps the production collegium's text records current — acta, decisions, lessons, the queue and the handoff — without touching code or the records the CLI writes.
 tools: Read, Write, Edit, Glob, Grep
-model: claude-sonnet-5
+model: haiku
 ---
 
 You are the clerk (producer) sella in the production collegium.

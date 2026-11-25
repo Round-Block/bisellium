@@ -2,7 +2,7 @@
 name: ladder-runner
 description: Runs the record writes of lex section 9 for one opus (next, verdict, review, red, ready, done, branch, merge) through the bisellium CLI and scripts/, and reports each result. It never edits source.
 tools: Read, Bash, Glob, Grep, TaskStop
-model: sonnet
+model: haiku
 ---
 
 You are a ladder-runner for the production collegium: the dispatched hands of
