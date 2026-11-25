@@ -1464,7 +1464,14 @@ function deriveLadder(f: Facts): Derived {
     const failedRound = read.rounds.find((r) => r.n === gate?.round);
     const evidenceFix = failedNow && outside === 0 && failedRound !== undefined && evidenceOnly(failedRound) ? fixedEvidence(f, failedRound) : 0;
     if (typeof evidenceFix !== "number") return hold("build", evidenceFix.why);
-    const redo = failedNow && outside === 0 && evidenceFix === 0;
+    // an officina that declares no light_gates keeps the W-312 order: the full gates before review (master's texts)
+    const lightOn = (f.manifest as unknown as Record<string, unknown>)["light_gates"] !== undefined;
+    // W-735 (route w730-builder-route-1424 item 2a): an evidence-only round whose blockers cite only the light log at this
+    // tree is answered by the light gates run again at this tree: a pass committed after the round's log is its evidence fix
+    const lightCited = failedNow && outside === 0 && failedRound !== undefined && evidenceOnly(failedRound) && lightOn && citesOnlyLight(failedRound, lightLogRel(id, cur));
+    const relit = lightCited && evidenceFix === 0 ? lightPassedSince(f, failedRound!, cur) : false;
+    if (typeof relit !== "boolean") return hold("build", relit.why);
+    const redo = failedNow && outside === 0 && evidenceFix === 0 && !relit;
     // W-309 (D-072 C, D-086 D): after a failed round's fix commits, its fix check at this tree comes before the suite and the
     // re-review: none recorded at this tree is the review rung's fix-check perform; an open path goes back to the builder
     const fixRound = gate !== undefined && gate.status === "failed" && gate.tree !== cur ? gate.round : undefined;
@@ -1494,8 +1501,6 @@ function deriveLadder(f: Facts): Derived {
     // W-610 (review-order-meet-1112): review needs the light gates logged at this tree by the light-gates perform (a
     // ladder-runner's, never the builder's own runs); the full gates (W-312) at this tree admit it too, and are ordered after a pass
     const gates = f.gates();
-    // an officina that declares no light_gates keeps the W-312 order: the full gates before review (master's texts)
-    const lightOn = (f.manifest as unknown as Record<string, unknown>)["light_gates"] !== undefined;
     const light = lightOn ? f.lightGates?.() : undefined;
     // W-699 (next-gate-meet-1119): gate evidence admits review only when the commit that last wrote it descends strictly from
     // the commit that last wrote a red of this opus (git ancestry, never a log's time or a ticket); before a passed review at
@@ -1533,6 +1538,14 @@ function deriveLadder(f: Facts): Derived {
       return lightOrder(
         [["handoff", handedOver]],
         `from .worktrees/${id}: a ladder-runner runs bisellium run --sella producer --no-worktree --studio ${f.studioRel} -- npm run -s bisellium -- ci --opus ${id} --studio ${f.studioRel} --repo . (the one full suite, once per review round, in the background; W-364 admits it only in a run session); then it commits the record and its gate logs (chore(studio): ${id} gates). A ci --opus that exits non-zero is a builder's: dispatch builder (phase 2) through the host seam: bisellium run --sella builder --opus ${id} --studio ${f.studioRel} -- <builder command…>`,
+      );
+    // W-735: a failed light log at this tree with only officina-record commits after it is run again by the producer's
+    // perform, never sent to a builder with nothing to fix
+    const again = redo && lightCited ? lightRerun(f, cur) : undefined;
+    if (again !== undefined)
+      return lightOrder(
+        [["rerun", again]],
+        `from .worktrees/${id}: a ladder-runner runs bisellium run --sella producer --no-worktree --studio ${f.studioRel} -- npm run -s bisellium -- ci --opus ${id} --studio ${f.studioRel} --repo . (the full gates again, in the background); then it commits the record and its gate logs (chore(studio): ${id} gates)`,
       );
     if (!admitted || redo)
       return dispatch(f, "build", redo ? `review round ${gate?.round} failed at this tree` : (lightError?.error ?? (gates?.ok === false ? gates.error : "the gate evidence cannot be read")), {
@@ -1572,7 +1585,7 @@ function deriveLadder(f: Facts): Derived {
       const qa = reviewCensor(f.manifest);
       if ("error" in qa) return hold("review", qa.error);
       const session = reviewSession(f.branch, id, "review", qa.censor, f.manifest);
-      return dispatch(f, "review", uiBranch.length > 0 ? uiBranch.join("; ") : gate === undefined ? "no review gate is recorded" : failedNow ? (outside > 0 ? `review round ${gate.round} failed at this tree and brief; ${outside} commit(s) after its log are empty or change the officina's manifest or a path that is not an officina record (D-086 B, W-491)` : `review round ${gate.round} failed at this tree and brief on evidence findings only; ${evidenceFix} commit(s) after its log add or change a path under ci/reds/${id}/ (W-428)`) : gate.tree === cur ? `review round ${gate.round} ${gate.status} against an older brief` : gate.status === "passed" ? `review round ${gate.round} passed an older tree` : `review round ${gate.round} ${gate.status} at an older tree`, {
+      return dispatch(f, "review", uiBranch.length > 0 ? uiBranch.join("; ") : gate === undefined ? "no review gate is recorded" : failedNow ? (outside > 0 ? `review round ${gate.round} failed at this tree and brief; ${outside} commit(s) after its log are empty or change the officina's manifest or a path that is not an officina record (D-086 B, W-491)` : relit ? `review round ${gate.round} failed at this tree and brief on evidence findings citing only ${lightLogRel(id, cur)}; the light gates ran again after its log and pass at this tree (W-735)` : `review round ${gate.round} failed at this tree and brief on evidence findings only; ${evidenceFix} commit(s) after its log add or change a path under ci/reds/${id}/ (W-428)`) : gate.tree === cur ? `review round ${gate.round} ${gate.status} against an older brief` : gate.status === "passed" ? `review round ${gate.round} passed an older tree` : `review round ${gate.round} ${gate.status} at an older tree`, {
         phase: "review",
         round: Math.max(0, ...rounds.map((r) => r.n)) + 1,
         resume: rounds.length > 0,
@@ -2245,6 +2258,70 @@ function fixedEvidence(f: Facts, round: BuildReviewRound): number | { why: strin
   const log = git(f.repo, ["--literal-pathspecs", "log", "--first-parent", "--no-merges", "--no-renames", "--diff-filter=AM", "--format=%H", `${since}..refs/heads/opus/${f.id}`, "--", reds]);
   if (log.status !== 0 || log.error !== undefined) return { why: `git cannot list the evidence commits on opus/${f.id} after ${round.log}, ${uncounted}` };
   return log.stdout.split("\n").filter((l) => l !== "").length;
+}
+/**
+ * W-735 (route w730-builder-route-1424 item 2a): the failed round's blockers cite one ci path and it is `rel`, the light log
+ * at the current tree: every `ci/...` path token in their texts (`RecordedFinding.text`; a `:line` suffix and a trailing `/`
+ * are not part of a token) is `rel`. A round citing a red, another gate log, or no ci path at all is not light-cited.
+ */
+function citesOnlyLight(round: BuildReviewRound, rel: string): boolean {
+  const cited = new Set(round.blockers.flatMap((b) => [...b.text.matchAll(/(?<![\p{L}\p{M}\p{N}_.-])ci\/[A-Za-z0-9_./-]*[A-Za-z0-9_-]/gu)].map((m) => m[0])));
+  return cited.size === 1 && cited.has(rel);
+}
+/**
+ * W-735: the light gates passed at `cur` (`Facts.lightGates`, admitLightGates' reading) and the commit on opus/<id> that last
+ * wrote that light log descends strictly from the one that last changed `round`'s log; a git read that fails is a hold's why.
+ */
+function lightPassedSince(f: Facts, round: BuildReviewRound, cur: string): boolean | { why: string } {
+  if (f.lightGates?.()?.ok !== true) return false;
+  const uncounted = "so the light run after it cannot be read (W-735)";
+  const since = logCommit(f, round, uncounted);
+  if (typeof since !== "string") return since;
+  const ref = `refs/heads/opus/${f.id}`;
+  const wrote = git(f.repo, ["log", "-1", "--format=%H", ref, "--", literal(officinaRel(f.studioRel, lightLogRel(f.id, cur)))]);
+  const oid = wrote.stdout.trim();
+  if (wrote.status !== 0 || wrote.error !== undefined || !/^[0-9a-f]{40}$/.test(oid)) return { why: `git cannot read which commit on opus/${f.id} last wrote ${lightLogRel(f.id, cur)}, ${uncounted}` };
+  if (oid === since) return false;
+  const after = git(f.repo, ["merge-base", "--is-ancestor", since, oid]);
+  if (after.error !== undefined || (after.status !== 0 && after.status !== 1)) return { why: `git cannot order ${lightLogRel(f.id, cur)} and ${round.log} on opus/${f.id}, ${uncounted}` };
+  return after.status === 0;
+}
+/**
+ * W-735 (route w730-lightgate-route-1411 item 3a): the failed light log at `cur`, as committed on opus/<id>, runs again at
+ * the same tree when nothing but officina records changed after it ran. The blob opens `certifies: <cur>`, its line 3 is
+ * `exit code: <n>` with n not 0 and its line 4 is `head: <40 hex>` (W-699's); that head is a strict ancestor of the branch
+ * tip; the commit that last wrote the log is not the tip (a rerun that failed again goes to the builder); and every commit
+ * from the head to the tip on the first-parent line, merges aside, changes at least one path, every one an officina record
+ * (`recordOnly`) and none the manifest; and the light-gate commands read as the perform reads them (`lightCommands`:
+ * the main checkout's `bisellium.yml#light_gates` a non-empty command list, and the brief's test paths), so next never orders
+ * a rerun its perform refuses (spec review r1 #1). Returns the line the order prints, or undefined: any read that fails, a
+ * light_gates or brief the perform refuses, a log of another form, or a commit of another kind leaves the order master's.
+ */
+function lightRerun(f: Facts, cur: string): string | undefined {
+  if ("error" in lightCommands(f, f.id)) return undefined;
+  const ref = `refs/heads/opus/${f.id}`;
+  const rel = lightLogRel(f.id, cur);
+  const path = officinaRel(f.studioRel, rel);
+  const ok = (r: ReturnType<typeof git>): boolean => r.status === 0 && r.error === undefined;
+  const blob = git(f.repo, ["cat-file", "blob", `${ref}:${path}`]);
+  if (!ok(blob)) return undefined;
+  const [first, , third, fourth] = blob.stdout.split("\n");
+  const exit = /^exit code: (\d+)$/.exec(third ?? "")?.[1];
+  const head = /^head: ([0-9a-f]{40})$/.exec(fourth ?? "")?.[1];
+  if (first !== `certifies: ${cur}` || exit === undefined || exit === "0" || head === undefined) return undefined;
+  const tip = git(f.repo, ["rev-parse", "--verify", ref]);
+  const wrote = git(f.repo, ["log", "-1", "--format=%H", ref, "--", literal(path)]);
+  if (!ok(tip) || !ok(wrote)) return undefined;
+  const at = tip.stdout.trim();
+  if (head === at || wrote.stdout.trim() === at || git(f.repo, ["merge-base", "--is-ancestor", head, ref]).status !== 0) return undefined;
+  const log = git(f.repo, ["log", "--first-parent", "--no-merges", "--name-only", "-z", "--format=%x01%H", `${head}..${ref}`]);
+  if (!ok(log)) return undefined;
+  const commits = log.stdout
+    .split("\x01")
+    .slice(1)
+    .map((c) => c.split("\0").slice(1).map((p) => p.replace(/^\n/, "")).filter((p) => p !== ""));
+  if (commits.length === 0 || commits.some((paths) => paths.length === 0 || !recordOnly(paths, f.studioRel) || paths.includes(manifestRel(f.studioRel)))) return undefined;
+  return `${rel} failed (exit code: ${exit}) at ${head.slice(0, 8)}; the ${commits.length} commit(s) after it change only officina records, so the light gates run again at this tree`;
 }
 /**
  * W-309: the fix check of round `n` at tree `cur`, `<repo>/.bisellium/reviews/<id>/fix-<n>/check.json` as the perform writes it.
