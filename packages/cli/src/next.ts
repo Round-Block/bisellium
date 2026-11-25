@@ -1935,7 +1935,7 @@ function respecAfter(f: Facts, round: BuildReviewRound, pin: string): boolean | 
   for (const name of f.branch?.list("ci") ?? []) {
     if (!new RegExp(`^${esc(f.id)}-spec-[1-9][0-9]{0,14}\\.log$`).test(name)) continue;
     const h = parseLogHeader(f.branch!.read(`ci/${name}`) ?? "");
-    if (h.get("phase") !== "spec" || h.get("opus") !== f.id || !(h.get("outcome") ?? "").startsWith("passed") || h.get("brief") !== pin) continue;
+    if (h.get("phase") !== "spec" || h.get("opus") !== f.id || h.get("outcome") !== "passed" || h.get("brief") !== pin) continue;
     const wrote = git(f.repo, ["log", "-1", "--format=%H", ref, "--", literal(officinaRel(f.studioRel, `ci/${name}`))]);
     if (wrote.status !== 0 || wrote.error !== undefined) return { why: `git cannot read which commit on opus/${f.id} last wrote ci/${name}, ${uncounted}` };
     const oid = wrote.stdout.trim();
