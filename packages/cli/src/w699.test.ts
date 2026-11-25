@@ -3,9 +3,10 @@
  * (b2), `verdict --check` (b3), the 200k handoff at the prompt hook (b4), gate evidence after the newest red (b5) and
  * the D-246 measure in `retro --daily` (b6). node:test TAP, selected by `--test-name-pattern='^W-699-b<n>\s'`. The worlds
  * are next-world's (./next-world.test.ts) and, for b6, a temp officina, under the OS tmp dir.
+ * W-735 rows (studio/briefs/W-735.md) follow b6: a failed light log rerun after records-only commits, `^W-735-b<n>\s`.
  */
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
@@ -14,7 +15,7 @@ import { checkStudio } from "./check.js";
 import { ladderWrite } from "./guard.js";
 import { runHookEvent } from "./hooks.js";
 import { currentLightCommands, runLightGates } from "@bisellium/commands/light-gates.js";
-import { BRIEF_REL, BUDGET, NO_FINDINGS, OPUS, T, briefText, commit, direct, editRecord, expectStep, git, next, put, ran, review, reviewerOrder, sign, sourceTree, specLog, specNext, srWorld, ticketed, verb, world, writeGates, type World } from "./next-world.test.js";
+import { BRIEF_REL, BUDGET, NO_FINDINGS, OPUS, T, addReview, briefText, buildFix, commit, direct, editRecord, expectStep, found, git, next, put, ran, review, reviewNamed, reviewerOrder, sign, sourceTree, specLog, specNext, srWorld, ticketed, verb, world, writeGates, type World } from "./next-world.test.js";
 
 const dirs: string[] = [];
 after(() => {
@@ -563,4 +564,101 @@ test("W-699-b6 behaviour 6: retro --daily prints spec review rounds, skipped rev
   measured(root, "W-699", "feature", { state: "building", specAt: "2026-10-10T00:00:00.000Z" });
   const before = draftDailyRetro(root, day);
   assert.ok(("section" in before ? before.section : "").includes("- W-699 is not done: no opus is in the comparison window yet; D-246 measure: PENDING"), "before W-699 is done no opus is measured");
+});
+
+// ---------------------------------------------------------------------------
+// W-735 (studio/briefs/W-735.md; routes w730-lightgate-route-1411 item 3a, w730-builder-route-1424 items 2a and 3): a failed
+// light log at the current tree whose later commits change only officina records is run again by the producer's perform,
+// before a review (b2) and after an evidence-only round that cites only it (b1).
+// The world is W-730's ladder: the light gates run before the handoff, their check row failing on traditio.present.
+// ---------------------------------------------------------------------------
+/** The first light gate fails while the opus record carries no handoff, as check's traditio.present failed W-730's check row. */
+const W735_GATE = `'grep -q "^traditio:" "$BISELLIUM_STUDIO/opera/${OPUS}.md"'`;
+/** W-730's ladder up to d848166b: that light-gate list on master, the builder's own test files, then the light gates run by their runner before any handoff, failed and committed alone. */
+function lightBeforeHandoff(tag: string): World {
+  const w = world(tag, "reds", { automated: true });
+  const manifest = join(w.studio, "bisellium.yml");
+  writeFileSync(manifest, readFileSync(manifest, "utf8").replace("source_excludes:", `light_gates:\n  - ${W735_GATE}\nsource_excludes:`));
+  commit(w.repo, "studio: the light-gate list");
+  for (const f of OWN_TESTS) writeFileSync(join(w.wt, f), 'import { test } from "node:test";\ntest("own", () => {});\n');
+  commit(w.wt, `test(${OPUS}): its own test files`);
+  const cmds = currentLightCommands(w.wtStudio, OPUS);
+  assert.ok(Array.isArray(cmds), `fixture: the light-gate commands read: ${JSON.stringify(cmds)}`);
+  const run = runLightGates(w.wtStudio, OPUS, cmds);
+  assert.ok(!("error" in run) && run.exitCode === 1, `fixture: the light run fails on the missing handoff: ${JSON.stringify(run)}`);
+  commit(w.wt, `chore(studio): ${OPUS} light gates`);
+  return w;
+}
+const lightRelOf = (w: World): string => `ci/${OPUS}-light-${sourceTree(w.wt).slice(5, 13)}.log`;
+/** A producer handoff, committed alone (studio only). */
+function handoffW735(w: World, at: string, label: string): void {
+  verb(w.wt, ["handoff", "--opus", OPUS, "--sella", "producer", "--next", "rerun the light gates", "--studio", w.wtStudio, "--now", at]);
+  commit(w.wt, `chore(studio): ${OPUS} ${label}`);
+}
+/** W-730's r1 blocker: only the failed light receipt at the tree, tagged an evidence finding. */
+const lightBlocker = (rel: string, extra = ""): string =>
+  `blocking: studio/${rel}:3 The designated light-gate receipt records exit code: 1, so it cannot substantiate the claimed passing gate evidence at brief:1${extra} [severity: S1] [class: review×evidence-backfilled-or-absent]. check: none: the receipt's exit line`;
+const reEsc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The producer's light-gate order at this tree, with the rerun line naming the failed log. */
+function rerunOrder(o: ReturnType<typeof next>, w: World, what: string): void {
+  expectStep(o, "build", "named", what);
+  assert.notEqual(o.kv.get("sella"), `builder.${OPUS}`, ran(`${what}: the light gates are run again, never a builder dispatched`, o));
+  assert.equal(o.kv.has("light-gates"), true, ran(`${what}: the light gates are ordered`, o));
+  assert.match(o.kv.get("command") ?? "", new RegExp(`bisellium next ${OPUS} --perform --expect build`), ran(`${what}: the perform runs them`, o));
+  assert.match(o.kv.get("rerun") ?? "", new RegExp(`^${reEsc(lightRelOf(w))} failed \\(exit code: 1\\) at [0-9a-f]{8}; the \\d+ commit\\(s\\) after it change only officina records, so the light gates run again at this tree$`), ran(`${what}: the rerun line names the failed log`, o));
+}
+/** The builder's order, as master's: dispatched, the rerun not ordered. */
+function builderOrder(o: ReturnType<typeof next>, what: string): void {
+  expectStep(o, "build", "named", what);
+  assert.equal(o.kv.get("sella"), `builder.${OPUS}`, ran(`${what}: the builder is dispatched`, o));
+  assert.equal(o.kv.has("rerun"), false, ran(`${what}: no rerun is ordered`, o));
+}
+/** W-730's ladder to 51237352: the handoff (7e2a3697), the full gates (6eb84b56), round 1 failed on `body` (6f2deb66), a handoff (51237352). */
+function failedOnLight(tag: string, body: (rel: string) => string): World {
+  const w = lightBeforeHandoff(tag);
+  handoffW735(w, "2026-10-02T04:00:00.000Z", "handoff before the build perform");
+  writeGates(w);
+  addReview(w, "failed", 1, T.review1, body(lightRelOf(w)));
+  handoffW735(w, "2026-10-02T06:30:00.000Z", "handoff before the light-gate rerun");
+  return w;
+}
+
+test("W-735-b1 behaviour 1: an evidence-only round failed at this tree whose blockers cite only its failed light log orders the light gates again, not a builder; their pass committed after the round's log orders the re-review", { timeout: 1_800_000 }, () => {
+  const w = failedOnLight("w735-b1", (rel) => found(lightBlocker(rel)));
+  const rel = lightRelOf(w);
+  rerunOrder(next(w, [OPUS, ...BUDGET]), w, "W-730's ladder after round 1");
+  const p = performLight(w);
+  assert.equal(p.status, 0, ran("the perform runs the light gates again at the same tree and they pass", p));
+  const log = readFileSync(join(w.wtStudio, rel), "utf8").split("\n");
+  assert.equal(log[2], "exit code: 0", "the rewritten log passes");
+  assert.equal(log[3], `head: ${git(w.wt, ["rev-parse", "HEAD~1"])}`, "the rewritten log names the commit it ran at, so the rewrite is a change git commits");
+  assert.equal(git(w.wt, ["log", "-1", "--format=%s"]), `chore(studio): ${OPUS} light gates`, "the log is committed alone by the perform");
+  const r = next(w, [OPUS, ...BUDGET]);
+  reviewNamed(r, 2, "the light pass after the round's log: review round 2");
+  assert.equal(r.kv.get("why"), `review round 1 failed at this tree and brief on evidence findings citing only ${rel}; the light gates ran again after its log and pass at this tree (W-735)`, ran("the re-review names the light pass", r));
+
+  // a blocker citing another gate log beside the light log keeps the builder's fix round (W-428's reading)
+  const mixed = failedOnLight("w735-b1-mixed", (rel) => found(lightBlocker(rel, ` and studio/${rel.replace("-light-", "-tests-")}`)));
+  buildFix(next(mixed, [OPUS, ...BUDGET]), "a round citing the full-gate log beside the light log: build, phase fix");
+  // a rerun that failed again at the tip goes to the builder: the light gates are not ordered twice
+  const again = failedOnLight("w735-b1-again", (rel) => found(lightBlocker(rel)));
+  const failed = runLightGates(again.wtStudio, OPUS, ["exit 1"]);
+  assert.ok(!("error" in failed) && failed.exitCode === 1, `fixture: the second light run fails: ${JSON.stringify(failed)}`);
+  commit(again.wt, `chore(studio): ${OPUS} light gates`);
+  const fix = next(again, [OPUS, ...BUDGET]);
+  buildFix(fix, "a rerun that failed again: build, phase fix");
+  assert.equal(fix.kv.has("rerun"), false, ran("a rerun that failed again: no second rerun", fix));
+  // (spec review r1 #1) a main-checkout light_gates the perform refuses (a scalar, an empty list) orders no rerun: master's fix round
+  const typo = (tag: string, value: string): World => {
+    const bad = failedOnLight(tag, (rel) => found(lightBlocker(rel)));
+    const m = join(bad.studio, "bisellium.yml");
+    const before = readFileSync(m, "utf8");
+    const after = before.replace(/^light_gates:\n {2}- .*\n/m, `light_gates:${value}\n`);
+    assert.notEqual(after, before, "fixture: the light_gates list is rewritten");
+    writeFileSync(m, after);
+    commit(bad.repo, "studio: a light_gates typo");
+    return bad;
+  };
+  buildFix(next(typo("w735-b1-scalar", " npm test"), [OPUS, ...BUDGET]), "a light_gates that is a scalar: build, phase fix");
+  buildFix(next(typo("w735-b1-empty", " []"), [OPUS, ...BUDGET]), "a light_gates that is an empty list: build, phase fix");
 });
