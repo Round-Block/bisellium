@@ -1,0 +1,47 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-730-b1\s --import tsx packages/cli/src/w704.test.ts
+# exit: 1
+# at: 2026-11-24T16:00:11.303Z
+# sella: engineering-architect
+# tree: tree:5bfa79c8ae626d8d226e2d7bb76a11c8273fb6e2
+# ticket: {"opus":"W-730","step":"reds","action":"red","round":1,"actor":"producer","studio":".worktrees/W-730/studio","head":"6ddbd4d481b1ef249a9ca6f4de79f43ea52adc1a","brief":"1dc6d00d33041a6a9ca83b4fae8cf8a9eeb71774","at":"2026-11-24T16:00:11.267Z"}
+
+TAP version 13
+# Subtest: W-730-b1 behaviour 1: check reads spec_seats.legacy_signer as the exception's author, as next and ready do
+not ok 1 - W-730-b1 behaviour 1: check reads spec_seats.legacy_signer as the exception's author, as next and ready do
+  ---
+  duration_ms: 71.169499
+  type: 'test'
+  location: '/home/edckt/agents/bisellium/.worktrees/W-730/packages/cli/src/w704.test.ts:90:268'
+  failureType: 'testCodeFailure'
+  error: |-
+    check admits a brief whose exception the legacy signer ruled
+    + actual - expected
+    
+    + [
+    +   'briefs/W-900.md behaviour limit exception: decision "D-900" is by "engineering-architect", not "design-lead"'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'briefs/W-900.md behaviour limit exception: decision "D-900" is by "engineering-architect", not "design-lead"'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/edckt/agents/bisellium/.worktrees/W-730/packages/cli/src/w704.test.ts:906:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 249.120453

@@ -1,0 +1,31 @@
+# opus: W-730
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a20e96-cd7f-7f53-987c-f21b82776a87
+# outcome: failed
+# at: 2026-11-24T17:28:20.012Z
+# tree: tree:75e253921f7ecb8b6cf0007c524b6fafd9a38035
+# brief: briefs/W-730.md blob:1dc6d00d33041a6a9ca83b4fae8cf8a9eeb71774
+# ticket: {"opus":"W-730","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":".worktrees/W-730/studio","head":"6eb84b56eefcf3e48b90ef7ec7e50acdbea6a060","brief":"1dc6d00d33041a6a9ca83b4fae8cf8a9eeb71774","at":"2026-11-24T17:28:06.281Z"}
+
+## Findings
+1. blocking — studio/ci/W-730-light-75e25392.log:3 The designated light-gate receipt records `exit code: 1`; its check step fails on `traditio.present` at lines 10–15 and the receipt ends `FAIL` at line 1600, so it cannot substantiate the claimed passing gate evidence (brief:77). Every site is the command list at `studio/bisellium.yml:114-118`, command readers at `packages/commands/src/light-gates.ts:38-74`, writer at `:121-146`, perform/commit path at `packages/cli/src/next.ts:3394-3403`, receipt path `studio/ci/W-730-light-75e25392.log`, admission reader at `light-gates.ts:93-114`, and consumers at `next.ts:955,1494-1511` and `packages/commands/src/lifecycle.ts:683-688`; the separate full-CI pass does not convert this failed receipt into a pass. [severity: S1] [class: review×evidence-backfilled-or-absent] — check: none: review-packet gate summaries must derive light-gate status from the receipt’s exit line rather than assume a same-tree log passed
+
+## Verdict
+The source behavior and full suite are green, but the failed light-gate receipt makes required evidence false. `git log --oneline master..HEAD` returned:
+```text
+6eb84b56 chore(studio): W-730 gates
+7e2a3697 chore(studio): W-730 handoff before the build perform
+d848166b chore(studio): W-730 light gates
+19ce7113 feat(W-730): behaviour 2
+4a5002f5 chore(studio): W-730 red b2
+5afe655d test(W-730): row b2, red
+299f74c9 feat(W-730): behaviour 1
+9974eb85 chore(studio): W-730 red b1
+6ddbd4d4 test(W-730): row b1, red
+95164713 chore(studio): W-730 ready
+cccb98a8 spec(W-730): signed
+```
+VERDICT: FAIL
