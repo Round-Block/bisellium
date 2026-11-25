@@ -1,0 +1,19 @@
+# opus: W-741
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a2122c-82f3-7f82-8dd5-7a11bbeba771
+# outcome: passed
+# at: 2026-11-25T10:14:20.492Z
+# tree: tree:4b9865a0d8febbb581c8873d5ba965042868b18e
+# brief: briefs/W-741.md blob:3916d3f01f5e9809f1094e5136771e84efb65bc6
+# ticket: {"opus":"W-741","step":"spec","action":"verdict-spec","round":2,"actor":"architect","studio":"studio","head":"bfc41658ec1cb4b669bc7f2cc382e342a0786f37","brief":"3916d3f01f5e9809f1094e5136771e84efb65bc6","at":"2026-11-25T10:14:19.264Z"}
+
+## Findings
+1. advisory — brief:45 [severity: S2] The row limits valid failed rounds to the current tree, yet W-741-b2 intentionally orders changed-behaviour reds at an older tree. Replace brief:45’s tree domain with: “`# tree:` equals the current tree for the build-fix basis; any readable tree is valid for `changedStaleReds`, whose re-red precedes the existing older-tree fix-check route.” Sites: `runVerdict` writes and `runReview` cites/commits `ci/<id>-review-<n>.log`; `readBuildRounds` parses it, `reviewGate` selects it, and `olderRound`, `citedReds`, `respecAfter`, `failedNow`, `changedStaleReds`, and `staleRed` consume its pin, blockers, writer, tree, or time. [class: spec×input-domain-missing-or-unenforceable] — check: packages/cli/src/next-branch.test.ts: W-741-b2
+2. advisory — brief:29 [severity: S2] The claim that every renumbered behaviour reads as changed at both numbers exceeds `changedStaleReds`, which iterates only the current `countBehaviours`: deleting behaviour 2 from A/B/C marks new position 2 but never removed position 3. Replace the final renumbering clause with: “comparison is bounded by the current behaviour count; insertions and moves may mark both affected positions, while positions removed beyond the current count have no ticket and are not ordered.” Sites: the architect writes current `briefs/<id>.md`; `countBehaviours` reads its current bound, while `changedStaleReds`/`behaviourItems` read that file and the historical blob named by the review log through `git cat-file`, then `staleRed` and `dispatch` map retained positions to `ci/reds/<id>/<nn>.log` and tickets. [class: spec×promise-unattainable-under-accepted-domain] — check: packages/cli/src/next-branch.test.ts: add a W-741 deletion/renumber boundary row
+
+## Verdict
+The implementation is feasible; these two contract overstatements are advisory and do not block the build.
+VERDICT: PASS

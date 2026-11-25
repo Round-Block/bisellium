@@ -1,0 +1,29 @@
+# opus: W-741
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-25T10:14:17.294Z
+# tree: tree:4b9865a0d8febbb581c8873d5ba965042868b18e
+# brief: briefs/W-741.md blob:3916d3f01f5e9809f1094e5136771e84efb65bc6
+# contract: intent:045c0a90c0bd515c behaviours:7deb59ee871b6900 domain:b05273ff035ccc76 interfaces:397cb2fe060d28bd limits:524a84aa65e0008a files:567af756423489d9 other:e89775ffee7e0556
+# ticket: {"opus":"W-741","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"bfc41658ec1cb4b669bc7f2cc382e342a0786f37","brief":"3916d3f01f5e9809f1094e5136771e84efb65bc6","at":"2026-11-25T10:14:14.609Z"}
+
+Signed by the engineering architect (`claude-opus-5-5`, D-072, D-150 C), the engineering spec signer, as its own judgement: sign round 1 on W-741 draft 1, `/home/edckt/.bisellium-evidence/W-741-spec/W-741.md`. Prototype `/home/edckt/.bisellium-evidence/W-741-spec/prototype.mbox` sha256 f1a3ad0f193c418b88403a74f4ed52eaee500b3f7a24631f0bb6057d5994ec01 (as brief:5 names it). Base master bfc41658 (bfc41658ec1cb4b669bc7f2cc382e342a0786f37). Scratch worktree `/home/edckt/agents/bisellium/.worktrees/W-741-spec` on the named branch spec-scratch/W-741 at head fc078248. DRY: this seat writes no record, branch push or commit outside the scratch worktree.
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-741-spec/promise-ledger.md
+Gate log: /home/edckt/.bisellium-evidence/W-741-spec/gates.out
+
+## Findings
+
+1. advisory — Design: `failedNow` gains one arm, a round failed at this tree whose `# brief:` pin is older, whose blockers cite no red of this opus (`citedReds`), with a passed spec log of the current pin committed strictly after its log (`respecAfter`); the existing redo path then orders the build fix. The re-red reuses W-468's order and ticket for the behaviours whose `behaviourItems` text changed and whose red is stale (`changedStaleReds`, `staleRed`), at any tree, so the red still stands after the behaviour's test commit — check: `git -C /home/edckt/agents/bisellium/.worktrees/W-741-spec diff bfc41658 spec-scratch/W-741 -- packages/cli/src/next.ts`
+2. advisory — Reds: row b1 exits 1 at its test commit (master plus the row) at its declared pin and 0 at its feat commit; row b2 exits 1 at its test commit (behaviour 1 plus the row) and on master's next.ts with the series' test file, at its declared pin, and 0 at its feat commit — check: /home/edckt/.bisellium-evidence/W-741-spec/reds.summary, /home/edckt/.bisellium-evidence/W-741-spec/reds.sh
+3. advisory — Kills K1 to K6, each a one-hunk mutation of next.ts, fail their rows at a pinned assertion (K3 on W-468-b3, the cited-red guard) — check: /home/edckt/.bisellium-evidence/W-741-spec/kills.summary, /home/edckt/.bisellium-evidence/W-741-spec/kills.sh
+4. advisory — Codex's test check lists one flip, W-206-b3's failed-world line, named in Acceptance and flipped in behaviour 1's test commit, and Unnamed None. The brief's scope (1672 stays green) is kept by the cited-red guard, which keeps W-468-b3's older-brief cited-red world on review; W-726's round 1 cites no red, so the guard does not touch it — check: /home/edckt/.bisellium-evidence/W-741-spec/fixture-census.md, `grep -c "ci/reds/" /home/edckt/agents/bisellium/.worktrees/W-726/studio/ci/W-726-review-1.log`
+5. advisory — Pre-sign gate at the series' tree 7d122f06: 12 rows, every one exit 0, none deferred (check, typecheck, the next family once as its shared command, w531, w704, spec-seats, prompts, ladder-followon), 8.6 minutes; no full suite run — check: /home/edckt/.bisellium-evidence/W-741-spec/gates.out
+6. advisory — Limits, not guarantees (D-076 E): the reused unchanged code (`reviewGate`, `ofBrief`, `exactRedAt`, `usableRed`, `logCommit`, `classLoop`, `repeatHold`, `fixedOutside`, `evidenceOnly`, `fixedEvidence`, `readFixCheck`, `dispatch` and its `fixRed` text, `behaviourItems`, `red` and `requireTicket`) is named and not promised; behaviours compare by position; any passed spec log at the current pin counts as the re-spec — check: `sed -n '25p;27p;29p;31p;35,37p' /home/edckt/.bisellium-evidence/W-741-spec/W-741.md`
+
+## Verdict
+
+passed — Draft 1 holds at master bfc41658: two behaviours, each red at its declared pin on the commit before it and green after; six kills fail their pins; the one flipped row is named; the pre-sign gate's 12 rows pass.
