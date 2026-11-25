@@ -1541,7 +1541,7 @@ function deriveLadder(f: Facts): Derived {
       );
     // W-735: a failed light log at this tree with only officina-record commits after it is run again by the producer's
     // perform, never sent to a builder with nothing to fix
-    const again = redo && lightCited ? lightRerun(f, cur) : undefined;
+    const again = (redo ? lightCited : !admitted && lightError?.failed === lightLogRel(id, cur)) ? lightRerun(f, cur) : undefined;
     if (again !== undefined)
       return lightOrder(
         [["rerun", again]],
