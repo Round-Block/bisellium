@@ -34,7 +34,7 @@ import { HOST_RUN_TIMEOUT_MS, admitCurrentGates } from "@bisellium/commands/buil
 import { admitLightGates, currentLightCommands, fullGateRuns, lightLogRel, literal, officinaRel, runLightGates, type LightAdmission } from "@bisellium/commands/light-gates.js";
 import { webBuild, webBuildReason } from "@bisellium/commands/web-build.js";
 import { branchUiRuling, censorRefusal, censorSella, effectiveProbationes, inspectUiDesignInput, isNativeOpusKind, isUiLeadLog, readContainedRegularFile, terminalHalt, tookLadder, uiReviewSuperseded, unliftableHalt, utcTimestampProblem, type NativeRecord } from "@bisellium/commands/opus-model.js";
-import { ownedFiles, readBriefForm, readBriefLimit, readRedOrder } from "@bisellium/commands/brief-admission.js";
+import { behaviourItems, ownedFiles, readBriefForm, readBriefLimit, readRedOrder } from "@bisellium/commands/brief-admission.js";
 import { contractHeader, isContractHeader, readDeltaReview } from "@bisellium/commands/brief-contract.js";
 import { briefAdmissionProblems } from "@bisellium/commands/lifecycle.js";
 import { CLASS_TAG, SESSION_ID, buildReviewDrift, designOf, readSequence, parseVerdictLog, readBuildReviewConfig, readBuildRounds, readDesignMagister, readSourceExcludes, readUiSpecPairing, readWorktreeManifest, type BuildReviewConfig, type BuildReviewRound } from "@bisellium/commands/verdict.js";
@@ -1451,9 +1451,13 @@ function deriveLadder(f: Facts): Derived {
     // before any fix order; once every cited red is recorded after the round's log, the ladder goes on as before. Only a round
     // of the current brief is read (`ofBrief`): a round of another brief, or of none known, follows the review path as before
     const citing = gate !== undefined && gate.status === "failed" ? read.rounds.find((r) => r.n === gate.round) : undefined;
-    const reRed = citing === undefined || !ofBrief(citing, pin, specRel, bs, id) ? [] : staleCitedReds(id, citing, bs, n);
+    // W-741: a round of an older brief after which the re-spec passed: the behaviours the re-spec changed whose red is not
+    // recorded since the round's log are recorded again first, on W-468's order and ticket, at any tree
+    const changed = citing !== undefined && respec ? changedStaleReds(f, citing, bs, n, specText ?? "") : [];
+    if (!Array.isArray(changed)) return hold("build", changed.why);
+    const reRed = citing === undefined ? [] : respec ? changed : !ofBrief(citing, pin, specRel, bs, id) ? [] : staleCitedReds(id, citing, bs, n);
     if (citing !== undefined && reRed.length > 0)
-      return dispatch(f, "reds", `review round ${citing.n} failed citing the red evidence of behaviour(s) ${reRed.join(", ")}, not recorded since ${citing.log}; the red is recorded again before the fix check (W-468)`, {
+      return dispatch(f, "reds", respec ? `review round ${citing.n} failed against an older brief; the re-spec passed after ${citing.log} changes behaviour(s) ${reRed.join(", ")}, whose red is not recorded since it; the red is recorded again before the fix (W-741)` : `review round ${citing.n} failed citing the red evidence of behaviour(s) ${reRed.join(", ")}, not recorded since ${citing.log}; the red is recorded again before the fix check (W-468)`, {
         phase: "fix",
         resume: true,
         inputs: [briefRel(id), citing.log],
@@ -1886,11 +1890,28 @@ function staleCitedReds(id: string, round: BuildReviewRound, bs: Src, n: number)
   return citedReds(id, round)
     .filter((k) => k >= 1 && k <= n)
     .sort((a, b) => a - b)
-    .filter((k) => {
-      const text = bs.read(`ci/reds/${id}/${pad(k)}.log`);
-      const at = text === undefined ? undefined : exactRedAt(text);
-      return text === undefined || !usableRed(text) || at === undefined || at <= round.at;
-    });
+    .filter((k) => staleRed(id, k, round, bs));
+}
+
+/** W-468: behaviour k's red log on the branch is absent, not a usable red, or recorded (`# at:`) no later than `round`'s log. */
+function staleRed(id: string, k: number, round: BuildReviewRound, bs: Src): boolean {
+  const text = bs.read(`ci/reds/${id}/${pad(k)}.log`);
+  const at = text === undefined ? undefined : exactRedAt(text);
+  return text === undefined || !usableRed(text) || at === undefined || at <= round.at;
+}
+
+/**
+ * W-741: the behaviours 1..n whose item text (`behaviourItems`, admission's parser) in `brief` differs from that behaviour's
+ * in the brief `round` was judged against (its `# brief:` pin's blob, read from the repository), and whose red is stale
+ * (`staleRed`): ascending. A pin with no blob, or a blob git cannot read, is a hold's why.
+ */
+function changedStaleReds(f: Facts, round: BuildReviewRound, bs: Src, n: number, brief: string): number[] | { why: string } {
+  const blob = /^\S+ blob:([0-9a-f]{40})$/.exec(round.brief ?? "")?.[1];
+  const old = blob === undefined ? undefined : git(f.repo, ["cat-file", "blob", blob]);
+  if (old === undefined || old.status !== 0 || old.error !== undefined) return { why: `the brief ${round.log} was judged against (${round.brief ?? "no pin"}) is not a readable blob, so the behaviours the re-spec changed cannot be read (W-741)` };
+  const was = behaviourItems(old.stdout).map((l) => l.join("\n"));
+  const now = behaviourItems(brief).map((l) => l.join("\n"));
+  return Array.from({ length: n }, (_, i) => i + 1).filter((k) => was[k - 1] !== now[k - 1] && staleRed(f.id, k, round, bs));
 }
 
 /** W-468: every behaviour number a standing blocker of `round` cites as `ci/reds/<id>/<nn>.log` (staleCitedReds' reading), each once. */
