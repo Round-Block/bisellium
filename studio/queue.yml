@@ -2,15 +2,15 @@ queues:
   engineering:
     lanes: { E1: W-712, E2: W-704 }
     next:
-      - { opus: W-726, says: "agent-workspace.sh two-user layout (patron + runner) for the remote box (D-270 amendment); builder static findings A-H; land by Thu 11-26; spec by architect (setup chat); s115" }
+      - { opus: W-735, says: "Next orders the light rerun after studio-only commits; light gates refuse to start without traditio (route 1411 3a); unblocks W-730; greenlit by the Patron 11-25; E1 #1 ahead of W-726; s130" }
       - { opus: W-730, says: "Check admission reads spec_seats and seat rows as next does, and an exception's by: accepts an old alias of its author (route w726-admission-route-1363; L-350); lands by Wed 11-25; s125" }
+      - { opus: W-726, says: "agent-workspace.sh two-user layout (patron + runner) for the remote box (D-270 amendment); builder static findings A-H; land by Thu 11-26; spec by architect (setup chat); s115" }
       - { opus: W-727, says: "Remote box host settings: per-host heavy slots, 6 h refresh cap, all-day timer, launch host refusal, disk-alarm check row, pull-timer failure push (remote-ops-meet-1124); before Fri 11-27; s115" }
       - { opus: W-721, says: "UI build reviews go to the design reviewer; spec rounds 1-4 done (Sol r2 pass); ranked #4 by queue-fri-meet-1378 A (3/3), after W-727; unblocks UI1 W-709, UI2 W-667; s126" }
       - { opus: W-732, says: "Remote box off-box backup: restic keep-daily 7 of the live subset, retention rule, hash-checked restore run, dry-run total Thu (D-270 item 6; queue-fri-meet-1378 B1); ops-lead owns; E2; s126" }
       - { opus: W-733, says: "Check row reads claude auth status and pushes before the login expires, fails loud if unreadable (D-270 item 3; queue-fri-meet-1378 B2); engineering-lead owns; E2; fallback manual step Fri; s126" }
       - { opus: W-249, says: "Lighter test scaffolding: test:suite to a node --test glob, lint-rule containment/mutant suites, TMPDIR cleanup; lifted by D-275; starts after Fri 11-27, top of process work; s126" }
       - { opus: W-068, says: "Task dependencies: an opus records what it depends on; next refuses to start it while unmet, check flags unknown ids/cycles; lifted by D-275; starts after Fri 11-27, top of process work; s126" }
-      - { opus: W-735, says: "Next orders the light rerun after studio-only commits; light gates refuse to start without traditio (route w730-lightgate-route-1411 3a; blocked W-730); after Fri 11-27; s128" }
       - { opus: W-736, says: "Spec signature refuses a brief whose headings next cannot read; one shared heading reader; check rule (route w721-sections-route-1413 3; blocked W-721); after Fri 11-27; s128" }
       - { opus: W-712, says: "unchanged ui opus carries its Patron UI ruling forward at pr and done (D-256); process slot after W-697, ahead of W-701 (w712-slot-meet-1121 3/3); engineering; filed s80" }
       - { opus: W-718, says: "Unreviewed lane manifests never hold another opus's review: next.ts reviewedAtTip skips a lane with no review log; unblocks W-709 (w704-route3-1123 B, D-234 filing rule); s104" }
