@@ -1762,6 +1762,23 @@ test("W-741-b1 behaviour 1: after a passed re-spec, a round failed at this tree 
   const r = next(late, [OPUS, ...BUDGET]);
   expectStep(r, "review", "named", "no passed re-spec after the round's log: review, as before");
   assert.equal(r.kv.get("why"), "review round 1 failed against an older brief", ran("the older-brief why", r));
+
+  // a malformed outcome is no passed re-spec: a spec log after the round reading `passed with notes` keeps master's review order
+  const notes = w741Respec("w741-b1-notes", amend);
+  const nlog = join(notes.wtStudio, "ci", `${OPUS}-review-1.log`);
+  writeFileSync(nlog, readFileSync(nlog, "utf8").replace(/^# brief: (\S+) blob:[0-9a-f]{40}$/m, `# brief: $1 blob:${"e".repeat(40)}`));
+  commit(notes.wt, `studio(${OPUS}): round 1 pinned to another brief, after the re-spec`);
+  // spec-1 lies below the anchor (history): rewritten after the round it reads as the current brief's log with a malformed outcome
+  const hist = join(notes.wtStudio, "ci", `${OPUS}-spec-1.log`);
+  const sig = join(notes.wtStudio, "ci", `${OPUS}-spec-3.log`);
+  assert.ok(existsSync(hist) && existsSync(sig), `ci/${OPUS}-spec-1.log and spec-3.log exist`);
+  const pinned = /^# brief: .*$/m.exec(readFileSync(sig, "utf8"))?.[0] ?? "";
+  writeFileSync(hist, readFileSync(hist, "utf8").replace(/^# outcome: .*$/m, "# outcome: passed with notes").replace(/^# brief: .*$/m, pinned));
+  commit(notes.wt, `studio(${OPUS}): an older spec log reading passed with notes, after the round`);
+  handoffAt(notes, "wt", "2026-10-02T09:50:00.000Z");
+  const m = next(notes, [OPUS, ...BUDGET]);
+  expectStep(m, "review", "named", "a re-spec outcome of passed with notes is not passed: review, as before");
+  assert.equal(m.kv.get("why"), "review round 1 failed against an older brief", ran("the older-brief why", m));
 });
 
 test("W-741-b2 behaviour 2: a behaviour the re-spec changed has its red recorded again, on its ticket, before the fix", { timeout: 1_800_000 }, () => {
