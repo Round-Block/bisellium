@@ -1,18 +1,15 @@
 certifies: tree:35516fdc8a502056b168e5358cd6adf168836d85
 command: sha256:18e83a792d46c3826faf1649bb5489473c8dc49e9081e03d631de0d840a477b2
-exit code: 1
-head: 73609971865dba679605e62addb763044645eb17
+exit code: 0
+head: f869606c3489c8e4ebf61a3731e4b9d75a635647
 
 $ npm run -s typecheck
 exit: 0
 
 
 $ npm run -s check -- "$BISELLIUM_STUDIO" --repo .
-exit: 1
-check /home/edckt/agents/bisellium/.worktrees/W-735/studio  (now 2026-11-25T01:55:36.806Z)
-
-BLOCKING (1)
-  traditio.present           opera/W-735.md                 active item (building) has no handoff
+exit: 0
+check /home/edckt/agents/bisellium/.worktrees/W-735/studio  (now 2026-11-25T01:57:16.842Z)
 
 advisories (1581)
   probatio.certifies         opera/W-016.md                 gate "review" evidence has no identity (certifies)
@@ -1586,7 +1583,7 @@ advisories (1581)
   process.review_tier        opera/W-704.md                 review sella "qa-lead" ran on gpt-5.6-sol, not an opus-tier model
   process.review_tier        opera/W-712.md                 review gate (sella "qa-lead") has no recorded model — re-record with "bisellium review --model <id>" to verify tier
   lesson.recurrent           lessons/                       class "tests×one-sided-bound-assertion" recurs across 2 cascades (L-034, L-066) — addressed by W-138 (halted), not yet done
-  process.tdd                HEAD                           last commit changed source code without a corresponding test change
+  process.checkpoint         HEAD                           last commit changed opera without updating SESSION-HANDOFF.md or dossier progress
   lex.unchecked              leges/design.md                4 clause(s) in §2/§3/§4 with no "(check: <rule.id>)" marker
   lex.marker_unknown         leges/design.md                1 clause(s) cite a rule that does not exist: docs.arch.stale
   lex.unchecked              leges/engineering.md           11 clause(s) in §2/§3/§4 with no "(check: <rule.id>)" marker
@@ -1597,6 +1594,127 @@ advisories (1581)
   brief.stale                opera/W-169.md                 the title was amended at 2026-10-20T01:42:18.183Z, after the newest signature ci/W-169-spec-12.log (2026-10-11T08:54:50.587Z), and briefs/W-169.md does not name the current title: the architect revises the brief and signs it again
   brief.stale                opera/W-183.md                 the title was amended at 2026-10-15T06:56:36.397Z, after the newest signature ci/W-183-spec-9.log (2026-10-11T05:46:34.248Z), and briefs/W-183.md does not name the current title: the architect revises the brief and signs it again
 
-FAIL — 1 blocking, 1581 advisory
+PASS — 0 blocking, 1581 advisory
+
+
+$ npm run -s lint
+exit: 0
+
+/home/edckt/agents/bisellium/.worktrees/W-735/apps/web/src/screens/Inbox.tsx
+  200:9  warning  'focusedId' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/apps/web/src/screens/InboxView.tsx
+  92:9  warning  'focusedPetition' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/apps/web/test/w488.test.ts
+  5:10  warning  'dirname' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/apps/web/tests-serve/w467.spec.ts
+  6:7  warning  'WIDTHS' is assigned a value but only used as a type. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/apps/web/tests-serve/w499.spec.ts
+  243:11  warning  'workspace' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/packages/cli/src/branch.test.ts
+  14:26  warning  'resolve' is defined but never used. Allowed unused vars must match /^_/u      @typescript-eslint/no-unused-vars
+  17:10  warning  'checkStudio' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/packages/cli/src/close.test.ts
+  5:10  warning  'execSync' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/packages/cli/src/integrate.ts
+  29:7  warning  'OID_RE' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/packages/cli/src/rules/tests.test.ts
+  141:7  warning  'text' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/packages/cli/src/tick.test.ts
+  298:31  warning  'opts' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/packages/cli/src/usage-reading.ts
+  21:7  warning  'str' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/packages/cli/src/w430.test.ts
+  238:9  warning  'stalledFile' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/packages/commands/src/light-gates.ts
+  13:20  warning  'dirname' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+  13:35  warning  'relative' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  13:45  warning  'resolve' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+  13:54  warning  'sep' is defined but never used. Allowed unused vars must match /^_/u       @typescript-eslint/no-unused-vars
+
+/home/edckt/agents/bisellium/.worktrees/W-735/packages/commands/src/w712.test.ts
+  11:10  warning  'chmodSync' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+✖ 18 problems (0 errors, 18 warnings)
+
+
+
+$ npm run -s format:check
+exit: 0
+Checking formatting...
+All matched files use Prettier code style!
+
+
+$ node --test-reporter=tap --import tsx packages/cli/src/w699.test.ts
+exit: 0
+TAP version 13
+# Subtest: W-699-b1 behaviour 1: a signature refuses a Files owned path that is not an existing file, an existing directory ending /, or marked (new)
+ok 1 - W-699-b1 behaviour 1: a signature refuses a Files owned path that is not an existing file, an existing directory ending /, or marked (new)
+  ---
+  duration_ms: 2910.95094
+  type: 'test'
+  ...
+# Subtest: W-699-b2 behaviour 2: a re-signature whose contract digests equal the reviewed signature's stands with that review; an edited Behaviour line still orders the review
+ok 2 - W-699-b2 behaviour 2: a re-signature whose contract digests equal the reviewed signature's stands with that review; an edited Behaviour line still orders the review
+  ---
+  duration_ms: 24766.445
+  type: 'test'
+  ...
+# Subtest: W-699-b3 behaviour 3: verdict --check runs the write's validators, writes nothing and claims no ticket; the real write still runs
+ok 3 - W-699-b3 behaviour 3: verdict --check runs the write's validators, writes nothing and claims no ticket; the real write still runs
+  ---
+  duration_ms: 2515.227112
+  type: 'test'
+  ...
+# Subtest: W-699-b4 behaviour 4: at 200000 context tokens on a fresh status line the prompt hook names the handoff first, at every prompt
+ok 4 - W-699-b4 behaviour 4: at 200000 context tokens on a fresh status line the prompt hook names the handoff first, at every prompt
+  ---
+  duration_ms: 5.523453
+  type: 'test'
+  ...
+# Subtest: W-699-b5 behaviour 5: gate evidence admits review only when committed after the newest red; a red at the review tree or a failed full-gate log there needs a full pass or a source change
+ok 5 - W-699-b5 behaviour 5: gate evidence admits review only when committed after the newest red; a red at the review tree or a failed full-gate log there needs a full pass or a source change
+  ---
+  duration_ms: 27791.475539
+  type: 'test'
+  ...
+# Subtest: W-699-b6 behaviour 6: retro --daily prints spec review rounds, skipped reviews, escapes and spec hours of the first 5 opera after W-699, ui and engineering apart, median and max, and the pass mark
+ok 6 - W-699-b6 behaviour 6: retro --daily prints spec review rounds, skipped reviews, escapes and spec hours of the first 5 opera after W-699, ui and engineering apart, median and max, and the pass mark
+  ---
+  duration_ms: 439.183611
+  type: 'test'
+  ...
+# Subtest: W-735-b1 behaviour 1: an evidence-only round failed at this tree whose blockers cite only its failed light log orders the light gates again, not a builder; their pass committed after the round's log orders the re-review
+ok 7 - W-735-b1 behaviour 1: an evidence-only round failed at this tree whose blockers cite only its failed light log orders the light gates again, not a builder; their pass committed after the round's log orders the re-review
+  ---
+  duration_ms: 14604.736154
+  type: 'test'
+  ...
+# Subtest: W-735-b2 behaviour 2: before any review, a failed light log at this tree whose later commits change only officina records orders the light gates again, not a builder
+ok 8 - W-735-b2 behaviour 2: before any review, a failed light log at this tree whose later commits change only officina records orders the light gates again, not a builder
+  ---
+  duration_ms: 6535.400173
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79718.398988
 
 
