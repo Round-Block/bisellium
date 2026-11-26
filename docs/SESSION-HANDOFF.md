@@ -35,6 +35,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-260: ui-lead folds into design-lead (W-704); design-lead alone covers design/UI till then. D-262 (11-22): design-architect (Sol) signs specs; design-lead (Astra) holds UI rulings + input; engineering-*/eng-* interchangeable; qa-lead: Sol+Opus route, UI build review.
 - D-266 (Patron-approved on #1381): W-704 no third spec round; both r2 S1 carry into build as required fixes + a census-wide fail-open sweep.
 - D-269 (Patron 11-23): qa-lead row/qa reviewer (Sol/Opus) via hand PR #1399, no CLI; W-720 halted (#1400).
+- D-278/D-279 (11-26): W-742 halted until W-743 part B merges; the Patron's ruling D-279 lifts it then.
 - Records dates are UTC; Patron reads SGT (UTC+8).
 6. Kept models: architect brief ~/.bisellium-evidence/architect-dispatch-model.md; builder brief `studio/prompts/builder-brief.md` (model: builder-brief-model.md); spec review `studio/prompts/spec-review.md`, via spec-review-d076/rn-run.sh <ID> (no packet: W-241-specreview/r8/run.sh); checkpoint checkpoint-w608.py (row 236); daily retro `npm run -s bisellium -- retro --daily --studio studio`; usage usage/usage-reading.sh <label>; UI Codex codex-passes/ui-run.sh.
 7. Use `npm run -s bisellium --` (PATH's `bisellium` is stale). `next` cleanup names a sandbox-held empty folder for the Patron but still deletes branches (W-227); never hand-delete. After a stray `cd` into `.worktrees/`, start a new process, not `/clear`. Notes: `~/.bisellium-evidence/current-state.md`.
@@ -49,32 +50,32 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 
 ## Queue
 
-**D-234 (End state v1): 19 kept opera ranked by v1 walk step; else deferred (studio/queue.yml).**
+**D-234 (End state v1): 19 kept opera ranked by v1 walk step; else deferred (queue.yml).**
 
-Ranked/lanes/halted/cut/deferred: studio/queue.yml. Tracked (D-234): v1 walk 1/9 green on master (S1, Home opens in served e2e; hand-counted till W-576 lands).
+Ranked/lanes/halted/cut/deferred: queue.yml. Tracked: v1 walk 1/9 green on master (S1, Home opens, served e2e; hand-counted till W-576).
 
-Filing rule (D-234): default: lesson; else fold into a touched kept opus's brief; own opus only if it blocks a kept opus, recurs 3+, or Patron asks.
+Filing rule (D-234): default: lesson; else fold into a touched opus's brief; own opus: blocks a kept opus, recurs 3+, or Patron asks.
 
-Process slot order: studio/queue.yml (one source, D-268).
+Process slot order: queue.yml (D-268).
 
-D-233: interim rule stands (rank part superseded for W-183/W-529/W-250, deferred by keep list); full-suite runs (ci --opus, verify, host mint) wait on one host lock; UI lanes never pause.
+D-233: interim rule (rank superseded: W-183/W-529/W-250, kept-listed); full-suite runs (ci --opus, verify, host mint) wait on one host lock; UI never pauses.
 
-Lanes now (s139):
+Lanes now (s143):
 
 | Lane | Opus | Now | Next |
 |---|---|---|---|
 | E1 | W-739 (CI suite back under 20 min) | spec rounds 1-2 landed (#1437) | next spec step |
-| E2 | W-742 (fix-round red pins the declared row) | fix round r1 per route w742-fixcheck-route-1578 (cause spec) | revert a4aa3c6b + e206cc2e, architect amends brief, sign, Sol spec; fix after W-743 part B lands |
+| E2 | W-742 (fix-round red pins the declared row) | halted by D-278 (opus/W-742 6abd86b9) | lift by D-279 once W-743 merges; engineering-lead review/1 route; fix round |
 | UI1 | W-709 (Home "Needs you" @960) | branch kept | rebase after W-721 |
 | UI2 | W-667 (Console Inbox) | waits on W-721 | design build review, after W-721 |
-| Research | Remote box (D-270) | waits on W-726 | Fri 11-27 best case only (w726-cligap-meet-1505); fallback Day 2 steps 1-3 |
-| Process | W-743 (guard judges what a fix dispatch carries) | filed + greenlit s139 | ops spec (ops-lead signs), engineering builds; part B lands before W-742's fix |
+| Research | Remote box (D-270, amended s142) | Parts 1-4 on Fri 11-27, Sat 11-28 at the latest; one agent test lane from Fri under the interim hand check | ops-lead runbook update per the amendment |
+| Process | W-743 (guard judges what a fix dispatch carries) | branched + ready (opus/W-743 f0a8bc26); reds replay from the signed prototype, part B (behaviours 1-2) first | build review, one PR; W-742's fix waits for its merge and the Patron's clone pull |
 
-Greenlit (rank pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-280 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-375 W-380 W-383 W-393 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-467 W-469 W-470 W-471 W-476 W-478 W-480 W-616 W-617 W-618 W-619 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-629 W-630 W-631 W-632 W-633.
+Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-280 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-375 W-380 W-383 W-393 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-467 W-469 W-470 W-471 W-476 W-478 W-480 W-616 W-617 W-618 W-619 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-629 W-630 W-631 W-632 W-633.
 W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-488 W-500 W-503 W-504 W-506 W-507 W-510 W-511 W-513 W-514 W-516 W-518 W-519 W-529 W-531 W-532 W-533 W-534 W-535 W-536 W-537 W-538 W-539 W-540 W-544 W-545 W-546 W-548 W-549 W-550 W-551 W-553 W-554 W-555 W-556 W-557 W-559 W-560 W-561 W-564 W-565 W-566 W-567 W-569 W-570 W-574 W-575 W-576 W-577 W-578 W-579 W-580 W-581 W-582 W-583 W-584 W-585 W-586 W-587 W-588 W-590 W-591 W-592 W-593 W-594 W-595 W-596 W-597 W-598 W-599 W-600 W-601 W-602 W-603 W-605 W-606 W-607 W-609 W-610 W-611 W-612 W-613 W-614 W-615 W-644.
 W-636, W-662, W-665, W-681/W-682.
-Filed 11-14..16: W-646 W-649 W-650 W-651 W-652 W-653 W-654 W-656 W-657 W-658 W-659 W-663 W-667 W-668 W-670 W-671 W-672 W-673 W-675 W-676 W-677 W-678 W-679 W-680.
-11-17: W-284 W-051 W-683 W-684 W-685 W-686 W-687 W-688 W-689 W-690 W-691 W-692 W-693 W-694 W-695 W-696 W-697 W-698 W-700; D-226/D-227 land with W-687.
-11-21: W-709. 11-23: W-716 W-717 W-718 W-720 W-721 W-722. 11-24: W-725 W-727 W-730; lifted (D-275): W-249 W-068. 11-25: W-735 (done #1431); W-738 W-739 (Patron greenlit; suite-length-meet-1452). 11-25: W-740 (model-pin check rule; D-277). 11-25: W-741 (next orders the fix after a re-spec; w726-cligap-meet-1505; blocks W-726). 11-25: W-742 (fix-round red pins the declared row; w726-redpin-meet-1548, Patron: no exception; blocks W-726). 11-25: W-743 (guard judges what a fix dispatch carries; orch-bounds-meet-1577; blocks W-742 fix dispatch, so W-726).
+11-14..16: W-646 W-649 W-650 W-651 W-652 W-653 W-654 W-656 W-657 W-658 W-659 W-663 W-667 W-668 W-670 W-671 W-672 W-673 W-675 W-676 W-677 W-678 W-679 W-680.
+11-17: W-284 W-051 W-683 W-684 W-685 W-686 W-687 W-688 W-689 W-690 W-691 W-692 W-693 W-694 W-695 W-696 W-697 W-698 W-700; D-226/D-227 land, W-687.
+11-21: W-709. 11-23: W-716 W-717 W-718 W-720 W-721 W-722. 11-24: W-725 W-727 W-730; lifted (D-275): W-249 W-068. 11-25: W-735 (done #1431); W-738 W-739 (Patron greenlit; suite-length-meet-1452); W-740 (model-pin check rule; D-277); W-741 (next orders the fix after a re-spec; w726-cligap-meet-1505; blocks W-726); W-742 (w726-redpin-meet-1548, Patron: no exception; blocks W-726); W-743 (orch-bounds-meet-1577; blocks W-742 fix dispatch, so W-726).
 
-Research is its own lane. Codex is the one gate (D-066 C). Unruled notes: top NOW of ~/.bisellium-evidence/current-state.md; older: current-state-until-1106.md there.
+Research is its own lane. Codex is the one gate (D-066 C). Unruled notes: top NOW of ~/.bisellium-evidence/current-state.md; older: current-state-until-1106.md.
