@@ -1,0 +1,27 @@
+# opus: W-743
+# phase: spec
+# round: 1
+# sella: ops-lead
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-11-26T02:08:21.860Z
+# tree: tree:e1fab15e9a955ceb05828cba7a6309fb581c5c97
+# brief: briefs/W-743.md blob:31e4a704146ec9e83e2e1eb4afcd7febf9c19aae
+# contract: intent:d3e2c283ebbc71b6 behaviours:b9943e51758baa5f domain:36a7b8198c20a8bf interfaces:e368bb6f47324d8b limits:f8c7914277f97c75 files:57d555cf1597bce7 other:177fe7356e18b901
+# ticket: {"opus":"W-743","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"020d33ca80c147cefa073698aefd706202367e77","brief":"31e4a704146ec9e83e2e1eb4afcd7febf9c19aae","at":"2026-11-26T02:08:11.627Z"}
+
+Promise ledger: /home/edckt/.bisellium-evidence/W-743-spec/promise-ledger.md
+Gate log: /home/edckt/.bisellium-evidence/W-743-spec/gate.log
+
+## Findings
+
+1. advisory — the four seat differences are decided in the brief with their reasons: the route's `expect:` line (not `phase:`, which already names the failed verdict's phase), A4 at the `verdict` verb behind `build_review: perform` (a PreToolUse rule cannot tell a review's Codex call from a meet seat's, and a check rule cannot read the uncommitted packet), A5 at any time (a path names no opus), and exactly one `Opus:` id with every named brief or evidence file read (no `Brief:` label asked) — check: brief Intent "Where the seats differed, decided"
+2. advisory — part B is behaviours 1 and 2, first in red order; their four commits are patches 1 to 4 of `prototype.mbox`, touch only `fix-route.ts` and `guard.test.ts`, and are the split point if production wants B on master before the rest; otherwise W-742's fix waits for the one PR's merge — check: brief Intent "How part B lands first", series.out
+3. advisory — the Codex test check named one flip the draft missed, `W-163-b6`'s inventories C and D in `packages/cli/src/containment.test.ts`; the new `keepOrder` writes and the `keptOrder` date parse are pinned in behaviours 3 and 4's feature commits, the file joins Files owned and Acceptance names the flip — check: fixture-census.md, brief Acceptance, singles.out
+4. advisory — code-owned files are touched (the guard fence, `studio/bisellium.yml`, `studio/leges/production.md`, `.claude/settings.json`), so the Patron approves the PR as code owner; the Ops Defaults are written for the Patron before `branch` — check: brief Status, brief Files owned, brief Defaults for the Patron
+5. advisory — stated limits: lexical readers and the `Opus:` line are claims (D-045); clerk and ladder-runner dispatches are not judged; the hook's own fail-open at its two-second timeout is reused unchanged; the route-requesting kit scripts outside the repo must ask for `expect:`; A6 crosses no tool — check: brief Promises, brief Limits, brief Out of scope
+6. advisory — not run for this spec: `npm test`, lint, `check -- examples/sample-studio` and the CI run; each is a gate for the build — check: brief Acceptance
+
+## Verdict
+
+passed — signed by the ops lead (`ops-lead`, `claude-opus-5-5`, the ops signer in spec_seats, D-150 C) for `studio/briefs/W-743.md` at master 88b3b945, revision 1: six behaviours, each red accepted by the replay classifier on the commit before it and green on its feature commit (`reds.out`), each red proving its declared pin (`pin-check.out`); thirty-one one-hunk wrong forms each failing its row (`mutants.out`); the twelve-commit mbox applying to master's tip and yielding the scratch tree (`series.out`); the touched files and the census's must-stay-green rows passing on the tip (`singles.out`), cli and commands typechecking (`tsc-cli.log`), `check studio`, typecheck over every package and the files the series touches or that import them passing in the pre-sign gate; the brief admitted by the real `ready` (`admission.out`) and the ledger by the verdict writer (`ledger-check.out`); the pre-sign gate passed every row on the scratch branch at the series tree (`gate.log`).

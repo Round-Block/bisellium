@@ -1,0 +1,20 @@
+# opus: W-743
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a2166d-a2dd-7620-abda-7db84adc4371
+# outcome: passed
+# at: 2026-11-26T06:01:39.701Z
+# tree: tree:e1fab15e9a955ceb05828cba7a6309fb581c5c97
+# brief: briefs/W-743.md blob:31e4a704146ec9e83e2e1eb4afcd7febf9c19aae
+# ticket: {"opus":"W-743","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"f3635debeeb8fa1031da184c4fcca2c955047240","brief":"31e4a704146ec9e83e2e1eb4afcd7febf9c19aae","at":"2026-11-26T05:56:50.116Z"}
+
+## Findings
+1. advisory — brief:46 `runVerdict` reads the studio manifest, opus record, and owner ref before enforcing `build_review`, so “before anything is read” overpromises the validation order. Replacement text: change “before anything is read or written” to “before verdict evidence is read or a verdict log is written”. [severity: S2] [class: spec×prose-contradiction-under-revision] — check: none: wording-only correction matching `runVerdict`
+2. advisory — brief:96 `performFixCheck` writes and `openFixCheck` reads `.bisellium/reviews/<id>/fix-<n>/check.json`, but the reader caps it at 64 KiB while the stated valid domain admits an object of any size. Replacement text: `| 7. The fix check of the routed review round, check.json | absent (no fix check), or one JSON object read whole under 64 KiB whose open is an array; an oversized or unreadable file, bad JSON, a wrong type and a missing open are refused | openFixCheck, pinned by W-743-b4 "the route names next's current order and is newer than every open fix check: an unreadable fix check refuses" |`. [severity: S2] [class: spec×promise-unattainable-under-accepted-domain] — check: packages/cli/src/guard.test.ts W-743-b4: an oversized `check.json` is refused
+
+## Verdict
+The admitted brief is feasible and fails closed at its changed readers, with two advisory promise-boundary corrections.
+
+VERDICT: PASS
