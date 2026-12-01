@@ -8,6 +8,7 @@ queues:
   # Open defect: filed as W-752.
   engineering:
     lanes: { E1: W-761, E2: W-770, UI0: W-721 }
+    # s188 D-294 (Patron s188, meet 2028): W-776 below W-761; W-774 carries the 75 min cap
     # s187 meet 2011 item 3c: W-775 (filing greenlights) ranked below W-773
     # s187 route 2012 step 2: W-774 (suite hang) ranked above W-761, which waits on it
     # s186 D-292 E (Patron s185, meet 2004): W-771 (P3 identity) ranked above W-761; W-772 (process opus P6/P2/P5/P4) and W-773 (P1 light lane) ranked directly below W-761, above W-739
@@ -17,8 +18,9 @@ queues:
     next:
       - { opus: W-770, says: "Clear cross-spawn advisory GHSA-ghv9-86vm-4v8m (critical, dev via eslint): npm audit fails every ci; D-044 mandatory; lands first (D-289 am.1, meet 1973); E2; s182" }
       - { opus: W-771, says: "Repo-local producer git identity: agent-workspace.sh writes bisellium-producer id, verify --inside fails loud without it, stop hard-coding personal id; D-292 B (P3); first in D-292 E order; s186" }
-      - { opus: W-774, says: "Codex stub (next-review.test.ts, W-274-b1) stalls ~35min under full suite (70s alone); failed W-761 ci x2 on 45m cap; evidence ci-2008/ci3-2015/131, route 2012; blocks W-761; bug M8/3; s187" }
-      - { opus: W-761, says: "Tests own their PATH (8 literals stop naming /usr/bin, /usr/local/bin) so npm test starts on the box; blocks W-724 build r2 and W-739's D-282 bar; sentinel-box-meet-1799; s162; waits on W-774" }
+      - { opus: W-774, says: "Codex stub (next-review.test.ts) stalls ~35min under full suite; failed W-761 ci x2 on 45m cap; route 2012; blocks W-761; bug M8/3; s187; D-294: carries 75m cap, lands with W-761" }
+      - { opus: W-761, says: "Tests own their PATH so npm test starts on the box; blocks W-724 build r2 and W-739's D-282 bar; sentinel-box-meet-1799; s162; waits on W-774; lands with W-774 (D-294)" }
+      - { opus: W-776, says: "Gate timeout kill reaches only the direct child: process-group kill (index.ts:173-176); containment, not the pass blocker; D-294 (c), meet 2028; ops-lead; bug M8/2; s188" }
       - { opus: W-772, says: "Branch refuses non-origin/master base, next holds at D-061 §4 cap, next --perform gens spec/build kits, tick reports path-based source; process opus; D-292 C; third in D-292 E order, after W-761; s186" }
       - { opus: W-773, says: "Light lane for tests/lockfile-only opera: diff cap, no src/CI/hooks changes, never stacked, one Sol build review, normal ci; lockfile adds audit+co-sign; D-292 A (P1); last in D-292 E order; s186" }
       - { opus: W-775, says: "New opus auto-greenlights at filing unless held, enforcing D-186 item 1 as amended by D-293 in code (meet 2011 item 3c, 5-0); feature M8/2; below W-773, above W-739; s187" }

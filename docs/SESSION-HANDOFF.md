@@ -79,7 +79,8 @@ Next (s182):
 2. Then W-771 (producer git identity, D-292 B/P3): agent-workspace.sh writes a repo-local producer id; D-292 E rank: above W-761; greenlit s186, not yet branched.
 3. Then W-774 (bug, M8/3): Codex adapter stub in next-review.test.ts (W-274-b1) stalls ~35min under full-suite load, passes alone in 70s; evidence ~/.bisellium-evidence/w761-ci-2008, w761-ci3-2015, w761-131, route 2012; no known-failure waiver; greenlit s187, not yet branched.
 4. Then W-761 rebases on W-770's merge and renews gates, review, ci (kit 1972 run.sh); stay in the main checkout and reach it by absolute path — never EnterWorktree (Patron s184) — after W-770 exits. Ci attempts 2-3 failed on the 45m tests cap (test 131 stall); waits on W-774.
-5. Then W-772 (process opus, D-292 C): branch-base refusal, next-cap hold, kit generation, path-ratio reporting; D-292 E rank: below W-761, above W-773; greenlit s186, not yet branched.
+5. Then W-776 (bug, M8/2, D-294 c): gate timeout kill reaches only the direct child, process-group kill (index.ts:173-176); ops-lead; below W-761, above W-772; greenlit s188, not yet branched.
+5b. Then W-772 (process opus, D-292 C): branch-base refusal, next-cap hold, kit generation, path-ratio reporting; D-292 E rank: below W-761, above W-773; greenlit s186, not yet branched.
 6. Then W-773 (light lane, D-292 A/P1): reduced gates for tests-only/lockfile-only opera; D-292 E rank: last; greenlit s186, not yet branched.
 7. Then W-775 (feature, M8/2): new opus auto-greenlights at filing unless held, D-186 item 1 as amended by D-293 in code (meet 2011 item 3c, 5-0); below W-773, above W-739; greenlit s187, not yet branched.
 8. Then W-763, W-751 (D-289 order); stay in the main checkout and reach each by absolute path — never EnterWorktree (Patron s184) — after its branch.
