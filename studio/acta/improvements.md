@@ -2150,3 +2150,244 @@ D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), 
 - owed×unchanged: Change: none new, because the three OWED lines repeat as they were. lessons/L-115.md:8 still names W-201, not W-659, and 2026-11-24's owed×unchanged still covers them, unrun. Evidence: acta/improvements.md:2123-2125; acta/improvements.md:2065; lessons/L-115.md:8. Owner: producer. Route: lesson (the next records PR).
 - clean×w735-w738-w739-w742: Change: none, because W-735 and W-738 each passed spec and review in one round each (127 and 178 cycle min), and W-739's and W-742's spec rounds 1-2 passed with no blocker. W-730's 1138 min and W-741's 106 min break down into the two lessons above. Evidence: acta/improvements.md:2074; acta/improvements.md:2075; acta/improvements.md:2089-2090; acta/improvements.md:2097-2098. Owner: qa-lead. Route: none.
 - d246-measure: Change: none, because the window still holds at median 2 (at most 2), max 3 (at most 4) and 0 escapes; no new escape×delta-rule lesson names a window opus. It stays PENDING only while W-716's spec is open (W-716 still greenlit). Evidence: acta/improvements.md:2137; acta/improvements.md:2141; opera/W-716.md:6; decisions/D-246.md:21. Owner: qa-lead. Route: none.
+
+### 2026-11-28
+
+| Opus | Cycle min | Failed rounds | Blockers by severity |
+|---|---|---|---|
+| none done | | | |
+
+#### Review and spec rounds
+
+| Opus | Phase | Round | Outcome | Min since previous round | Blockers (class severity) |
+|---|---|---|---|---|---|
+| none | | | | | |
+
+- no loop
+
+#### Gate failures
+
+| Opus | Log | Class | Failing rows |
+|---|---|---|---|
+| none | | | |
+
+Classes in more than one opus, 2026-11-15..2026-11-28:
+- class design×indirection-duplicates-source-of-truth seen in 2 opera: W-699, W-704
+- class gate×tests seen in 2 opera: W-531, W-648
+- class review×evidence-backfilled-or-absent seen in 4 opera: W-669, W-675, W-704, W-730
+- class review×fail-open-on-malformed-records-patched-per-site seen in 6 opera: W-546, W-699, W-702, W-704, W-712, W-741
+- class review×fix-round-census-misses-reachable-paths seen in 2 opera: W-531, W-675
+- class spec×input-domain-missing-or-unenforceable seen in 7 opera: W-531, W-612, W-665, W-666, W-697, W-704, W-712
+- class spec×input-without-named-rejector seen in 4 opera: W-531, W-612, W-700, W-716
+- class spec×promise-unattainable-under-accepted-domain seen in 6 opera: W-488, W-531, W-612, W-667, W-704, W-716
+
+#### Owed cause fixes
+
+- OWED class gate×tests (W-531, W-648): no lesson of it names a greenlit cause-fix opus in addressed_by
+- OWED class review×fix-round-census-misses-reachable-paths (W-531, W-675): no lesson of it names a greenlit cause-fix opus in addressed_by
+
+#### Spec measure (D-246, the qa-lead's)
+
+Window: the first 5 opera whose spec starts after W-699 was done (2026-11-20T08:31:05.055Z). Escapes: lessons of class escape×delta-rule naming the opus. Spec hours: greenlit to the spec gate passed, reported, not gated.
+
+| Opus | Kind | Spec review rounds | Skipped reviews | Escapes | Spec hours |
+|---|---|---|---|---|---|
+| W-702 | engineering | 1 | 0 | 0 | n/a |
+| W-546 | engineering | 2 | 0 | 0 | n/a |
+| W-712 | engineering | 3 | 0 | 0 | n/a |
+| W-704 | engineering | 2 | 11 | 0 | n/a |
+| W-716 | engineering | 2 (spec open) | 0 | 0 | n/a |
+
+- ui: 0 opera; median n/a, max n/a
+- engineering: 5 opera; median 2, max 3
+D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), escapes 0 (pass 0): PENDING
+
+#### Proposed improvements
+
+- retro-input: Change: none, because the two retro inputs dated 2026-11-19 or later remain closed, acta/ holds no newer one, and no open point is left, the same finding as 2026-11-25's retro-input. Evidence: acta/2026-11-19-retro-input.md:50; acta/2026-11-20-retro-input.md:52; acta/improvements.md:2145. Owner: qa-lead. Route: none.
+- owed×window-age: Change: a clerk files one lesson of class retro×owed-clears-by-window-age, with a prose fix: an OWED line stays until a lesson of its class names a greenlit cause fix, whatever the 14-day window still holds. tests×one-sided-bound-assertion dropped off the OWED list today only because W-604, W-645 and W-700 aged out of the window, not because anything fixed it. lessons/L-115.md:8 still names W-201, which is halted (2026-11-20's owed-restamps-unrun×records-pr), while W-659 (greenlit, high) is the class's named cause fix. That entry and 2026-11-25's owed×unchanged routed the restamp, and it never ran, so the same clerk restamps L-115's `addressed_by` to W-659 in the same records PR. The class is new, so no own opus. Evidence: acta/improvements.md:2125; acta/improvements.md:2186-2187; acta/improvements.md:1738; acta/improvements.md:2150; lessons/L-115.md:8; opera/W-659.md:3. Owner: ops-lead. Route: lesson, plus the L-115 restamp (the next records PR).
+- retro×missing-days: Change: a clerk files one lesson of class check×retro-daily-gap-unwarned, with a prose fix: `retro.daily.missing` names every UTC day since the newest entry, not only the previous day. The producer also orders a ladder-runner to run `retro --daily` for 2026-11-26 and 2026-11-27, as this run did for 11-28 and 11-29. Neither day has an entry, yet W-743's spec rounds 1 and 2 are dated 2026-11-26, so they appear in no rounds table. The rule reads only the previous UTC day, so once this entry lands it warns about neither gap. L-368 is the nearest class, but it covers a round that landed after its day's entry was written, not an entry that is missing. W-486 (the scheduler) is halted, so no kept opus holds this, and with the class seen once there is no own opus. Evidence: acta/improvements.md:2069; acta/improvements.md:2154; ci/W-743-spec-1.log:7; ci/W-743-spec-2.log:8; packages/cli/src/rules/process.ts:346-351 (repo root); lessons/L-368.md:8; opera/W-486.md:6. Owner: eng-lead. Route: lesson, plus two retro runs (the producer orders them).
+- dry×no-rounds: Change: none, because on 2026-11-28 no opus was done and no review, spec or gate round ran. GitHub has been flagged since 2026-11-27, nothing landed on master and work ran dry, so the day gives the retro nothing to class. Evidence: acta/improvements.md:2158; acta/improvements.md:2164; acta/improvements.md:2172. Owner: qa-lead. Route: none.
+- d246-measure: Change: none, because the window has not moved since 2026-11-25's d246-measure: median 2 (at most 2), max 3 (at most 4), 0 escapes, and no new escape×delta-rule lesson. It stays PENDING while W-716's spec is open, and W-716 is still greenlit. Evidence: acta/improvements.md:2199; acta/improvements.md:2203; acta/improvements.md:2152; opera/W-716.md:6. Owner: qa-lead. Route: none.
+
+### 2026-11-29
+
+| Opus | Cycle min | Failed rounds | Blockers by severity |
+|---|---|---|---|
+| none done | | | |
+
+#### Review and spec rounds
+
+| Opus | Phase | Round | Outcome | Min since previous round | Blockers (class severity) |
+|---|---|---|---|---|---|
+| none | | | | | |
+
+- no loop
+
+#### Gate failures
+
+| Opus | Log | Class | Failing rows |
+|---|---|---|---|
+| none | | | |
+
+Classes in more than one opus, 2026-11-16..2026-11-29:
+- class design×indirection-duplicates-source-of-truth seen in 2 opera: W-699, W-704
+- class gate×tests seen in 2 opera: W-531, W-648
+- class review×evidence-backfilled-or-absent seen in 4 opera: W-669, W-675, W-704, W-730
+- class review×fail-open-on-malformed-records-patched-per-site seen in 6 opera: W-546, W-699, W-702, W-704, W-712, W-741
+- class review×fix-round-census-misses-reachable-paths seen in 2 opera: W-531, W-675
+- class spec×input-domain-missing-or-unenforceable seen in 7 opera: W-531, W-612, W-665, W-666, W-697, W-704, W-712
+- class spec×input-without-named-rejector seen in 4 opera: W-531, W-612, W-700, W-716
+- class spec×promise-unattainable-under-accepted-domain seen in 5 opera: W-531, W-612, W-667, W-704, W-716
+
+#### Owed cause fixes
+
+- OWED class gate×tests (W-531, W-648): no lesson of it names a greenlit cause-fix opus in addressed_by
+- OWED class review×fix-round-census-misses-reachable-paths (W-531, W-675): no lesson of it names a greenlit cause-fix opus in addressed_by
+
+#### Spec measure (D-246, the qa-lead's)
+
+Window: the first 5 opera whose spec starts after W-699 was done (2026-11-20T08:31:05.055Z). Escapes: lessons of class escape×delta-rule naming the opus. Spec hours: greenlit to the spec gate passed, reported, not gated.
+
+| Opus | Kind | Spec review rounds | Skipped reviews | Escapes | Spec hours |
+|---|---|---|---|---|---|
+| W-702 | engineering | 1 | 0 | 0 | n/a |
+| W-546 | engineering | 2 | 0 | 0 | n/a |
+| W-712 | engineering | 3 | 0 | 0 | n/a |
+| W-704 | engineering | 2 | 11 | 0 | n/a |
+| W-716 | engineering | 2 (spec open) | 0 | 0 | n/a |
+
+- ui: 0 opera; median n/a, max n/a
+- engineering: 5 opera; median 2, max 3
+D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), escapes 0 (pass 0): PENDING
+
+#### Proposed improvements
+
+- retro-input: Change: none, because nothing has changed since 2026-11-28's retro-input: acta/ holds no retro input newer than 2026-11-20, and both inputs dated 2026-11-19 or later are closed. Evidence: acta/improvements.md:2207; acta/2026-11-20-retro-input.md:52. Owner: qa-lead. Route: none.
+- owed×last-day: Change: in the batch with L-396..L-404, a clerk files two lessons. One is of class gate×tests with `addressed_by: "W-596"`, naming W-531's and W-648's tests gate failures. The other is of class review×fix-round-census-misses-reachable-paths with `addressed_by: "W-680"`, naming W-531 review r1 and W-675 spec r3 and r5. Both opera are greenlit high and named for these classes: W-596 since 2026-11-11, and W-680 in its own title. Both filings have been routed to "the next records PR" since then (2026-11-21's owed-gate×tests-and-census) and are still unfiled. The 2026-11-30 window starts on 2026-11-17, and W-648's tests gate and W-675's census findings, both dated 2026-11-16, fall out of it. So both OWED lines vanish tomorrow by age, not by a fix, as tests×one-sided-bound-assertion did on 11-28 (owed×window-age). Kept opera hold both classes, so no own opus (D-234). Evidence: acta/improvements.md:2245-2246; acta/improvements.md:2233; acta/improvements.md:1315; acta/improvements.md:1826; acta/improvements.md:1624; acta/improvements.md:1643; ci/W-648-tests-05a4f641.log:51; ci/W-675-spec-3.log:8; ci/W-675-spec-5.log:9; opera/W-596.md:22; opera/W-680.md:3; acta/improvements.md:2208. Owner: eng-lead. Route: lesson (fold targets W-596 and W-680; the next records PR, before the 2026-11-30 entry).
+- lessons×l396-l404: Change: none new, because L-396..L-404 already file s171's meet and research findings (kits 1905-1911). Each class appears once, with an owner and a prose fix or a fold at the next signature (L-402 into W-726, L-404 into W-631, both greenlit), and none of those classes shows in this entry's class lines. One thing to watch: review-kit× lessons now cover five slugs (L-390, L-392, L-394, L-395, L-396). L-395 and L-396 both ask for a kit self-test that the sign checks, and L-394 and L-399 already sit under W-751. At the next review-kit lesson the ops-lead weighs one kept kit self-test as its own opus (D-234, recurs 3+). Evidence: lessons/L-390.md:4; lessons/L-392.md:4; lessons/L-394.md:4; lessons/L-395.md:8; lessons/L-396.md:13-16; lessons/L-399.md:6; lessons/L-402.md:15; lessons/L-404.md:15; opera/W-726.md:6; opera/W-631.md:6. Owner: ops-lead. Route: none.
+- lessons×at-placeholder: Change: before the records PR, the producer gives the clerk the measured UTC filing time (L-251), and the nine `at` values of L-396..L-404 are set to it. The files are still untracked, so this corrects them before their first record and is not a backfill. All nine read `2026-11-30T00:00:00Z`, which looks like a midnight placeholder, while L-396..L-399 describe kits run on 2026-11-29. No new lesson is needed: L-251 covers it, and L-227's fold into W-157 (a clock-set `at`) covers decisions only. Evidence: lessons/L-396.md:3; lessons/L-399.md:3; lessons/L-404.md:3; lessons/L-396.md:10; lessons/L-251.md:9; lessons/L-227.md:9. Owner: eng-lead. Route: none new (L-251).
+- dry×flagged: Change: none, because on 2026-11-29, as on 11-28 (dry×no-rounds), no opus was done and no round or gate ran. GitHub has been flagged since 2026-11-27, so nothing landed on master. The lessons filed since #1460 and these two entries wait for the records PR once the flag lifts. Evidence: acta/improvements.md:2217; acta/improvements.md:2223; acta/improvements.md:2231; acta/improvements.md:2210. Owner: ops-lead. Route: none.
+- d246-measure: Change: none, because the window is unchanged since 2026-11-28's d246-measure, and W-716's spec is still open (greenlit). Evidence: acta/improvements.md:2258; acta/improvements.md:2262; acta/improvements.md:2211; opera/W-716.md:6. Owner: qa-lead. Route: none.
+
+### 2026-11-26
+
+| Opus | Cycle min | Failed rounds | Blockers by severity |
+|---|---|---|---|
+| none done | | | |
+
+#### Review and spec rounds
+
+| Opus | Phase | Round | Outcome | Min since previous round | Blockers (class severity) |
+|---|---|---|---|---|---|
+| W-743 | spec | 1 | passed | - |  |
+| W-743 | spec | 2 | passed | 233 |  |
+
+- no loop
+
+#### Gate failures
+
+| Opus | Log | Class | Failing rows |
+|---|---|---|---|
+| none | | | |
+
+Classes in more than one opus, 2026-11-13..2026-11-26:
+- class design×indirection-duplicates-source-of-truth seen in 2 opera: W-699, W-704
+- class gate×tests seen in 2 opera: W-531, W-648
+- class mechanism×red-certifies-wrong-tree seen in 2 opera: W-503, W-645
+- class review×evidence-backfilled-or-absent seen in 5 opera: W-488, W-669, W-675, W-704, W-730
+- class review×fail-open-on-malformed-records-patched-per-site seen in 6 opera: W-546, W-699, W-702, W-704, W-712, W-741
+- class review×fix-round-census-misses-reachable-paths seen in 2 opera: W-531, W-675
+- class spec×input-domain-missing-or-unenforceable seen in 9 opera: W-301, W-531, W-612, W-644, W-665, W-666, W-697, W-704, W-712
+- class spec×input-without-named-rejector seen in 4 opera: W-531, W-612, W-700, W-716
+- class spec×promise-unattainable-under-accepted-domain seen in 6 opera: W-488, W-531, W-612, W-667, W-704, W-716
+- class tests×one-sided-bound-assertion seen in 2 opera: W-645, W-700
+
+#### Owed cause fixes
+
+- OWED class gate×tests (W-531, W-648): no lesson of it names a greenlit cause-fix opus in addressed_by
+- OWED class review×fix-round-census-misses-reachable-paths (W-531, W-675): no lesson of it names a greenlit cause-fix opus in addressed_by
+- OWED class tests×one-sided-bound-assertion (W-645, W-700): no lesson of it names a greenlit cause-fix opus in addressed_by
+
+#### Spec measure (D-246, the qa-lead's)
+
+Window: the first 5 opera whose spec starts after W-699 was done (2026-11-20T08:31:05.055Z). Escapes: lessons of class escape×delta-rule naming the opus. Spec hours: greenlit to the spec gate passed, reported, not gated.
+
+| Opus | Kind | Spec review rounds | Skipped reviews | Escapes | Spec hours |
+|---|---|---|---|---|---|
+| W-702 | engineering | 1 | 0 | 0 | n/a |
+| W-546 | engineering | 2 | 0 | 0 | n/a |
+| W-712 | engineering | 3 | 0 | 0 | n/a |
+| W-704 | engineering | 2 | 11 | 0 | n/a |
+| W-716 | engineering | 2 (spec open) | 0 | 0 | n/a |
+
+- ui: 0 opera; median n/a, max n/a
+- engineering: 5 opera; median 2, max 3
+D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), escapes 0 (pass 0): PENDING
+
+#### Proposed improvements
+
+- retro-input: Change: none, because acta/ still holds no retro input newer than 2026-11-20 and both inputs dated 2026-11-19 or later are closed, as 2026-11-29's retro-input found. Evidence: acta/improvements.md:2266; acta/2026-11-20-retro-input.md:52. Owner: qa-lead. Route: none.
+- owed×filed: Change: none new, because all three OWED lines are cleared by filings, not by age. gate×tests: L-407 names W-596 (greenlit, misses-meet fix 1, "a high"). review×fix-round-census-misses-reachable-paths: L-408 names W-680 (greenlit, "Cause fix (high)" in its title). tests×one-sided-bound-assertion: L-115 now names W-659 (greenlit, "Cause fix (high)" in its title), the restamp L-405 ordered. The 2026-11-27 run prints "none owed" over the same three classes and the same opera. `causeFixes` reads the current lessons with no date filter, so the two runs read different lesson sets, and this entry's three lines were printed before those filings. Each clears the way L-405's rule asks, by a greenlit cause fix, and that includes tests×one-sided-bound-assertion, which had only aged out on 11-28. 2026-11-29's owed×last-day is done. The four files are still untracked, so master's retro reads them only once the records PR lands. Evidence: acta/improvements.md:2308-2310; acta/improvements.md:2369; acta/improvements.md:2267; lessons/L-407.md:7; lessons/L-408.md:7; lessons/L-115.md:8; lessons/L-405.md:14-15; opera/W-596.md:6; opera/W-596.md:12; opera/W-680.md:3; opera/W-659.md:3; packages/cli/src/retro.ts:1428-1444 (repo root). Owner: producer. Route: none (the records PR carries L-405..L-408 and the L-115 restamp).
+- w743-spec: Change: none, because W-743's spec passed both rounds with no blocker. Round 1 is the ops-lead's signature, with six advisories. Round 2, Codex Sol 233 min later, passed with two S2 advisories that carry replacement text: a validation-order wording fix (spec×prose-contradiction-under-revision), and a 64 KiB cap on `check.json` that the domain left open (spec×promise-unattainable-under-accepted-domain). The second class recurs here (6 opera), but an advisory in a passed round is not a blocker and is not counted, and the build adopts its text (D-076 A). These rounds appeared in no table until this run, which completes the run half of L-406. Its rule half (`retro.daily.missing` names every missed day) is still owed. The signature's ledger and gate log sat under /home/edckt and were lost with the laptop (D-285). The committed spec logs remain, and W-743's build has since run on builders (L-378, L-381), so no replay waits on the lost files. No new lesson. Evidence: acta/improvements.md:2283-2284; acta/improvements.md:2303; ci/W-743-spec-1.log:13-14; ci/W-743-spec-2.log:14-15; lessons/L-406.md:14-15; lessons/L-378.md:11; lessons/L-381.md:11; decisions/D-285.md:16-17; opera/W-743.md:6. Owner: design-lead. Route: none.
+- d246-measure: Change: none, because the window is unchanged since 2026-11-29's d246-measure: median 2 (at most 2), max 3 (at most 4), 0 escapes. W-716's spec is still open (greenlit). Evidence: acta/improvements.md:2322; acta/improvements.md:2326; acta/improvements.md:2271; opera/W-716.md:6. Owner: qa-lead. Route: none.
+
+### 2026-11-27
+
+| Opus | Cycle min | Failed rounds | Blockers by severity |
+|---|---|---|---|
+| none done | | | |
+
+#### Review and spec rounds
+
+| Opus | Phase | Round | Outcome | Min since previous round | Blockers (class severity) |
+|---|---|---|---|---|---|
+| none | | | | | |
+
+- no loop
+
+#### Gate failures
+
+| Opus | Log | Class | Failing rows |
+|---|---|---|---|
+| none | | | |
+
+Classes in more than one opus, 2026-11-14..2026-11-27:
+- class design×indirection-duplicates-source-of-truth seen in 2 opera: W-699, W-704
+- class gate×tests seen in 2 opera: W-531, W-648
+- class mechanism×red-certifies-wrong-tree seen in 2 opera: W-503, W-645
+- class review×evidence-backfilled-or-absent seen in 4 opera: W-669, W-675, W-704, W-730
+- class review×fail-open-on-malformed-records-patched-per-site seen in 6 opera: W-546, W-699, W-702, W-704, W-712, W-741
+- class review×fix-round-census-misses-reachable-paths seen in 2 opera: W-531, W-675
+- class spec×input-domain-missing-or-unenforceable seen in 9 opera: W-301, W-531, W-612, W-644, W-665, W-666, W-697, W-704, W-712
+- class spec×input-without-named-rejector seen in 4 opera: W-531, W-612, W-700, W-716
+- class spec×promise-unattainable-under-accepted-domain seen in 6 opera: W-488, W-531, W-612, W-667, W-704, W-716
+- class tests×one-sided-bound-assertion seen in 2 opera: W-645, W-700
+
+#### Owed cause fixes
+
+- none owed
+
+#### Spec measure (D-246, the qa-lead's)
+
+Window: the first 5 opera whose spec starts after W-699 was done (2026-11-20T08:31:05.055Z). Escapes: lessons of class escape×delta-rule naming the opus. Spec hours: greenlit to the spec gate passed, reported, not gated.
+
+| Opus | Kind | Spec review rounds | Skipped reviews | Escapes | Spec hours |
+|---|---|---|---|---|---|
+| W-702 | engineering | 1 | 0 | 0 | n/a |
+| W-546 | engineering | 2 | 0 | 0 | n/a |
+| W-712 | engineering | 3 | 0 | 0 | n/a |
+| W-704 | engineering | 2 | 11 | 0 | n/a |
+| W-716 | engineering | 2 (spec open) | 0 | 0 | n/a |
+
+- ui: 0 opera; median n/a, max n/a
+- engineering: 5 opera; median 2, max 3
+D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), escapes 0 (pass 0): PENDING
+
+#### Proposed improvements
+
+- retro-input: Change: none, for the same reason as 2026-11-26's retro-input: acta/ holds no retro input newer than 2026-11-20. Evidence: acta/improvements.md:2330; acta/2026-11-20-retro-input.md:52. Owner: qa-lead. Route: none.
+- owed×none: Change: none, because "none owed" is the right reading. The window holds all three of 2026-11-26's classes, gate×tests, review×fix-round-census-misses-reachable-paths and tests×one-sided-bound-assertion, and a lesson of each names a greenlit cause fix (L-407 W-596, L-408 W-680, L-115 W-659). This is the first entry in which tests×one-sided-bound-assertion is inside the window and still not owed, so the clear comes from a fix and not from age (L-405). Evidence: acta/improvements.md:2357; acta/improvements.md:2361; acta/improvements.md:2365; acta/improvements.md:2369; acta/improvements.md:2331. Owner: qa-lead. Route: none.
+- order×appended: Change: none, and no lesson, because entries out of date order break no reader. `retro --daily` appends at the end, so 2026-11-26 and 2026-11-27 follow 2026-11-29. Every reader takes the days as a set: `readTracker` collects the headings, `dailyRetroStep` sorts them to find the newest, and `entryProposals` finds a day by its heading. Reordering by hand would edit verb output and move the line numbers that 2026-11-28's and 2026-11-29's proposals cite, so the order stays as written. The only cost is to someone reading the file top to bottom. Evidence: acta/improvements.md:2154; acta/improvements.md:2213; acta/improvements.md:2273; acta/improvements.md:2335; packages/cli/src/retro.ts:1265-1273 (repo root); packages/cli/src/retro.ts:1286-1292 (repo root); packages/cli/src/retro.ts:1324 (repo root). Owner: eng-lead. Route: none.
+- dry×flagged: Change: none, because on 2026-11-27, as on 11-28 and 11-29, no opus was done and no round or gate ran. GitHub was flagged that day and nothing landed on master. Evidence: acta/improvements.md:2339; acta/improvements.md:2345; acta/improvements.md:2353; acta/improvements.md:2270. Owner: ops-lead. Route: none.
+- d246-measure: Change: none, because the window matches 2026-11-26's d246-measure, and W-716's spec is still open (greenlit). Evidence: acta/improvements.md:2381; acta/improvements.md:2385; acta/improvements.md:2333; opera/W-716.md:6. Owner: qa-lead. Route: none.
