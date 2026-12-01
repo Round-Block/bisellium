@@ -687,7 +687,9 @@ if (only === undefined) {
 if (only === undefined) {
   test("W-761-b1 no test-supplied PATH literal resolves a vendor binary on this box", () => {
     const repo = fileURLToPath(new URL("..", import.meta.url));
-    const found = scanTestSuppliedPaths({ repoRoot: repo, shadowNames: [...VENDOR_BINS] }).map((v) => `${v.file}:${v.line}`);
+    const found = scanTestSuppliedPaths({ repoRoot: repo, shadowNames: [...VENDOR_BINS] }).map(
+      (v) => `${v.file}:${v.line}`,
+    );
     assert.deepEqual(found, [], "no test-supplied PATH resolves a vendor binary on this box");
   });
 }
