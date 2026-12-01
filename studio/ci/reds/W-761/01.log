@@ -1,0 +1,61 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-761-b1\s scripts/host-cells.test.mjs
+# exit: 1
+# at: 2026-12-01T04:22:13.768Z
+# sella: engineering-builder.W-761
+# tree: tree:e16492ee0e51cd09aa860e57d6e6b33813512ae8
+# ticket: {"opus":"W-761","step":"reds","action":"red","round":1,"actor":"builder","studio":".worktrees/W-761/studio","head":"5fe63102d5e806d86e3877747e7856064e7ff3c0","brief":"b52faa23b411b1cf06f1cb0679900a3490afaeb9","at":"2026-12-01T04:22:04.866Z"}
+
+TAP version 13
+# Subtest: W-761-b1 no test-supplied PATH literal resolves a vendor binary on this box
+not ok 1 - W-761-b1 no test-supplied PATH literal resolves a vendor binary on this box
+  ---
+  duration_ms: 63.658815
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-761/scripts/host-cells.test.mjs:684:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    no test-supplied PATH resolves a vendor binary on this box
+    + actual - expected
+    
+    + [
+    +   'packages/cli/src/w362.test.ts:115',
+    +   'packages/cli/src/w362.test.ts:116',
+    +   'packages/cli/src/w369.test.ts:410',
+    +   'packages/commands/src/run.test.ts:1333',
+    +   'packages/shim/test/shim.test.ts:164',
+    +   'packages/shim/test/shim.test.ts:178',
+    +   'scripts/host-cells.test.mjs:79',
+    +   'scripts/host-cells.test.mjs:138'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'packages/cli/src/w362.test.ts:115'
+    1: 'packages/cli/src/w362.test.ts:116'
+    2: 'packages/cli/src/w369.test.ts:410'
+    3: 'packages/commands/src/run.test.ts:1333'
+    4: 'packages/shim/test/shim.test.ts:164'
+    5: 'packages/shim/test/shim.test.ts:178'
+    6: 'scripts/host-cells.test.mjs:79'
+    7: 'scripts/host-cells.test.mjs:138'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/agents/bisellium/.worktrees/W-761/scripts/host-cells.test.mjs:687:12)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84.409275
