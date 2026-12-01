@@ -27,6 +27,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { VENDOR_BINS, scanTestSuppliedPaths } from "./no-vendor.mjs";
 
 const argv = process.argv.slice(2);
 const behaviourAt = argv.indexOf("--behaviour");
@@ -673,5 +674,16 @@ if (only === undefined) {
       /sandboxArgs\(\{\s*\.\.\.gateCell,\s*cmd:/,
       "the producer CI launch uses that complete cell descriptor",
     );
+  });
+}
+
+// W-761-b1: scripts/no-vendor.mjs's pin (c), reused unchanged, over the whole suite on this box. No test-supplied
+// PATH literal resolves a vendor binary here; preflight runs the same scan before any suite file, so this row can
+// fail only when the file is run alone. Box-bound: where no vendor CLI sits in a named directory it passes at base too.
+if (only === undefined) {
+  test("W-761-b1 no test-supplied PATH literal resolves a vendor binary on this box", () => {
+    const repo = fileURLToPath(new URL("..", import.meta.url));
+    const found = scanTestSuppliedPaths({ repoRoot: repo, shadowNames: [...VENDOR_BINS] }).map((v) => `${v.file}:${v.line}`);
+    assert.deepEqual(found, [], "no test-supplied PATH resolves a vendor binary on this box");
   });
 }
