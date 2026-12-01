@@ -3,6 +3,7 @@
  * package-lock.json carries no source-map-js below 1.2.2 (GHSA-68fv-2mgg-jv7q).
  * W-346 behaviour 1, the same way: no vite below 8.3.3 (three launch-editor advisories).
  * W-477 behaviour 1, the same way: no minimatch below 11.0.1 (GHSA-g3hv-75wg-m249), and the root override.
+ * W-770 behaviour 1, the same way: no cross-spawn in >=7.0.0 <7.1.0 (GHSA-ghv9-86vm-4v8m).
  * Reads the lockfile and package.json; W-477-b1 fix 1 and 2 also read the installed node_modules
  * (scripts/installed-inventory.mjs) and temp fixtures: no network, no npm. The general gate is
  * `npm run -s audit`; this is the replayable evidence for the fix.
@@ -226,4 +227,25 @@ test("W-477-b1 fix 1: the installed minimatch inventory matches the lockfile at 
     [],
     `the installed minimatch inventory matches the lock: ${problems.join("; ")} (run npm ci)`,
   );
+});
+
+// W-770 behaviour 1: cross-spawn >=7.0.0 <7.1.0 carries GHSA-ghv9-86vm-4v8m (critical, CWE-78, command injection on
+// Windows when spawning batch files). eslint asks for `^7.0.6`, which admits 7.1.2, so the lock alone moves; no override.
+// For a plain major.minor.patch version that range is exactly major 7, minor 0.
+test("W-770 behaviour 1: package-lock.json carries no cross-spawn in >=7.0.0 <7.1.0", () => {
+  const found = Object.entries(lock.packages ?? {}).filter(([path]) => /(^|\/)node_modules\/cross-spawn$/.test(path));
+  assert.ok(found.length > 0, "package-lock.json lists cross-spawn");
+  for (const [path, entry] of found) {
+    const version = entry?.version;
+    // Exactly major.minor.patch, digits only; anything else (a range, a prerelease, empty, missing) fails.
+    assert.ok(
+      typeof version === "string" && /^\d+\.\d+\.\d+$/.test(version),
+      `every cross-spawn entry is a plain version: ${path} has ${JSON.stringify(version)}`,
+    );
+    const [major, minor] = version.split(".").map(Number);
+    assert.ok(
+      !(major === 7 && minor === 0),
+      `every cross-spawn entry is outside >=7.0.0 <7.1.0: ${path} is ${version}`,
+    );
+  }
 });
