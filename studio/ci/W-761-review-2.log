@@ -1,0 +1,18 @@
+# opus: W-761
+# phase: build
+# round: 2
+# sella: qa-lead
+# session: 01a2317f-12c1-78d0-b6a6-7e8ba573721e
+# session_reason: fresh codex-ro session by route w761-rev6-route-2000 step d; round 1 session is not resumed
+# outcome: passed
+# at: 2026-12-01T12:10:31.413Z
+# tree: tree:e9e5c1779967049c810aa0db3c57c04828410a5c
+# brief: briefs/W-761.md blob:c28145d508549ccd063aa1e4dbf6638029336f4c
+# ticket: {"opus":"W-761","step":"review","action":"verdict-build","round":2,"actor":"censor","studio":".worktrees/W-761/studio","head":"4f5e72b1d723c8ed3ed49d2de0a2785fbf5bcefd","brief":"c28145d508549ccd063aa1e4dbf6638029336f4c","at":"2026-12-01T12:10:13.977Z"}
+
+## Findings
+No findings
+
+## Verdict
+The lineage, scoped diffs, recorded reds, light gates, test changes, and carried W-770 lock fix satisfy Acceptance. The npm integrity lookup was blocked by an E403 allowed-domain policy; the lockfile contains the specified URL and integrity, and the full suite remains correctly deferred to `bisellium ci --opus`.
+VERDICT: PASS
