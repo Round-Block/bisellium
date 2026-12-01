@@ -1,0 +1,18 @@
+# opus: W-771
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a233fd-dfb0-7e31-8027-7b0953a8950c
+# outcome: passed
+# at: 2026-12-01T23:51:20.363Z
+# tree: tree:e1fab15e9a955ceb05828cba7a6309fb581c5c97
+# brief: briefs/W-771.md blob:272a81fe62ffc739b921aea3275e23101d166791
+# ticket: {"opus":"W-771","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"309faeb6c6f1aeeda44c2f85bc35f433ba545b76","brief":"272a81fe62ffc739b921aea3275e23101d166791","at":"2026-12-01T23:51:07.617Z"}
+
+## Findings
+1. advisory — brief:49 The Input domain omits all five calls to the new `values(file,key)` reader: `user.name` and `user.email` after the first identity run, both after the rerun, and the symlink target’s `user.name`; because `values` maps every non-zero `git config` result to `[]`, the negative assertion can pass on unreadable or malformed input. Replace brief:49 with its current row 4 followed by: `| 5. Fixture config values read by W-771-b1 values(file,key) | a readable regular, parseable config whose query exits 0 with a complete NUL-delimited list, or exits 1 solely because the key is absent | values checks the file and subprocess result, returns [] only for an absent key, and rejects every spawn error, signal or other non-zero exit before preserving every NUL-delimited value; pinned by W-771-b1 "values rejects an unreadable or malformed config rather than reporting no values" |`. [severity: S4] [class: spec×input-without-named-rejector] — check: packages/cli/src/w771.test.ts
+
+## Verdict
+Draft 2 answers dry finding 1 at brief:47 with NUL-delimited exact counts and dry finding 2 at brief:49 with exactly-one, whitespace and `git var` refusal; the setup allowlist addition at brief:21/:30/:48/:137 is sound, in scope and fail-closed per entry, the Patron-owned production lex is truthfully unchanged and out of scope at brief:127/:136, the `--local`-only limit is true at brief:32/:135, and no substantive behaviour, interface, Files-owned entry or promise changed beyond records 2 and 4 and their matching text, leaving only the advisory test-reader boundary above.
+VERDICT: PASS
