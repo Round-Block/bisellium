@@ -7,10 +7,12 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-761, E2: W-750, UI0: W-721 }
+    lanes: { E1: W-761, E2: W-770, UI0: W-721 }
+    # s182 D-289 am.1 (meet 1973, Patron s181): E2 takes W-770 (security fix, D-044, lands first); W-750 waits in next
     # s177 meet 1960: E1 takes W-761 (first landing on the interim route, D-289); W-751 follows it on E1 after W-761 is done
     # D-284 (11-28): W-739, W-756, W-750 ordered first (forge move to Forgejo on the box); W-761 ahead, s162
     next:
+      - { opus: W-770, says: "Clear cross-spawn advisory GHSA-ghv9-86vm-4v8m (critical, dev via eslint): npm audit fails every ci; D-044 mandatory; lands first (D-289 am.1, meet 1973); E2; s182" }
       - { opus: W-761, says: "Tests own their PATH (8 literals stop naming /usr/bin, /usr/local/bin) so npm test starts on the box; blocks W-724 build r2 and W-739's D-282 bar; sentinel-box-meet-1799; s162" }
       - { opus: W-739, says: "D-282 slice 1: measure the next-family gate (time -v) then compile cache (tsx cache dir + NODE_COMPILE_CACHE); bar: suite <20 min on the box; ahead of W-724/W-726 (Patron 11-27); ops-lead" }
       - { opus: W-756, says: "Pre-sign gate ceiling sized per host (bisellium.yml, fail loud, cores cap, check row pins D-280's switch); right after W-751, ahead of W-724/W-726; W-739 next (D-282); engineering-lead owns; s152" }
