@@ -74,12 +74,14 @@ Records PR (post-forge): current-state.md updates 569-612.
 
 Patron items: managed-settings gaps; box patching; none for opus B till the forge works.
 
-Next (s181):
-1. W-770 (cross-spawn security fix, D-044, meet 1973): signed dry, kit 1974 at ~/.bisellium-evidence/W-770-spec/; Sol spec review r1 kit 1976; lands first (D-289 am.), then W-761 rebases and renews gates/review/ci.
-2. EnterWorktree(path=/home/runner/agents/bisellium/.worktrees/W-761) applies when W-761 resumes, after W-770 lands: L-423; kit 1970 keeps main .bisellium/studio writable too. Probe, then work.
-3. W-761 built; light gates and Sol review r1 passed. ci --opus fails npm audit: GHSA-ghv9-86vm-4v8m (cross-spawn, critical, no fix), blocking all ci. Leads' meet picks pin/exception/hold; rerun ~/.bisellium-evidence/w761-ci-1972/run.sh ci, gates-commit, Patron merges sha (D-289). current-state 693-700.
-4. D-290, L-413..L-423 land with W-761's records.
-5. Then W-763, W-751 (D-289 order); EnterWorktree(path) each after its branch.
+Next (s182):
+1. W-770 (cross-spawn fix): spec signed live (draft 4, ci/W-770-spec-1.log) and Sol spec review r2 PASS (ci/W-770-spec-2.log); branched c4d47d18 on opus/W-770 over local master 97229f6b (records commit: D-290 am.2, D-289 am.1, L-413..L-423, W-770, queue E2: W-770); worktree .worktrees/W-770, reached by absolute path from the main checkout — never EnterWorktree (Patron s184: a worktree-isolated session prompts for permission on every cross-tree call). s183: probe, then ready -> reds perform -> handoff -> light gates -> Sol build review -> gh-standin/run-review-next.sh -> ci --opus -> Patron merges one sha (carries the records). Plan: current-state update 715.
+2. Then W-771 (producer git identity, D-292 B/P3): agent-workspace.sh writes a repo-local producer id; D-292 E rank: above W-761; greenlit s186, not yet branched.
+3. Then W-774 (bug, M8/3): Codex adapter stub in next-review.test.ts (W-274-b1) stalls ~35min under full-suite load, passes alone in 70s; evidence ~/.bisellium-evidence/w761-ci-2008, w761-ci3-2015, w761-131, route 2012; no known-failure waiver; greenlit s187, not yet branched.
+4. Then W-761 rebases on W-770's merge and renews gates, review, ci (kit 1972 run.sh); stay in the main checkout and reach it by absolute path — never EnterWorktree (Patron s184) — after W-770 exits. Ci attempts 2-3 failed on the 45m tests cap (test 131 stall); waits on W-774.
+5. Then W-772 (process opus, D-292 C): branch-base refusal, next-cap hold, kit generation, path-ratio reporting; D-292 E rank: below W-761, above W-773; greenlit s186, not yet branched.
+6. Then W-773 (light lane, D-292 A/P1): reduced gates for tests-only/lockfile-only opera; D-292 E rank: last; greenlit s186, not yet branched.
+7. Then W-763, W-751 (D-289 order); stay in the main checkout and reach each by absolute path — never EnterWorktree (Patron s184) — after its branch.
 Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-280 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-375 W-380 W-383 W-393 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-467 W-469 W-470 W-471 W-476 W-478 W-480 W-616 W-617 W-618 W-619 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-629 W-630 W-631 W-632 W-633.
 W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-488 W-500 W-503 W-504 W-506 W-507 W-510 W-511 W-513 W-514 W-516 W-518 W-519 W-529 W-531 W-532 W-533 W-534 W-535 W-536 W-537 W-538 W-539 W-540 W-544 W-545 W-546 W-548 W-549 W-550 W-551 W-553 W-554 W-555 W-556 W-557 W-559 W-560 W-561 W-564 W-565 W-566 W-567 W-569 W-570 W-574 W-575 W-576 W-577 W-578 W-579 W-580 W-581 W-582 W-583 W-584 W-585 W-586 W-587 W-588 W-590 W-591 W-592 W-593 W-594 W-595 W-596 W-597 W-598 W-599 W-600 W-601 W-602 W-603 W-605 W-606 W-607 W-609 W-610 W-611 W-612 W-613 W-614 W-615 W-644.
 W-636, W-662, W-665, W-681/W-682.

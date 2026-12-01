@@ -8,12 +8,18 @@ queues:
   # Open defect: filed as W-752.
   engineering:
     lanes: { E1: W-761, E2: W-770, UI0: W-721 }
+    # s187 route 2012 step 2: W-774 (suite hang) ranked above W-761, which waits on it
+    # s186 D-292 E (Patron s185, meet 2004): W-771 (P3 identity) ranked above W-761; W-772 (process opus P6/P2/P5/P4) and W-773 (P1 light lane) ranked directly below W-761, above W-739
     # s182 D-289 am.1 (meet 1973, Patron s181): E2 takes W-770 (security fix, D-044, lands first); W-750 waits in next
     # s177 meet 1960: E1 takes W-761 (first landing on the interim route, D-289); W-751 follows it on E1 after W-761 is done
     # D-284 (11-28): W-739, W-756, W-750 ordered first (forge move to Forgejo on the box); W-761 ahead, s162
     next:
       - { opus: W-770, says: "Clear cross-spawn advisory GHSA-ghv9-86vm-4v8m (critical, dev via eslint): npm audit fails every ci; D-044 mandatory; lands first (D-289 am.1, meet 1973); E2; s182" }
-      - { opus: W-761, says: "Tests own their PATH (8 literals stop naming /usr/bin, /usr/local/bin) so npm test starts on the box; blocks W-724 build r2 and W-739's D-282 bar; sentinel-box-meet-1799; s162" }
+      - { opus: W-771, says: "Repo-local producer git identity: agent-workspace.sh writes bisellium-producer id, verify --inside fails loud without it, stop hard-coding personal id; D-292 B (P3); first in D-292 E order; s186" }
+      - { opus: W-774, says: "Codex stub (next-review.test.ts, W-274-b1) stalls ~35min under full suite (70s alone); failed W-761 ci x2 on 45m cap; evidence ci-2008/ci3-2015/131, route 2012; blocks W-761; bug M8/3; s187" }
+      - { opus: W-761, says: "Tests own their PATH (8 literals stop naming /usr/bin, /usr/local/bin) so npm test starts on the box; blocks W-724 build r2 and W-739's D-282 bar; sentinel-box-meet-1799; s162; waits on W-774" }
+      - { opus: W-772, says: "Branch refuses non-origin/master base, next holds at D-061 §4 cap, next --perform gens spec/build kits, tick reports path-based source; process opus; D-292 C; third in D-292 E order, after W-761; s186" }
+      - { opus: W-773, says: "Light lane for tests/lockfile-only opera: diff cap, no src/CI/hooks changes, never stacked, one Sol build review, normal ci; lockfile adds audit+co-sign; D-292 A (P1); last in D-292 E order; s186" }
       - { opus: W-739, says: "D-282 slice 1: measure the next-family gate (time -v) then compile cache (tsx cache dir + NODE_COMPILE_CACHE); bar: suite <20 min on the box; ahead of W-724/W-726 (Patron 11-27); ops-lead" }
       - { opus: W-756, says: "Pre-sign gate ceiling sized per host (bisellium.yml, fail loud, cores cap, check row pins D-280's switch); right after W-751, ahead of W-724/W-726; W-739 next (D-282); engineering-lead owns; s152" }
       - { opus: W-750, says: "forge seam: gh calls behind one forge interface, GitHub backend first, explicit forge: key, fail loud (meet 1679 opus 3); bootstrap item 1 (Patron decision 4); E2; s149" }
