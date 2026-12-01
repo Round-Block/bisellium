@@ -17,6 +17,10 @@ import { localPipeline } from "../../pipeline/src/index.js";
 
 const NOW = new Date("2026-09-18T09:00:00Z");
 const repo = resolve(process.argv[2] ?? ".");
+// W-761: the vendor shims' checked-in directory, put first on this file's own PATHs so a vendor CLI installed in a
+// system bin directory is never reached (scripts/no-vendor.mjs pin (c)). A literal, as harness-env.test.ts keeps it:
+// no-vendor.mjs is plain JS with no declaration, and strict tsc rejects its untyped import (TS7016).
+const SHADOW_DIR_REL = "test/bin";
 
 let failed = 0;
 const check = (name: string, ok: boolean, detail = "") => {
@@ -161,7 +165,7 @@ function readReceipt(studio: string, sella: string): { path: string; data: Recor
 
 {
   const withGitConfig: NodeJS.ProcessEnv = {
-    PATH: "/usr/bin",
+    PATH: `${join(repo, SHADOW_DIR_REL)}:/usr/bin`,
     GIT_CONFIG_COUNT: "2",
     GIT_CONFIG_KEY_0: "user.name",
     GIT_CONFIG_VALUE_0: "Test",
@@ -173,11 +177,11 @@ function readReceipt(studio: string, sella: string): { path: string; data: Recor
   const gitConfigKeysKept = Object.keys(out).filter((k) => k.startsWith("GIT_CONFIG_"));
   check("filterEnv: GIT_CONFIG_* family dropped atomically (none kept)", gitConfigKeysKept.length === 0, JSON.stringify(gitConfigKeysKept));
   check("filterEnv: unrelated secret-shaped var still dropped", !("SOME_API_TOKEN" in out), JSON.stringify(Object.keys(out)));
-  check("filterEnv: PATH still passed through", out["PATH"] === "/usr/bin", JSON.stringify(out));
+  check("filterEnv: PATH still passed through", out["PATH"] === withGitConfig["PATH"], JSON.stringify(out));
 
-  const withoutKeys: NodeJS.ProcessEnv = { PATH: "/usr/bin" };
+  const withoutKeys: NodeJS.ProcessEnv = { PATH: `${join(repo, SHADOW_DIR_REL)}:/usr/bin` };
   const out2 = filterEnv(withoutKeys);
-  check("filterEnv: no GIT_CONFIG_* present -> nothing to drop, PATH kept", out2["PATH"] === "/usr/bin", JSON.stringify(out2));
+  check("filterEnv: no GIT_CONFIG_* present -> nothing to drop, PATH kept", out2["PATH"] === withoutKeys["PATH"], JSON.stringify(out2));
 }
 
 // ---- integration: a probatio command shelling to git survives a --------
