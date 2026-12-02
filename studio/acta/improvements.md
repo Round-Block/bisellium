@@ -2446,3 +2446,59 @@ D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), 
 - dry×no-rounds: Change: none, because on 2026-11-30, as on 11-27 to 11-29, no opus was done and no review, spec or gate round ran, so the day gives the retro nothing new to class. Evidence: acta/improvements.md:2399; acta/improvements.md:2405; acta/improvements.md:2413. Owner: qa-lead. Route: none.
 - owed×none: Change: none, because OWED reports none owed: the three classes owed through 2026-11-27 (gate×tests, review×fix-round-census-misses-reachable-paths, tests×one-sided-bound-assertion) have left the 14-day window, and no round failed today to add a new instance of any class still repeated (design×indirection-duplicates-source-of-truth, review×evidence-backfilled-or-absent, review×fail-open-on-malformed-records-patched-per-site, spec×input-domain-missing-or-unenforceable, spec×input-without-named-rejector, spec×promise-unattainable-under-accepted-domain). Evidence: acta/improvements.md:2415-2421; acta/improvements.md:2425; acta/improvements.md:2369 (2026-11-27's owed×none). Owner: qa-lead. Route: none.
 - d246-measure: Change: none, because the window is unchanged since 2026-11-27's d246-measure: median 2 (at most 2), max 3 (at most 4), 0 escapes, and no new escape×delta-rule lesson; it stays PENDING while W-716's spec remains open (still greenlit). Evidence: acta/improvements.md:2431; acta/improvements.md:2441; acta/improvements.md:2393; opera/W-716.md:6. Owner: qa-lead. Route: none.
+
+### 2026-12-01
+
+| Opus | Cycle min | Failed rounds | Blockers by severity |
+|---|---|---|---|
+| none done | | | |
+
+#### Review and spec rounds
+
+| Opus | Phase | Round | Outcome | Min since previous round | Blockers (class severity) |
+|---|---|---|---|---|---|
+| W-771 | spec | 1 | passed | - |  |
+| W-771 | spec | 2 | passed | 43 |  |
+
+- no loop
+
+#### Gate failures
+
+| Opus | Log | Class | Failing rows |
+|---|---|---|---|
+| none | | | |
+
+Classes in more than one opus, 2026-11-18..2026-12-01:
+- class design×indirection-duplicates-source-of-truth seen in 2 opera: W-699, W-704
+- class review×evidence-backfilled-or-absent seen in 2 opera: W-704, W-730
+- class review×fail-open-on-malformed-records-patched-per-site seen in 6 opera: W-546, W-699, W-702, W-704, W-712, W-741
+- class spec×input-domain-missing-or-unenforceable seen in 4 opera: W-531, W-697, W-704, W-712
+- class spec×input-without-named-rejector seen in 3 opera: W-531, W-700, W-716
+- class spec×promise-unattainable-under-accepted-domain seen in 4 opera: W-531, W-667, W-704, W-716
+
+#### Owed cause fixes
+
+- none owed
+
+#### Spec measure (D-246, the qa-lead's)
+
+Window: the first 5 opera whose spec starts after W-699 was done (2026-11-20T08:31:05.055Z). Escapes: lessons of class escape×delta-rule naming the opus. Spec hours: greenlit to the spec gate passed, reported, not gated.
+
+| Opus | Kind | Spec review rounds | Skipped reviews | Escapes | Spec hours |
+|---|---|---|---|---|---|
+| W-702 | engineering | 1 | 0 | 0 | n/a |
+| W-546 | engineering | 2 | 0 | 0 | n/a |
+| W-712 | engineering | 3 | 0 | 0 | n/a |
+| W-704 | engineering | 2 | 11 | 0 | n/a |
+| W-716 | engineering | 2 (spec open) | 0 | 0 | n/a |
+
+- ui: 0 opera; median n/a, max n/a
+- engineering: 5 opera; median 2, max 3
+D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), escapes 0 (pass 0): PENDING
+
+#### Proposed improvements
+
+- retro-input: Change: none, because acta/ still holds no retro input newer than 2026-11-20, and both inputs dated 2026-11-19 or later are closed, as 2026-11-30's retro-input found. Evidence: acta/improvements.md:2445; acta/2026-11-19-retro-input.md:51; acta/2026-11-20-retro-input.md:52. Owner: qa-lead. Route: none.
+- w771×row5-fold: Change: before W-771's build, its brief adopts Sol r2's replacement row 5 at brief:49 (D-076 A). The new row is an Input domain row for the test's own `values(file,key)` reader, which rejects an unreadable or malformed config instead of returning []. The recorded brief is the same blob in both rounds (272a81fe), and brief:49 still ends at row 4, so the adoption is still owed. The signer's collapse sweep found that reader and pinned its NUL-delimited fix (K25), but gave it no Input domain row. Admission reported 0 problems because it refuses a row with no rejector (L-323), not a row that is missing. The class is in 3 opera in the window (W-531, W-700, W-716). This is an S4 advisory in a passed round, so it is not counted: no new lesson and no own opus (D-234). Evidence: acta/improvements.md:2461; acta/improvements.md:2476; ci/W-771-spec-2.log:10; ci/W-771-spec-2.log:14; ci/W-771-spec-1.log:9; ci/W-771-spec-1.log:23; ci/W-771-spec-1.log:30; briefs/W-771.md:49; briefs/W-771.md:57; lessons/L-323.md:8. Owner: design-lead. Route: fold (W-771's brief, before build).
+- dry×fail-unrecorded: Change: a clerk files one lesson of class retro×dry-review-fail-unrecorded, with a prose fix: when a recorded round answers a dry review's FAIL, its log names each answered dry finding's class and severity, so the retro can count them. W-771's round 1 is the ops-lead's fix round "on the dry Sol r1 FAIL". That FAIL had two findings: brief:47, where verify failed open on a correct value followed by an empty one, and brief:49, where the scripts accepted a whitespace-only identity. Neither finding carries a class in any ci log. So this entry's rounds table shows two passes and no loop, and its class lines and blockers miss both findings. The same gap would undercount any D-246 window that holds a dry-reviewed opus. No lesson covers this, and the class is new and seen once, so no own opus (D-234). Evidence: ci/W-771-spec-1.log:20-21; ci/W-771-spec-1.log:36; acta/improvements.md:2460-2463; acta/improvements.md:2471-2477. Owner: eng-lead. Route: lesson.
+- d246-measure: Change: none, because the window is unchanged since 2026-11-30's d246-measure: median 2 (at most 2), max 3 (at most 4), 0 escapes, and no new escape×delta-rule lesson. It stays PENDING while W-716's spec is open, and W-716 is still greenlit. W-771 falls outside the window's first five. Evidence: acta/improvements.md:2493; acta/improvements.md:2497; acta/improvements.md:2448; opera/W-716.md:6. Owner: qa-lead. Route: none.
