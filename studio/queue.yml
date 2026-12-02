@@ -8,6 +8,7 @@ queues:
   # Open defect: filed as W-752.
   engineering:
     lanes: { E1: W-761, E2: W-774, UI0: W-721 }
+    # s193 D-299 (meet 2057): W-779 (light-gate cap per file) first in next, unblocks W-774's light gates; W-780 (spawn-cut, W-739 subtask) after W-774
     # s190 producer's call (flow): E2 takes W-774 (D-294 b: W-761 cannot land without it); W-770's ci waits on W-761's files, so it loses nothing and E2 takes it back as #1 when W-774 is done; W-761 stays E1 as W-774's merge partner
     # s188 D-294 (Patron s188, meet 2028): W-776 below W-761; W-774 carries the 75 min cap
     # s187 meet 2011 item 3c: W-775 (filing greenlights) ranked below W-773
@@ -19,12 +20,14 @@ queues:
     # s191 D-298 (meets 2041, 2042): W-622 first in next, takes E2 after W-774; W-770 after it
     # s192 route 2048: W-777 takes E2 directly after W-622, ahead of W-770 (W-770 returns to E2 after W-777); W-778 (ops) after W-622
     next:
+      - { opus: W-779, says: "Light-gate cap per file: next-review.test.ts 1800 s in light-gates.ts; unblocks W-774's light gates; feature M8/3; D-299, meet 2057; s193" }
       - { opus: W-622, says: "Opus checkouts as local clones, not worktrees: sandbox locks every .git/worktrees entry (CC 2.1.332); scope widened by D-298 (meets 2041, 2042); takes E2 after W-774; s191" }
       - { opus: W-777, says: "Opus clones slice 2: scratch trees + worktree-list readers (incl. branchRecords.ts:264); owns clone push fix; W-769 waits on it; W-622 subtask, D-298 am.1-2; E2 after W-622, ahead of W-770" }
       - { opus: W-778, says: "Opus clones slice 3: boot probe, npm cache, unsandboxed-git guard, bridge scripts retire; ops; W-622 subtask, D-298 am.1 (route 2048); after W-622; s192" }
       - { opus: W-770, says: "Clear cross-spawn advisory GHSA-ghv9-86vm-4v8m (critical, dev via eslint): npm audit fails every ci; D-044 mandatory; lands first (D-289 am.1, meet 1973); E2; s182" }
       - { opus: W-771, says: "Repo-local producer git identity: agent-workspace.sh writes bisellium-producer id, verify --inside fails loud without it, stop hard-coding personal id; D-292 B (P3); first in D-292 E order; s186" }
       - { opus: W-774, says: "Codex stub (next-review.test.ts) stalls ~35min under full suite; failed W-761 ci x2 on 45m cap; route 2012; blocks W-761; bug M8/3; s187; D-294: carries 75m cap, lands with W-761" }
+      - { opus: W-780, says: "Spawn-cut: in-process runNext in next-review.test.ts, then drop W-779's table entry; W-739 subtask, M7/2; branches after W-774 merges; D-299, meet 2057; s193" }
       - { opus: W-761, says: "Tests own their PATH so npm test starts on the box; blocks W-724 build r2 and W-739's D-282 bar; sentinel-box-meet-1799; s162; waits on W-774; lands with W-774 (D-294)" }
       - { opus: W-776, says: "Gate timeout kill reaches only the direct child: process-group kill (index.ts:173-176); containment, not the pass blocker; D-294 (c), meet 2028; ops-lead; bug M8/2; s188" }
       - { opus: W-772, says: "Branch refuses non-origin/master base, next holds at D-061 §4 cap, next --perform gens spec/build kits, tick reports path-based source; process opus; D-292 C; third in D-292 E order, after W-761; s186" }
