@@ -1,0 +1,42 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-774-b1\s --import tsx packages/cli/src/next-review.test.ts
+# exit: 1
+# at: 2026-12-02T06:01:57.483Z
+# sella: engineering-builder.W-774
+# tree: tree:8eb9b7404654a477273c9c0266c5a7747bfa550c
+# ticket: {"opus":"W-774","step":"reds","action":"red","round":1,"actor":"builder","studio":"studio","head":"8dfb8441cd1ee631d2ce583c895f8e50ce2b6e29","brief":"e17dfcbb33ef5c615b1d9a9b2e642d7da7354bfb","at":"2026-12-02T06:01:43.568Z"}
+
+TAP version 13
+# Subtest: W-774-b1 behaviour 1: under the timeout rows' deadline, a codex that starts 1 s late is held as timed out with its one call logged
+not ok 1 - W-774-b1 behaviour 1: under the timeout rows' deadline, a codex that starts 1 s late is held as timed out with its one call logged
+  ---
+  duration_ms: 10072.288965
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-774/packages/cli/src/next-review.test.ts:38:479'
+  failureType: 'testCodeFailure'
+  error: |-
+    a slow start: its call is logged before the review deadline
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-774/packages/cli/src/next-review.test.ts:516:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10279.921608
