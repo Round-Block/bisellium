@@ -1,0 +1,35 @@
+# opus: W-779
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-02T12:37:31.903Z
+# tree: tree:e1fab15e9a955ceb05828cba7a6309fb581c5c97
+# brief: briefs/W-779.md blob:6758d711cbb0c2e920d38581752fb789cb5e6e44
+# contract: intent:7f1239d47449af7d behaviours:33900dcdc960cc9f domain:c0c624d0c09288ef interfaces:cb352ded879f5e59 limits:66addd8d4ea5c85d files:eec4b143df002938 other:5be7cec8e081029d
+# ticket: {"opus":"W-779","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"bca72409279529af6d1cfc584df4d474aca655f5","brief":"6758d711cbb0c2e920d38581752fb789cb5e6e44","at":"2026-12-02T12:37:21.332Z"}
+
+Brief: /home/runner/.bisellium-evidence/W-779-spec/kit-2060/W-779.md (draft 1 with the census and gate folded in, kit 2061) sha256:44f3a7865e6db695621ab021e545575fbd2ccc41604137d6707e2c87cb57e3f8
+Gate log: /home/runner/.bisellium-evidence/W-779-spec/kit-2060/presign-gate.log
+Prototype: /home/runner/.bisellium-evidence/W-779-spec/kit-2060/prototype.mbox (sha256 63b73c37f02bcae7d55e8cad93f62a65ad27ec9a9660d6685e0a5fa27a1182e6, git format-patch of 34ff7f04..spec/W-779) for /home/runner/.bisellium-evidence/W-779-spec/kit-2060/clone, branch spec/W-779, head 1b3c3bd4 (worktree clean but the uncommitted brief); row commits 17f6ffb1, 1eb8901f and aa89908b
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-779-spec/kit-2060/
+Promise ledger: /home/runner/.bisellium-evidence/W-779-spec/kit-2060/promise-ledger.md
+
+## Findings
+
+1. advisory — **D-299 (A) is covered whole in one S opus: 3 behaviours, 2 points, one source file.** The default stays 600 s, the exact-path table gives next-review.test.ts 1800 s, and the ceiling is 1800 s. A table file's command binds its cap as ` #timeout=1800s`. Each block prints its cap, and only ETIMEDOUT is 124 — check: out/red-b1.out, out/green-b1.out, out/red-b2.out, out/green-b2.out, out/red-b3.out, out/green-b3.out
+2. advisory — **the binding keeps every default command's string, so no light log in flight is voided.** Row b2 pins a default plan's line 2 at master's digest, and pins that the run and the admission compute one plan: the bound plan is admitted, and the unbound plan at the same tree is refused. `lightGateCap` honours a cap only for the exact string `lightGateCommands` writes. K2 and K3 fail at their pins — check: kills/K2.tap, kills/K3.tap
+3. advisory — **the spawn's timeout is pinned without waiting out a real cap.** `runLightGates` takes an optional `capOf` (default `lightGateCap`). A row passes 0.3 s on `sleep 3` and reads the 124 line. `next.ts:3530` passes three arguments and is unchanged. K4 (the spawn at the default) fails at "a timed-out command is exit 124" — check: kills/K4.tap
+4. advisory — **ENOBUFS was 124 on master, and it now exits non-zero with its own text.** Node reports ENOBUFS with status 0. `lightExit` turns an error with status 0 into exit 1, so it can never read as a pass. K6 (master's rule) fails at "ENOBUFS is exit 1 with its own text, never 124 or 0" — check: kills/K6.tap
+5. advisory — **the pin form needed the row helper without a title prefix.** The first sign check refused the kills and reds: `provingDiagnostic` takes a pin only as the error message or its prefix before `: `, and W-610's helper put the row title first. The helper was changed, the series rebuilt by scripts/stages.sh, and every red, green, kill and gate re-run — check: scripts/stages.sh, rows.log, kills.log
+6. advisory — **flipped rows: none, by Codex's fixture census.** It ran at base 34ff7f04 after draft 1 and passed: Flips None, Unnamed None, receipt status PASS, codex exit 0, changed 0. No test file at the base reads a light log's body, the exit forms, the default cap or a table file's command; the W-610, W-697 and W-699 rows read lines 1 to 4 only, and those are unchanged. The draft-1 grep agrees — check: /home/runner/.bisellium-evidence/W-779-spec/kit-2060/census-6/fixture-census.md, /home/runner/.bisellium-evidence/W-779-spec/kit-2060/census-6/fixture-census.integrity.txt, flip-grep.out
+7. advisory — **the census's Must-stay-green list is named in Acceptance.** Its 36 rows are grouped by where they run: the pre-sign gate ran the `w610.test.ts` and `w699.test.ts` rows, `w610-texts.test.ts:29` and `w697-texts.test.ts:31`; the containment census ran `containment.test.ts:1293` and `:1599` at the head. Owed by the build's ci: `w697.test.ts` (nine rows) and the four rows reading the changed root `test:suite` (`next.test.ts:573`, `rules/process.test.ts:448`, `nav-source.test.ts:82`, `scripts/ci-scope.test.mjs:309`). Draft 1's census refusal (`bwrap: No permissions to create new namespace`) is superseded — check: /home/runner/.bisellium-evidence/W-779-spec/kit-2060/census-6/fixture-census.md, W-779.md Acceptance
+8. advisory — **light gates pass on the head.** typecheck exits 0. lint exits 0; its four warnings on light-gates.ts are master's unused imports on line 13, a line this opus does not change. format:check passes, as do the five rows, the officina check (0 blocking) and the containment census (71 of 71). The mbox applies to 34ff7f04 and gives the head's tree — check: typecheck.out, lint.out, format.out, rows-head.out, check.out, containment-head.out, mbox-apply.out
+9. advisory — **admission at the real limit:** brief_behaviour_limit 6, 3 behaviours, 0 problems. The declared-reds check gives 0 problems — check: admission.out, declared-reds-check.out, scripts/admit.sh
+10. advisory — **the order line shows the suffix.** `next`'s `light-gates:` display joins the commands with ` ; `. Pasted into one shell, the `#` would comment out the rest. The perform runs each command on its own `sh -c`. This is a stated limit, not a defect — check: none: a display line, next.ts unchanged
+11. advisory — **the pre-sign gate passed, run once at kit 2061.** Exit 0 in 5.0 minutes in the dry clone at spec/W-779 1b3c3bd4, tree ac1f4bde, base 34ff7f04, series sha256 63b73c37. Every row exited 0: check 31.7 s, typecheck 70.7 s, the w779 reads row 8.5 s, w610-texts 2.1 s, the shared w610 + w699 run 230.5 s, w697-texts 1.7 s, w779 7.1 s. Not run: npm test, `bisellium ci --opus W-779` and any record write, each a gate for the build — check: /home/runner/.bisellium-evidence/W-779-spec/kit-2060/presign-gate.log, pre.txt, gate.out, gate.exit, scripts/presign.sh
+
+## Verdict
+
+passed — signed dry by the engineering architect (`claude-opus-5-5`, D-150 C), kit 2061. Brief draft 1 with Codex's fixture census (Flips None, Unnamed None) and the pre-sign gate (exit 0) folded in, prototype sha256 63b73c37f02bcae7d55e8cad93f62a65ad27ec9a9660d6685e0a5fa27a1182e6, base master 34ff7f04, head 1b3c3bd4. Three behaviours: the caps, the cap bound into line 2 with one plan, and each block's cap with 124 only on ETIMEDOUT. Light gates and the pre-sign gate passed. No record written.
