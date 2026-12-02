@@ -1,0 +1,20 @@
+# opus: W-779
+# phase: spec
+# round: 4
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a236ed-1868-73c0-ba26-9e488f873ed3
+# outcome: passed
+# at: 2026-12-02T22:01:53.167Z
+# tree: tree:e1fab15e9a955ceb05828cba7a6309fb581c5c97
+# brief: briefs/W-779.md blob:95d98330f367064a925bbb55578c9ce42ffa08ed
+# ticket: {"opus":"W-779","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"42c584a3709e463b5c81e85c0bf6a91b99505987","brief":"95d98330f367064a925bbb55578c9ce42ffa08ed","at":"2026-12-02T22:01:41.704Z"}
+
+## Findings
+1. advisory — studio/briefs/W-779.md:71 [severity: S2] The revised bullet says `w779.test.ts` “reads no officina file,” but `rg -n 'readFileSync|currentLightCommands|admitLightGates' packages/commands/src/w779.test.ts` printed the direct scratch-officina log read at line 73 and the calls at lines 112 and 120 that read its manifest, brief, and log. Replace line 71 with `- \`packages/commands/src/w779.test.ts\` (new): rows W-779-b1 to W-779-b3, on a scratch repository under the OS temp folder; it reads only officina files created inside that scratch fixture, never the repository's real officina.` [class: spec×promise-unattainable-under-accepted-domain] — check: none: Files owned must distinguish scratch-fixture reads from real-officina reads
+
+## Earlier findings
+
+## Verdict
+Round-2 finding 1 is answered, every other delta hunk is accounted for by Revisions row 2, and only the advisory scratch-officina wording above remains.
+VERDICT: PASS
