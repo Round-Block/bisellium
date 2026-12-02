@@ -20,7 +20,7 @@ queues:
     # s192 route 2048: W-777 takes E2 directly after W-622, ahead of W-770 (W-770 returns to E2 after W-777); W-778 (ops) after W-622
     next:
       - { opus: W-622, says: "Opus checkouts as local clones, not worktrees: sandbox locks every .git/worktrees entry (CC 2.1.332); scope widened by D-298 (meets 2041, 2042); takes E2 after W-774; s191" }
-      - { opus: W-777, says: "Opus clones slice 2: scratch trees + worktree-list readers (incl. branchRecords.ts:264); W-622 subtask, D-298 am.1 (route 2048); E2 right after W-622, ahead of W-770; s192" }
+      - { opus: W-777, says: "Opus clones slice 2: scratch trees + worktree-list readers (incl. branchRecords.ts:264); owns clone push fix; W-769 waits on it; W-622 subtask, D-298 am.1-2; E2 after W-622, ahead of W-770" }
       - { opus: W-778, says: "Opus clones slice 3: boot probe, npm cache, unsandboxed-git guard, bridge scripts retire; ops; W-622 subtask, D-298 am.1 (route 2048); after W-622; s192" }
       - { opus: W-770, says: "Clear cross-spawn advisory GHSA-ghv9-86vm-4v8m (critical, dev via eslint): npm audit fails every ci; D-044 mandatory; lands first (D-289 am.1, meet 1973); E2; s182" }
       - { opus: W-771, says: "Repo-local producer git identity: agent-workspace.sh writes bisellium-producer id, verify --inside fails loud without it, stop hard-coding personal id; D-292 B (P3); first in D-292 E order; s186" }
@@ -58,7 +58,7 @@ queues:
       - { opus: W-737, says: "verdict --check judges a spec log against its own brief; check refuses a new signature over an unrecorded round (w735-record-meet-1435 C; L-352); after W-726; s130" }
       - { opus: W-740, says: "Check pins each .claude/agents model line to an allowed value, fails loud if missing (codex-usage-meet-1494 P3, D-277); rides the Haiku hand PR; ops-lead owns; s133" }
       - { opus: W-732, says: "Remote box off-box backup: restic keep-daily 7 of the live subset, retention rule, hash-checked restore run, dry-run total Thu (D-270 item 6; queue-fri-meet-1378 B1); ops-lead owns; E2; s126" }
-      - { opus: W-769, says: "Forge mirrors (GitHub/Codeberg read-only), a restore drill and a cutover canary before the interim route retires; after W-732, W-754; meet 1954 item 2; ops-lead owns; 3 points; filed and greenlit s176" }
+      - { opus: W-769, says: "Forge mirrors (GitHub/Codeberg read-only), a restore drill and a cutover canary before the interim route retires; after W-732, W-754; ops-lead owns; 3 points; waits on W-777 (D-298 am.2)" }
       - { opus: W-733, says: "Check row reads claude auth status and pushes before the login expires, fails loud if unreadable (D-270 item 3; queue-fri-meet-1378 B2); engineering-lead owns; E2; fallback manual step Fri; s126" }
       - { opus: W-249, says: "Lighter test scaffolding: test:suite to a node --test glob, lint-rule containment/mutant suites, TMPDIR cleanup; lifted by D-275; starts after Fri 11-27, top of process work; s126" }
       - { opus: W-068, says: "Task dependencies: an opus records what it depends on; next refuses to start it while unmet, check flags unknown ids/cycles; lifted by D-275; starts after Fri 11-27, top of process work; s126" }
