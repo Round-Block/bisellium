@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-761, E2: W-770, UI0: W-721 }
+    lanes: { E1: W-761, E2: W-774, UI0: W-721 }
+    # s190 producer's call (flow): E2 takes W-774 (D-294 b: W-761 cannot land without it); W-770's ci waits on W-761's files, so it loses nothing and E2 takes it back as #1 when W-774 is done; W-761 stays E1 as W-774's merge partner
     # s188 D-294 (Patron s188, meet 2028): W-776 below W-761; W-774 carries the 75 min cap
     # s187 meet 2011 item 3c: W-775 (filing greenlights) ranked below W-773
     # s187 route 2012 step 2: W-774 (suite hang) ranked above W-761, which waits on it
