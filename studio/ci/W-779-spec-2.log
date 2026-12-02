@@ -1,0 +1,18 @@
+# opus: W-779
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a236ed-1868-73c0-ba26-9e488f873ed3
+# outcome: passed
+# at: 2026-12-02T13:32:11.552Z
+# tree: tree:e1fab15e9a955ceb05828cba7a6309fb581c5c97
+# brief: briefs/W-779.md blob:6758d711cbb0c2e920d38581752fb789cb5e6e44
+# ticket: {"opus":"W-779","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"bf35f0154e9bc9b3935cec100030832dc06b0d4b","brief":"6758d711cbb0c2e920d38581752fb789cb5e6e44","at":"2026-12-02T13:31:58.861Z"}
+
+## Findings
+1. advisory — brief:58 [severity: S2] The `LightCap` input is omitted: the production path is command → `lightGateCap` → `runLightGates` → `lightExit`, the injected path is `capOf` → `runLightGates` → `lightExit`, and callers can invoke exported `lightExit(run, cap)` directly; none validates `ms` or `subject`. My `node --import tsx --input-type=module -e 'runLightGates(...,()=>({ms:1800000001,subject:"probe-over-LIGHT_MAX_MS"}))'` probe printed `{"exitCode":0}` and `cap: 1800000.001 s`, contradicting “Nothing runs longer than the table gives.” Replace brief:58 with `Each record has one valid domain and one rejecting function. A value outside it fails closed: the command runs under the default cap, an invalid LightCap is refused before spawning or formatting its log, the run stops at a non-zero exit, or the row fails with not ok. Nothing runs longer than the table gives.` and append after brief:65: `| 5. a LightCap written by lightGateCap or capOf and read by runLightGates or lightExit | ms is a positive finite integer at or below LIGHT_MAX_MS; subject is non-empty single-line text | validateLightCap (specified) refuses an invalid cap before spawn and makes direct lightExit return a non-zero invalid-cap line |`. [class: spec×input-without-named-rejector] — check: packages/commands/src/w779.test.ts W-779-b3: an over-ceiling or malformed LightCap is refused before spawn and by direct lightExit
+
+## Verdict
+The production design and signed evidence pass; the omitted optional-cap boundary is advisory and should be adopted during the build.
+VERDICT: PASS
