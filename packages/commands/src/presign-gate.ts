@@ -46,11 +46,15 @@ const testFiles = (command: string): string[] => command.split(/\s+/).filter((w)
 export const isShared = (row: GateRow): boolean => (row.kind === "test" || row.kind === "reads") && row.command !== UNNAMED && testFiles(row.command).length >= 2;
 /**
  * W-604: a shared command's timeout, sized to its row: its test files x PER_FILE_MS, at least the row timeout and at most
- * SHARED_MAX_MS (the ceiling wins over the caller's row timeout). Measured: the 15-file next family ran 582 s alone under ci (W-563-build/ci7/measure.md), 39 s a file, so
- * 120 s a file gives the 7-file row of W-551 840 s and the whole family the 1800 s ceiling, about 3x the measure.
+ * SHARED_MAX_MS (the ceiling wins over the caller's row timeout). Measured: the 15-file next family ran 582 s alone under ci (W-563-build/ci7/measure.md), 39 s a file.
+ * W-774 (D-295): the 19-file family ran 41-44 minutes under ci on the 4-core box and past 1800 s alone on an idle one, so
+ * 240 s a file gives the 7-file row of W-551 1680 s and the whole family the ceiling.
+ * kill_when: W-739 meets its <20 min suite bar on the box, or W-756 gives per-host values.
  */
-export const PER_FILE_MS = 120_000;
-export const SHARED_MAX_MS = 1_800_000;
+export const PER_FILE_MS = 240_000;
+/** The shared-row ceiling. D-295: 75 minutes, the D-294 tests cap, a stopgap over the next family's measured 41-44
+ *  minutes. kill_when: W-739 meets its <20 min suite bar on the box, or W-756 gives per-host values. */
+export const SHARED_MAX_MS = 75 * 60_000;
 export const sharedTimeoutMs = (command: string, rowTimeoutMs: number, perFileMs: number): number =>
   Math.min(SHARED_MAX_MS, Math.max(rowTimeoutMs, testFiles(command).length * perFileMs));
 const GIT_TIMEOUT_MS = 120_000;
