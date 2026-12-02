@@ -215,5 +215,5 @@ test("W-774-b3 behaviour 3: the shared row's ceiling is 75 minutes, a 19-file fa
   const end = doc.slice(doc.indexOf(" kill_when: ") + 1);
   assert.equal(end, KILL_WHEN, "the ceiling's doc names when the stopgap ends");
   const perFile = docAbove("PER_FILE_MS");
-  assert.ok(perFile.endsWith(KILL_WHEN), "the per-file time's doc carries the same kill_when");
+  assert.equal(perFile.slice(perFile.indexOf(" kill_when: ") + 1), KILL_WHEN, "the per-file time's doc carries the same kill_when");
 });
