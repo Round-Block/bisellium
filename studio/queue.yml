@@ -17,8 +17,11 @@ queues:
     # s177 meet 1960: E1 takes W-761 (first landing on the interim route, D-289); W-751 follows it on E1 after W-761 is done
     # D-284 (11-28): W-739, W-756, W-750 ordered first (forge move to Forgejo on the box); W-761 ahead, s162
     # s191 D-298 (meets 2041, 2042): W-622 first in next, takes E2 after W-774; W-770 after it
+    # s192 route 2048: W-777 takes E2 directly after W-622, ahead of W-770 (W-770 returns to E2 after W-777); W-778 (ops) after W-622
     next:
       - { opus: W-622, says: "Opus checkouts as local clones, not worktrees: sandbox locks every .git/worktrees entry (CC 2.1.332); scope widened by D-298 (meets 2041, 2042); takes E2 after W-774; s191" }
+      - { opus: W-777, says: "Opus clones slice 2: scratch trees + worktree-list readers (incl. branchRecords.ts:264); W-622 subtask, D-298 am.1 (route 2048); E2 right after W-622, ahead of W-770; s192" }
+      - { opus: W-778, says: "Opus clones slice 3: boot probe, npm cache, unsandboxed-git guard, bridge scripts retire; ops; W-622 subtask, D-298 am.1 (route 2048); after W-622; s192" }
       - { opus: W-770, says: "Clear cross-spawn advisory GHSA-ghv9-86vm-4v8m (critical, dev via eslint): npm audit fails every ci; D-044 mandatory; lands first (D-289 am.1, meet 1973); E2; s182" }
       - { opus: W-771, says: "Repo-local producer git identity: agent-workspace.sh writes bisellium-producer id, verify --inside fails loud without it, stop hard-coding personal id; D-292 B (P3); first in D-292 E order; s186" }
       - { opus: W-774, says: "Codex stub (next-review.test.ts) stalls ~35min under full suite; failed W-761 ci x2 on 45m cap; route 2012; blocks W-761; bug M8/3; s187; D-294: carries 75m cap, lands with W-761" }
