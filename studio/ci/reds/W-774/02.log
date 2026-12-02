@@ -1,0 +1,44 @@
+# behaviour: 2
+# command: node --test-reporter=tap --test-name-pattern=^W-774-b2\s --import tsx packages/pipeline/test/gate-timeout.test.ts
+# exit: 1
+# at: 2026-12-02T06:03:29.669Z
+# sella: engineering-builder.W-774
+# tree: tree:a29706a6897fd27d25592b370d1028267a9ab2ca
+# ticket: {"opus":"W-774","step":"reds","action":"red","round":2,"actor":"builder","studio":"studio","head":"3fa93dec80db23ef93473cd7388b22f713e45cf7","brief":"e17dfcbb33ef5c615b1d9a9b2e642d7da7354bfb","at":"2026-12-02T06:03:22.752Z"}
+
+TAP version 13
+# Subtest: W-774-b2 behaviour 2: the gate timeout is 75 minutes on every host, above the slowest measured tests gates, and its doc names D-294, W-756 and when the stopgap ends
+not ok 1 - W-774-b2 behaviour 2: the gate timeout is 75 minutes on every host, above the slowest measured tests gates, and its doc names D-294, W-756 and when the stopgap ends
+  ---
+  duration_ms: 6.263094
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-774/packages/pipeline/test/gate-timeout.test.ts:22:1522'
+  failureType: 'testCodeFailure'
+  error: |-
+    the gate timeout is 75 minutes
+    + actual - expected
+    
+    + 2700000
+    - 4500000
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4500000
+  actual: 2700000
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-774/packages/pipeline/test/gate-timeout.test.ts:232:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18.912981
