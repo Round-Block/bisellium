@@ -16,7 +16,9 @@ queues:
     # s182 D-289 am.1 (meet 1973, Patron s181): E2 takes W-770 (security fix, D-044, lands first); W-750 waits in next
     # s177 meet 1960: E1 takes W-761 (first landing on the interim route, D-289); W-751 follows it on E1 after W-761 is done
     # D-284 (11-28): W-739, W-756, W-750 ordered first (forge move to Forgejo on the box); W-761 ahead, s162
+    # s191 D-298 (meets 2041, 2042): W-622 first in next, takes E2 after W-774; W-770 after it
     next:
+      - { opus: W-622, says: "Opus checkouts as local clones, not worktrees: sandbox locks every .git/worktrees entry (CC 2.1.332); scope widened by D-298 (meets 2041, 2042); takes E2 after W-774; s191" }
       - { opus: W-770, says: "Clear cross-spawn advisory GHSA-ghv9-86vm-4v8m (critical, dev via eslint): npm audit fails every ci; D-044 mandatory; lands first (D-289 am.1, meet 1973); E2; s182" }
       - { opus: W-771, says: "Repo-local producer git identity: agent-workspace.sh writes bisellium-producer id, verify --inside fails loud without it, stop hard-coding personal id; D-292 B (P3); first in D-292 E order; s186" }
       - { opus: W-774, says: "Codex stub (next-review.test.ts) stalls ~35min under full suite; failed W-761 ci x2 on 45m cap; route 2012; blocks W-761; bug M8/3; s187; D-294: carries 75m cap, lands with W-761" }
@@ -253,7 +255,6 @@ deferred:
   - { opus: W-618, says: "process.checkpoint reads the newest row: cycle minutes first, a spend cell, both from records; after W-616 (memory-enforce-meet-1112); deferred by End state v1 (D-234)" }
   - { opus: W-620, says: "a first spec-class build-review S1 goes to the architect; fix rounds census the class; right after W-551 (fixround-meet-1113); deferred by End state v1 (D-234)", folded: [W-184] }
   - { opus: W-621, says: "every hold names a release path the held work does not depend on; retro --daily reports an unparseable log, not refuse; right after W-610 (D-198); deferred by End state v1 (D-234)" }
-  - { opus: W-622, says: "opus checkouts as local clones, not worktrees: the sandbox locks every worktree that exists at session start; right after W-610 (worktree-block-meet-1113); deferred by End state v1 (D-234)" }
   - { opus: W-623, says: "a probatio named light gets its own log; W-610 spec review r10's split remainder (D-061 item 4); right after W-624; deferred by End state v1 (D-234)" }
   - { opus: W-624, says: "pre-sign gate runs check on a named branch: an old-base opus's signature is refused (W-503 blocked); right after W-595…; deferred by End state v1 (D-234)" }
   - { opus: W-625, says: "boot context caps and current-state shape: one cap table, SessionStart warning, context --max-tokens…; deferred by End state v1 (D-234)" }
