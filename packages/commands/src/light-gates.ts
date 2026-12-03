@@ -199,7 +199,7 @@ export function runLightGates(studioRoot: string, opus: string, commands: string
       const cap = caps[i]!;
       const run = spawnSync("sh", ["-c", c], { cwd: r.repo, env, encoding: "utf8", timeout: cap.ms, maxBuffer: 64 * 1024 * 1024 });
       const { code, line } = lightExit(run, cap);
-      body.push(`$ ${c}`, `cap: ${cap.ms / 1000} s`, line, run.stdout ?? "", run.stderr ?? "");
+      body.push(`$ ${c}`, line, run.stdout ?? "", run.stderr ?? "");
       if (code !== 0) {
         exitCode = code;
         break;
