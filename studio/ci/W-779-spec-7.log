@@ -1,0 +1,26 @@
+# opus: W-779
+# phase: spec
+# round: 7
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-03T10:56:12.303Z
+# tree: tree:83b63fe8921a50139e88d2661a669d4ba99cfe8f
+# brief: briefs/W-779.md blob:d832c073797399104852a26ed041ef1f61978413
+# contract: intent:a66fecd1a31df6b2 behaviours:a5b3ba40b74a5d7d domain:bd08713f81f80374 interfaces:ecbe57acd1630d64 limits:66addd8d4ea5c85d files:f24d4a3254e790be other:c8267b6081c9cee6
+# ticket: {"opus":"W-779","step":"spec","action":"verdict-spec","round":7,"actor":"architect","studio":"studio","head":"0bfc7b944c22ef86e86f4df21925ef9a63a0cfc8","brief":"d832c073797399104852a26ed041ef1f61978413","at":"2026-12-03T10:55:58.188Z"}
+
+Brief: /home/runner/.bisellium-evidence/W-779-spec/kit-2127/W-779.md (revision 4 of the signed brief, revision 3 sha256 a1dce4c297858442cfda8c4504279112d232e7530fe7542b448baf23d825e5bf at opus/W-779 cba8c421, kit 2127) sha256:96fdd958abd26c4352526eea4eccefe58cc40a2602f65f583551f8400aa74155
+Gate log: /home/runner/.bisellium-evidence/W-779-spec/kit-2098/presign-gate.log
+Prototype: /home/runner/.bisellium-evidence/W-779-spec/kit-2098/prototype.mbox (sha256 7e32e005449d7f2de5e2e905c806569493fa928121b9a28b0cf3a0fab9d4d777), unchanged; the three owned files at opus/W-779 cba8c421 are the same blobs as at its head 098ca4b5 and at gate/W-779 561266c1 (light-gates.ts 4cb66fe1, w779.test.ts e9f2d0a3, package.json e3092cd9)
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-779-spec/kit-2127/ unless absolute
+Promise ledger: /home/runner/.bisellium-evidence/W-779-spec/kit-2098/promise-ledger.md
+
+## Findings
+
+1. advisory — **revision 4 changes only Files owned and the Revisions table; the design does not change.** After the D-289 amendment 2 rebase (opus/W-779 206a2ac5 -> cba8c421 on opus/W-761 c420cec4), next held W-779 under W-498: its diff against origin/master changes seven paths outside Files owned. Files owned gains them as carried paths, in W-761 revision 5's wording. Five come from opus/W-761: w362.test.ts, w369.test.ts, run.test.ts and shim.test.ts (0f56226a), and host-cells.test.mjs (58d93259, 0f56226a, 10367b97). Two come from opus/W-770 through it: package-lock.json (01d79768) and source-map-js.test.mjs (271d9a56). W-779 makes no edit to them and promises nothing of them; their review and gates are their own opera's (a stated limit, D-076 E). Acceptance's scope sentence, which is free text, gains the matching clause, and Revisions gains row 4. Contract digests: files 2afa1216128b7989 -> f24d4a3254e790be and other 215fe9470c1eacec -> c8267b6081c9cee6 (the Revisions row); intent, behaviours, domain, interfaces and limits are unchanged. No promise, behaviour, input domain, interface, acceptance row, red, prototype, source or test changes; still three behaviours. The promise ledger cites brief lines 39 to 67 only, and none of them moved — check: carried.out, brief-r4.diff, scripts/revise-brief-r4.py, digests.out, boundary.out, owned-files.out, admission.out, declared-reds-check.out
+2. advisory — **the pre-sign gate is cited, not re-run.** Revision 4 changes no prototype and no owned code. light-gates.ts, w779.test.ts and package.json at cba8c421 are byte-identical to the gate's tree at gate/W-779 561266c1 and to the prototype head 098ca4b5. That gate exited 0 in 5.1 minutes, with every row exiting 0. The gate reads no brief. Not run: npm test, bisellium ci --opus W-779 and any record write — check: /home/runner/.bisellium-evidence/W-779-spec/kit-2098/presign-gate.log, /home/runner/.bisellium-evidence/W-779-spec/kit-2098/scripts/presign.sh
+
+## Verdict
+
+passed — signed dry by the engineering architect (`claude-opus-5-5`, D-150 C), kit 2127, after the D-289 amendment 2 rebase and the W-498 hold. Revision 4 of brief W-779 owns the seven paths it carries from opus/W-761 and, through it, opus/W-770; it edits none of them and promises nothing of them. The design, the prototype (sha256 7e32e005449d7f2de5e2e905c806569493fa928121b9a28b0cf3a0fab9d4d777) and the three owned files are unchanged. Still three behaviours. No record written.
