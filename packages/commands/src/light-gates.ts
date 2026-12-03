@@ -38,15 +38,27 @@ const TEST_COMMAND = /^node --test-reporter=tap(?: --import tsx)? (\S+?)(?: #tim
 /** One light-gate command's cap and what its timeout names. */
 export type LightCap = { ms: number; subject: string };
 /**
+ * W-779 (spec r2 finding 1): why `cap` is outside the LightCap domain, or undefined when it is in it: `ms` a positive
+ * whole number of milliseconds at or under LIGHT_MAX_MS, `subject` non-empty text on one line (no CR or LF). The reason
+ * is one line and never echoes the subject. runLightGates checks every cap before its first spawn; lightExit checks its own.
+ */
+export function validateLightCap(cap: unknown): string | undefined {
+  if (typeof cap !== "object" || cap === null) return "the cap is not an object";
+  const { ms, subject } = cap as Record<string, unknown>;
+  if (typeof ms !== "number" || !Number.isInteger(ms) || ms <= 0 || ms > LIGHT_MAX_MS) return `ms ${typeof ms === "number" ? String(ms) : `is a ${typeof ms}`}, not a whole number of milliseconds from 1 to ${LIGHT_MAX_MS}`;
+  if (typeof subject !== "string" || subject === "" || /[\r\n]/.test(subject)) return "the subject is not non-empty text on one line";
+  return undefined;
+}
+/**
  * W-779 (D-299 A): the cap `command` runs under, read from the command alone, so the run and the admission compute one
  * plan: a table file's command exactly as `lightGateCommands` writes it takes the table's cap; any other command (a
  * manifest entry, an unlisted file, a table file without its bound cap or with another) the default. The subject is the
- * test file a test command names, else the command's first line.
+ * test file a test command names, else the command's first non-blank line, trimmed, so a manifest command's cap is valid.
  */
 export function lightGateCap(command: string): LightCap {
   const file = TEST_COMMAND.exec(command)?.[1];
   const cap = file === undefined ? undefined : fileCapMs(file);
-  return { ms: file !== undefined && cap !== undefined && command === testCommand(file) ? cap : LIGHT_GATE_TIMEOUT_MS, subject: file ?? command.split("\n")[0] ?? command };
+  return { ms: file !== undefined && cap !== undefined && command === testCommand(file) ? cap : LIGHT_GATE_TIMEOUT_MS, subject: file ?? command.split(/[\r\n]/).map((l) => l.trim()).find((l) => l !== "") ?? "" };
 }
 const TEST_FILE = /\.test\.(?:ts|mts|mjs)$/;
 const SAFE_PATH = /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/;
@@ -145,9 +157,27 @@ export function admitLightGates(studioRoot: string, opus: string): LightAdmissio
   }
 }
 
-/** Runs `commands` in turn at the worktree's HEAD (the first non-zero exit stops the run) and writes the log; returns its path and exit, or why it refused (every git, tree or write failure). */
-export function runLightGates(studioRoot: string, opus: string, commands: string[]): { rel: string; exitCode: number } | { error: string } {
+/**
+ * W-779 (D-299 A): one command's exit as its log block prints it. 124 and `timed out at <s> s: <subject>` only on
+ * ETIMEDOUT; any other spawn error (ENOBUFS) keeps its own text and the command's status, never 0 (1 when it has none).
+ * A cap validateLightCap refuses is exit 1 with an `invalid cap:` line.
+ */
+export function lightExit(run: Pick<SpawnSyncReturns<string>, "error" | "status">, cap: LightCap): { code: number; line: string } {
+  // W-779 (spec r2 finding 1): a cap outside its domain is never printed as a cap or a timeout
+  const invalid = validateLightCap(cap);
+  if (invalid !== undefined) return { code: 1, line: `exit: 1 (invalid cap: ${invalid})` };
+  if ((run.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT") return { code: 124, line: `exit: 124 (timed out at ${cap.ms / 1000} s: ${cap.subject})` };
+  const code = run.status === null || (run.status === 0 && run.error !== undefined) ? 1 : run.status;
+  return { code, line: run.error === undefined ? `exit: ${code}` : `exit: ${code} (${run.error.message})` };
+}
+
+/** Runs `commands` in turn at the worktree's HEAD (the first non-zero exit stops the run) and writes the log; returns its path and exit, or why it refused (every git, tree or write failure). Each command runs under `capOf`'s cap (`lightGateCap`; a row passes a short one) and its block prints it; a cap validateLightCap refuses stops the run before its first spawn, nothing logged. */
+export function runLightGates(studioRoot: string, opus: string, commands: string[], capOf: (command: string) => LightCap = lightGateCap): { rel: string; exitCode: number } | { error: string } {
   try {
+    // W-779 (spec r2 finding 1): every command's cap is read and checked before the first spawn; one outside its domain refuses the run
+    const caps = commands.map((c) => capOf(c));
+    const bad = caps.findIndex((cap) => validateLightCap(cap) !== undefined);
+    if (bad !== -1) return { error: `light-gate command ${bad + 1} has an invalid cap (${validateLightCap(caps[bad])}); nothing ran (W-779)` };
     const r = repoOf(studioRoot);
     if ("error" in r) return r;
     if (isDirtyOutside(r.repo, r.exclusions)) return { error: "the current source tree is dirty; commit it before the light gates" };
@@ -159,10 +189,11 @@ export function runLightGates(studioRoot: string, opus: string, commands: string
     let exitCode = 0;
     // the officina path reaches each command as one variable's bytes, never as shell text (D-196 item 1)
     const env = { ...process.env, [LIGHT_STUDIO_ENV]: r.studioRel === "" ? "." : r.studioRel };
-    for (const c of commands) {
-      const run = spawnSync("sh", ["-c", c], { cwd: r.repo, env, encoding: "utf8", timeout: lightGateCap(c).ms, maxBuffer: 64 * 1024 * 1024 });
-      const code = run.error !== undefined ? 124 : (run.status ?? 1);
-      body.push(`$ ${c}`, `exit: ${code}`, run.stdout ?? "", run.stderr ?? "");
+    for (const [i, c] of commands.entries()) {
+      const cap = caps[i]!;
+      const run = spawnSync("sh", ["-c", c], { cwd: r.repo, env, encoding: "utf8", timeout: cap.ms, maxBuffer: 64 * 1024 * 1024 });
+      const { code, line } = lightExit(run, cap);
+      body.push(`$ ${c}`, `cap: ${cap.ms / 1000} s`, line, run.stdout ?? "", run.stderr ?? "");
       if (code !== 0) {
         exitCode = code;
         break;
