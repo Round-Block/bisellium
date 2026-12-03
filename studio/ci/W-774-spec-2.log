@@ -1,0 +1,25 @@
+# opus: W-774
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a23490-c324-78e3-bc9e-30fe0de0ea7d
+# outcome: passed
+# at: 2026-12-02T02:32:11.361Z
+# tree: tree:e1fab15e9a955ceb05828cba7a6309fb581c5c97
+# brief: briefs/W-774.md blob:e17dfcbb33ef5c615b1d9a9b2e642d7da7354bfb
+# ticket: {"opus":"W-774","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"ddd290274a65b9158fd975ca8ecb96d5c1d1a590","brief":"e17dfcbb33ef5c615b1d9a9b2e642d7da7354bfb","at":"2026-12-02T02:32:00.924Z"}
+
+## Findings
+1. advisory — brief:228 [severity: S2] “Smaller groups also get twice as long” is false because `ROW_TIMEOUT_MS` floors small rows: the required table printed `2 600 600`, `3 720 600`, `5 1200 600`, `7 1680 840`, `10 2400 1200`, `15 3600 1800`, `19 4500 1800`; line 63 and the source doc’s narrower seven-file statement are correct. Replace brief:228 with: “This doubles the per-file component, but the floor and ceiling mean not every group doubles: 2 files stay at 600 s; 3, 5, 7, 10 and 15 files get 720, 1200, 1680, 2400 and 3600 s; 19 or more reach the 4500 s ceiling. The default is to keep 4 minutes per file.” [class: spec×promise-unattainable-under-accepted-domain] — check: packages/cli/src/w604.test.ts W-774-b3 table-driven shared-row sizes
+
+2. advisory — brief:52 [severity: S2] The promise has two readers of the certify timeout: `.github/workflows/ci.yml:212` says 100, while changed W-142-b1 trusts its independent `CERTIFY_JOB_TIMEOUT_MS`; neither the brief nor the test resolves disagreement, and `assert.ok(ms < CERTIFY_JOB_TIMEOUT_MS)` accepts a stale 90 or 110. Replace brief:52 with: “W-142-b1 reads `.github/workflows/ci.yml`’s `certify.timeout-minutes` as the sole trusted certify-job ceiling (100 at the signed head) and asserts `GATE_TIMEOUT_MS` is below it; it keeps no duplicate timeout constant.” [class: design×indirection-duplicates-source-of-truth] — check: packages/pipeline/test/gate-timeout.test.ts W-142-b1
+
+3. advisory — brief:113 [severity: S4] The Input domain ends without the other changed test readers shown by the required `git diff`: W-774-b1’s `CODEX_PATH`/PATH wrapper, review-world outputs and filesystem observations; changed W-142/W-774-b2’s timing fixtures; and W-774-b3’s `FAMILY_19` and `ROW_TIMEOUT_MS`. Replace brief:113 with itself followed by: “| 8. Changed test boundaries: W-774-b1’s review world, CODEX_PATH/PATH wrapper, codex reply, subprocess result and verdict/gate files; W-142/W-774-b2’s declared timing measurements and trusted certify-job timeout; W-774-b3’s FAMILY_19 and ROW_TIMEOUT_MS | setup and reads succeed; PATH selects the wrapper then stub; measurements equal their declared evidence; FAMILY_19 names exactly 19 test files; ROW_TIMEOUT_MS is the gate default; observed statuses, text, calls and files equal the behaviours | fixture/filesystem/process failures throw, and the named node:test assertions reject every mismatch with `not ok` |”. [class: spec×input-domain-missing-or-unenforceable] — check: packages/cli/src/next-review.test.ts W-774-b1; packages/pipeline/test/gate-timeout.test.ts W-142-b1 and W-774-b2; packages/cli/src/w604.test.ts W-774-b3
+
+4. advisory — brief:121 [severity: S4] `PER_FILE_MS` is a stopgap, but the required diff showed its source doc at `presign-gate.ts:48-51` has no `kill_when`; only the separate `SHARED_MAX_MS` doc at lines 54-55 carries one, although brief:53, :83, :97-98 and :228 give the per-file raise the same temporary purpose. Replace brief:121 with: “`packages/commands/src/presign-gate.ts` (D-295): `PER_FILE_MS`, its W-604/W-774 doc directly carrying `kill_when: W-739 meets its <20 min suite bar on the box, or W-756 gives per-host values`, `SHARED_MAX_MS` and its independently pinned doc, nothing else.” [class: spec×stopgap-kill-when-not-at-reader] — check: packages/cli/src/w604.test.ts W-774-b3 must pin both constants’ directly associated kill_when docs
+
+## Verdict
+The prototype and signed gate are feasible and pass their required probes; the findings are advisory boundary and promise corrections for the build.
+
+VERDICT: PASS
