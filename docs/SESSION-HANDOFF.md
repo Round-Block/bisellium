@@ -34,17 +34,17 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-258 (11-22): W-667 answer buttons carry proof (no signer step); passkey = W-716 (s97, E1); verifier patron-owned; 2 Qs to ops-lead meet.
 - D-262 (11-22): design-architect (Sol) signs specs; design-lead (Astra) holds UI rulings+input; eng-*/eng-lead interchangeable; qa-lead: Sol+Opus route, UI build review.
 - D-269 (11-23): qa-lead row/reviewer via PR #1399; W-720 halted (#1400).
-- D-278/D-279 (11-26): W-742 halted till W-743 part B merges (D-279 lifts).
+- D-278/D-279 (11-26): W-742 halted till W-743 part B merges; D-279 lifts it.
 - D-281 (11-27): trust anchor: Patron folder -> installed guard (stamp); W-726 rev7 draft.
 - D-282 (11-27; amended 11-29 s167): W-739 slice 1 after W-756, before W-724/W-726; no resize; bar<20min/box; W-249's glob stays with W-249 (outside SPLIT_ALPHABET); lands as one series.
 - D-283 (11-27): wind-down 250k via W-758; guard holds 200k till then.
 - D-284 (11-28): forge -> Forgejo on box (tailnet), GitHub/Codeberg read-only mirrors; W-739/W-756 then W-750.
 - D-285 (11-28/29): CI on the box, own user, no added spend, bar ~40 min (amends D-282); no containers; review >= 2026-12-13. No laptop: unmigrated edckt evidence lost.
-- D-286/D-287/D-288 (11-29/30): W-750 supersedes W-168 b3; W-739 r2 FAIL, draft 6 + qa-lead fix check, no round 3; W-751 keeps 10 behaviours (2-1, qa-lead dissent).
+- D-286/D-287 (11-29): W-750 supersedes W-168 b3 (unread mode holds); W-739 r2 FAIL, draft 6 + qa-lead fix check, no round 3.
+- D-288 (11-30): W-751 keeps 10 behaviours (2-1, qa-lead dissent).
 - w751-cap-meet-1937 (11-30, 3-0): no third W-751 spec round (D-061 §4); the two process.test.ts rows go to W-763 (greenlit s174, lands first); W-763 spec+build passed Sol dry.
-- meet 1954 (11-30, Patron s176): GitHub down >=1mo -> Patron-owned bare repo /srv/bisellium.git (D-289); dry depth cap one unmerged parent; six forge opera W-764..W-769 greenlit.
+- meet 1954 (11-30, Patron s176): GitHub down >= 1 month: interim route = Patron-owned bare repo /srv/bisellium.git (D-289); dry depth cap one unmerged parent; six forge opera W-764..W-769 greenlit.
 - D-290 (12-01, am. 2 meet 1973): gh stand-in at branch rung (W-770, W-761, W-763, W-751) till W-769.
-- D-289 am.2 (12-01, meet 1984, s183): W-770+W-761 land one sha (rebase, --no-ff); W-770's ci stays failed, recorded; order W-770+W-761, W-763, W-751.
 - GitHub org flagged (11-27): no push/land/PR; interim route D-289.
 - Records UTC; Patron reads SGT.
 6. Kept models: architect brief ~/.bisellium-evidence/architect-dispatch-model.md; builder brief `studio/prompts/builder-brief.md` (model: builder-brief-model.md); spec review `studio/prompts/spec-review.md` via spec-review-d076/rn-run.sh <ID> (no packet: W-241-specreview/r8/run.sh); checkpoint checkpoint-w608.py (row 236); daily retro `npm run -s bisellium -- retro --daily --studio studio`; usage usage/usage-reading.sh <label>.
@@ -74,12 +74,12 @@ Records PR (post-forge): current-state.md updates 569-612.
 
 Patron items: managed-settings gaps; box patching; none for opus B till the forge works.
 
-Next (s184):
-1. W-770 frozen: tip 1e9659df, review r1 PASS, ci failed at tests only (cross-block). Plan: current-state update 724. Worktree may exit.
-2. Eng-lead confirms ci/scope check accept W-770's lock as W-761's base; builder rebases opus/W-761 onto opus/W-770 (rebase only; EnterWorktree(.worktrees/W-761) first).
-3. W-761: light gates, Sol build review r2 (adapt W-770-buildreview-live/r1), gh-standin/run-review-next.sh, ci --opus (kit 1972 shape); Patron merges tip, one sha, push-notified.
-4. Main checkout: discard stale ` M docs/SESSION-HANDOFF.md` and untracked L-424..L-426 once confirmed identical on opus/W-770, at next master sync.
-5. Then W-763, W-751.
+Next (s181):
+1. W-770 (cross-spawn security fix, D-044, meet 1973): signed dry, kit 1974 at ~/.bisellium-evidence/W-770-spec/; Sol spec review r1 kit 1976; lands first (D-289 am.), then W-761 rebases and renews gates/review/ci.
+2. EnterWorktree(path=/home/runner/agents/bisellium/.worktrees/W-761) applies when W-761 resumes, after W-770 lands: L-423; kit 1970 keeps main .bisellium/studio writable too. Probe, then work.
+3. W-761 built; light gates and Sol review r1 passed. ci --opus fails npm audit: GHSA-ghv9-86vm-4v8m (cross-spawn, critical, no fix), blocking all ci. Leads' meet picks pin/exception/hold; rerun ~/.bisellium-evidence/w761-ci-1972/run.sh ci, gates-commit, Patron merges sha (D-289). current-state 693-700.
+4. D-290, L-413..L-423 land with W-761's records.
+5. Then W-763, W-751 (D-289 order); EnterWorktree(path) each after its branch.
 Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-280 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-375 W-380 W-383 W-393 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-467 W-469 W-470 W-471 W-476 W-478 W-480 W-616 W-617 W-618 W-619 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-629 W-630 W-631 W-632 W-633.
 W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-488 W-500 W-503 W-504 W-506 W-507 W-510 W-511 W-513 W-514 W-516 W-518 W-519 W-529 W-531 W-532 W-533 W-534 W-535 W-536 W-537 W-538 W-539 W-540 W-544 W-545 W-546 W-548 W-549 W-550 W-551 W-553 W-554 W-555 W-556 W-557 W-559 W-560 W-561 W-564 W-565 W-566 W-567 W-569 W-570 W-574 W-575 W-576 W-577 W-578 W-579 W-580 W-581 W-582 W-583 W-584 W-585 W-586 W-587 W-588 W-590 W-591 W-592 W-593 W-594 W-595 W-596 W-597 W-598 W-599 W-600 W-601 W-602 W-603 W-605 W-606 W-607 W-609 W-610 W-611 W-612 W-613 W-614 W-615 W-644.
 W-636, W-662, W-665, W-681/W-682.
