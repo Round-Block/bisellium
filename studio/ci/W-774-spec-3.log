@@ -1,0 +1,26 @@
+# opus: W-774
+# phase: spec
+# round: 3
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-03T13:07:30.195Z
+# tree: tree:488f51d518a0f847c88ea12f39e9f6764b0b4c06
+# brief: briefs/W-774.md blob:5c3289862f072ea8a63a6c9a080eda13e4de035f
+# contract: intent:82cbbab95141e010 behaviours:2da638726717178f domain:79255b367ca34ec4 interfaces:e3fc4d2505ae38cc limits:5b8c898b815561f3 files:d5d324c7a90919e4 other:305b335649f05429
+# ticket: {"opus":"W-774","step":"spec","action":"verdict-spec","round":3,"actor":"architect","studio":"studio","head":"23c888f5cac651bee5ce3220e6652f4029467bdf","brief":"5c3289862f072ea8a63a6c9a080eda13e4de035f","at":"2026-12-03T13:07:13.141Z"}
+
+Brief: /home/runner/.bisellium-evidence/W-774-spec/kit-2147/W-774.md (the carried-paths revision of the signed draft 3, draft 3 sha256 0a32553c377405684cf2649868af3a543f1200361f15ac0986486de31f2c195b, blob e17dfcbb, at opus/W-774 2273f512, kit 2147) sha256:c7d1a0d1ce67e71dcc635a269b95e23db8e243143ad266dee1bb6d05675fe83f
+Prototype: /home/runner/.bisellium-evidence/W-774-spec-r3/prototype.mbox (sha256 e687903be3879b4b38ace1453f169d7e979a35930d8a21a13a1f7af1b3c4db76, git format-patch of 0e1f23ee..spec/W-774, head 8bbb0116), unchanged
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-774-spec/kit-2147/ unless absolute
+Promise ledger: /home/runner/.bisellium-evidence/W-774-spec/kit-2147/promise-ledger.md
+Gate log: /home/runner/.bisellium-evidence/W-774-spec-r3/presign-gate.log
+
+## Findings
+
+1. advisory — **the revision changes only Files owned and adds a Revisions table; the design does not change.** After the D-289 amendment 2 rebase (opus/W-774 b83fdfbc -> bad08ca8 on opus/W-779 cdc284b9, then 2273f512 restoring the signed brief and spec logs), next holds W-774 under W-498: its diff against origin/master f86473e1 changes ten paths outside Files owned. Files owned gains them as carried paths, in W-779 revision 4's wording. Three come from opus/W-779: package.json (a4efee56), light-gates.ts (53e01fde to f64852da) and w779.test.ts (a4efee56 to bc42c067). Five come from opus/W-761 through it: w362.test.ts, w369.test.ts, run.test.ts and shim.test.ts (0f56226a), and host-cells.test.mjs (58d93259, 0f56226a, 10367b97). Two come from opus/W-770 through both: package-lock.json (01d79768) and source-map-js.test.mjs (271d9a56). W-774 makes no edit to them and promises nothing of them; their review and gates are their own opera's (a stated limit, D-076 E). Acceptance's scope sentence, which is free text, gains the matching clause, and a new Revisions table holds row 1. Contract digests: files 55c95b3979891e62 -> d5d324c7a90919e4 and other cb2d0d8d01aaaac7 -> 305b335649f05429 (the Revisions table); intent, behaviours, domain, interfaces and limits are unchanged, and draft 3's digests equal spec-1's signed `# contract:` header. Exactly `files` and `other` move, the D-289 amendment 3 (b) shape. W-498 replayed: draft 3 leaves 10 paths outside Files owned, the revision 0. The carried spans meet only the layers below (W-779, W-761, W-770); W-743's meeting on next-review.test.ts is draft 3's own and unchanged. No promise, behaviour, input domain, interface, limit, default, acceptance row, red, prototype, source or test changes; still three behaviours. The ten new lines move brief lines 125 and after by 10, so the promise ledger's three ranges past line 124 move with them (Interfaces 136-152, Behaviours 154-184, Acceptance 186-223); no promise line moved — check: carried.out, brief-rev.diff, scripts/revise-brief.py, digests.out, boundary.out, owned-files.out, admission.out, declared-reds-check.out, scripts/ledger.py
+2. advisory — **the pre-sign gate is cited, not re-run.** The revision changes no prototype: the mbox and its sha256 are kit 2037's, and that gate ran on its head 8bbb0116 (tree 42a50e29), exit 0 in 40.7 minutes, every owed row 0. The gate reads no brief. The seven owned code files at 2273f512 are byte-identical to the pre-rebase tip (refs/kept/pre-rebase-2124/W-774); against the prototype head, four are identical and three differ (gate-timeout.test.ts, presign-gate.ts, w604.test.ts) by the build's own commits before the rebase, which this revision does not touch. Not run: npm test, bisellium ci --opus W-774 and any record write — check: /home/runner/.bisellium-evidence/W-774-spec-r3/presign-gate.log, /home/runner/.bisellium-evidence/W-774-spec-r3/gate.exit, gate-blobs.out
+
+## Verdict
+
+passed — signed dry by the engineering architect (`claude-opus-5-5`, D-150 C), kit 2147, after the D-289 amendment 2 rebase and the W-498 hold. The revision of brief W-774 owns the ten paths it carries from opus/W-779 and, through it, opus/W-761 and opus/W-770; it edits none of them and promises nothing of them. The design and the prototype (sha256 e687903be3879b4b38ace1453f169d7e979a35930d8a21a13a1f7af1b3c4db76) are unchanged. Still three behaviours. No record written.
