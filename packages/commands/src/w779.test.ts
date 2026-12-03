@@ -163,6 +163,10 @@ row("W-779-b3 each block prints its cap; a timeout names the cap and the file", 
   const timed = logLines(studio, (short as { rel: string }).rel);
   assert.equal(timed[2], "exit code: 124", "the log's line 3 is the timeout's exit");
   assert.deepEqual(blockAfter(timed, "sleep 3"), ["cap: 0.3 s", `exit: 124 (timed out at 0.3 s: ${REVIEW})`], "the timeout line names the cap and the file");
+  // the plain exit-124 limit (brief revision 3): a command that itself exits 124 stops the run as 124, and only a timeout prints a timeout line
+  const own = (lg["runLightGates"] as Run)(studio, OPUS, ["exit 124"]);
+  assert.ok(!("error" in own) && own.exitCode === 124, `a command's own exit 124 stops the run as 124: ${JSON.stringify(own)}`);
+  assert.deepEqual(blockAfter(logLines(studio, (own as { rel: string }).rel), "exit 124"), ["cap: 600 s", "exit: 124"], "a command's own exit 124 prints no timeout line");
 });
 row("W-779-b3 124 only on ETIMEDOUT; another spawn error keeps its own text", async () => {
   const lg = await lightGates();
@@ -175,8 +179,12 @@ row("W-779-b3 124 only on ETIMEDOUT; another spawn error keeps its own text", as
   const noBufs = spawnSync("sh", ["-c", "printf %0100d 0"], { encoding: "utf8", maxBuffer: 10 });
   assert.equal((noBufs.error as NodeJS.ErrnoException | undefined)?.code, "ENOBUFS", "the probe overflows its buffer");
   assert.deepEqual(of(noBufs, { ms: 600_000, subject: GATE }), { code: 1, line: "exit: 1 (spawnSync sh ENOBUFS)" }, "ENOBUFS is exit 1 with its own text, never 124 or 0");
+  // review r1 finding 1: an error other than ETIMEDOUT whose status is 124 (a stubbed ENOBUFS) is never 124
+  const noBufs124 = { error: Object.assign(new Error("spawnSync sh ENOBUFS"), { code: "ENOBUFS" }), status: 124 };
+  assert.deepEqual(of(noBufs124, { ms: 600_000, subject: GATE }), { code: 1, line: "exit: 1 (spawnSync sh ENOBUFS)" }, "a non-ETIMEDOUT error with status 124 is exit 1 with its own text, never 124");
   assert.deepEqual(of({ error: undefined, status: 3 }, { ms: 600_000, subject: GATE }), { code: 3, line: "exit: 3" }, "a plain exit is as before");
   assert.deepEqual(of({ error: undefined, status: null }, { ms: 600_000, subject: GATE }), { code: 1, line: "exit: 1" }, "a signal with no status is exit 1, as before");
+  assert.deepEqual(of({ error: undefined, status: 124 }, { ms: 600_000, subject: GATE }), { code: 124, line: "exit: 124" }, "a command's own exit 124 is exit: 124 with no timeout text");
 });
 row("W-779-b3 an invalid LightCap is refused before spawn and by a direct lightExit", async () => {
   const lg = await lightGates();
