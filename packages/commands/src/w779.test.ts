@@ -87,3 +87,42 @@ row("W-779-b1 the light-gate caps: the default, the next-review entry, the ceili
     assert.ok(ms <= (lg["LIGHT_MAX_MS"] as number), `${file}: at or under the ceiling (${ms})`);
   }
 });
+
+row("W-779-b2 a table file's command binds its cap; every other command is as before", async () => {
+  const lg = await lightGates();
+  const commands = lg["lightGateCommands"] as Commands;
+  assert.deepEqual(commands({ light_gates: [GATE] }, "studio", BRIEF), [GATE, REVIEW_CMD, PLAIN_CMD], "the table file's command carries #timeout=1800s");
+  // a command at the default hashes exactly as before W-779: the strings, and so line 2's digest, are unchanged
+  assert.deepEqual(commands({ light_gates: [GATE] }, "studio", `## Files owned\n\n- \`${PLAIN}\`\n`), [GATE, PLAIN_CMD], "an unlisted file's command is unchanged");
+  assert.equal(commandLine([GATE, PLAIN_CMD]), "command: sha256:cfce9d331c8e9c86c27171362bcf80b7b581aa9cc60a59f89f166ba12209f5e7", "a default plan's line 2 is master's");
+  const cap = lg["lightGateCap"] as ((c: string) => Cap) | undefined;
+  assert.equal(typeof cap, "function", "light-gates.ts exports lightGateCap, the one cap the run reads");
+  const of = cap as (c: string) => Cap;
+  assert.deepEqual(of(REVIEW_CMD), { ms: 1_800_000, subject: REVIEW }, "the bound table command runs under 1800 s");
+  assert.deepEqual(of(PLAIN_CMD), { ms: 600_000, subject: PLAIN }, "an unlisted file runs under the default");
+  assert.deepEqual(of(GATE), { ms: 600_000, subject: GATE }, "a manifest command runs under the default");
+  assert.equal(of(`node --test-reporter=tap --import tsx ${REVIEW}`).ms, 600_000, "the table file without its bound cap runs under the default");
+  assert.equal(of(`node --test-reporter=tap --import tsx ${REVIEW} #timeout=3600s`).ms, 600_000, "a cap the table does not give is not honoured");
+  assert.equal(of(`${GATE} #timeout=1800s`).ms, 600_000, "a manifest command naming a cap runs under the default");
+});
+row("W-779-b2 runLightGates and admitLightGates compute one plan", async () => {
+  const lg = await lightGates();
+  const { repo, studio } = fixture();
+  const cmds = (lg["currentLightCommands"] as (s: string, o: string) => string[] | { error: string })(studio, OPUS);
+  assert.deepEqual(cmds, [GATE, REVIEW_CMD, PLAIN_CMD], "the plan read at HEAD binds the table cap");
+  const run = (lg["runLightGates"] as Run)(studio, OPUS, cmds as string[]);
+  assert.ok(!("error" in run) && run.exitCode === 0, `the light gates run on the stubs: ${JSON.stringify(run)}`);
+  const rel = (run as { rel: string }).rel;
+  assert.equal(logLines(studio, rel)[1], commandLine(cmds as string[]), "line 2 binds the plan with its cap");
+  git(repo, ["add", "-A"]);
+  git(repo, ["commit", "-q", "-m", "the light log"]);
+  const admit = lg["admitLightGates"] as (s: string, o: string) => { ok: boolean; error?: string };
+  assert.deepEqual(admit(studio, OPUS), { ok: true }, "the admission recomputes the same plan");
+  // a log run for the plan without the bound cap (the default for every command) is another plan
+  const unbound = (lg["runLightGates"] as Run)(studio, OPUS, [GATE, `node --test-reporter=tap --import tsx ${REVIEW}`, PLAIN_CMD]);
+  assert.ok(!("error" in unbound) && unbound.exitCode === 0, `the unbound plan runs: ${JSON.stringify(unbound)}`);
+  git(repo, ["add", "-A"]);
+  git(repo, ["commit", "-q", "-m", "an unbound light log"]);
+  const refused = admit(studio, OPUS);
+  assert.ok(!refused.ok && /was not run for the current light-gate commands/.test(refused.error ?? ""), `a log of the unbound plan is refused: ${JSON.stringify(refused)}`);
+});
