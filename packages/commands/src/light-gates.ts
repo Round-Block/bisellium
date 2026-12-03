@@ -32,7 +32,7 @@ const fileCapMs = (path: string): number | undefined => (Object.hasOwn(LIGHT_FIL
 /** A brief's test file as its light-gate command; W-779 (D-299 A): a table file's cap is bound into the command as ` #timeout=<s>s`, a shell comment, so line 2's digest binds it and a default command is as before. */
 const testCommand = (path: string): string => {
   const cap = fileCapMs(path);
-  return `node --test-reporter=tap${path.endsWith(".mjs") ? "" : " --import tsx"} ${path}${cap === undefined ? "" : ` #timeout=${cap / 1000}s`}`;
+  return `node --test-reporter=tap${path.endsWith(".mjs") ? "" : " --import tsx"} ${path}`;
 };
 const TEST_COMMAND = /^node --test-reporter=tap(?: --import tsx)? (\S+?)(?: #timeout=\d+s)?$/;
 /** One light-gate command's cap and what its timeout names. */
