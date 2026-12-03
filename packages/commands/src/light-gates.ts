@@ -27,6 +27,27 @@ export const LIGHT_MAX_MS = 1_800_000;
  * owned path slot). next-review.test.ts: 1.5 x 1185.8 s measured alone (kit 2056), rounded up; W-780 deletes the entry.
  */
 export const LIGHT_FILE_MS: Readonly<Record<string, number>> = Object.freeze({ "packages/cli/src/next-review.test.ts": 1_800_000 });
+/** W-779: a test file's table cap, held to the ceiling; undefined for a file the table does not list (an own key only). */
+const fileCapMs = (path: string): number | undefined => (Object.hasOwn(LIGHT_FILE_MS, path) ? Math.min(LIGHT_FILE_MS[path] ?? LIGHT_GATE_TIMEOUT_MS, LIGHT_MAX_MS) : undefined);
+/** A brief's test file as its light-gate command; W-779 (D-299 A): a table file's cap is bound into the command as ` #timeout=<s>s`, a shell comment, so line 2's digest binds it and a default command is as before. */
+const testCommand = (path: string): string => {
+  const cap = fileCapMs(path);
+  return `node --test-reporter=tap${path.endsWith(".mjs") ? "" : " --import tsx"} ${path}${cap === undefined ? "" : ` #timeout=${cap / 1000}s`}`;
+};
+const TEST_COMMAND = /^node --test-reporter=tap(?: --import tsx)? (\S+?)(?: #timeout=\d+s)?$/;
+/** One light-gate command's cap and what its timeout names. */
+export type LightCap = { ms: number; subject: string };
+/**
+ * W-779 (D-299 A): the cap `command` runs under, read from the command alone, so the run and the admission compute one
+ * plan: a table file's command exactly as `lightGateCommands` writes it takes the table's cap; any other command (a
+ * manifest entry, an unlisted file, a table file without its bound cap or with another) the default. The subject is the
+ * test file a test command names, else the command's first line.
+ */
+export function lightGateCap(command: string): LightCap {
+  const file = TEST_COMMAND.exec(command)?.[1];
+  const cap = file === undefined ? undefined : fileCapMs(file);
+  return { ms: file !== undefined && cap !== undefined && command === testCommand(file) ? cap : LIGHT_GATE_TIMEOUT_MS, subject: file ?? command.split("\n")[0] ?? command };
+}
 const TEST_FILE = /\.test\.(?:ts|mts|mjs)$/;
 const SAFE_PATH = /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/;
 
@@ -54,7 +75,7 @@ export function lightGateCommands(manifest: Record<string, unknown>, studioRel: 
   // a test path reaches a shell command line: only a repo-relative path of letters, digits, `_`, `.`, `/` and `-`, no `..`
   const unsafe = tests.filter((p) => !SAFE_PATH.test(p) || p.split("/").includes(".."));
   if (unsafe.length > 0) return { error: `the brief's Files owned names a test path the light gates do not run (${unsafe.join(", ")}): only [A-Za-z0-9_./-], repo-relative, no ..` };
-  return [...(raw as string[]), ...tests.map((p) => `node --test-reporter=tap${p.endsWith(".mjs") ? "" : " --import tsx"} ${p}`)];
+  return [...(raw as string[]), ...tests.map(testCommand)];
 }
 
 type RepoOf = { repo: string; studioRel: string; exclusions: string[]; main: Record<string, unknown> };
@@ -139,7 +160,7 @@ export function runLightGates(studioRoot: string, opus: string, commands: string
     // the officina path reaches each command as one variable's bytes, never as shell text (D-196 item 1)
     const env = { ...process.env, [LIGHT_STUDIO_ENV]: r.studioRel === "" ? "." : r.studioRel };
     for (const c of commands) {
-      const run = spawnSync("sh", ["-c", c], { cwd: r.repo, env, encoding: "utf8", timeout: LIGHT_GATE_TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024 });
+      const run = spawnSync("sh", ["-c", c], { cwd: r.repo, env, encoding: "utf8", timeout: lightGateCap(c).ms, maxBuffer: 64 * 1024 * 1024 });
       const code = run.error !== undefined ? 124 : (run.status ?? 1);
       body.push(`$ ${c}`, `exit: ${code}`, run.stdout ?? "", run.stderr ?? "");
       if (code !== 0) {
