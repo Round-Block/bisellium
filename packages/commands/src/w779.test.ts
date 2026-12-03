@@ -3,13 +3,14 @@
  * default; the exact-path table LIGHT_FILE_MS gives packages/cli/src/next-review.test.ts 1800 s, under the ceiling
  * LIGHT_MAX_MS (b1). A table file's command binds its cap into line 2 as `<cmd> #timeout=1800s`, every other command
  * is as before, and runLightGates and admitLightGates compute one plan from the command (b2). Each log block prints its
- * cap; a timeout reads `exit: 124 (timed out at <s> s: <file>)`, and only ETIMEDOUT is 124 (b3). No row runs the real
+ * cap; a timeout reads `exit: 124 (timed out at <s> s: <file>)`, and only ETIMEDOUT is 124; a LightCap outside its domain
+ * is refused before any spawn and by a direct lightExit (b3, spec r2 finding 1). No row runs the real
  * next-review.test.ts: the fixture repository under the OS temp directory holds a one-line stub at that path. Select
  * one behaviour with --test-name-pattern='^W-779-b<k>\s'.
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -125,4 +126,77 @@ row("W-779-b2 runLightGates and admitLightGates compute one plan", async () => {
   git(repo, ["commit", "-q", "-m", "an unbound light log"]);
   const refused = admit(studio, OPUS);
   assert.ok(!refused.ok && /was not run for the current light-gate commands/.test(refused.error ?? ""), `a log of the unbound plan is refused: ${JSON.stringify(refused)}`);
+});
+
+row("W-779-b3 each block prints its cap; a timeout names the cap and the file", async () => {
+  const lg = await lightGates();
+  const { studio } = fixture();
+  const run = (lg["runLightGates"] as Run)(studio, OPUS, [GATE, REVIEW_CMD, PLAIN_CMD]);
+  assert.ok(!("error" in run) && run.exitCode === 0, `the light gates run on the stubs: ${JSON.stringify(run)}`);
+  const lines = logLines(studio, (run as { rel: string }).rel);
+  assert.deepEqual(blockAfter(lines, REVIEW_CMD), ["cap: 1800 s", "exit: 0"], "the table file's block prints its 1800 s cap");
+  assert.deepEqual(blockAfter(lines, GATE), ["cap: 600 s", "exit: 0"], "a manifest command's block prints the default");
+  assert.deepEqual(blockAfter(lines, PLAIN_CMD), ["cap: 600 s", "exit: 0"], "an unlisted file's block prints the default");
+  // a cap the run is given is the one the command runs under: a 0.3 s cap ends a 3 s command as a timeout
+  const short = (lg["runLightGates"] as Run)(studio, OPUS, ["sleep 3"], () => ({ ms: 300, subject: REVIEW }));
+  assert.ok(!("error" in short) && short.exitCode === 124, `a timed-out command is exit 124: ${JSON.stringify(short)}`);
+  const timed = logLines(studio, (short as { rel: string }).rel);
+  assert.equal(timed[2], "exit code: 124", "the log's line 3 is the timeout's exit");
+  assert.deepEqual(blockAfter(timed, "sleep 3"), ["cap: 0.3 s", `exit: 124 (timed out at 0.3 s: ${REVIEW})`], "the timeout line names the cap and the file");
+});
+row("W-779-b3 124 only on ETIMEDOUT; another spawn error keeps its own text", async () => {
+  const lg = await lightGates();
+  const exit = lg["lightExit"] as ((r: unknown, c: Cap) => { code: number; line: string }) | undefined;
+  assert.equal(typeof exit, "function", "light-gates.ts exports lightExit, the one exit line");
+  const of = exit as (r: unknown, c: Cap) => { code: number; line: string };
+  const timedOut = spawnSync("sleep", ["3"], { encoding: "utf8", timeout: 100 });
+  assert.equal((timedOut.error as NodeJS.ErrnoException | undefined)?.code, "ETIMEDOUT", "the probe times out");
+  assert.deepEqual(of(timedOut, { ms: 1_800_000, subject: REVIEW }), { code: 124, line: `exit: 124 (timed out at 1800 s: ${REVIEW})` }, "the D-299 timeout line");
+  const noBufs = spawnSync("sh", ["-c", "printf %0100d 0"], { encoding: "utf8", maxBuffer: 10 });
+  assert.equal((noBufs.error as NodeJS.ErrnoException | undefined)?.code, "ENOBUFS", "the probe overflows its buffer");
+  assert.deepEqual(of(noBufs, { ms: 600_000, subject: GATE }), { code: 1, line: "exit: 1 (spawnSync sh ENOBUFS)" }, "ENOBUFS is exit 1 with its own text, never 124 or 0");
+  assert.deepEqual(of({ error: undefined, status: 3 }, { ms: 600_000, subject: GATE }), { code: 3, line: "exit: 3" }, "a plain exit is as before");
+  assert.deepEqual(of({ error: undefined, status: null }, { ms: 600_000, subject: GATE }), { code: 1, line: "exit: 1" }, "a signal with no status is exit 1, as before");
+});
+row("W-779-b3 an invalid LightCap is refused before spawn and by a direct lightExit", async () => {
+  const lg = await lightGates();
+  const { repo, studio } = fixture();
+  const run = lg["runLightGates"] as Run;
+  const mark = join(repo, "spawned");
+  // spec r2 finding 1: a cap over the ceiling ran, printed `cap: 1800000.001 s` and exited 0
+  const over = run(studio, OPUS, ["touch spawned"], () => ({ ms: 1_800_001, subject: REVIEW }));
+  assert.ok("error" in over && /^light-gate command 1 has an invalid cap \([^\r\n]+\); nothing ran \(W-779\)$/.test(over.error) && !existsSync(mark), `an over-ceiling cap is refused before spawn: ${JSON.stringify(over)}`);
+  const malformed = run(studio, OPUS, ["touch spawned"], () => ({ ms: 300, subject: `${REVIEW}\nexit: 0` }));
+  assert.ok("error" in malformed && /^light-gate command 1 has an invalid cap \([^\r\n]+\); nothing ran \(W-779\)$/.test(malformed.error) && !existsSync(mark), `a malformed subject is refused before spawn: ${JSON.stringify(malformed)}`);
+  assert.ok(!existsSync(join(studio, "ci")), "a refused run writes no log");
+  const exit = lg["lightExit"] as (r: unknown, c: unknown) => { code: number; line: string };
+  const timedOut = Object.assign(new Error("spawnSync sh ETIMEDOUT"), { code: "ETIMEDOUT" });
+  const bad: [string, unknown][] = [
+    ["over the ceiling", { ms: 1_800_001, subject: REVIEW }],
+    ["zero", { ms: 0, subject: REVIEW }],
+    ["negative", { ms: -300, subject: REVIEW }],
+    ["fractional", { ms: 300.5, subject: REVIEW }],
+    ["NaN", { ms: Number.NaN, subject: REVIEW }],
+    ["infinite", { ms: Number.POSITIVE_INFINITY, subject: REVIEW }],
+    ["ms as text", { ms: "300", subject: REVIEW }],
+    ["empty subject", { ms: 300, subject: "" }],
+    ["two-line subject", { ms: 300, subject: "a\nb" }],
+    ["carriage return", { ms: 300, subject: "a\rb" }],
+    ["no subject", { ms: 300 }],
+    ["no cap", null],
+  ];
+  for (const [what, cap] of bad)
+    for (const r of [{ error: undefined, status: 0 }, { error: timedOut, status: null }]) {
+      const got = exit(r, cap);
+      assert.ok(got.code === 1 && /^exit: 1 \(invalid cap: [^\r\n]+\)$/.test(got.line), `a direct lightExit gives a non-zero invalid-cap line (${what}): ${JSON.stringify(got)}`);
+    }
+  const valid = lg["validateLightCap"] as ((c: unknown) => string | undefined) | undefined;
+  assert.equal(typeof valid, "function", "light-gates.ts exports validateLightCap, the one LightCap check");
+  const check = valid as (c: unknown) => string | undefined;
+  const capOf = lg["lightGateCap"] as (c: string) => Cap;
+  for (const c of [GATE, REVIEW_CMD, PLAIN_CMD, `\n${GATE}\n`, `${GATE}\r\nnode -e 1`])
+    assert.equal(check(capOf(c)), undefined, `lightGateCap writes a valid cap: ${JSON.stringify(c)}`);
+  assert.equal(capOf(`\n${GATE}\n`).subject, GATE, "a manifest command's subject is its first non-blank line");
+  assert.equal(check({ ms: 1_800_000, subject: REVIEW }), undefined, "the ceiling itself is a valid cap");
+  assert.equal(check({ ms: 1, subject: "x" }), undefined, "one millisecond is a valid cap");
 });
