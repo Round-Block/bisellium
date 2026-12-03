@@ -2502,3 +2502,66 @@ D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), 
 - w771×row5-fold: Change: before W-771's build, its brief adopts Sol r2's replacement row 5 at brief:49 (D-076 A). The new row is an Input domain row for the test's own `values(file,key)` reader, which rejects an unreadable or malformed config instead of returning []. The recorded brief is the same blob in both rounds (272a81fe), and brief:49 still ends at row 4, so the adoption is still owed. The signer's collapse sweep found that reader and pinned its NUL-delimited fix (K25), but gave it no Input domain row. Admission reported 0 problems because it refuses a row with no rejector (L-323), not a row that is missing. The class is in 3 opera in the window (W-531, W-700, W-716). This is an S4 advisory in a passed round, so it is not counted: no new lesson and no own opus (D-234). Evidence: acta/improvements.md:2461; acta/improvements.md:2476; ci/W-771-spec-2.log:10; ci/W-771-spec-2.log:14; ci/W-771-spec-1.log:9; ci/W-771-spec-1.log:23; ci/W-771-spec-1.log:30; briefs/W-771.md:49; briefs/W-771.md:57; lessons/L-323.md:8. Owner: design-lead. Route: fold (W-771's brief, before build).
 - dry×fail-unrecorded: Change: a clerk files one lesson of class retro×dry-review-fail-unrecorded, with a prose fix: when a recorded round answers a dry review's FAIL, its log names each answered dry finding's class and severity, so the retro can count them. W-771's round 1 is the ops-lead's fix round "on the dry Sol r1 FAIL". That FAIL had two findings: brief:47, where verify failed open on a correct value followed by an empty one, and brief:49, where the scripts accepted a whitespace-only identity. Neither finding carries a class in any ci log. So this entry's rounds table shows two passes and no loop, and its class lines and blockers miss both findings. The same gap would undercount any D-246 window that holds a dry-reviewed opus. No lesson covers this, and the class is new and seen once, so no own opus (D-234). Evidence: ci/W-771-spec-1.log:20-21; ci/W-771-spec-1.log:36; acta/improvements.md:2460-2463; acta/improvements.md:2471-2477. Owner: eng-lead. Route: lesson.
 - d246-measure: Change: none, because the window is unchanged since 2026-11-30's d246-measure: median 2 (at most 2), max 3 (at most 4), 0 escapes, and no new escape×delta-rule lesson. It stays PENDING while W-716's spec is open, and W-716 is still greenlit. W-771 falls outside the window's first five. Evidence: acta/improvements.md:2493; acta/improvements.md:2497; acta/improvements.md:2448; opera/W-716.md:6. Owner: qa-lead. Route: none.
+
+### 2026-12-02
+
+| Opus | Cycle min | Failed rounds | Blockers by severity |
+|---|---|---|---|
+| none done | | | |
+
+#### Review and spec rounds
+
+| Opus | Phase | Round | Outcome | Min since previous round | Blockers (class severity) |
+|---|---|---|---|---|---|
+| W-774 | spec | 1 | passed | - |  |
+| W-774 | spec | 2 | passed | 30 |  |
+| W-779 | spec | 1 | passed | - |  |
+| W-779 | spec | 2 | passed | 55 |  |
+| W-779 | spec | 3 | passed | 471 |  |
+| W-779 | spec | 4 | passed | 38 |  |
+
+- no loop
+
+#### Gate failures
+
+| Opus | Log | Class | Failing rows |
+|---|---|---|---|
+| none | | | |
+
+Classes in more than one opus, 2026-11-19..2026-12-02:
+- class design×indirection-duplicates-source-of-truth seen in 2 opera: W-699, W-704
+- class review×evidence-backfilled-or-absent seen in 2 opera: W-704, W-730
+- class review×fail-open-on-malformed-records-patched-per-site seen in 6 opera: W-546, W-699, W-702, W-704, W-712, W-741
+- class spec×input-domain-missing-or-unenforceable seen in 3 opera: W-531, W-704, W-712
+- class spec×input-without-named-rejector seen in 3 opera: W-531, W-700, W-716
+- class spec×promise-unattainable-under-accepted-domain seen in 4 opera: W-531, W-667, W-704, W-716
+
+#### Owed cause fixes
+
+- none owed
+
+#### Spec measure (D-246, the qa-lead's)
+
+Window: the first 5 opera whose spec starts after W-699 was done (2026-11-20T08:31:05.055Z). Escapes: lessons of class escape×delta-rule naming the opus. Spec hours: greenlit to the spec gate passed, reported, not gated.
+
+| Opus | Kind | Spec review rounds | Skipped reviews | Escapes | Spec hours |
+|---|---|---|---|---|---|
+| W-702 | engineering | 1 | 0 | 0 | n/a |
+| W-546 | engineering | 2 | 0 | 0 | n/a |
+| W-712 | engineering | 3 | 0 | 0 | n/a |
+| W-704 | engineering | 2 | 11 | 0 | n/a |
+| W-716 | engineering | 2 (spec open) | 0 | 0 | n/a |
+
+- ui: 0 opera; median n/a, max n/a
+- engineering: 5 opera; median 2, max 3
+D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), escapes 0 (pass 0): PENDING
+
+#### Proposed improvements
+
+- retro-input: Change: none, because acta/ still holds no retro input newer than 2026-11-20, and both inputs dated 2026-11-19 or later are closed, as 2026-12-01's retro-input found. Evidence: acta/improvements.md:2501; acta/2026-11-19-retro-input.md:51; acta/2026-11-20-retro-input.md:52. Owner: qa-lead. Route: none.
+- w774×sol-fold: Change: before W-774's build, its brief adopts the replacement text of Sol r2's four advisories (D-076 A): brief:228 (the per-file raise does not double every group, because the floor and ceiling bind), brief:52 (W-142-b1 reads ci.yml's `certify.timeout-minutes` as the one certify ceiling and keeps no duplicate constant), brief:113 (Input domain record 8, the changed test boundaries) and brief:121 (`PER_FILE_MS`'s own doc carries D-295's kill_when). The recorded brief is the same blob in both rounds (e17dfcbb), and brief:121 and brief:228 still read as reviewed, so all four adoptions are owed. Two are S2 and two are S4. All four are advisories in a passed round, so none is counted. spec×stopgap-kill-when-not-at-reader is a new class, seen once: no new lesson and no own opus (D-234). Evidence: acta/improvements.md:2516-2517; ci/W-774-spec-2.log:10; ci/W-774-spec-2.log:14; ci/W-774-spec-2.log:16; ci/W-774-spec-2.log:18; ci/W-774-spec-2.log:20; ci/W-774-spec-1.log:9; briefs/W-774.md:121; opera/W-774.md:6. Owner: design-lead. Route: fold (W-774's brief, before build).
+- w779×r4-fold: Change: before W-779's build, its brief adopts Sol r4's replacement for brief:71 (D-076 A): `w779.test.ts` reads only officina files it creates in its scratch fixture, never the real officina. brief:71 still says "it reads no officina file", which the test's own reads at lines 73, 112 and 120 contradict. Sol r2's S2 finding (a LightCap with no rejector) was adopted in revision 2 and signed at round 3, so this S2 advisory (spec×promise-unattainable-under-accepted-domain) is the only text still owed. It is an advisory in a passed round, so it is not counted. Evidence: acta/improvements.md:2518-2521; ci/W-779-spec-4.log:14; ci/W-779-spec-3.log:34; briefs/W-779.md:71; opera/W-779.md:6. Owner: design-lead. Route: fold (W-779's brief, before build).
+- owned×two-readers: Change: a clerk files one lesson of class mechanism×files-owned-readers-disagree, with this fix: `laneOverlap` reads each Files owned bullet's path slot (`ownedPathSlots`, the first backticked span), the same set that sign-time admission checks, instead of `ownedFiles`, which reads every backticked span on the bullet. W-779's signed brief put 18 spans on its Files owned bullets, including `studio/`. Admission found 0 problems at round 1, because a later span is not a slot (W-661). But `branch` read all 18 spans and held W-779 against W-774's studio/briefs/W-121.md and W-743's studio/bisellium.yml and studio/leges/production.md. Fixing the brief text cost revision 2, a re-signature (round 3, 471 min after round 2) and a fourth Sol round. Any brief whose bullet names a path in passing can hit the same hold. The class is new and seen once, so no own opus (D-234). Evidence: acta/improvements.md:2520; ci/W-779-spec-1.log:29; ci/W-779-spec-3.log:33; opera/W-779.md:24; packages/commands/src/brief-admission.ts:753-761 (repo root); packages/cli/src/next.ts:3052 (repo root); packages/cli/src/next.ts:3070 (repo root). Owner: eng-lead. Route: lesson.
+- replay×folded-third: Change: file an own opus for the reds replay to accept the series an architect actually stages. `readSeries` should unfold an RFC 2822 folded subject instead of refusing it, and should take a revision's second test/feat pair for the same behaviour in order. W-779's series is refused on both counts: patch 1's subject is folded, and with every subject rewritten, patch 7 is out of order because behaviour 3 has two test/feat pairs. So its reds fall to a builder. This is the third opus refused on a folded subject, after W-576 (L-213) and W-546 (L-298). L-298's fix is prose ("the prototype stager writes one-line subjects and replay unfolds RFC 2822 folded subjects"), and it has not held. A recurrence of 3 or more opera is D-234's own-opus case. Evidence: ci/W-779-spec-3.log:35; lessons/L-213.md:9; lessons/L-298.md:8; lessons/L-298.md:10; packages/cli/src/prototype-replay.ts:58 (repo root); packages/cli/src/prototype-replay.ts:69 (repo root). Owner: ops-lead. Route: own opus (D-234, recurs 3+).
+- presign×caught: Change: none new, because both of the day's failed dry pre-sign gate attempts were caught by check rules before signature, and each signature log names the rule, file:line and fix. W-779's first attempt failed BLOCKING test.one_sided at w779.test.ts:191 and was fixed in the red commit. W-774's kit 2035 attempt failed test.sleep at next-world.test.ts:1227 and was fixed with a fixture waiver and W-121's cap raised to 20. Neither attempt carries a class, so the rounds table shows only passes. That is the counting gap 2026-12-01's dry×fail-unrecorded named. Its lesson (retro×dry-review-fail-unrecorded) is not yet in lessons/ and is still owed. Evidence: ci/W-779-spec-3.log:32; ci/W-774-spec-1.log:22-23; acta/improvements.md:2516-2523; acta/improvements.md:2503. Owner: eng-lead. Route: lesson (2026-12-01's, still owed).
+- d246-measure: Change: none, because the window is unchanged since 2026-12-01's d246-measure: median 2 (at most 2), max 3 (at most 4), 0 escapes, and no new escape×delta-rule lesson. It stays PENDING while W-716's spec is open, and W-716 is still greenlit. W-774 and W-779 fall outside the window's first five. Evidence: acta/improvements.md:2553; acta/improvements.md:2557; acta/improvements.md:2504; opera/W-716.md:6. Owner: qa-lead. Route: none.
