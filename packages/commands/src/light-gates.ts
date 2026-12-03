@@ -165,7 +165,9 @@ export function admitLightGates(studioRoot: string, opus: string): LightAdmissio
 
 /**
  * W-779 (D-299 A): one command's exit as its log block prints it. 124 and `timed out at <s> s: <subject>` only on
- * ETIMEDOUT; any other spawn error (ENOBUFS) keeps its own text and the command's status, never 0 (1 when it has none).
+ * ETIMEDOUT; any other spawn error (ENOBUFS) keeps its own text and the command's status, never 124 or 0 (1 when the
+ * status is null, 0 or 124; review r1 finding 1). A command's own exit with no error is its status: its own 124 is
+ * `exit: 124`, no timeout text (a limit, brief revision 3).
  * A cap validateLightCap refuses is exit 1 with an `invalid cap:` line.
  */
 export function lightExit(run: Pick<SpawnSyncReturns<string>, "error" | "status">, cap: LightCap): { code: number; line: string } {
@@ -173,7 +175,7 @@ export function lightExit(run: Pick<SpawnSyncReturns<string>, "error" | "status"
   const invalid = validateLightCap(cap);
   if (invalid !== undefined) return { code: 1, line: `exit: 1 (invalid cap: ${invalid})` };
   if ((run.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT") return { code: 124, line: `exit: 124 (timed out at ${cap.ms / 1000} s: ${cap.subject})` };
-  const code = run.status === null || (run.status === 0 && run.error !== undefined) ? 1 : run.status;
+  const code = run.status === null || (run.error !== undefined && (run.status === 0 || run.status === 124)) ? 1 : run.status;
   return { code, line: run.error === undefined ? `exit: ${code}` : `exit: ${code} (${run.error.message})` };
 }
 
