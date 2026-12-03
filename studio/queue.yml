@@ -23,6 +23,8 @@ queues:
     # s191 D-298 (meets 2041, 2042): W-622 first in next, takes E2 after W-774; W-770 after it
     # s192 route 2048: W-777 takes E2 directly after W-622, ahead of W-770 (W-770 returns to E2 after W-777); W-778 (ops) after W-622
     next:
+    # s202 D-289 am.2 (meets 1984, 2117; Patron s201): one series, one sha: master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784; W-784 first in next, branches on the rebased W-774; one ci --opus on its tree counts for all five
+      - { opus: W-784, says: "Lockfile bump clears minimatch advisory GHSA-hqmv-qgp3-jx75 (high): npm audit fails every ci; top of the D-289 am.2 series, on W-774; engineering-lead; bug M8/3; meet 2117; s202" }
       - { opus: W-779, says: "Light-gate cap per file: next-review.test.ts 1800 s in light-gates.ts; unblocks W-774's light gates; feature M8/3; D-299, meet 2057; s193" }
       - { opus: W-622, says: "Opus checkouts as local clones, not worktrees: sandbox locks every .git/worktrees entry (CC 2.1.332); D-298; E1 directly after W-779 (Patron s196); presign gate at W-779's merge; s191" }
       - { opus: W-781, says: "codex-ro quiet check ignores usage/ and the seat's own kit folder: Codex seats run during a live session; code on W-751's branch, builds on its tip; ops-lead; bug M8/2; s194" }
@@ -34,7 +36,7 @@ queues:
       - { opus: W-780, says: "Spawn-cut: in-process runNext in next-review.test.ts, then drop W-779's table entry; W-739 subtask, M7/2; branches after W-774 merges; D-299, meet 2057; s193" }
       - { opus: W-761, says: "Tests own their PATH so npm test starts on the box; blocks W-724 build r2 and W-739's D-282 bar; sentinel-box-meet-1799; s162; waits on W-774; lands with W-774 (D-294)" }
       - { opus: W-776, says: "Gate timeout kill reaches only the direct child: process-group kill (index.ts:173-176); containment, not the pass blocker; D-294 (c), meet 2028; ops-lead; bug M8/2; s188" }
-      - { opus: W-772, says: "Branch refuses non-origin/master base, next holds at D-061 §4 cap, next --perform gens spec/build kits, tick reports path-based source; process opus; D-292 C; third in D-292 E order, after W-761; s186" }
+      - { opus: W-772, says: "Branch refuses non-origin/master base, next holds at D-061 §4 cap and on a base failing ci (fold: meet 2117 Q5), next --perform gens kits, tick path-based source; D-292 C; after W-761; s186" }
       - { opus: W-773, says: "Light lane for tests/lockfile-only opera: diff cap, no src/CI/hooks changes, never stacked, one Sol build review, normal ci; lockfile adds audit+co-sign; D-292 A (P1); last in D-292 E order; s186" }
       - { opus: W-775, says: "New opus auto-greenlights at filing unless held, enforcing D-186 item 1 as amended by D-293 in code (meet 2011 item 3c, 5-0); feature M8/2; below W-773, above W-739; s187" }
       - { opus: W-739, says: "D-282 slice 1: measure the next-family gate (time -v) then compile cache (tsx cache dir + NODE_COMPILE_CACHE); bar: suite <20 min on the box; ahead of W-724/W-726 (Patron 11-27); ops-lead" }

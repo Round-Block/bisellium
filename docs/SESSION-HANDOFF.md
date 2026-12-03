@@ -74,8 +74,8 @@ Records PR (post-forge): current-state.md updates 569-612.
 
 Patron items: managed-settings gaps; box patching; none for opus B till the forge works.
 
-Next (s201):
-1. D-289 series (s201, am. 2): master <- W-770 (frozen, r1 passed) <- W-761 (as is, c420cec4) <- W-779 (206a2ac5, Sol r2 passed at f6515ff0; rebase onto W-761, then delta r3) <- W-774 (built in bridged clone; rebase onto W-779, light gates then r1) <- minimatch opus (to file, on top; ladder per `npm audit fix --dry-run`). Eng-lead scope check before rebase; absolute path, never EnterWorktree (Patron s184). ONE `ci --opus` on top tree (registry.npmjs.org, L-431); Patron merges one sha.
+Next (s202):
+1. D-289 series (s201, am. 2): master <- W-770 (frozen, r1 passed) <- W-761 (as is, c420cec4) <- W-779 (206a2ac5, Sol r2 passed at f6515ff0; rebase onto W-761, then delta r3) <- W-774 (built in bridged clone; rebase onto W-779, light gates then r1) <- W-784 (minimatch, filed s202, on top; lockfile-only fix, full ladder). Scope + kit: series-scope-2123, series-rebase-2124; absolute path, never EnterWorktree (Patron s184). ONE `ci --opus` on top tree (registry.npmjs.org, L-431); Patron merges one sha.
 1b. W-771 (git identity, D-292 B/P3): rank above W-761; greenlit s186, not branched.
 1c. W-781 (bug, ops, M8/2): codex-ro quiet check ignores usage/, seat kit folder; greenlit 12-02, not branched.
 1d. W-780 (subtask W-739, M7/2, D-299): cut per-row next spawns in next-review.test.ts; branches after W-774; greenlit 12-02, not branched.
