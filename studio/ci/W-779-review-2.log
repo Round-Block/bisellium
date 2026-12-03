@@ -1,0 +1,21 @@
+# opus: W-779
+# phase: build
+# round: 2
+# sella: qa-lead
+# session: 01a239ba-cbf3-7bf0-b000-00b6766ed8b4
+# outcome: passed
+# at: 2026-12-03T06:50:27.344Z
+# tree: tree:f6515ff08b5b6ebc63f90cdd12ef63481a5eb231
+# brief: briefs/W-779.md blob:d25091479ccecc4a6a107f8a74ad3907bd3bd9c2
+# ticket: {"opus":"W-779","step":"review","action":"verdict-build","round":2,"actor":"censor","studio":"studio","head":"f42f59537989572fa7c70630b96f23194d2ba4d1","brief":"d25091479ccecc4a6a107f8a74ad3907bd3bd9c2","at":"2026-12-03T06:50:04.111Z"}
+
+## Findings
+1. advisory — packages/commands/src/w779.test.ts:171 Reached from ci/W-779-review-1.log #1’s fix: the b3 title still says “124 only on ETIMEDOUT,” although the row now correctly pins a command’s own exit 124 at :167-169 and :187; the only other source site is the stale module summary at :6, with generated copies in red-03.log and light-gates.log. [severity: S2] [class: tests×test-title-made-false-by-domain-change] — check: packages/commands/src/w779.test.ts W-779-b3 title and module summary
+
+## Earlier findings
+- ci/W-779-review-1.log #1: closed — packages/commands/src/light-gates.ts:178 maps a non-ETIMEDOUT error with status 124 to exit 1 while preserving its text; packages/commands/src/w779.test.ts:183-187 pins that result and the distinct plain-exit-124 limit.
+- ci/W-779-review-1.log #2: closed — packages/commands/src/light-gates.ts:88-89 refuses every manifest entry containing `#timeout=` before plan construction; packages/commands/src/w779.test.ts:138-148 pins direct, current-plan and admission paths.
+
+## Verdict
+The plain exit-124 behavior is an honestly stated limit: it prints `exit: 124` without timeout text. The `#timeout=` refusal has the specified textual width, and neither studio/bisellium.yml:114-118 nor the W-610, W-697 or W-699 fixtures contains text it would refuse.
+VERDICT: PASS
