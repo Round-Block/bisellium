@@ -34,6 +34,7 @@ queues:
       - { opus: W-771, says: "Repo-local producer git identity: agent-workspace.sh writes bisellium-producer id, verify --inside fails loud without it, stop hard-coding personal id; D-292 B (P3); first in D-292 E order; s186" }
       - { opus: W-774, says: "Codex stub (next-review.test.ts) stalls ~35min under full suite; failed W-761 ci x2 on 45m cap; route 2012; blocks W-761; bug M8/3; s187; D-294: carries 75m cap, lands with W-761" }
       - { opus: W-780, says: "Spawn-cut: in-process runNext in next-review.test.ts, then drop W-779's table entry; W-739 subtask, M7/2; branches after W-774 merges; D-299, meet 2057; s193" }
+      - { opus: W-785, says: "Sign-time diff count check: cause fix for spec×stale-citation-residue (D-076 D high); numstat recompute at signing, beside W-445's code; class owner design-lead; task M7/2; meet 2152; s206" }
       - { opus: W-761, says: "Tests own their PATH so npm test starts on the box; blocks W-724 build r2 and W-739's D-282 bar; sentinel-box-meet-1799; s162; waits on W-774; lands with W-774 (D-294)" }
       - { opus: W-776, says: "Gate timeout kill reaches only the direct child: process-group kill (index.ts:173-176); containment, not the pass blocker; D-294 (c), meet 2028; ops-lead; bug M8/2; s188" }
       - { opus: W-772, says: "Branch refuses non-origin/master base, next holds at D-061 §4 cap and on a base failing ci (fold: meet 2117 Q5), next --perform gens kits, tick path-based source; D-292 C; after W-761; s186" }

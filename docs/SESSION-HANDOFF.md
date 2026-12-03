@@ -74,19 +74,20 @@ Records PR (post-forge): current-state.md updates 569-612.
 
 Patron items: managed-settings gaps; box patching; none for opus B till the forge works.
 
-Next (s202):
-1. D-289 series (s201, am. 2): master <- W-770 (frozen, r1 passed) <- W-761 (as is, c420cec4) <- W-779 (206a2ac5, Sol r2 passed at f6515ff0; rebase onto W-761, then delta r3) <- W-774 (built in bridged clone; rebase onto W-779, light gates then r1) <- W-784 (minimatch, filed s202, on top; lockfile-only fix, full ladder). Scope + kit: series-scope-2123, series-rebase-2124; absolute path, never EnterWorktree (Patron s184). ONE `ci --opus` on top tree (registry.npmjs.org, L-431); Patron merges one sha.
-1b. W-771 (git identity, D-292 B/P3): rank above W-761; greenlit s186, not branched.
-1c. W-781 (bug, ops, M8/2): codex-ro quiet check ignores usage/, seat kit folder; greenlit 12-02, not branched.
-1d. W-780 (subtask W-739, M7/2, D-299): cut per-row next spawns in next-review.test.ts; branches after W-774; greenlit 12-02, not branched.
-1e. W-783 (task, qa, M7/2, D-076 D): fixes W-779 r1's 2 recurrent S1 classes via spec-review prompt + check rule; qa-lead, high; greenlit 12-03, not branched.
-5. W-776 (bug, M8/2, D-294 c): gate timeout kill reaches only direct child; process-group kill (index.ts:173-176); ops-lead; below W-761, above W-772; greenlit s188, not branched.
-5b. W-772 (process opus, D-292 C): branch-base refusal, next-cap hold, kit generation, path-ratio reporting; below W-761, above W-773; greenlit s186, not branched.
-6. W-773 (light lane, D-292 A/P1): reduced gates for tests-only/lockfile-only opera; rank last; greenlit s186, not branched.
-7. W-775 (feature, M8/2): new opus auto-greenlights unless held (D-186/D-293, meet 2011 3c); below W-773, above W-739; greenlit s187, not branched.
+Next (s206; not branched unless said):
+1. D-289 series (s201, am. 2): master <- W-770 (frozen, r1 passed) <- W-761 (as is, c420cec4) <- W-779 (cdc284b9) <- W-774 (74883892; spec r4 FAIL keeps-only: brief:188 re-sign, no Sol round (meet 2152); light gates, Sol r1) <- W-784 (minimatch, on top; full ladder). Scope + kit: series-scope-2123, series-rebase-2124; absolute path, never EnterWorktree (Patron s184). ONE `ci --opus` on top tree (registry.npmjs.org, L-431); Patron merges one sha.
+1b. W-771 (git identity, D-292 B/P3): rank above W-761; greenlit s186.
+1c. W-781 (bug, ops, M8/2): codex-ro quiet check ignores usage/, seat kit folder; greenlit 12-02.
+1d. W-780 (subtask W-739, M7/2, D-299): cut per-row next spawns in next-review.test.ts; branches after W-774; greenlit 12-02.
+1e. W-783 (task, qa, M7/2, D-076 D): fixes W-779 r1's 2 recurrent S1 classes via spec-review prompt + check rule; qa-lead, high; greenlit 12-03.
+1f. W-785 (task, eng, M7/2, D-076 D): sign-time diff-count check, cause fix spec×stale-citation-residue; meet 2152; greenlit 12-03.
+5. W-776 (bug, M8/2, D-294 c): gate timeout kill reaches only direct child; process-group kill (index.ts:173-176); ops-lead; below W-761, above W-772; greenlit s188.
+5b. W-772 (process opus, D-292 C): branch-base refusal, next-cap hold, kit generation, path-ratio reporting; below W-761, above W-773; greenlit s186.
+6. W-773 (light lane, D-292 A/P1): reduced gates for tests-only/lockfile-only opera; rank last; greenlit s186.
+7. W-775 (feature, M8/2): new opus auto-greenlights unless held (D-186/D-293, meet 2011 3c); below W-773, above W-739; greenlit s187.
 8. W-763, W-751 (D-289 order); absolute path after its branch.
-8b. W-777 (eng, subtask W-622): clones slice 2, scratch trees, worktree readers; W-778 (ops, subtask W-622): clones slice 3, boot probe, npm/git guard, bridges retire; both D-298 am.1; W-777 E2 after W-622, ahead W-770; W-778 after W-622; greenlit 12-02, not branched.
-8d. W-782 (bug, M3/2, meet 2093 Q2): review hold fires on records-only conflicts (next.ts:1585); reads stale origin/master (:1573); below W-774, W-622; greenlit 12-03, not branched.
+8b. W-777 (eng, subtask W-622): clones slice 2, scratch trees, worktree readers; W-778 (ops, subtask W-622): clones slice 3, boot probe, npm/git guard, bridges retire; both D-298 am.1; W-777 E2 after W-622, ahead W-770; W-778 after W-622; greenlit 12-02.
+8d. W-782 (bug, M3/2, meet 2093 Q2): review hold fires on records-only conflicts (next.ts:1585); reads stale origin/master (:1573); below W-774, W-622; greenlit 12-03.
 Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
 W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-500 W-506 W-510 W-511 W-513 W-514 W-516 W-518 W-519 W-529 W-534 W-535 W-536 W-537 W-540 W-544 W-545 W-548 W-549 W-551 W-553 W-554 W-555 W-556 W-557 W-559 W-560 W-561 W-564 W-565 W-567 W-569 W-570 W-574 W-575 W-577 W-578 W-579 W-580 W-581 W-584 W-585 W-587 W-588 W-590 W-593 W-594 W-595 W-596 W-597 W-598 W-599 W-600 W-602 W-605 W-606 W-607 W-609 W-611 W-612 W-613 W-615 W-644.
 W-636, W-662, W-665, W-681/W-682.
