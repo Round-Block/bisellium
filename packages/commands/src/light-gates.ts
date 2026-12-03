@@ -18,8 +18,15 @@ import { readContainedRegularFile } from "./opus-model.js";
 import { trustedSource } from "./verdict.js";
 
 const GIT_TIMEOUT_MS = 30_000;
-/** One light-gate command's ceiling; a timeout is a non-zero exit (124). */
+/** One light-gate command's default ceiling (every manifest command and every test file `LIGHT_FILE_MS` does not list); a timeout is exit 124. */
 export const LIGHT_GATE_TIMEOUT_MS = 600_000;
+/** W-779 (D-299 A): the ceiling no per-file cap passes (= presign-gate's SHARED_MAX_MS); a file past it is split or sped up, not capped higher. */
+export const LIGHT_MAX_MS = 1_800_000;
+/**
+ * W-779 (D-299 A): the test files whose light-gate command runs under a longer cap, by exact repo-relative path (a Files
+ * owned path slot). next-review.test.ts: 1.5 x 1185.8 s measured alone (kit 2056), rounded up; W-780 deletes the entry.
+ */
+export const LIGHT_FILE_MS: Readonly<Record<string, number>> = Object.freeze({ "packages/cli/src/next-review.test.ts": 1_800_000 });
 const TEST_FILE = /\.test\.(?:ts|mts|mjs)$/;
 const SAFE_PATH = /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/;
 
