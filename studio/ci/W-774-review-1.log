@@ -1,0 +1,20 @@
+# opus: W-774
+# phase: build
+# round: 1
+# sella: qa-lead
+# session: 01a23e13-429c-77c3-a0e3-7e09f649d2b1
+# outcome: passed
+# at: 2026-12-03T22:50:09.910Z
+# tree: tree:488f51d518a0f847c88ea12f39e9f6764b0b4c06
+# brief: briefs/W-774.md blob:0ff153e8c20fb7835c63693edf966a40789b32f9
+# ticket: {"opus":"W-774","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":"studio","head":"17f3264b570f3f65bf5a89e7fecdb121238d64c6","brief":"0ff153e8c20fb7835c63693edf966a40789b32f9","at":"2026-12-03T22:49:49.879Z"}
+
+## Findings
+1. advisory — packages/commands/src/presign-gate.ts:41,54,57-59,501; packages/cli/src/w604.test.ts:150-154,200-218 With gate defaults, a two-file shared command receives `max(600, 2×240) = 600` seconds, not `files × 240` or twice its former duration as brief:81 and brief:240 state. This smaller-family form is outside Input-domain record 6’s 19-file case. [severity: S2] [class: spec×promise-unattainable-under-accepted-domain] — check: packages/cli/src/w604.test.ts W-774-b3 table-driven shared-family sizes
+
+## Earlier findings
+- ci/W-774-spec-4.log #1: closed — signed brief:188 separates the prototype’s 90 added/31 removed from W-774’s own rebased seven-file diff of 103 added/31 removed at 2273f512, exactly matching evidence-spec/numstat.out
+
+## Verdict
+All three declared behaviours, recorded reds, targeted rows, and light gates pass; the smaller-family wording issue is outside the stated 19-file domain and advisory under D-084.
+VERDICT: PASS
