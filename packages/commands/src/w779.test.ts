@@ -4,7 +4,8 @@
  * LIGHT_MAX_MS (b1). A table file's command binds its cap into line 2 as `<cmd> #timeout=1800s`, every other command
  * is as before, and runLightGates and admitLightGates compute one plan from the command (b2). Each log block prints its
  * cap; a timeout reads `exit: 124 (timed out at <s> s: <file>)`, and only ETIMEDOUT is 124; a LightCap outside its domain
- * is refused before any spawn and by a direct lightExit (b3, spec r2 finding 1). No row runs the real
+ * is refused before any spawn and by a direct lightExit (b3, spec r2 finding 1). A light_gates entry holding #timeout= is
+ * refused (b2, review r1 finding 2); a non-ETIMEDOUT error with status 124 is exit 1 (b3, review r1 finding 1). No row runs the real
  * next-review.test.ts: the fixture repository under the OS temp directory holds a one-line stub at that path. Select
  * one behaviour with --test-name-pattern='^W-779-b<k>\s'.
  */
@@ -30,6 +31,8 @@ const PLAIN = "packages/a/plain.test.ts";
 const GATE = "node -e 0";
 const REVIEW_CMD = `node --test-reporter=tap --import tsx ${REVIEW} #timeout=1800s`;
 const PLAIN_CMD = `node --test-reporter=tap --import tsx ${PLAIN}`;
+/** Input domain record 6 (brief revision 3): the refusal of a light_gates entry holding #timeout=; it names the entry's index, never the entry. */
+const NO_CAP = (n: number): string => `bisellium.yml#light_gates entry ${n} holds #timeout=; a manifest command cannot bind a cap (W-779)`;
 const BRIEF = `## Files owned\n\n- \`${REVIEW}\`: a stub here\n- \`${PLAIN}\`: a stub\n`;
 type Cap = { ms: number; subject: string };
 type Commands = (manifest: Record<string, unknown>, studioRel: string, brief: string) => string[] | { error: string };
@@ -48,16 +51,16 @@ const git = (cwd: string, args: string[]): string => {
 /** This checkout's node_modules, linked (git-ignored) into the fixture so `--import tsx` resolves there. */
 const NODE_MODULES = resolve(dirname(fileURLToPath(import.meta.url)), "../../../node_modules");
 /**
- * A scratch repository at the OS temp directory: officina `studio`, light_gates [GATE], the brief naming REVIEW and
+ * A scratch repository at the OS temp directory: officina `studio`, light_gates `gates` ([GATE]), the brief naming REVIEW and
  * PLAIN, each a one-test stub (never the real next-review.test.ts), committed clean.
  */
-function fixture(): { repo: string; studio: string } {
+function fixture(gates: string[] = [GATE]): { repo: string; studio: string } {
   const repo = mkdtempSync(join(tmpdir(), "w779-"));
   roots.push(repo);
   git(repo, ["init", "-q", "-b", "master"]);
   const studio = join(repo, "studio");
   mkdirSync(join(studio, "briefs"), { recursive: true });
-  writeFileSync(join(studio, "bisellium.yml"), `light_gates:\n  - '${GATE}'\nsource_excludes: [ci]\n`);
+  writeFileSync(join(studio, "bisellium.yml"), `light_gates:\n${gates.map((g) => `  - '${g}'\n`).join("")}source_excludes: [ci]\n`);
   writeFileSync(join(studio, "briefs", `${OPUS}.md`), BRIEF);
   for (const f of [REVIEW, PLAIN]) {
     mkdirSync(join(repo, dirname(f)), { recursive: true });
@@ -126,6 +129,23 @@ row("W-779-b2 runLightGates and admitLightGates compute one plan", async () => {
   git(repo, ["commit", "-q", "-m", "an unbound light log"]);
   const refused = admit(studio, OPUS);
   assert.ok(!refused.ok && /was not run for the current light-gate commands/.test(refused.error ?? ""), `a log of the unbound plan is refused: ${JSON.stringify(refused)}`);
+});
+
+row("W-779-b2 a light_gates entry holding #timeout= is refused", async () => {
+  const lg = await lightGates();
+  const commands = lg["lightGateCommands"] as Commands;
+  // review r1 finding 2: REVIEW_CMD in light_gates ran under 1800 s, since lightGateCap reads the command string alone
+  assert.deepEqual(commands({ light_gates: [GATE, REVIEW_CMD] }, "studio", BRIEF), { error: NO_CAP(2) }, "REVIEW_CMD itself in light_gates is refused");
+  assert.deepEqual(commands({ light_gates: [`${GATE} #timeout=1800s`, GATE] }, "studio", BRIEF), { error: NO_CAP(1) }, "a manifest command naming a cap is refused");
+  assert.deepEqual(commands({ light_gates: ["ls {studio} #timeout=1s"] }, "studio", BRIEF), { error: 'bisellium.yml#light_gates entry 1 holds {studio}; name the officina path as "$BISELLIUM_STUDIO" (D-196)' }, "the {studio} check comes first");
+  const { repo, studio } = fixture([GATE, REVIEW_CMD]);
+  assert.deepEqual((lg["currentLightCommands"] as (s: string, o: string) => string[] | { error: string })(studio, OPUS), { error: NO_CAP(2) }, "currentLightCommands returns the refusal");
+  // the plan the r1 build's lightGateCommands gave for this manifest: a log of it was admitted, the entry at 1800 s
+  const run = (lg["runLightGates"] as Run)(studio, OPUS, [GATE, REVIEW_CMD, REVIEW_CMD, PLAIN_CMD]);
+  assert.ok(!("error" in run) && run.exitCode === 0, `the light gates run on the stubs: ${JSON.stringify(run)}`);
+  git(repo, ["add", "-A"]);
+  git(repo, ["commit", "-q", "-m", "the light log"]);
+  assert.deepEqual((lg["admitLightGates"] as (s: string, o: string) => unknown)(studio, OPUS), { ok: false, error: `${OPUS}: ${NO_CAP(2)}` }, "admitLightGates refuses");
 });
 
 row("W-779-b3 each block prints its cap; a timeout names the cap and the file", async () => {
