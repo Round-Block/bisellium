@@ -35,6 +35,8 @@ const testCommand = (path: string): string => {
   return `node --test-reporter=tap${path.endsWith(".mjs") ? "" : " --import tsx"} ${path}${cap === undefined ? "" : ` #timeout=${cap / 1000}s`}`;
 };
 const TEST_COMMAND = /^node --test-reporter=tap(?: --import tsx)? (\S+?)(?: #timeout=\d+s)?$/;
+/** W-779 (review r1 finding 2): the cap binding's text; a light_gates entry holding it is refused (Input domain record 6). */
+const CAP_BINDING = "#timeout=";
 /** One light-gate command's cap and what its timeout names. */
 export type LightCap = { ms: number; subject: string };
 /**
@@ -81,6 +83,10 @@ export function lightGateCommands(manifest: Record<string, unknown>, studioRel: 
     return { error: "bisellium.yml#light_gates must be a non-empty list of commands" };
   const spliced = (raw as string[]).findIndex((c) => c.includes(STUDIO_TOKEN));
   if (spliced !== -1) return { error: `bisellium.yml#light_gates entry ${spliced + 1} holds ${STUDIO_TOKEN}; name the officina path as "$${LIGHT_STUDIO_ENV}" (D-196)` };
+  // W-779 (review r1 finding 2): lightGateCap reads the cap from the command string alone, so a manifest entry may not
+  // carry the binding (one identical to a table file's command would run under its cap); the index, never the entry
+  const bound = (raw as string[]).findIndex((c) => c.includes(CAP_BINDING));
+  if (bound !== -1) return { error: `bisellium.yml#light_gates entry ${bound + 1} holds ${CAP_BINDING}; a manifest command cannot bind a cap (W-779)` };
   void studioRel;
   // W-661: only each Files owned bullet's path slot (its first span) is read; a later span is a command or prose, never run
   const tests = ownedPathSlots(briefText).filter((p) => TEST_FILE.test(p));
