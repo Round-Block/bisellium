@@ -74,8 +74,8 @@ Records PR (post-forge): current-state.md updates 569-612.
 
 Patron items: managed-settings gaps; box patching; none for opus B till the forge works.
 
-Next (s206; not branched unless said):
-1. D-289 series (s201, am. 2): master <- W-770 (frozen, r1 passed) <- W-761 (as is, c420cec4) <- W-779 (cdc284b9) <- W-774 (74883892; spec r4 FAIL keeps-only: brief:188 re-sign, no Sol round (meet 2152); light gates, Sol r1) <- W-784 (minimatch, on top; full ladder). Scope + kit: series-scope-2123, series-rebase-2124; absolute path, never EnterWorktree (Patron s184). ONE `ci --opus` on top tree (registry.npmjs.org, L-431); Patron merges one sha.
+Next (s207; not branched unless said):
+1. D-289 series (s201, am. 2): master <- W-770 (frozen, r1 passed) <- W-761 (as is, c420cec4) <- W-779 (cdc284b9) <- W-774 (1eeda552; Sol build r1 PASS s207; run its `next` from the clone) <- W-784 (minimatch, on top; full ladder). Scope + kit: series-scope-2123, series-rebase-2124; absolute path, never EnterWorktree (Patron s184). ONE `ci --opus` on top tree (registry.npmjs.org, L-431); Patron merges one sha.
 1b. W-771 (git identity, D-292 B/P3): rank above W-761; greenlit s186.
 1c. W-781 (bug, ops, M8/2): codex-ro quiet check ignores usage/, seat kit folder; greenlit 12-02.
 1d. W-780 (subtask W-739, M7/2, D-299): cut per-row next spawns in next-review.test.ts; branches after W-774; greenlit 12-02.
