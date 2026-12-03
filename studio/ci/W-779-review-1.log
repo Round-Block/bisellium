@@ -1,0 +1,18 @@
+# opus: W-779
+# phase: build
+# round: 1
+# sella: qa-lead
+# session: 01a239ba-cbf3-7bf0-b000-00b6766ed8b4
+# outcome: failed
+# at: 2026-12-03T02:33:05.724Z
+# tree: tree:97375b7642afd47ac359716bd6d0c4ee9af038af
+# brief: briefs/W-779.md blob:95d98330f367064a925bbb55578c9ce42ffa08ed
+# ticket: {"opus":"W-779","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":"studio","head":"3061f7047b40d4c736b0a8dc18f4bbd36452dca1","brief":"95d98330f367064a925bbb55578c9ce42ffa08ed","at":"2026-12-03T02:32:46.967Z"}
+
+## Findings
+1. blocking — packages/commands/src/light-gates.ts:170 A non-`ETIMEDOUT` result with status 124 remains exit 124; a real ENOBUFS spawn ending with status 124 reproduces this, violating brief:43 and brief:64’s only-`ETIMEDOUT` rule. Every site is the spawn at :194, `lightExit` at :165/:195, block and header writes at :196/:204, returned exit at :205 and production consumer `packages/cli/src/next.ts:3530`; `packages/commands/src/w779.test.ts:152-159` covers only status-0 ENOBUFS. [severity: S1] [class: tests×ruled-case-uncovered] — check: packages/commands/src/w779.test.ts W-779-b3 with non-ETIMEDOUT status 124
+2. blocking — packages/commands/src/light-gates.ts:61 A manifest entry identical to the generated next-review command is retained at :79-90 but receives 1800 seconds, not the required default, because the command-only reader cannot distinguish two identical strings; this violates brief:41 and brief:63. Every site is `testCommand` at :33-35, manifest/plan production at :78-90 and :103-114, cap selection at :58-61/:175-194, log binding at :204, admission at :150-152, production at `packages/cli/src/next.ts:3522-3536`, and the non-colliding fixture at `packages/commands/src/w779.test.ts:94-107`. [severity: S1] [class: spec×promise-unattainable-under-accepted-domain] — check: packages/commands/src/w779.test.ts W-779-b2 with `REVIEW_CMD` itself in `light_gates`
+
+## Verdict
+Two inputs explicitly inside the brief’s domain receive incorrect timeout semantics, so the round fails.
+VERDICT: FAIL
