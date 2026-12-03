@@ -45,7 +45,7 @@ queues:
       - { opus: W-767, says: "Forgejo backend added behind the forge seam at W-750's forge: key, GitHub backend kept; meet 1954 item 2; engineering-lead owns; 5 points; filed and greenlit s176" }
       - { opus: W-766, says: "CI parity: the hosted workflow steps run the same on Forgejo Actions as on GitHub Actions; meet 1954 item 2; ops-lead owns; 3 points; filed and greenlit s176" }
       - { opus: W-768, says: "Certify queue reads Forgejo with the certificate committed into git, no GitHub Actions artifact host to rely on; meet 1954 item 2; engineering-lead owns; 8 points; filed and greenlit s176" }
-      - { opus: W-751, says: "codex-ro: read-only Codex seat via an integrity receipt (Patron approved the verb 11-27, kit 1703); unblocks every Sol round on the box; sign 2 under D-280; engineering-lead owns; s151" }
+      - { opus: W-751, says: "codex-ro: read-only Codex seat via an integrity receipt (kit 1703); unblocks every Sol round on the box; engineering-lead; s151; fold (meet 2108, D-270 s200): fix check records on the box" }
       - { opus: W-759, says: "Record .git internals (config, hooks, index) in codex-ro's record; follow-on D of W-751; engineering-lead owns; s158; held per D-284 until W-751 merges (meet 1954 item 3: one-unmerged-parent cap)" }
       - { opus: W-760, says: "Probe whether codex-ro recreates volatile files under another type/mode; follow-on A of W-751; after W-759; engineering-lead owns; s158; held till W-751 merges (D-284; meet 1954)" }
       - { opus: W-729, says: "spec/sign gates and the architect brief model never order a full suite (production.md:210), plus a check rule refusing such a brief; Patron asked s116; moved up after W-739 (D-282); s117" }
