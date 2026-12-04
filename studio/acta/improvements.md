@@ -2565,3 +2565,62 @@ D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), 
 - replay×folded-third: Change: file an own opus for the reds replay to accept the series an architect actually stages. `readSeries` should unfold an RFC 2822 folded subject instead of refusing it, and should take a revision's second test/feat pair for the same behaviour in order. W-779's series is refused on both counts: patch 1's subject is folded, and with every subject rewritten, patch 7 is out of order because behaviour 3 has two test/feat pairs. So its reds fall to a builder. This is the third opus refused on a folded subject, after W-576 (L-213) and W-546 (L-298). L-298's fix is prose ("the prototype stager writes one-line subjects and replay unfolds RFC 2822 folded subjects"), and it has not held. A recurrence of 3 or more opera is D-234's own-opus case. Evidence: ci/W-779-spec-3.log:35; lessons/L-213.md:9; lessons/L-298.md:8; lessons/L-298.md:10; packages/cli/src/prototype-replay.ts:58 (repo root); packages/cli/src/prototype-replay.ts:69 (repo root). Owner: ops-lead. Route: own opus (D-234, recurs 3+).
 - presign×caught: Change: none new, because both of the day's failed dry pre-sign gate attempts were caught by check rules before signature, and each signature log names the rule, file:line and fix. W-779's first attempt failed BLOCKING test.one_sided at w779.test.ts:191 and was fixed in the red commit. W-774's kit 2035 attempt failed test.sleep at next-world.test.ts:1227 and was fixed with a fixture waiver and W-121's cap raised to 20. Neither attempt carries a class, so the rounds table shows only passes. That is the counting gap 2026-12-01's dry×fail-unrecorded named. Its lesson (retro×dry-review-fail-unrecorded) is not yet in lessons/ and is still owed. Evidence: ci/W-779-spec-3.log:32; ci/W-774-spec-1.log:22-23; acta/improvements.md:2516-2523; acta/improvements.md:2503. Owner: eng-lead. Route: lesson (2026-12-01's, still owed).
 - d246-measure: Change: none, because the window is unchanged since 2026-12-01's d246-measure: median 2 (at most 2), max 3 (at most 4), 0 escapes, and no new escape×delta-rule lesson. It stays PENDING while W-716's spec is open, and W-716 is still greenlit. W-774 and W-779 fall outside the window's first five. Evidence: acta/improvements.md:2553; acta/improvements.md:2557; acta/improvements.md:2504; opera/W-716.md:6. Owner: qa-lead. Route: none.
+
+### 2026-12-03
+
+| Opus | Cycle min | Failed rounds | Blockers by severity |
+|---|---|---|---|
+| none done | | | |
+
+#### Review and spec rounds
+
+| Opus | Phase | Round | Outcome | Min since previous round | Blockers (class severity) |
+|---|---|---|---|---|---|
+| none | | | | | |
+
+- no loop
+
+#### Gate failures
+
+| Opus | Log | Class | Failing rows |
+|---|---|---|---|
+| none | | | |
+
+Classes in more than one opus, 2026-11-20..2026-12-03:
+- class design×indirection-duplicates-source-of-truth seen in 2 opera: W-699, W-704
+- class review×evidence-backfilled-or-absent seen in 2 opera: W-704, W-730
+- class review×fail-open-on-malformed-records-patched-per-site seen in 5 opera: W-546, W-702, W-704, W-712, W-741
+- class spec×input-domain-missing-or-unenforceable seen in 2 opera: W-704, W-712
+- class spec×input-without-named-rejector seen in 2 opera: W-700, W-716
+- class spec×promise-unattainable-under-accepted-domain seen in 3 opera: W-667, W-704, W-716
+
+#### Owed cause fixes
+
+- none owed
+
+#### Spec measure (D-246, the qa-lead's)
+
+Window: the first 5 opera whose spec starts after W-699 was done (2026-11-20T08:31:05.055Z). Escapes: lessons of class escape×delta-rule naming the opus. Spec hours: greenlit to the spec gate passed, reported, not gated.
+
+| Opus | Kind | Spec review rounds | Skipped reviews | Escapes | Spec hours |
+|---|---|---|---|---|---|
+| W-702 | engineering | 1 | 0 | 0 | n/a |
+| W-546 | engineering | 2 | 0 | 0 | n/a |
+| W-712 | engineering | 3 | 0 | 0 | n/a |
+| W-704 | engineering | 2 | 11 | 0 | n/a |
+| W-716 | engineering | 2 (spec open) | 0 | 0 | n/a |
+
+- ui: 0 opera; median n/a, max n/a
+- engineering: 5 opera; median 2, max 3
+D-246 measure: 5 of 5 opera; median 2 (pass at most 2), max 3 (pass at most 4), escapes 0 (pass 0): PENDING
+
+#### Proposed improvements
+
+- retro-input: Change: none, because acta/ still holds no retro input newer than 2026-11-20, and both inputs dated 2026-11-19 or later are closed, as 2026-12-02's retro-input found. Evidence: acta/improvements.md:2561; acta/2026-11-19-retro-input.md:51; acta/2026-11-20-retro-input.md:52. Owner: qa-lead. Route: none.
+- rounds×branch-held: Change: a clerk files one lesson of class retro×branch-held-rounds-uncounted, with this fix: `retro --daily` also counts the verdict logs that are recorded only on an `opus/<id>` branch, read by `git ls-tree` and `git show` and dated by their commit, so that a round is counted on its own day. The day's rounds table reads none (acta/improvements.md:2579), but two rounds were recorded on 2026-12-03. W-774's build review round 1 passed, committed 1eeda552 at 22:51Z on opus/W-774. W-784's spec round 1 was signed at 23:28Z, and its log is kept only on opus/W-784. The retro lists only the officina checkout's own ci/ (retro.ts:693-700), so a log that stays on its branch is never counted. Under D-289 am.2 the series lands as one sha, so every build round in the series stays off master until that merge. That already covers W-770 (review 1), W-761 (reviews 1-2) and W-779 (reviews 1-3), and no daily entry shows any of them. After the merge, no later entry goes back to count a past day. One cause, the one-sha series, is behind all five opera, and this is its first filing, so the route is a lesson, not an own opus (D-234). Evidence: acta/improvements.md:2575-2579; opus/W-774:studio/ci/W-774-review-1.log:1-5; opus/W-784:studio/ci/W-784-spec-1.log:1-6; opus/W-770:studio/ci/W-770-review-1.log; opus/W-761:studio/ci/W-761-review-2.log; opus/W-779:studio/ci/W-779-review-3.log; packages/cli/src/retro.ts:693-700 (repo root); queue.yml:27. Owner: eng-lead. Route: lesson.
+- selftest×sandbox-git-env: Change: a clerk files one lesson of class script×selftest-misses-sandbox-git-env, with this fix: a kept script's selftest has one row that runs under the GIT_* variables the Bash sandbox injects into every call, inherited live and never scrubbed, and the kit README names that row. This is s210 retro point 1. finish-w784.sh (selftest 55/55, red 24/24, EL-signed) stopped at its first real run with exit 2 at CHK:env, before it wrote anything. It refused GIT_CONFIG_COUNT (safe.directory x2), GIT_CONFIG_PARAMETERS, GIT_EDITOR and GIT_SSH_COMMAND, which the sandbox injects into every call. prep-w784.sh had the same line. The cost was fix pass 2185, an EL re-sign (kit 2186) and two dead shas. No lesson in lessons/ names this. The class is new and seen once, so no own opus (D-234). Evidence: ~/.bisellium-evidence/current-state.md:7 (update 953); ~/.bisellium-evidence/current-state.md:10 (update 950); ~/.bisellium-evidence/W-784-finish-script-2182/finish-w784.sh.pre-2185:32; ~/.bisellium-evidence/W-784-finish-script-2182/fix-2185.diff:15-25; ~/.bisellium-evidence/current-state.md:5 (update 955). Owner: ops-lead. Route: lesson.
+- codex×builder-beside-seat: Change: a clerk files one lesson of class process×evidence-writer-dispatched-beside-codex-seat, with this fix: the producer starts no evidence-writing subagent while a kit holds a codex-ro seat, and a meet kit with a Codex seat runs only once every build kit it waits on has exited. This is s210 retro point 2. In update 949 the producer started builder kit 2182 beside leads' meet 2181. codex-ro refused the qa-lead seat's first attempt (exit 2: "the evidence tree is not quiet: W-784-finish-script-2182 changed"), and the seat was rerun alone. The guard failed closed, so the cost was one seat rerun and no false verdict. L-394's own fix already says the producer makes no evidence writes until codex-ro exits, and L-414 and L-427 are the same theme. All three are prose, and in each case codex-ro refuses mechanically, so no own opus. W-781 (greenlit) narrows which writes the quiet check ignores, and it would still rightly refuse a build kit, so it does not absorb this. Evidence: ~/.bisellium-evidence/w784-finish-meet-2181/qa-lead.exit.attempt1:1; ~/.bisellium-evidence/w784-finish-meet-2181/qa-lead.ro.attempt1.log; ~/.bisellium-evidence/w784-finish-meet-2181/collated.md:3; ~/.bisellium-evidence/current-state.md:11 (update 949); lessons/L-394.md:8; lessons/L-414.md:8; lessons/L-427.md:8; queue.yml:31. Owner: ops-lead. Route: lesson.
+- stacked×spec-probe: Change: fold s210 retro point 3 into W-772's brief note. W-772's line from meet 2181 (a stacked layer's own studio/opera/<id>.md is carried as one separate commit, or the stacking step refuses) also gains the spec-time probe that the same collation set as the interim rule: `git cat-file -e <lower tip>:studio/opera/<id>.md`, plus whether the planned checkout is ladder-usable. Each is a row, so neither is left to an architect kit. W-784 paid for both gaps. rebase.sh exited 11 on the missing record (update 947), and the clone was not ladder-usable (next.ts:892, :1412). Together they cost route 2180, meet 2181, two kept scripts and a Patron hand step. The clerk's W-772 line is still owed (update 957), and opera/W-772.md has no such line yet. W-772 already refuses stacking (P6). The point does not block a kept opus, so it is a fold, not an own opus (D-234). Evidence: ~/.bisellium-evidence/w784-finish-meet-2181/collated.md:14; ~/.bisellium-evidence/current-state.md:13 (update 947); ~/.bisellium-evidence/current-state.md:12 (update 948); ~/.bisellium-evidence/current-state.md:3 (update 957); opera/W-772.md:22. Owner: eng-lead. Route: fold (W-772's brief note, with meet 2181's line).
+- folded×w389: Change: 2026-12-02's replay×folded-third should re-rank W-389 rather than file a new opus. W-389 is greenlit and already "unfolds a folded commit Subject" in the reds replay, and it was deferred by End state v1 (D-234). No new opus for this is in queue.yml or opera/. s211 hit the same refusal on W-784 ("patch 1's subject is folded over two lines"), a fourth opus, and 2026-12-04's entry counts it. Evidence: acta/improvements.md:2565; opera/W-389.md:3; opera/W-389.md:6; queue.yml:183; ~/.bisellium-evidence/current-state.md:1 (update 959). Owner: ops-lead. Route: re-rank W-389 (producer).
+- owed×lessons: Change: none new, because two proposed lessons are still owed. 2026-12-01's dry×fail-unrecorded (retro×dry-review-fail-unrecorded) and 2026-12-02's owned×two-readers (mechanism×files-owned-readers-disagree) are not in lessons/: the newest is L-433, and no lesson carries either class. Evidence: acta/improvements.md:2503; acta/improvements.md:2564; lessons/L-433.md:4. Owner: eng-lead. Route: lesson (both still owed).
+- d246-measure: Change: none, because the window is unchanged since 2026-12-02's d246-measure: median 2 (at most 2), max 3 (at most 4), 0 escapes, and no escape×delta-rule lesson. It stays PENDING while W-716's spec is open, and W-716 is still greenlit. W-784 falls outside the window's first five. Evidence: acta/improvements.md:2611; acta/improvements.md:2615; acta/improvements.md:2567; opera/W-716.md:6. Owner: qa-lead. Route: none.
