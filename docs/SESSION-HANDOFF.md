@@ -43,7 +43,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-286/D-287 (11-29): W-750 supersedes W-168 b3; W-739 r2 FAIL.
 - D-288 (11-30): W-751 keeps 10 behaviours, dissent.
 - w751-cap-meet-1937 (11-30): no 3rd W-751 spec round; rows to W-763.
-- D-289 (am.5, 12-04): series merged at a9781715, wip_limit 5 on master; no ready till W-786, which waits on W-787 and the five dones.
+- D-289 (am.6, 12-04): series merged at a9781715, wip_limit 5; only W-787's ready till W-786, which follows the five dones.
 - D-290 (12-01): gh stand-in at branch rung, till W-769.
 - GitHub flagged (11-27): no push/land/PR; route D-289.
 - Records UTC; Patron reads SGT.
@@ -74,8 +74,8 @@ Records PR (post-forge): current-state.md updates 569-612.
 
 Patron items: managed-settings gaps; box patching; none for opus B till the forge works.
 
-Next (s214; not branched unless said):
-1. D-289 series merged by the Patron as a9781715 (12-04; tree 1fecaadc EQUAL; their ci log not kept: a named gap). `next` names no closeout (route 2210, R2): W-787 (eng, M8/3) teaches next/done the hand merge, then five dones in series order, then W-786 restores wip_limit 4. No ready till then. Source-carrying fetch: Patron bundle + Patron's `git merge --ff-only` in the agent clone ((e) fails in the sandbox).
+Next (s215; not branched unless said):
+1. D-289 series merged by the Patron as a9781715 (12-04; tree 1fecaadc EQUAL; their ci log not kept: a named gap). `next` names no closeout (route 2210, R2): W-787 (eng, M8/3) teaches next/done the hand merge, then five dones in series order, then W-786 restores wip_limit 4. Only W-787's ready till then (am.6). Source-carrying fetch: Patron bundle + Patron's `git merge --ff-only` in the agent clone ((e) fails in the sandbox).
 1b. W-771 (git identity, D-292 B/P3): rank above W-761; greenlit s186.
 1c. W-781 (bug, ops, M8/2): codex-ro quiet check ignores usage/, seat kit folder; greenlit 12-02.
 1d. W-780 (subtask W-739, M7/2, D-299): cut per-row next spawns in next-review.test.ts; branches after W-774; greenlit 12-02.

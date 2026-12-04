@@ -24,6 +24,7 @@ queues:
     # s191 D-298 (meets 2041, 2042): W-622 first in next, takes E2 after W-774; W-770 after it
     # s192 route 2048: W-777 takes E2 directly after W-622, ahead of W-770 (W-770 returns to E2 after W-777); W-778 (ops) after W-622
     # s212 D-289 am.5 HOLD (meet 2191, Patron s211): no ready on master (no new building/verifying record) until the restore opus lands wip_limit back to 4; kill_when: the D-289 series landed, five done records in, restore merged
+    # s215 D-289 am.6 (meet 2216, Patron s214): the am.5 hold is lifted for W-787's single ready only; wip_limit stays 5; no other ready on master before W-786; kill_when: W-786 landed
     next:
     # s212 meets 2181, 2191 + retro s209: W-772 gains the stacked-series folds (own opera record carried, spec-time probe, series counts once, wip probe)
     # s212 W-772 fold, meet 2181: before a stacked layer's first rung its own studio/opera/<id>.md must be in its branch tree, the stacking step carries master's blob as one separate commit chore(<id>): carry studio/opera/<id>.md from master <sha> or refuses, a test pins a layer filed after its lower layer's base
