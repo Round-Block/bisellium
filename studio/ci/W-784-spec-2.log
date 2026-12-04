@@ -1,0 +1,18 @@
+# opus: W-784
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a23ea9-579e-7981-a515-9dfefd358760
+# outcome: passed
+# at: 2026-12-04T01:34:56.692Z
+# tree: tree:e1fab15e9a955ceb05828cba7a6309fb581c5c97
+# brief: briefs/W-784.md blob:7d57f310a4a17bf3b338f308b4a9218e4f72eb9e
+# ticket: {"opus":"W-784","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"8af41db05d6e6e79e1b6ea1ddf4233f5129f3c23","brief":"7d57f310a4a17bf3b338f308b4a9218e4f72eb9e","at":"2026-12-04T01:34:45.511Z"}
+
+## Findings
+No findings
+
+## Verdict
+The brief passes both D-046 questions: all replayed bounds, lock inventory, provenance, citations, and promises matched the signed evidence; the offline signature check was registry-refused, while its signed recording shows exit 0 with both packages covered.
+VERDICT: PASS
