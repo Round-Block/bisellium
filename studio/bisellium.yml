@@ -76,7 +76,7 @@ probationes:
   - { id: types, name: Typecheck, kind: automated, command: "npm run -s typecheck" }
   - { id: spec, name: Spec, kind: agent, since: 2026-09-18T19:00:00Z }
   - { id: review, name: Lead review, kind: agent }
-wip_limit: 4
+wip_limit: 5
 # W-700: from this UTC day on a lesson with no addressed_by blocks check (lesson.unfixed); absent, every one blocks.
 defaults: { lesson_fix_required_from: "2026-11-20" }
 # W-162 (D-046): `next` names no branch until this seat's review has passed after the architect's newest signature.
