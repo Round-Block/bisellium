@@ -1,0 +1,87 @@
+# behaviour: 3
+# command: node --test-reporter=tap --test-name-pattern=^W-779-b3\s --import tsx packages/commands/src/w779.test.ts
+# exit: 1
+# at: 2026-12-03T04:12:33.319Z
+# sella: engineering-builder.W-779
+# tree: tree:c233ac62af51ebec749d9f3765bd53a64b1cbba4
+# ticket: {"opus":"W-779","step":"reds","action":"red","round":3,"actor":"builder","studio":"studio","head":"5b0a73e46f031ffe23af12551b32fd7e540a538d","brief":"d25091479ccecc4a6a107f8a74ad3907bd3bd9c2","at":"2026-12-03T04:12:27.082Z"}
+
+TAP version 13
+# Subtest: W-779-b3 each block prints its cap; a timeout names the cap and the file
+not ok 1 - W-779-b3 each block prints its cap; a timeout names the cap and the file
+  ---
+  duration_ms: 1282.752261
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-779/packages/commands/src/w779.test.ts:1:503'
+  failureType: 'testCodeFailure'
+  error: |-
+    the table file's block prints its 1800 s cap
+    + actual - expected
+    
+      [
+    -   'cap: 1800 s',
+        'exit: 0',
+    +   'TAP version 13'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'cap: 1800 s'
+    1: 'exit: 0'
+  actual:
+    0: 'exit: 0'
+    1: 'TAP version 13'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-779/packages/commands/src/w779.test.ts:157:10)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# Subtest: W-779-b3 124 only on ETIMEDOUT; another spawn error keeps its own text
+not ok 2 - W-779-b3 124 only on ETIMEDOUT; another spawn error keeps its own text
+  ---
+  duration_ms: 106.97271
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-779/packages/commands/src/w779.test.ts:1:503'
+  failureType: 'testCodeFailure'
+  error: |-
+    a non-ETIMEDOUT error with status 124 is exit 1 with its own text, never 124
+    + actual - expected
+    
+      {
+    +   code: 124,
+    +   line: 'exit: 124 (spawnSync sh ENOBUFS)'
+    -   code: 1,
+    -   line: 'exit: 1 (spawnSync sh ENOBUFS)'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    code: 1
+    line: 'exit: 1 (spawnSync sh ENOBUFS)'
+  actual:
+    code: 124
+    line: 'exit: 124 (spawnSync sh ENOBUFS)'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-779/packages/commands/src/w779.test.ts:184:10)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-779-b3 an invalid LightCap is refused before spawn and by a direct lightExit
+ok 3 - W-779-b3 an invalid LightCap is refused before spawn and by a direct lightExit
+  ---
+  duration_ms: 26.775351
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 1
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1449.612031

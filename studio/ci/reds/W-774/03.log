@@ -1,0 +1,44 @@
+# behaviour: 3
+# command: node --test-reporter=tap --test-name-pattern=^W-774-b3\s --import tsx packages/cli/src/w604.test.ts
+# exit: 1
+# at: 2026-12-02T06:04:22.256Z
+# sella: engineering-builder.W-774
+# tree: tree:a44417a5b6367826d163997f2957c3c4e6283e84
+# ticket: {"opus":"W-774","step":"reds","action":"red","round":3,"actor":"builder","studio":"studio","head":"03ac765bfcbbf4c39c179dfcae6aa2bc79ca0400","brief":"e17dfcbb33ef5c615b1d9a9b2e642d7da7354bfb","at":"2026-12-02T06:04:17.964Z"}
+
+TAP version 13
+# Subtest: W-774-b3 behaviour 3: the shared row's ceiling is 75 minutes, a 19-file family reaches it, and its doc names D-295 and when the stopgap ends
+not ok 1 - W-774-b3 behaviour 3: the shared row's ceiling is 75 minutes, a 19-file family reaches it, and its doc names D-295 and when the stopgap ends
+  ---
+  duration_ms: 4.601211
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-774/packages/cli/src/w604.test.ts:2:6398'
+  failureType: 'testCodeFailure'
+  error: |-
+    the shared row's ceiling is 75 minutes
+    + actual - expected
+    
+    + 1800000
+    - 4500000
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4500000
+  actual: 1800000
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-774/packages/cli/src/w604.test.ts:211:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17.87779

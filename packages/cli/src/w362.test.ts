@@ -14,6 +14,10 @@ import { after, test } from "node:test";
 import { fetchTrunk, quoted } from "./integrate.js";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+// W-761: the vendor shims' checked-in directory, put first on this file's own PATHs so a vendor CLI installed in a
+// system bin directory is never reached (scripts/no-vendor.mjs pin (c)). A literal, as harness-env.test.ts keeps it:
+// no-vendor.mjs is plain JS with no declaration, and strict tsc rejects its untyped import (TS7016).
+const SHADOW_DIR_REL = "test/bin";
 const dirs: string[] = [];
 const tmp = (): string => {
   const d = mkdtempSync(join(tmpdir(), "w362-"));
@@ -112,8 +116,8 @@ test("W-362-b3 behaviour 3: the guard installer judges its inputs before any cha
   const bad: [Record<string, string>, RegExp, string][] = [
     [{ PATH: pathOf(f, join(f, "early"), join(f, "bin")) }, /an earlier bisellium on PATH \(.*early\/bisellium\) is not GUARD_BIN/, "a different earlier bisellium on PATH"],
     [{ PATH: pathOf(f, join(f, "agent link"), join(f, "bin")) }, /a PATH entry inside AGENT_DIR .* comes before GUARD_BIN's directory/, "an agent-clone PATH entry before GUARD_BIN's directory"],
-    [{ PATH: `${join(f, "stub")}:.:${join(f, "bin")}:/usr/bin:/bin` }, /a relative PATH entry \('\.'\) comes before GUARD_BIN's directory/, "a relative PATH entry first"],
-    [{ PATH: `${join(f, "stub")}::${join(f, "bin")}:/usr/bin:/bin` }, /a relative PATH entry \(''\) comes before GUARD_BIN's directory/, "an empty PATH entry first"],
+    [{ PATH: `${join(REPO, SHADOW_DIR_REL)}:${join(f, "stub")}:.:${join(f, "bin")}:/usr/bin:/bin` }, /a relative PATH entry \('\.'\) comes before GUARD_BIN's directory/, "a relative PATH entry first"],
+    [{ PATH: `${join(REPO, SHADOW_DIR_REL)}:${join(f, "stub")}::${join(f, "bin")}:/usr/bin:/bin` }, /a relative PATH entry \(''\) comes before GUARD_BIN's directory/, "an empty PATH entry first"],
     [{ GUARD_BIN: join(f, "agent link", "bin", "bisellium"), PATH: pathOf(f, join(f, "agent link", "bin")) }, /GUARD_BIN .* is inside AGENT_DIR/, "GUARD_BIN inside AGENT_DIR (spec-2 finding 2)"],
     [{ GUARD_BIN: "bin/bisellium" }, /GUARD_BIN bin\/bisellium is not an absolute path/, "a relative GUARD_BIN"],
     [{ GUARD_BIN: join(f, "other", "bisellium") }, /GUARD_BIN's directory .*other is not on PATH/, "GUARD_BIN off PATH"],

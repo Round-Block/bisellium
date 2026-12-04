@@ -1,0 +1,31 @@
+# opus: W-761
+# phase: spec
+# round: 6
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-01T11:19:28.970Z
+# tree: tree:e9e5c1779967049c810aa0db3c57c04828410a5c
+# brief: briefs/W-761.md blob:c28145d508549ccd063aa1e4dbf6638029336f4c
+# contract: intent:cad5c2544ea12f42 behaviours:cd24417658dd2872 domain:bc1199e7df257b92 interfaces:0281622e8875dbc1 limits:0af3feaa44392ce4 files:a79a1a754a55c0c5 other:7ef4676ffd9d59f3
+# ticket: {"opus":"W-761","step":"spec","action":"verdict-spec","round":6,"actor":"architect","studio":".worktrees/W-761/studio","head":"95eded5dc3eb905fedc07bfa0c34642c3e322776","brief":"c28145d508549ccd063aa1e4dbf6638029336f4c","at":"2026-12-01T11:18:53.242Z"}
+
+Brief: /home/runner/agents/bisellium/.worktrees/W-761/studio/briefs/W-761.md on opus/W-761 at 95eded5d (revision 6, byte-for-byte copy of /home/runner/.bisellium-evidence/w761-rev6-1999/W-761.md, sha256 e992acf9129477c2743b48381b89a8fa7e0cd67cd10695afd2e2faaaf4850c67, w761-rev6-1999/sha-r6.out; diff from revision 5 (w761-rev6-1999/brief-rev5.md, sha256 014b69f7…): w761-rev6-1999/brief-r6.diff, by w761-rev6-1999/scripts/brief-edits-r6.py, 3 edits: the status line (two) and Acceptance brief:83; no other line changes)
+Prototype: /home/runner/.bisellium-evidence/W-761-spec/prototype.mbox (sha256 4de18a85…), unchanged; its red, green, kill and rows evidence (live-sign/, s177) is cited, not re-run: revision 6 changes no design, behaviour, promise, test or W-761 source
+Promise ledger: /home/runner/.bisellium-evidence/w761-amend-1987/promise-ledger.md
+Gate log: /home/runner/.bisellium-evidence/W-761-spec/rev4/presign-gate.log
+Promise summary: unchanged from round 4. path-owned (W-761-b1) and asserted-same (unpinned, a stated limit) keep their meaning; the promise ledger, Files owned and Interfaces are not edited by revision 6
+
+## Findings
+
+1. advisory — revision 6, scoped to spec round 5's one blocker (brief:83, S1, design: keeps) under engineering-lead's route w761-rev6-route-2000, ruling C: Acceptance brief:83 now reads "Before build review, rebase W-761 onto opus/W-770 tip 8cc74e1d. On that rebased head, the source diff (every path outside studio/ that scripts/ci-scope.mjs's recordOnly does not count as an officina record; the handoff docs/SESSION-HANDOFF.md is one, W-483) against origin/master must touch only Files owned, and commits after 8cc74e1d must touch only the first five; the officina's records are not owned."; the status line names revision 6 and the lineage evidence. Only Acceptance and the status line change, the two sections the contract digests leave out (production.md:187-188) — check: w761-rev6-1999/brief-r6.diff, w761-rev6-1999/scripts/brief-edits-r6.py
+2. advisory — departure disclosed: brief:83 departs from round 5's replacement text, whose parenthetical "every path outside studio/" is false at the rebased head because origin/master...HEAD lists docs/SESSION-HANDOFF.md (carried by the records commits b84716fa, 97229f6b and W-770's tip 8cc74e1d), a record outside the officina that no verb writes (scripts/ci-scope.mjs:22-23, guard.ts:836-848); the departure is the route's ruling C, put to the reviewer at build review r2 — check: /home/runner/.bisellium-evidence/w761-rev6-route-2000/engineering-lead.route.md
+3. advisory — round 5's check, measured on the rebased head fd0ce083 (step a, kit 1998): 8cc74e1d is an ancestor of HEAD (exit 0); origin/master...HEAD has 7 source paths under recordOnly, none outside Files owned (the raw list adds only the handoff); 8cc74e1d...HEAD has exactly the five test files — check: /home/runner/.bisellium-evidence/w761-rebase-1998/lineage.out, /home/runner/.bisellium-evidence/w761-rebase-1998/lineage-records.out, /home/runner/.bisellium-evidence/w761-rebase-1998/lineage.sh, /home/runner/.bisellium-evidence/w761-rebase-1998/lineage-records.mjs
+4. advisory — brief admission (readBriefAdmission) on revision 6: 0 problems — check: w761-rev6-1999/scripts/admission-check.mts, w761-rev6-1999/admission-check.out
+5. advisory — stated limit (D-076 E): recordOnly (scripts/ci-scope.mjs) and next's W-498 boundary check (next.ts boundaryBreach) are reused unchanged and not promised; the two carried paths stay W-770's code, reviewed and gated under W-770 — check: none: the ladder's gates
+6. advisory — not run at this sign, by scope: the full npm test, ci, ci --opus, verify and any spec review (D-291: no round-6 spec review); the required build fix for round 5's blocker is the route's step c — check: none: the ladder's gates
+7. advisory — pre-sign gate cited, not re-run: revision 6 changes no prototype, so the gate's series (prototype.mbox sha256 4de18a85…) and its seven owed rows (all exit 0) are round 2's; the gate reads no brief — check: W-761-spec/rev4/presign-gate.log, W-761-spec/rev4/scripts/presign.sh
+
+## Verdict
+
+passed — signed by the architect (`claude-opus-5-5`, D-072, sella engineering-architect), brief revision 6 on opus/W-761 (sha256 e992acf9…), Acceptance brief:83 and the status line only, under route w761-rev6-route-2000 ruling C; its checks produced now into /home/runner/.bisellium-evidence/w761-rev6-1999 (kit 2001).

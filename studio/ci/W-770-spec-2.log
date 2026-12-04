@@ -1,0 +1,19 @@
+# opus: W-770
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a2308b-a4c9-70b1-8db2-c5e4ba97bf34
+# outcome: passed
+# at: 2026-12-01T07:46:12.833Z
+# tree: tree:e1fab15e9a955ceb05828cba7a6309fb581c5c97
+# brief: briefs/W-770.md blob:8b75b6582714f80766b8761a01fc341538cf4777
+# ticket: {"opus":"W-770","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"97229f6be072b7b1d75230d4d34db490625aba8f","brief":"8b75b6582714f80766b8761a01fc341538cf4777","at":"2026-12-01T07:46:04.782Z"}
+
+## Findings
+1. advisory — brief:67 [severity: S4] The Input domain omits both kept `stage.py` transformation calls: `test` reads and writes `scripts/source-map-js.test.mjs`, while `fix` reads and writes the root `package-lock.json` around `npm update cross-spawn --package-lock-only`. Replace brief:67 with itself followed by: `| 3. scripts/source-map-js.test.mjs, read and written by stage.py test | readable and writable text containing HEADER_OLD exactly once and no W-770 text | open throws on an absent, unreadable or unwritable file; stage.py test calls die when the anchor count is not one or W-770 is already present |` and `| 4. Root package-lock.json before and after stage.py fix, and the exit of its npm update cross-spawn --package-lock-only subprocess | before: the sole cross-spawn entry is the declared 7.0.6 registry tuple; subprocess exit 0; after: the sole entry is exactly 7.1.2 at sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg== | open/json.load failures exit non-zero; crossspawn plus die rejects an unexpected preimage or target tuple; subprocess.run supplies the exit and die rejects any non-zero |` [class: spec×input-domain-missing-or-unenforceable] — check: D-046(a)
+
+## Verdict
+PASS: draft 4 answers the first dry advisory at brief:66 with evidence-accurate closed rejections and the second at brief:126 verbatim; the edits made in drafts 3 and 4 do not change the design’s behaviours, interfaces, Files owned or promises; the delegated lockfile-only shape is sound and need not return to the meet, and the time, maintainer/publisher, integrity, signature audit, 7.0.6-to-7.1.2 diff and exact-7.1.2 evidence meet every provenance condition, subject only to the advisory input-row omission above.
+
+VERDICT: PASS

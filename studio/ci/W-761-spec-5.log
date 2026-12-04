@@ -1,0 +1,20 @@
+# opus: W-761
+# phase: spec
+# round: 5
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a23145-ae60-7d13-98ec-f0acae57d0d2
+# session_reason: fresh codex-ro session: sandboxed reviewer cannot be resumed (kit 1991)
+# outcome: failed
+# at: 2026-12-01T11:09:23.383Z
+# tree: tree:d6229995313d3fd10c50436a131788d96d308703
+# brief: briefs/W-761.md blob:3eaa688703e6d34c26d3957fa6c25a3b8d9ad20d
+# ticket: {"opus":"W-761","step":"spec","action":"verdict-spec","round":5,"actor":"spec-reviewer","studio":".worktrees/W-761/studio","head":"0c3d159525b59ca21903a4539eba160f12cd0e2a","brief":"3eaa688703e6d34c26d3957fa6c25a3b8d9ad20d","at":"2026-12-01T11:09:11.148Z"}
+
+## Findings
+1. blocking — brief:83 [severity: S1] [design: keeps] The Acceptance split is false at reviewed head `0c3d1595`: its parent chain runs through `5a07b855` and `dc17eb86`, not W-770 tip `8cc74e1d`, while `w770-carried-paths.out` proves only W-770’s two-path side; the same unverified-stack premise reaches brief:3, brief:64-65, brief:71, and ledger brief:29. A builder can omit the rebase while the build-review caller mislabels a non-ancestral range as W-761’s five-file range, and brief admission does not catch it; replace brief:83 with `- Before build review, rebase W-761 onto opus/W-770 tip 8cc74e1d. On that rebased head, the source diff (every path outside studio/) against origin/master must touch only Files owned, and commits after 8cc74e1d must touch only the first five; the officina’s evidence is written by the verbs and is not owned.` [class: route×unverified-commit-ids] — check: none: require an ancestor check for `8cc74e1d` against HEAD and source-path enumerations for both `origin/master...HEAD` and `8cc74e1d...HEAD`
+
+## Verdict
+Revision 5 changes no behavior, red, test, product promise, or input domain, but its Acceptance split lacks true required lineage evidence.
+
+VERDICT: FAIL

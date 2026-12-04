@@ -15,6 +15,10 @@ import { after, test } from "node:test";
 import { fetchTrunk, quoted } from "./integrate.js";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+// W-761: the vendor shims' checked-in directory, put first on this file's own PATHs so a vendor CLI installed in a
+// system bin directory is never reached (scripts/no-vendor.mjs pin (c)). A literal, as harness-env.test.ts keeps it:
+// no-vendor.mjs is plain JS with no declaration, and strict tsc rejects its untyped import (TS7016).
+const SHADOW_DIR_REL = "test/bin";
 const SCRIPT = join(REPO, "scripts", "agent-workspace.sh");
 const URL = "https://github.com/Round-Block/bisellium.git";
 const HELPER = "!GH_CONFIG_DIR=/x gh auth git-credential";
@@ -407,7 +411,7 @@ test("W-369-b2 behaviour 2: hook-event sync runs the sync beside the installed C
   put(join(bin, "bisellium"), `#!/bin/sh\necho "$*" >> "${join(w.f, "ran")}"\n`);
   chmodSync(join(bin, "bisellium"), 0o755);
   const run = (): void => {
-    const r = spawnSync("sh", ["-c", requested?.command ?? "false"], { encoding: "utf8", env: { PATH: `${bin}:/usr/bin:/bin`, CLAUDE_PROJECT_DIR: join(w.f, "agent link") } });
+    const r = spawnSync("sh", ["-c", requested?.command ?? "false"], { encoding: "utf8", env: { PATH: `${join(REPO, SHADOW_DIR_REL)}:${bin}:/usr/bin:/bin`, CLAUDE_PROJECT_DIR: join(w.f, "agent link") } });
     assert.equal(r.status, 0, r.stderr);
   };
   run();

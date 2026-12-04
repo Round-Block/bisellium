@@ -1,0 +1,39 @@
+# opus: W-770
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-01T07:24:01.562Z
+# tree: tree:e1fab15e9a955ceb05828cba7a6309fb581c5c97
+# brief: briefs/W-770.md blob:8b75b6582714f80766b8761a01fc341538cf4777
+# contract: intent:157fa6138d189206 behaviours:7c6ebd89dd711e7a domain:9db52dc79b80e301 interfaces:4d4f7b54afed9fe3 limits:d450584398d0b5c8 files:18f44d53a57d1462 other:00999fb966c1b397
+# ticket: {"opus":"W-770","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"97229f6be072b7b1d75230d4d34db490625aba8f","brief":"8b75b6582714f80766b8761a01fc341538cf4777","at":"2026-12-01T07:23:59.595Z"}
+
+Brief: /home/runner/.bisellium-evidence/W-770-spec/live-sign/W-770.md (draft 4, sha256 5994343c4f8b9926c5403e9db550008a709eb01fab969646e4d7015593db1172), copied byte-for-byte to studio/briefs/W-770.md (out/brief-copy.sha256)
+Prototype replayed: /home/runner/.bisellium-evidence/W-770-spec/prototype.mbox (sha256 202e2f5194a24b48f802b0bdb78e1a6eae16e9c91c78b65bace922658984246d) applied by `git am` on master 97229f6b in /home/runner/.bisellium-evidence/W-770-spec/live-sign/clone (detached, no worktree): row commit f4295b40, head 70977bc4, 25 lines added and 3 removed over 2 files (replay.out)
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-770-spec/live-sign/
+Gate log: /home/runner/.bisellium-evidence/W-770-spec/live-sign/out/presign-gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-770-spec/live-sign/promise-ledger.md
+
+## Findings
+
+1. advisory — draft 2 applies Sol r1 advisories 1 and 2 verbatim (brief:66 and brief:126 replaced with the given text, no other edit) — check: draft2.diff, /home/runner/.bisellium-evidence/W-770-specreview-box/r1/verdict.md lines 3-4
+2. advisory — draft 3 departs from advisory 1's verbatim text at brief:66 only, by the producer's ruling at kit 1978: the "Rejected by" cell now opens "`readFileSync` and `JSON.parse` throw…" because draft 2 failed admission ("input domain row 1 names no rejecting function", D-050); and "top-level evaluation rejects a non-object lock" became "a `null` lock fails the row by TypeError and an array lock fails its `assert.ok` that the lock lists cross-spawn", because the kills show it so: K9 (`null`) fails by TypeError in the row at :236 (ERR_TEST_FAILURE) and K10 (`[]`) by ERR_ASSERTION "package-lock.json lists cross-spawn" at :237; every other word of advisory 1 is kept; draft 3 admits with 0 problems at limit 6 — check: draft3.diff, kills.log, kills/K9.out, kills/K10.out, out/admission.out
+3. advisory — draft 4 (producer's ruling, kit 1978, W-761 update 677 precedent; design unchanged) fixes only the five record-check refusals of the first `verdict` attempt, which the dry kit never met because it never ran `verdict`'s record checks: brief:53 says unpinned (its ledger line scoped); brief:66 regains its pins and names the wrong type, with the absent, unreadable and `null` lock forms as stated limits; brief:67 says unpinned (scoped); every pin names the full TAP subtest name `W-770 behaviour 1: package-lock.json carries no cross-spawn in >=7.0.0 <7.1.0`; brief:92's red command is shell-safe words ('--test-name-pattern=^W-770\sbehaviour\s1:\s'), and its red and green were produced fresh on f4295b40 and 70977bc4 with that command in a `# command:` header, so brief:92 now names those commits and files; draft 4 admits with 0 problems at limit 6 and the declared-reds check gives 0 problems — check: draft4.diff, out/verdict.out, out/red-b1-cmd.out, out/green-b1-cmd.out, scripts/red-evidence.sh, kills/K1.patch, kills/K1.out, out/admission.out, out/declared-reds-check.out
+4. advisory — fix shape is lockfile only, against meet 1973's 3-1 for an override (dry finding 1, re-checked now): the replayed lock diff is the three cross-spawn lines alone, to 7.1.2 at sha512-8BPK2r+…AtDEOgPg==, and package.json is unchanged; the shape comparison itself is the dry kit's and was not re-run — check: out/lock.diff, replay.out
+5. advisory — provenance of 7.1.2 (dry finding 2, re-checked now as far as this kit reaches): `npm audit signatures` at head 70977bc4 reports 128 verified registry signatures and 50 attestations, exit 0, installed cross-spawn 7.1.2; the registry reads and the 7.0.6 to 7.1.2 package diff are the dry kit's, a stated limit — check: out/signatures.out, out/ls-after.out
+6. advisory — "No fix available" at s180 is stale (dry finding 3, re-checked now): `npm audit --json` at f4295b40 gives cross-spawn critical, fixAvailable true, GHSA-ghv9-86vm-4v8m — check: out/audit-before.json, out/audit-before.txt
+7. advisory — the red, fresh and offline after `npm ci` at each commit: row W-770 behaviour 1 fails by ERR_ASSERTION on f4295b40 (:246, "node_modules/cross-spawn is 7.0.6") and passes on 70977bc4 — check: out/red-b1.out, out/green-b1.out, out/npm-ci-red.out, out/npm-ci-head.out, scripts/runs.sh
+8. advisory — audit before (f4295b40): critical 1, `--audit-level=moderate` exit 1, eslint@10.10.0 > cross-spawn@7.0.6; after (70977bc4): total 0, exit 0, cross-spawn@7.1.2 — check: out/audit-before.exit, out/ls-before.out, out/audit-after.json, out/audit-after.exit, out/ls-after.out
+9. advisory — flipped rows: the touched file run alone gives 5 of 5 on 97229f6b and 6 of 6 on the head; the only difference is the new row W-770 behaviour 1 — check: out/base-file.out, out/head-file.out, out/rows-compare.diff
+10. advisory — input-domain kills against draft 4's row 1: K1-K5 fail by ERR_ASSERTION at their pins; K7 (absent, ENOENT) and K8 (malformed, SyntaxError) exit 1 at module load; K9 and K10 as finding 2; rerun for draft 4 with its test-name pattern; controls K0 and K6 pass — check: kills.log, scripts/kills.sh
+11. advisory — static: prettier and eslint exit 0 at the head; test.rows and test.one_sided find 0 findings — check: out/static.out, out/test-rules.out
+12. advisory — admission of draft 4 at the real limit (brief_behaviour_limit 6, dry root from the main checkout's studio): 0 problems; declared-reds check 0 problems — check: out/admission.out, out/dry-root.out, out/declared-reds-check.out, scripts/admit.sh
+13. advisory — the fixture census ran (codex exit 0) but Codex's own read-only sandbox could not start ("bwrap: No permissions to create new namespace"), so it read nothing; the fallback is finding 9's touched-file rows comparison — check: census/fixture-census.md, out/census.log, scripts/fixture-census.sh
+14. advisory — the pre-sign gate (presign-gate.ts) at the series' tree 2c4eea23 on 97229f6b: officina check, typecheck and the touched test file all exit 0; its first run failed the check row only because the detached clone had no current branch (opus.records_unchanged: "repository identity or current branch is unavailable"), so the clone was put on a local branch spec/W-770 at 70977bc4 and the gate rerun — check: out/presign-gate.log, out/clone-check.out
+15. advisory — not run, by scope (lex production.md:210): `npm test`, both officina checks, `bisellium ci`, `ci --opus W-770`, `verify` — check: none: gates for the build
+
+## Verdict
+
+passed — signed live by the architect (`claude-opus-5-5`, D-072) at kit 1978: brief draft 4 sha256 5994343c4f8b9926c5403e9db550008a709eb01fab969646e4d7015593db1172, prototype sha256 202e2f5194a24b48f802b0bdb78e1a6eae16e9c91c78b65bace922658984246d replayed on master 97229f6b, row commit f4295b40, head 70977bc4. One behaviour; Sol r1 advisories applied, advisory 1 adjusted by the producer's ruling (finding 2), record-check fixes in draft 4 (finding 3).

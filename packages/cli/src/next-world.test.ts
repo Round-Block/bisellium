@@ -1222,8 +1222,10 @@ process.stdin.on("end", () => {
   // poison: a directory where the perform will write verdict.md, so that write throws
   const packet = /packet (\S+)\.\n/.exec(stdin);
   if (r.poison && packet) fs.mkdirSync(path.join(packet[1], "verdict.md"));
-  // the delay is a spin in the stub process (no timer): the adapter's kill ends it early, so the timeout row waits on the call's own deadline
-  for (const end = Date.now() + (r.sleepMs ?? 0); Date.now() < end; ) { /* spin */ }
+  // the delay blocks the stub process (no timer, no spin: W-774, a spinning stub loads the box the timeout rows run on):
+  // the adapter's kill ends it early, so the timeout row waits on the call's own deadline
+  // sleep-waiver: fixture -- injected latency: the stub holds its reply for sleepMs so the review deadline fires first
+  if ((r.sleepMs ?? 0) > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, r.sleepMs);
   (() => {
     if (r.session !== undefined) process.stdout.write(JSON.stringify({ type: "thread.started", thread_id: r.session }) + "\n");
     // W-571: the turn's commands as codex exec --json reports them: one run to exit 0 unless the reply names others

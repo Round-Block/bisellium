@@ -166,6 +166,11 @@ function builderRuntime(studio: string): unknown {
 // unusable on the host (the fixture seam rows above still run).
 // ---------------------------------------------------------------------------
 const RUNNER = fileURLToPath(new URL("../../../scripts/run-builder-host.mjs", import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+// W-761: the vendor shims' checked-in directory, put first on this file's own PATHs so a vendor CLI installed in a
+// system bin directory is never reached (scripts/no-vendor.mjs pin (c)). A literal, as harness-env.test.ts keeps it:
+// no-vendor.mjs is plain JS with no declaration, and strict tsc rejects its untyped import (TS7016).
+const SHADOW_DIR_REL = "test/bin";
 const bwrapUsable =
   spawnSync("bwrap", ["--unshare-all", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--", "true"], { timeout: 10_000 }).status === 0;
 const liveSkip = !bwrapUsable ? "bwrap is unusable on this host" : false;
@@ -1330,7 +1335,7 @@ const sh = (script) => new Promise((done) => {
   process.stdout.write(JSON.stringify({ served, denied, parallel }));
 })();
 `;
-      const env = { PATH: `${tools}:${dirname(process.execPath)}:/usr/bin:/bin`, BISELLIUM_GIT_CONTROL: control, TMPDIR: scratch("b3-tmp"), HOME: tools };
+      const env = { PATH: `${join(REPO_ROOT, SHADOW_DIR_REL)}:${tools}:${dirname(process.execPath)}:/usr/bin:/bin`, BISELLIUM_GIT_CONTROL: control, TMPDIR: scratch("b3-tmp"), HOME: tools };
       const ran = await new Promise<{ code: number | null; signal: NodeJS.Signals | null; out: string }>((done) => {
         const child = spawn(process.execPath, ["-e", chain], { env, stdio: ["ignore", "pipe", "ignore"], timeout: 90_000, killSignal: "SIGKILL" });
         let out = "";

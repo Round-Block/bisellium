@@ -1,0 +1,30 @@
+# opus: W-761
+# phase: spec
+# round: 2
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-01T01:31:29.673Z
+# tree: tree:e1fab15e9a955ceb05828cba7a6309fb581c5c97
+# brief: briefs/W-761.md blob:b52faa23b411b1cf06f1cb0679900a3490afaeb9
+# contract: intent:cad5c2544ea12f42 behaviours:cd24417658dd2872 domain:bc1199e7df257b92 interfaces:e25688bcbfa98314 limits:0af3feaa44392ce4 files:403ffa9d9ed118dc other:7ef4676ffd9d59f3
+# ticket: {"opus":"W-761","step":"spec","action":"verdict-spec","round":2,"actor":"architect","studio":"studio","head":"b84716fa72187d0930b08f61d804075b3b8d663c","brief":"b52faa23b411b1cf06f1cb0679900a3490afaeb9","at":"2026-12-01T01:31:27.390Z"}
+
+Brief: /home/runner/agents/bisellium/studio/briefs/W-761.md (revision 4, byte-for-byte copy of /home/runner/.bisellium-evidence/W-761-spec/rev4/W-761.md, sha256 b61ef1a1947be1deef061d0fd40ea17c6797d330fdaf1c0899df5046154764ea, rev4/sha-r4.out; diff from revision 3: rev4/brief-r4.diff, by rev4/scripts/brief-edits-r4.py: the status line, brief:27 and the Input domain section, nothing else)
+Prototype: /home/runner/.bisellium-evidence/W-761-spec/prototype.mbox (sha256 4de18a85…), unchanged from round 1; replayed at live sign r1 on master b84716fa (red commit cab80caa, head de535e41, live-sign/clone); its red, green, kill and rows evidence (produced s177, live-sign/) is cited, not re-run: revision 4 changes no design, behaviour, file or prototype
+Promise ledger: /home/runner/.bisellium-evidence/W-761-spec/rev4/promise-ledger.md
+Gate log: /home/runner/.bisellium-evidence/W-761-spec/rev4/presign-gate.log
+Promise summary: path-owned (W-761-b1) now names both readers: the gate trusts `runStaticPins` with `readShadowNames(test/bin)`, the row pins claude and codex by `VENDOR_BINS`, and they disagree once another file is added under test/bin (a stated limit); the kill is unchanged (live-sign/kill-27.patch -> kill-27.tap). asserted-same unchanged, unpinned (a stated limit). Input domain: ten rows, one per added or changed call boundary and per reused acceptance call, each with its real rejecting assertion or exit; one pinned (W-761-b1), nine unpinned and scoped in the ledger
+
+## Findings
+
+1. advisory — revision 4, scoped to the live spec review r1b's two advisories (W-761-specreview-live/r1b/verdict.md) and nothing else: brief:27 now says the promise is trusted at the gate through `runStaticPins` using `readShadowNames(test/bin)`, that W-761-b1 separately pins claude and codex using `VENDOR_BINS`, and that another file under test/bin is scanned by preflight and not by the row (advisory 1); the Input domain is the Record | Valid domain | Rejected by table, one row per call boundary the verdict lists, a fails-closed line, and the Read enumeration line (advisory 2); the status line names revision 4. No change to design, Files owned, behaviours, interfaces or the prototype — check: rev4/brief-r4.diff, rev4/scripts/brief-edits-r4.py
+2. advisory — read enumeration, from the prototype diff, not a hand list: the kept script reads `git diff -U0 b84716fa de535e41` in live-sign/clone and lists every added line feeding a call (PATH values, the scan call, the sentinel import, CELL_SYSTEM_BINS), each with its consumers and assertions in the head file, the removed literals they replace, and the reused gate rows from the gate log; each listed boundary has an Input domain row (brief:42-51) — check: rev4/scripts/read-enumeration.py, rev4/read-enumeration.out
+3. advisory — brief admission on revision 4, as `next` reads it (`readBriefAdmission`): 0 problems; the declared-reds check on revision 4: 0 problems, exit 0 — check: rev4/scripts/admission-check.mts, rev4/admission-check.out, rev4/declared-reds-check.out
+4. advisory — pre-sign gate re-run on the unchanged series (tree 4b89e3d0 over b84716fa) in a fresh clone under rev4 at de535e41 on a scratch branch: all seven owed rows exit 0 (officina check, typecheck, the five touched test files). The gate reads no brief, so this repeats round 1's result — check: rev4/presign-gate.log, rev4/scripts/presign.sh
+5. advisory — reused, cited not re-run (same prototype, produced s177 at live sign r1): W-761-b1 fails at ERR_ASSERTION at cab80caa and passes at de535e41; the kill of brief:27 and brief:42; the touched files' rows compared, one differing row (W-761-b1); static pins 8 at cab80caa, 0 at the head; typecheck exit 0 — check: live-sign/red-b1-r3.log, live-sign/green-b1.out, live-sign/kill-27.tap, live-sign/rows-compare.out, live-sign/red-pins.out, live-sign/head-pins.out, live-sign/typecheck-head.out
+6. advisory — not run at this sign, by scope (lex production.md:210): the full npm test, ci, ci --opus, verify, the Codex fixture census (bwrap cannot start in this sandbox, live-sign/fixture-census.md). They are certify's gates and W-724 r2's — check: none: the ladder's gates
+
+## Verdict
+
+passed — signed by the architect (`claude-opus-5-5`, D-072, sella engineering-architect), spec round 2, brief revision 4 at /home/runner/agents/bisellium/studio/briefs/W-761.md (sha256 b61ef1a1…), master b84716fa plus the unchanged prototype; the revision's own checks produced now into /home/runner/.bisellium-evidence/W-761-spec/rev4, the prototype's evidence cited from live sign r1 (kit 1962).

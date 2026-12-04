@@ -1,0 +1,16 @@
+certifies: tree:151a6efb13a5387b0bcf99cf505459d22d9154d9
+command: node scripts/test-reads.mjs
+exit code: 1
+
+vendor-sentinel: static scan violation(s):
+  packages/cli/src/w362.test.ts:115: PATH literal resolves a shadowed vendor binary on this machine: `${join(f, "stub")}:.:${join(f, "bin")}:/usr/bin:/bin`
+  packages/cli/src/w362.test.ts:116: PATH literal resolves a shadowed vendor binary on this machine: `${join(f, "stub")}::${join(f, "bin")}:/usr/bin:/bin`
+  packages/cli/src/w369.test.ts:410: PATH literal resolves a shadowed vendor binary on this machine: `${bin}:/usr/bin:/bin`
+  packages/commands/src/run.test.ts:1333: PATH literal resolves a shadowed vendor binary on this machine: `${tools}:${dirname(process.execPath)}:/usr/bin:/bin`
+  packages/shim/test/shim.test.ts:164: PATH literal resolves a shadowed vendor binary on this machine: "/usr/bin"
+  packages/shim/test/shim.test.ts:178: PATH literal resolves a shadowed vendor binary on this machine: "/usr/bin"
+  scripts/host-cells.test.mjs:78: PATH literal resolves a shadowed vendor binary on this machine: "/tools:/usr/local/bin:/usr/bin:/bin"
+  scripts/host-cells.test.mjs:137: PATH literal resolves a shadowed vendor binary on this machine: "/n/bin:/usr/local/bin:/usr/bin:/bin"
+--- npm test failed (exit 1): its last 0 of 0 failing lines on stdout ---
+--- npm test: its last 0 lines of stdout ---
+

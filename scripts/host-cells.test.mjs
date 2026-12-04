@@ -27,6 +27,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { SHADOW_DIR_REL, VENDOR_BINS, scanTestSuppliedPaths } from "./no-vendor.mjs";
 
 const argv = process.argv.slice(2);
 const behaviourAt = argv.indexOf("--behaviour");
@@ -50,8 +51,12 @@ after(() => {
 const RUNNER = new URL("../scripts/run-builder-host.mjs", import.meta.url);
 const ACCEPT = new URL("../scripts/replay-accept.mjs", import.meta.url);
 const PROBE = new URL("../scripts/probe-builder-runtime.mjs", import.meta.url);
+const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const BROWSER_ENV = "PLAYWRIGHT_BROWSERS_PATH";
 
+// W-761: the cells' own system directories, inside their mount namespace (host-cells.mjs's values). A cell PATH is
+// never a host PATH: the one host spawn below (the probe) puts SHADOW_DIR_REL first.
+const CELL_SYSTEM_BINS = ["/usr/local/bin", "/usr/bin", "/bin"];
 // W-125's own cell shapes, as literals: the browser entry is the only thing
 // W-130 may add, so everything else is pinned to these.
 const BUILDER_ENV_NAMES = [
@@ -75,7 +80,7 @@ const BUILDER_ENV_NAMES = [
   "npm_config_userconfig",
 ];
 const builderEnv = () => ({
-  PATH: "/tools:/usr/local/bin:/usr/bin:/bin",
+  PATH: ["/tools", ...CELL_SYSTEM_BINS].join(":"),
   HOME: "/home/builder",
   TMPDIR: "/tmp",
   LANG: "C.UTF-8",
@@ -134,7 +139,7 @@ const REPLAY_BINDS = [
   ["/h/red/tmp", "/tmp"],
 ];
 const REPLAY_ENV = {
-  PATH: "/n/bin:/usr/local/bin:/usr/bin:/bin",
+  PATH: ["/n/bin", ...CELL_SYSTEM_BINS].join(":"),
   HOME: "/home/builder",
   TMPDIR: "/tmp",
   CI: "1",
@@ -357,7 +362,7 @@ if (runs(2)) {
     const probe = (extra) => {
       const run = spawnSync(process.execPath, [fileURLToPath(PROBE), "--", "true"], {
         cwd: scratch("b2-probe"),
-        env: { ...builderEnv(), ...extra },
+        env: { ...builderEnv(), PATH: `${join(REPO_ROOT, SHADOW_DIR_REL)}:${builderEnv().PATH}`, ...extra },
         encoding: "utf8",
         timeout: 20_000,
       });
@@ -673,5 +678,18 @@ if (only === undefined) {
       /sandboxArgs\(\{\s*\.\.\.gateCell,\s*cmd:/,
       "the producer CI launch uses that complete cell descriptor",
     );
+  });
+}
+
+// W-761-b1: scripts/no-vendor.mjs's pin (c), reused unchanged, over the whole suite on this box. No test-supplied
+// PATH literal resolves a vendor binary here; preflight runs the same scan before any suite file, so this row can
+// fail only when the file is run alone. Box-bound: where no vendor CLI sits in a named directory it passes at base too.
+if (only === undefined) {
+  test("W-761-b1 no test-supplied PATH literal resolves a vendor binary on this box", () => {
+    const repo = fileURLToPath(new URL("..", import.meta.url));
+    const found = scanTestSuppliedPaths({ repoRoot: repo, shadowNames: [...VENDOR_BINS] }).map(
+      (v) => `${v.file}:${v.line}`,
+    );
+    assert.deepEqual(found, [], "no test-supplied PATH resolves a vendor binary on this box");
   });
 }

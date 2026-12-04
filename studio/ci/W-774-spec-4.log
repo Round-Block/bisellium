@@ -1,0 +1,21 @@
+# opus: W-774
+# phase: spec
+# round: 4
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a23490-c324-78e3-bc9e-30fe0de0ea7d
+# outcome: failed
+# at: 2026-12-03T13:43:17.484Z
+# tree: tree:488f51d518a0f847c88ea12f39e9f6764b0b4c06
+# brief: briefs/W-774.md blob:5c3289862f072ea8a63a6c9a080eda13e4de035f
+# ticket: {"opus":"W-774","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"f0b1159a1c00644c992044a05624dd7e90b69dd3","brief":"5c3289862f072ea8a63a6c9a080eda13e4de035f","at":"2026-12-03T13:43:06.064Z"}
+
+## Findings
+1. blocking — studio/briefs/W-774.md:188 brief:188 [severity: S1] The amended qualifier makes the retained `90 lines added and 31 removed` count describe W-774’s own rebased commits, but `git diff --numstat cdc284b9 2273f512 -- . ':!studio' | awk ...` printed `103 31`; `gate-blobs.out` confirms three owned files gained build changes after the 90-line prototype. Replace brief:188 with: “**Scope of the diff.** The prototype source diff touches only the seven code files in Files owned: 90 lines added and 31 removed. W-774’s own rebased commits also touch only those seven files, totaling 103 lines added and 31 removed at 2273f512. Its diff against origin/master additionally carries the ten paths of its base, opus/W-779, and through it opus/W-761 and opus/W-770; W-774 makes no edit to them and promises nothing of them (D-289 am.2, Revisions row 1). The prototype adds one more line in `studio/briefs/W-121.md`; officina evidence is written by the verbs and is not owned.” [design: keeps] [class: spec×stale-citation-residue] — check: none: compare Acceptance’s source counts with both the prototype diff and `cdc284b9..HEAD -- . ':!studio'`
+
+## Earlier findings
+
+## Verdict
+The carried-path amendment is otherwise exact, but its required Acceptance evidence states the wrong source-diff count.
+
+VERDICT: FAIL

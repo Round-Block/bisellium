@@ -1,0 +1,25 @@
+# opus: W-779
+# phase: spec
+# round: 6
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a236ed-1868-73c0-ba26-9e488f873ed3
+# outcome: passed
+# at: 2026-12-03T04:08:24.054Z
+# tree: tree:97375b7642afd47ac359716bd6d0c4ee9af038af
+# brief: briefs/W-779.md blob:d25091479ccecc4a6a107f8a74ad3907bd3bd9c2
+# ticket: {"opus":"W-779","step":"spec","action":"verdict-spec","round":6,"actor":"spec-reviewer","studio":"studio","head":"efd0185c3c7ca6b92439c4d8c0357dfc14f7f539","brief":"d25091479ccecc4a6a107f8a74ad3907bd3bd9c2","at":"2026-12-03T04:08:13.366Z"}
+
+## Findings
+1. advisory — packages/commands/src/light-gates.ts:178 No finding on build-review finding 1: Input record 3 and `lightExit` now consistently map non-ETIMEDOUT status 124 to exit 1 while retaining its text. The b3 rows passed; the probe printed ENOBUFS statuses 124→1 and 3→3, plain 124→`exit: 124`, and ETIMEDOUT→timeout 124; K12 produced `not ok` with `ERR_ASSERTION`. — check: packages/commands/src/w779.test.ts W-779-b3
+2. advisory — packages/commands/src/light-gates.ts:89 No finding on build-review finding 2: record 6 names the complete entry domain and `lightGateCommands` rejector; `currentLightCommands` and `admitLightGates` carry its exact refusal. The probe refused entry 2 without echoing it, preserved the earlier `{studio}` refusal, all three b2 rows passed, and K11 produced `not ok`. — check: packages/commands/src/w779.test.ts W-779-b2
+3. advisory — studio/briefs/W-779.md:29 No finding on the plain-exit-124 limit: it honestly promises only that timeouts print timeout text. The probe printed `{"code":124,"line":"exit: 124"}` for plain 124 and timeout text only for ETIMEDOUT; the integration row also ran `exit 124` and passed. — check: packages/commands/src/w779.test.ts W-779-b3
+4. advisory — studio/briefs/W-779.md:41 No finding on refusal width: the brief explicitly says any quoted or unquoted `#timeout=` is refused. The manifest grep printed only the four live studio commands, none containing that text; the repository search found it only in W-779 source/tests, and the refusal names only the index. — check: packages/commands/src/w779.test.ts W-779-b2
+5. advisory — studio/briefs/W-779.md:158 No finding in the remaining delta or evidence: Revisions row 3 accounts for every changed promise, interface, domain, owned-file entry, prototype and evidence line. `sha256sum` exited 0; the four-commit diff is 42 additions/6 removals in two owned files; `owned-files.out` reports exactly three files and no overlap; the series applies at both bases; and the gate records every owed row at exit 0 in 5.1 minutes. — check: none: signed kit and presign-gate evidence verified
+6. advisory — studio/briefs/W-779.md:72 [severity: S2] The unchanged round-4 defect remains: “reads no officina file” is false. `rg -n 'readFileSync|currentLightCommands|admitLightGates' packages/commands/src/w779.test.ts` printed the direct scratch-officina log read at line 76 and callers at lines 115, 123, 142 and 148 that read fixture officina records. Replace line 72 with `- \`packages/commands/src/w779.test.ts\` (new): rows W-779-b1 to W-779-b3, on a scratch repository under the OS temp folder; it reads only officina files created inside that scratch fixture, never the repository's real officina.` [class: spec×promise-unattainable-under-accepted-domain] — check: none: Files owned must distinguish scratch-fixture reads from real-officina reads
+
+## Earlier findings
+
+## Verdict
+Revision 3 answers both build-review findings, states both limits honestly, and accounts for every delta hunk; only the unchanged round-4 wording advisory remains.
+VERDICT: PASS

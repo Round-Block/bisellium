@@ -1,0 +1,204 @@
+certifies: tree:1fecaadc32ae759ce0cf5f8667877173527808aa
+command: node scripts/test-reads.mjs
+exit code: 0
+
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: start 2026-12-04T08:02:41.086Z
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: end 2026-12-04T08:02:41.463Z after 0m00s, exited 0
+bisellium verify: gate lint: start 2026-12-04T08:02:41.589Z
+bisellium verify: gate lint: end 2026-12-04T08:02:42.054Z after 0m00s, exited 0
+bisellium verify: gate types: start 2026-12-04T08:02:42.054Z
+bisellium verify: gate types: end 2026-12-04T08:02:42.508Z after 0m00s, exited 0
+warning: Git ref-wide allocation unavailable; using local records only
+bisellium ci: step npm run -s audit: start 2026-12-04T08:02:42.705Z
+bisellium ci: step npm run -s audit: end 2026-12-04T08:02:43.149Z after 0m00s, exited 0
+bisellium ci: step npm run -s format:check: start 2026-12-04T08:02:43.149Z
+bisellium ci: step npm run -s format:check: end 2026-12-04T08:02:43.508Z after 0m00s, exited 0
+bisellium ci: step npm run -s check -- studio --repo .: start 2026-12-04T08:02:43.508Z
+bisellium ci: step npm run -s check -- studio --repo .: end 2026-12-04T08:02:43.900Z after 0m00s, exited 0
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: start 2026-12-04T08:02:43.901Z
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: end 2026-12-04T08:02:44.302Z after 0m00s, exited 0
+bisellium verify: gate tests: start 2026-12-04T08:02:44.418Z
+bisellium verify: gate tests: end 2026-12-04T08:02:44.830Z after 0m00s, exited 0
+bisellium verify: gate lint: start 2026-12-04T08:02:44.830Z
+bisellium verify: gate lint: end 2026-12-04T08:02:45.158Z after 0m00s, exited 0
+bisellium verify: gate types: start 2026-12-04T08:02:45.158Z
+bisellium verify: gate types: end 2026-12-04T08:02:45.510Z after 0m00s, exited 0
+bisellium verify: gate tests-again: start 2026-12-04T08:02:45.510Z
+bisellium verify: gate tests-again: end 2026-12-04T08:02:45.869Z after 0m00s, exited 0
+warning: Git ref-wide allocation unavailable; using local records only
+bisellium verify: gate tests: start 2026-12-04T08:02:48.793Z
+bisellium verify: gate tests: end 2026-12-04T08:02:48.907Z after 0m00s, exited 1
+bisellium verify: gate lint: start 2026-12-04T08:02:48.907Z
+bisellium verify: gate lint: end 2026-12-04T08:02:48.917Z after 0m00s, exited 0
+bisellium verify: gate types: start 2026-12-04T08:02:48.918Z
+bisellium verify: gate types: end 2026-12-04T08:02:49.039Z after 0m00s, exited 1
+warning: Git ref-wide allocation unavailable; using local records only
+bisellium ci: step npm run -s audit: start 2026-12-04T08:02:49.197Z
+bisellium ci: step npm run -s audit: end 2026-12-04T08:02:49.645Z after 0m00s, exited 0
+bisellium ci: step npm run -s format:check: start 2026-12-04T08:02:49.646Z
+bisellium ci: step npm run -s format:check: end 2026-12-04T08:02:50.082Z after 0m00s, exited 0
+bisellium ci: step npm run -s check -- studio --repo .: start 2026-12-04T08:02:50.086Z
+bisellium ci: step npm run -s check -- studio --repo .: end 2026-12-04T08:02:50.521Z after 0m00s, exited 0
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: start 2026-12-04T08:02:50.521Z
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: end 2026-12-04T08:02:50.923Z after 0m00s, exited 0
+bisellium verify: gate tests: start 2026-12-04T08:02:51.064Z
+bisellium verify: gate tests: end 2026-12-04T08:02:51.532Z after 0m00s, exited 0
+bisellium verify: gate lint: start 2026-12-04T08:02:51.533Z
+bisellium verify: gate lint: end 2026-12-04T08:02:51.984Z after 0m00s, exited 0
+bisellium verify: gate types: start 2026-12-04T08:02:51.985Z
+bisellium verify: gate types: end 2026-12-04T08:02:52.435Z after 0m00s, exited 0
+warning: Git ref-wide allocation unavailable; using local records only
+bisellium ci: step npm run -s audit: start 2026-12-04T08:02:52.650Z
+bisellium ci: step npm run -s audit: end 2026-12-04T08:02:53.119Z after 0m00s, exited 0
+bisellium ci: step npm run -s format:check: start 2026-12-04T08:02:53.120Z
+bisellium ci: step npm run -s format:check: end 2026-12-04T08:02:53.692Z after 0m00s, exited 0
+bisellium ci: step npm run -s check -- studio --repo .: start 2026-12-04T08:02:53.695Z
+bisellium ci: step npm run -s check -- studio --repo .: end 2026-12-04T08:02:54.084Z after 0m00s, exited 0
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: start 2026-12-04T08:02:54.085Z
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: end 2026-12-04T08:02:54.490Z after 0m00s, exited 0
+bisellium verify: gate tests: start 2026-12-04T08:02:54.667Z
+bisellium verify: gate tests: end 2026-12-04T08:02:55.502Z after 0m00s, exited 0
+bisellium verify: gate lint: start 2026-12-04T08:02:55.502Z
+bisellium verify: gate lint: end 2026-12-04T08:02:55.875Z after 0m00s, exited 0
+bisellium verify: gate types: start 2026-12-04T08:02:55.875Z
+bisellium verify: gate types: end 2026-12-04T08:02:56.204Z after 0m00s, exited 0
+warning: Git ref-wide allocation unavailable; using local records only
+bisellium ci: step npm run -s audit: start 2026-12-04T08:02:56.374Z
+bisellium ci: step npm run -s audit: end 2026-12-04T08:02:56.744Z after 0m00s, exited 0
+bisellium ci: step npm run -s format:check: start 2026-12-04T08:02:56.744Z
+bisellium ci: step npm run -s format:check: end 2026-12-04T08:02:57.139Z after 0m00s, exited 0
+bisellium ci: step npm run -s check -- studio --repo .: start 2026-12-04T08:02:57.141Z
+bisellium ci: step npm run -s check -- studio --repo .: end 2026-12-04T08:02:57.527Z after 0m00s, exited 0
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: start 2026-12-04T08:02:57.527Z
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: end 2026-12-04T08:02:57.936Z after 0m00s, exited 0
+bisellium verify: gate tests: start 2026-12-04T08:02:58.117Z
+bisellium verify: gate tests: end 2026-12-04T08:02:58.980Z after 0m00s, exited 1
+bisellium verify: gate lint: start 2026-12-04T08:02:58.981Z
+bisellium verify: gate lint: end 2026-12-04T08:02:59.429Z after 0m00s, exited 0
+bisellium verify: gate types: start 2026-12-04T08:02:59.430Z
+bisellium verify: gate types: end 2026-12-04T08:02:59.869Z after 0m00s, exited 0
+bisellium ci: step npm run -s audit: start 2026-12-04T08:02:59.990Z
+bisellium ci: step npm run -s audit: end 2026-12-04T08:03:00.452Z after 0m00s, exited 0
+bisellium ci: step npm run -s typecheck: start 2026-12-04T08:03:00.453Z
+bisellium ci: step npm run -s typecheck: end 2026-12-04T08:03:00.868Z after 0m00s, exited 0
+bisellium ci: step npm run -s lint: start 2026-12-04T08:03:00.869Z
+bisellium ci: step npm run -s lint: end 2026-12-04T08:03:01.296Z after 0m00s, exited 0
+bisellium ci: step npm run -s format:check: start 2026-12-04T08:03:01.297Z
+bisellium ci: step npm run -s format:check: end 2026-12-04T08:03:01.782Z after 0m00s, exited 0
+bisellium ci: step node scripts/test-reads.mjs: start 2026-12-04T08:03:01.783Z
+a.test.mjs on stderr
+b.test.mjs on stderr
+test-reads: node scripts/ci-scope.mjs --check-reads /********.log
+unlisted: a.test.mjs (read studio/x.md)
+bisellium ci: step node scripts/test-reads.mjs: end 2026-12-04T08:03:02.834Z after 0m01s, exited 1
+bisellium ci: step npm run -s audit: start 2026-12-04T08:03:02.957Z
+bisellium ci: step npm run -s audit: end 2026-12-04T08:03:03.386Z after 0m00s, exited 0
+bisellium ci: step npm run -s typecheck: start 2026-12-04T08:03:03.387Z
+bisellium ci: step npm run -s typecheck: end 2026-12-04T08:03:03.817Z after 0m00s, exited 0
+bisellium ci: step npm run -s lint: start 2026-12-04T08:03:03.817Z
+bisellium ci: step npm run -s lint: end 2026-12-04T08:03:04.159Z after 0m00s, exited 0
+bisellium ci: step npm run -s format:check: start 2026-12-04T08:03:04.159Z
+bisellium ci: step npm run -s format:check: end 2026-12-04T08:03:04.581Z after 0m00s, exited 0
+bisellium ci: step npm test: start 2026-12-04T08:03:04.585Z
+bisellium ci: step npm test: end 2026-12-04T08:03:05.124Z after 0m00s, exited 0
+bisellium ci: step npm run -s check -- studio --repo .: start 2026-12-04T08:03:05.124Z
+bisellium ci: step npm run -s check -- studio --repo .: end 2026-12-04T08:03:05.563Z after 0m00s, exited 0
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: start 2026-12-04T08:03:05.563Z
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: end 2026-12-04T08:03:05.955Z after 0m00s, exited 0
+warning: Git ref-wide allocation unavailable; using local records only
+Use the `defaultValue` or `value` props on <select> instead of setting `selected` on <option>.
+bisellium verify: gate tests: start 2026-12-04T08:03:20.044Z
+bisellium verify: gate tests: end 2026-12-04T08:03:20.214Z after 0m00s, exited 0
+bisellium verify: gate served-e2e: start 2026-12-04T08:03:20.216Z
+bisellium verify: gate served-e2e: end 2026-12-04T08:03:20.327Z after 0m00s, exited 0
+bisellium verify: gate tests: start 2026-12-04T08:03:20.334Z
+bisellium verify: gate tests: end 2026-12-04T08:03:20.433Z after 0m00s, exited 0
+bisellium verify: gate served-e2e: start 2026-12-04T08:03:20.434Z
+bisellium verify: gate served-e2e: end 2026-12-04T08:03:20.515Z after 0m00s, exited 0
+bisellium verify: gate tests: start 2026-12-04T08:03:20.519Z
+bisellium verify: gate tests: end 2026-12-04T08:03:20.627Z after 0m00s, exited 0
+bisellium verify: gate served-e2e: start 2026-12-04T08:03:20.627Z
+bisellium verify: gate served-e2e: end 2026-12-04T08:03:20.718Z after 0m00s, exited 0
+bisellium verify: gate tests: start 2026-12-04T08:03:20.723Z
+bisellium verify: gate tests: end 2026-12-04T08:03:20.813Z after 0m00s, exited 0
+bisellium verify: gate served-e2e: start 2026-12-04T08:03:20.814Z
+bisellium verify: gate served-e2e: end 2026-12-04T08:03:20.909Z after 0m00s, exited 3
+bisellium verify: gate tests: start 2026-12-04T08:03:21.988Z
+bisellium verify: gate tests: end 2026-12-04T08:03:22.548Z after 0m00s, exited 0
+bisellium verify: gate tests: start 2026-12-04T08:03:22.756Z
+bisellium verify: gate tests: end 2026-12-04T08:03:23.273Z after 0m00s, exited 1
+bisellium verify: gate tests: start 2026-12-04T08:03:23.278Z
+bisellium verify: gate tests: end 2026-12-04T08:03:23.763Z after 0m00s, exited 1
+POST /api/greenlight 200 42ms
+POST /api/greenlight 200 32ms
+GET /api/opera 200 42ms
+fatal: Not a valid object name no-such-ref
+bisellium verify: gate tests: start 2026-12-04T08:08:46.046Z
+bisellium verify: gate tests: end 2026-12-04T08:08:46.067Z after 0m00s, exited 0
+bisellium verify: gate served-e2e: start 2026-12-04T08:08:46.068Z
+bisellium verify: gate served-e2e: end 2026-12-04T08:08:46.076Z after 0m00s, exited 0
+bisellium verify: gate tests: start 2026-12-04T08:08:46.218Z
+bisellium verify: gate tests: end 2026-12-04T08:08:46.225Z after 0m00s, exited 0
+bisellium verify: gate served-e2e: start 2026-12-04T08:08:46.226Z
+bisellium verify: gate served-e2e: end 2026-12-04T08:08:46.231Z after 0m00s, exited 0
+fatal: Not a valid object name no-such-ref
+bisellium verify: gate tests: start 2026-12-04T08:08:49.661Z
+bisellium verify: gate tests: end 2026-12-04T08:08:49.685Z after 0m00s, exited 0
+bisellium verify: gate served-e2e: start 2026-12-04T08:08:49.686Z
+bisellium verify: gate served-e2e: end 2026-12-04T08:08:49.697Z after 0m00s, exited 0
+bisellium verify: gate tests: start 2026-12-04T08:08:49.845Z
+bisellium verify: gate tests: end 2026-12-04T08:08:49.853Z after 0m00s, exited 0
+bisellium verify: gate served-e2e: start 2026-12-04T08:08:49.854Z
+bisellium verify: gate served-e2e: end 2026-12-04T08:08:49.861Z after 0m00s, exited 0
+bisellium verify: gate tests: start 2026-12-04T08:08:50.069Z
+bisellium verify: gate tests: end 2026-12-04T08:08:50.079Z after 0m00s, exited 0
+bisellium verify: gate served-e2e: start 2026-12-04T08:08:50.080Z
+bisellium verify: gate served-e2e: end 2026-12-04T08:08:50.088Z after 0m00s, exited 0
+POST /api/answer 200 9ms
+POST /api/answer 200 1ms
+POST /api/answer 400 1ms
+POST /api/answer 400 1ms
+POST /api/answer 200 11ms
+bisellium verify: gate tests: start 2026-12-04T08:11:08.824Z
+bisellium verify: gate tests: end 2026-12-04T08:11:08.853Z after 0m00s, exited 3
+bisellium verify: gate lint: start 2026-12-04T08:11:08.854Z
+bisellium verify: gate lint: end 2026-12-04T08:11:08.871Z after 0m00s, killed by SIGKILL
+bisellium verify: gate tests: start 2026-12-04T08:11:08.877Z
+bisellium verify: gate tests: end 2026-12-04T08:11:08.887Z after 0m00s, exited 2
+bisellium verify: gate lint: start 2026-12-04T08:11:08.888Z
+bisellium verify: gate lint: end 2026-12-04T08:11:08.897Z after 0m00s, exited 3
+sella "eng-lead" is now "engineering-lead"; this write records "engineering-lead"
+sella "eng-lead" is now "engineering-lead": old ids are read-only since 2027-02-18T00:00:00Z
+bisellium ci: step npm run -s audit: start 2026-12-04T08:12:10.408Z
+bisellium ci: step npm run -s audit: end 2026-12-04T08:12:10.812Z after 0m00s, exited 0
+bisellium ci: step npm run -s typecheck: start 2026-12-04T08:12:10.813Z
+bisellium ci: step npm run -s typecheck: end 2026-12-04T08:12:11.184Z after 0m00s, exited 0
+bisellium ci: step npm run -s lint: start 2026-12-04T08:12:11.184Z
+bisellium ci: step npm run -s lint: end 2026-12-04T08:12:11.572Z after 0m00s, exited 0
+bisellium ci: step npm run -s format:check: start 2026-12-04T08:12:11.573Z
+bisellium ci: step npm run -s format:check: end 2026-12-04T08:12:12.004Z after 0m00s, exited 0
+bisellium ci: step npm test: start 2026-12-04T08:12:12.005Z
+bisellium ci: step npm test: end 2026-12-04T08:12:12.435Z after 0m00s, exited 0
+bisellium ci: step npm run -s check -- studio --repo .: start 2026-12-04T08:12:12.436Z
+bisellium ci: step npm run -s check -- studio --repo .: end 2026-12-04T08:12:12.856Z after 0m00s, exited 0
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: start 2026-12-04T08:12:12.856Z
+bisellium ci: step npm run -s check -- examples/sample-studio --repo .: end 2026-12-04T08:12:13.276Z after 0m00s, exited 0
+sella "censor" is now "qa-lead"; this write records "qa-lead"
+sella "censor" is now "qa-lead"; this write records "qa-lead"
+warning: adding embedded git repository: .worktrees/W-900
+hint: You've added another git repository inside your current repository.
+hint: Clones of the outer repository will not contain the contents of
+hint: the embedded repository and will not know how to obtain it.
+hint: If you meant to add a submodule, use:
+hint: 
+hint: 	git submodule add <url> .worktrees/W-900
+hint: 
+hint: If you added this path by mistake, you can remove it from the
+hint: index with:
+hint: 
+hint: 	git rm --cached .worktrees/W-900
+hint: 
+hint: See "git help submodule" for more information.
+test-reads: node scripts/ci-scope.mjs --check-reads /********.log
+record_reads=ok
+

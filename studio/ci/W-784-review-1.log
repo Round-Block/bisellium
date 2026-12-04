@@ -1,0 +1,17 @@
+# opus: W-784
+# phase: build
+# round: 1
+# sella: qa-lead
+# session: 01a2408d-d367-7743-8659-d12adf72c456
+# outcome: passed
+# at: 2026-12-04T10:20:52.213Z
+# tree: tree:1fecaadc32ae759ce0cf5f8667877173527808aa
+# brief: briefs/W-784.md blob:7d57f310a4a17bf3b338f308b4a9218e4f72eb9e
+# ticket: {"opus":"W-784","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":"studio","head":"098fba27d662286285ae5f9c5afaa15822f54744","brief":"7d57f310a4a17bf3b338f308b4a9218e4f72eb9e","at":"2026-12-04T10:20:31.913Z"}
+
+## Findings
+No findings
+
+## Verdict
+The lockfile change, regression row, acceptance evidence, full CI, and scoped `wip_limit` adjustment match the signed brief and D-289 Amendment 5.
+VERDICT: PASS

@@ -1,0 +1,38 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-784\sbehaviour\s1:\s scripts/source-map-js.test.mjs
+# exit: 1
+# at: 2026-12-04T05:51:36.408Z
+# sella: engineering-builder.W-784
+# tree: tree:15f17083a6b3bbb8d95c0c5798197dbf595ad0e4
+# ticket: {"opus":"W-784","step":"reds","action":"red","round":1,"actor":"builder","studio":"studio","head":"b9da261ace9951a68d99d90d0b2646f3b59bfde3","brief":"7d57f310a4a17bf3b338f308b4a9218e4f72eb9e","at":"2026-12-04T05:51:22.277Z"}
+
+TAP version 13
+# Subtest: W-784 behaviour 1: package-lock.json carries no minimatch in >=7.4.0 <=11.0.7
+not ok 1 - W-784 behaviour 1: package-lock.json carries no minimatch in >=7.4.0 <=11.0.7
+  ---
+  duration_ms: 2.680221
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-784/scripts/source-map-js.test.mjs:266:1'
+  failureType: 'testCodeFailure'
+  error: 'every minimatch entry is outside >=7.4.0 <=11.0.7: node_modules/minimatch is 11.0.3'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/agents/bisellium/.worktrees/W-784/scripts/source-map-js.test.mjs:277:12)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18.14224

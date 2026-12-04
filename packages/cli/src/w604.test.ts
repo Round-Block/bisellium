@@ -3,7 +3,8 @@
  * pool (b2), under a timeout sized to its files (b3), exempt from the start budget (b4), logging its run time on every row it
  * serves (b5); and a reads row judges only the series' files (b6). Every row works in its own scratch git repository under the
  * OS temp directory; none reads studio/, the host HOME or ~/.codex. A probe file pauses at most 2.5 s, the slow checker 3 s. Select one
- * behaviour with --test-name-pattern='^W-604-b<k>\s'.
+ * behaviour with --test-name-pattern='^W-604-b<k>\s'. W-774 adds one row on the shared row's ceiling (D-295), which reads
+ * packages/commands/src/presign-gate.ts: --test-name-pattern='^W-774-b3\s'.
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -12,7 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { runGate, sharedTimeoutMs, SHARED_MAX_MS, type GateOptions } from "@bisellium/commands/presign-gate.js";
+import { PER_FILE_MS, ROW_TIMEOUT_MS, runGate, sharedTimeoutMs, SHARED_MAX_MS, type GateOptions } from "@bisellium/commands/presign-gate.js";
 
 /** A row whose failing assertion's message opens with the row's title (`<title>: <message>`), the pin the brief names. */
 function row(name: string, body: () => void | Promise<void>): void {
@@ -191,4 +192,28 @@ row("W-604-b6 a reads row judges only the series' files", async () => {
   const own = world({ record: "node src/old.test.mjs" });
   assert.equal(await own.run(), 1, "the series' own unlisted read fails the gate");
   assert.equal(of(own.rows(), "reads", "src/r.test.mjs")[0], "1", `the series' own unlisted read fails its reads row (rows ${brief(own.rows())})`);
+});
+
+// W-774 (D-295; leads' meet w774-presign-gate-meet-2034, Patron s189): the shared row's ceiling is D-294's 75 minutes, a
+// stopgap until W-739 meets its <20 min suite bar on the box or W-756 gives per-host values. The concurrent next family is
+// 19 files at 0e1f23ee; under ci on the 4-core box it ran 41-44 minutes, and past 1800 s alone on an idle box (kit 2035).
+const FAMILY_19 = "node --test " + Array.from({ length: 19 }, (_, i) => "src/f" + i + ".test.ts").join(" ");
+/** The doc comment right above `export const <name>` in the gate's source, its lines joined by spaces. */
+const docAbove = (name: string): string => {
+  const text = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "commands", "src", "presign-gate.ts"), "utf8");
+  const body = new RegExp("/\\*\\*((?:(?!\\*/)[\\s\\S])*)\\*/\\s*export const " + name + " = ").exec(text)?.[1] ?? "";
+  return body.replace(/\s*\n\s*\*\s*/g, " ").trim();
+};
+const ceilingDoc = (): string => docAbove("SHARED_MAX_MS");
+const KILL_WHEN = "kill_when: W-739 meets its <20 min suite bar on the box, or W-756 gives per-host values.";
+
+test("W-774-b3 behaviour 3: the shared row's ceiling is 75 minutes, a 19-file family reaches it, and its doc names D-295 and when the stopgap ends", () => {
+  assert.equal(SHARED_MAX_MS, 75 * 60_000, "the shared row's ceiling is 75 minutes");
+  assert.equal(sharedTimeoutMs(FAMILY_19, ROW_TIMEOUT_MS, PER_FILE_MS), 75 * 60_000, "a 19-file family's shared row runs under the 75-minute ceiling");
+  const doc = ceilingDoc();
+  assert.match(doc, /(?:^|\. )D-295: 75 minutes, the D-294 tests cap, /, "the ceiling's doc cites D-295 and the D-294 tests cap");
+  const end = doc.slice(doc.indexOf(" kill_when: ") + 1);
+  assert.equal(end, KILL_WHEN, "the ceiling's doc names when the stopgap ends");
+  const perFile = docAbove("PER_FILE_MS");
+  assert.equal(perFile.slice(perFile.indexOf(" kill_when: ") + 1), KILL_WHEN, "the per-file time's doc carries the same kill_when");
 });

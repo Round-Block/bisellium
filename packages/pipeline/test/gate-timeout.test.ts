@@ -4,7 +4,7 @@
  * `--test-name-pattern=W-142-b1`.
  *
  * W-466 adds two rows on the tests gate's log (`--test-name-pattern='^W-466-b1\s'`, `'^W-466-b2\s'`).
- * W-738 adds one row on the stopgap cap (`--test-name-pattern='^W-738-b1\s'`).
+ * W-738 added one row on the stopgap cap; W-774 replaces it with `--test-name-pattern='^W-774-b2\s'` (D-294, 75 minutes).
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -19,11 +19,22 @@ import * as pipeline from "../src/index.js";
 // (CI's slowest `npm test` step was 551 s, W-141's PR).
 const SLOWEST_SUITE_MS = 669_000;
 
-test("W-142-b1 behaviour 1: the gate timeout has 2x headroom over the slowest suite and stays within an hour", () => {
+// W-774 (D-294): the ceiling was an hour, the certify mint's `ci` call (scripts/run-builder-host.mjs:850). The 75-minute
+// stopgap passes it, so the ceiling is now certify's own job timeout, read from the workflow so the two cannot drift.
+const certifyJobTimeoutMs = (): number => {
+  const text = readFileSync(fileURLToPath(new URL("../../../.github/workflows/ci.yml", import.meta.url)), "utf8");
+  const job = /^  certify:\n((?:(?!^  \S)[\s\S])*)/m.exec(text)?.[1] ?? "";
+  const minutes = /^    timeout-minutes: (\d+)$/m.exec(job)?.[1];
+  assert.ok(minutes, "certify's timeout-minutes is read from .github/workflows/ci.yml");
+  return Number(minutes) * 60_000;
+};
+
+test("W-142-b1 behaviour 1: the gate timeout has 2x headroom over the slowest suite and stays within certify's job timeout", () => {
   const ms = pipeline.GATE_TIMEOUT_MS;
   assert.equal(typeof ms, "number");
   assert.ok(ms >= 2 * SLOWEST_SUITE_MS, `${ms} < ${2 * SLOWEST_SUITE_MS}`);
-  assert.ok(ms <= 60 * 60_000, `${ms} > ${60 * 60_000}`);
+  const certify = certifyJobTimeoutMs();
+  assert.ok(ms < certify, `${ms} >= ${certify}`);
 });
 
 // W-313 behaviour 1 (studio/briefs/W-313.md): a watched run is timed and never silent for long. The child moves on
@@ -203,19 +214,28 @@ test("W-466-b2 behaviour 2: no-vendor.test.mjs's row-3 fixture reports on its ow
   assert.ok(r.stdout.split("\n").includes(`PASS  [9] row 3 (W-466): A's own stderr, piped, is exactly its sentinel report of the violation ${JSON.stringify(report)}`), "behaviour 9 asserts the row 3 report on its own pipe, exactly");
 });
 
-// W-738 (studio/briefs/W-738.md): the stopgap cap until W-739 brings the suite back under 30 minutes. Measured on hosted
-// CI (ubuntu-24.04), PR #1430's merge group: certify run 45530514297's tests gate ended "after 38m12s" (the slowest
-// measured), and that certify job took 40m42s, so 2m30s of it was outside the tests gate; the passing rerun 45535862265's
-// tests gate took 25m44s in a 27m49s job (2m05s outside). The cap binds inside certify's mint, whose `ci --offline --opus`
-// call has its own 60-minute timeout (scripts/run-builder-host.mjs); the gates job's is also 60 (.github/workflows/ci.yml,
-// `gates`, which runs `npm test` with no cap) and certify's job timeout is 100.
+// W-774 (D-294; leads' meet suite-cap-meet-2028 item (a), Patron s188): the tests cap is 75 minutes on every host, a
+// stopgap until W-739 meets its <20 min suite bar on the box, with per-host values W-756's. It replaces W-738-b1's 45
+// minutes. Measured: hosted CI's slowest tests gate is certify run 45530514297's 38m12s (W-738); on the 4-vCPU box,
+// W-761's ci tests gate ran about 53 minutes and its process tree to 69m53s at the longest (W-774 draft 1, diagnosis).
 const SLOWEST_CI_TESTS_GATE_MS = (38 * 60 + 12) * 1000;
-const CERTIFY_OUTSIDE_GATE_MS = (2 * 60 + 30) * 1000;
-const JOB_TIMEOUT_MS = 60 * 60_000;
+const SLOWEST_BOX_TESTS_TREE_MS = (69 * 60 + 53) * 1000;
+/** The doc comment right above `export const GATE_TIMEOUT_MS` in the pipeline's source, its lines joined by spaces. */
+const capDoc = (): string => {
+  const text = readFileSync(fileURLToPath(new URL("../src/index.ts", import.meta.url)), "utf8");
+  const body = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export const GATE_TIMEOUT_MS = /.exec(text)?.[1] ?? "";
+  return body.replace(/\s*\n\s*\*\s*/g, " ").trim();
+};
 
-test("W-738-b1 behaviour 1: the gate timeout is 45 minutes, above the slowest measured CI tests gate, and fits the 60-minute job timeout with the certify job's other time", () => {
+test("W-774-b2 behaviour 2: the gate timeout is 75 minutes on every host, above the slowest measured tests gates, and its doc names D-294, W-756 and when the stopgap ends", () => {
   const ms = pipeline.GATE_TIMEOUT_MS;
-  assert.equal(ms, 45 * 60_000, "the gate timeout is 45 minutes");
+  assert.equal(ms, 75 * 60_000, "the gate timeout is 75 minutes");
   assert.ok(ms > SLOWEST_CI_TESTS_GATE_MS, `${ms} <= ${SLOWEST_CI_TESTS_GATE_MS}: the cap is not above the slowest measured CI tests gate`);
-  assert.ok(ms + CERTIFY_OUTSIDE_GATE_MS <= JOB_TIMEOUT_MS, `${ms} + ${CERTIFY_OUTSIDE_GATE_MS} > ${JOB_TIMEOUT_MS}: the cap and the certify job's other time pass the job timeout`);
+  assert.ok(ms > SLOWEST_BOX_TESTS_TREE_MS, `${ms} <= ${SLOWEST_BOX_TESTS_TREE_MS}: the cap is not above the box's longest measured tests run`);
+  assert.ok(ms < certifyJobTimeoutMs(), `${ms} >= certify's job timeout: the cap does not fit inside the job`);
+  const doc = capDoc();
+  assert.match(doc, /(?:^|\. )D-294: 75 minutes on every host, /, "the cap's doc cites D-294 and the value on every host");
+  assert.match(doc, / until W-756 gives per-host values\.(?: |$)/, "the cap's doc names W-756 for the per-host values");
+  const end = doc.slice(doc.indexOf(" kill_when: ") + 1);
+  assert.equal(end, "kill_when: W-739 meets its <20 min suite bar on the box.", "the cap's doc names when the stopgap ends");
 });
