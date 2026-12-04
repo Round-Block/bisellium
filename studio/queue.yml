@@ -34,6 +34,8 @@ queues:
     # s202 D-289 am.2 (meets 1984, 2117; Patron s201): one series, one sha: master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784; W-784 first in next, branches on the rebased W-774; one ci --opus on its tree counts for all five
       - { opus: W-784, says: "Lockfile bump clears minimatch advisory GHSA-hqmv-qgp3-jx75 (high): npm audit fails every ci; top of the D-289 am.2 series, on W-774; engineering-lead; bug M8/3; meet 2117; s202" }
       - { opus: W-779, says: "Light-gate cap per file: next-review.test.ts 1800 s in light-gates.ts; unblocks W-774's light gates; feature M8/3; D-299, meet 2057; s193" }
+    # s213 W-786 (D-289 am.5 restore) ranked directly after W-779: the am.5 hold bars any ready on master before it, so it precedes W-622; the Patron's s196 order is otherwise unchanged
+      - { opus: W-786, says: "Restore wip_limit to 4 after the D-289 series' fifth done (D-289 am.5 kill_when); one config commit; ends the no-ready hold; Patron merges; ops-lead; task M8/2; meet 2191; s213" }
       - { opus: W-622, says: "Opus checkouts as local clones, not worktrees: sandbox locks every .git/worktrees entry (CC 2.1.332); D-298; E1 directly after W-779 (Patron s196); presign gate at W-779's merge; s191" }
       - { opus: W-781, says: "codex-ro quiet check ignores usage/ and the seat's own kit folder: Codex seats run during a live session; code on W-751's branch, builds on its tip; ops-lead; bug M8/2; s194" }
       - { opus: W-777, says: "Opus clones slice 2: scratch trees + worktree-list readers (incl. branchRecords.ts:264); owns clone push fix; W-769 waits on it; W-622 subtask, D-298 am.1-2; E2 after W-622, ahead of W-770" }

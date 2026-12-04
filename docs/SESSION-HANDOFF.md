@@ -43,7 +43,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-286/D-287 (11-29): W-750 supersedes W-168 b3; W-739 r2 FAIL.
 - D-288 (11-30): W-751 keeps 10 behaviours, dissent.
 - w751-cap-meet-1937 (11-30): no 3rd W-751 spec round; rows to W-763.
-- D-289 (am.5, 12-04): wip_limit 5 on W-784; no ready till restore.
+- D-289 (am.5, 12-04): wip_limit 5 on W-784; no ready till W-786.
 - D-290 (12-01): gh stand-in at branch rung, till W-769.
 - GitHub flagged (11-27): no push/land/PR; route D-289.
 - Records UTC; Patron reads SGT.
@@ -74,8 +74,8 @@ Records PR (post-forge): current-state.md updates 569-612.
 
 Patron items: managed-settings gaps; box patching; none for opus B till the forge works.
 
-Next (s212; not branched unless said):
-1. D-289 series (am.2-5): master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784 (clone 108fe790, light gates failed on wip.cap). Route 2192: producer config commit (wip_limit 5) -> full ci --opus W-784 (ahead of Sol r1) -> Sol build r1 -> dry --no-ff merge -> Patron merges one sha, note names studio/bisellium.yml:79. Absolute path, never EnterWorktree. No ready on master till the restore opus.
+Next (s213; not branched unless said):
+1. D-289 series (am.2-5): master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784 (clone 098fba27, full ci passed at tree 1fecaadc). Next: Sol build r1 -> dry --no-ff merge -> Patron merges one sha, note names studio/bisellium.yml:79. Absolute path, never EnterWorktree. No ready on master till W-786 (ops, M8/2, greenlit 12-04) restores wip_limit 4 after the fifth done.
 1b. W-771 (git identity, D-292 B/P3): rank above W-761; greenlit s186.
 1c. W-781 (bug, ops, M8/2): codex-ro quiet check ignores usage/, seat kit folder; greenlit 12-02.
 1d. W-780 (subtask W-739, M7/2, D-299): cut per-row next spawns in next-review.test.ts; branches after W-774; greenlit 12-02.
