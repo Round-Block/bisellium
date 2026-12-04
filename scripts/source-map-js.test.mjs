@@ -4,6 +4,7 @@
  * W-346 behaviour 1, the same way: no vite below 8.3.3 (three launch-editor advisories).
  * W-477 behaviour 1, the same way: no minimatch below 11.0.1 (GHSA-g3hv-75wg-m249), and the root override.
  * W-770 behaviour 1, the same way: no cross-spawn in >=7.0.0 <7.1.0 (GHSA-ghv9-86vm-4v8m).
+ * W-784 behaviour 1, the same way: no minimatch in >=7.4.0 <=11.0.7 (GHSA-hqmv-qgp3-jx75 and two more).
  * Reads the lockfile and package.json; W-477-b1 fix 1 and 2 also read the installed node_modules
  * (scripts/installed-inventory.mjs) and temp fixtures: no network, no npm. The general gate is
  * `npm run -s audit`; this is the replayable evidence for the fix.
@@ -246,6 +247,36 @@ test("W-770 behaviour 1: package-lock.json carries no cross-spawn in >=7.0.0 <7.
     assert.ok(
       !(major === 7 && minor === 0),
       `every cross-spawn entry is outside >=7.0.0 <7.1.0: ${path} is ${version}`,
+    );
+  }
+});
+
+// W-784 behaviour 1: minimatch >=7.4.0 <=11.0.7 carries three advisories that `npm audit` reports as one high finding:
+// GHSA-hqmv-qgp3-jx75 (>=11.0.3 <=11.0.7, unbounded pattern cache), GHSA-c859-jr93-m5j4 (>=7.4.0 <=11.0.7, escape())
+// and GHSA-cf2h-pxjq-68xw (>=11.0.0 <=11.0.6, quadratic compile). The root override `^11.0.1` (W-477) admits 11.0.10,
+// so the lock alone moves; the override is not touched. 11.0.8 is the first version outside the range.
+const MINIMATCH_HIGH_FROM = [7, 4, 0];
+const MINIMATCH_HIGH_TO = [11, 0, 7];
+/** -1, 0 or 1 as the version parts a sort before, equal or after b. */
+function compareParts(a, b) {
+  const at = a.findIndex((n, i) => n !== b[i]);
+  return at === -1 ? 0 : Math.sign(a[at] - b[at]);
+}
+
+test("W-784 behaviour 1: package-lock.json carries no minimatch in >=7.4.0 <=11.0.7", () => {
+  const found = Object.entries(lock.packages ?? {}).filter(([path]) => /(^|\/)node_modules\/minimatch$/.test(path));
+  assert.ok(found.length > 0, "package-lock.json lists minimatch");
+  for (const [path, entry] of found) {
+    const version = entry?.version;
+    // Exactly major.minor.patch, digits only; anything else (a range, a prerelease, empty, missing) fails.
+    assert.ok(
+      typeof version === "string" && /^\d+\.\d+\.\d+$/.test(version),
+      `every minimatch entry is a plain version: ${path} has ${JSON.stringify(version)}`,
+    );
+    const parts = version.split(".").map(Number);
+    assert.ok(
+      compareParts(parts, MINIMATCH_HIGH_FROM) < 0 || compareParts(parts, MINIMATCH_HIGH_TO) > 0,
+      `every minimatch entry is outside >=7.4.0 <=11.0.7: ${path} is ${version}`,
     );
   }
 });
