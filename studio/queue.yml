@@ -44,6 +44,8 @@ queues:
       - { opus: W-781, says: "codex-ro quiet check ignores usage/ and the seat's own kit folder: Codex seats run during a live session; code on W-751's branch, builds on its tip; ops-lead; bug M8/2; s194" }
     # s215 W-788 (route 2210 item 4, meet 2216 P1; producer flow call): ops guard sync, ranked directly after W-781; a second-lane ops opus, no ready before W-786 (D-289 am.6)
       - { opus: W-788, says: "Guard sync reads the box Patron clone: agent clone takes a source-carrying master without the Patron ff after each hand merge; route 2210 item 4, meet 2216 P1; ops-lead; task M8/2; s215" }
+    # s221 W-789 (meet 2253, Patron ruling s221; producer flow call): holder of W-787 revision 5's exact-value Limit, ranked directly after W-788; no ready before W-786 (D-289 am.6) nor before W-774, W-779 and W-784 close (package.json)
+      - { opus: W-789, says: "Test row pins the hand-merge switch values (D-289, W-769) on the real studio, in a file listed in test:record; meet 2253; engineering-lead; task M8/2; s221" }
       - { opus: W-777, says: "Opus clones slice 2: scratch trees + worktree-list readers (incl. branchRecords.ts:264); owns clone push fix; W-769 waits on it; W-622 subtask, D-298 am.1-2; E2 after W-622, ahead of W-770" }
       - { opus: W-778, says: "Opus clones slice 3: boot probe, npm cache, unsandboxed-git guard, bridge scripts retire; ops; W-622 subtask, D-298 am.1 (route 2048); after W-622; s192" }
       - { opus: W-770, says: "Clear cross-spawn advisory GHSA-ghv9-86vm-4v8m (critical, dev via eslint): npm audit fails every ci; D-044 mandatory; lands first (D-289 am.1, meet 1973); E2; s182" }
