@@ -7,7 +7,7 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-787, E2: W-774, UI0: W-721 }
+    lanes: { E1: W-792, E2: W-774, UI0: W-721 }
     # s222 D-289 am.9 (meet 2261, Patron s222): W-763 then W-751 ranked directly after W-786, ahead of W-622 and W-761's retake; no new hand patch; kill_when: W-751 landed
     # s219 producer's call (flow): E1 takes W-787 (spec signed, Sol spec r4 PASS; `next` held it at branch: no free lane, meet 2239 P7). W-784 is built, review-passed and merged with the D-289 series (a9781715); it waits only on its done record, which W-787's merge reader writes, so it loses nothing. W-622 still takes E1 once W-787 and W-786 land (Patron s196)
     # s209 producer's call (flow): E1 takes W-784 (spec signed, Sol spec r2 PASS; `next` held it at branch: no free lane). W-779 is built and review-passed and waits only on the series landing as one sha (D-289 am.2), so it loses nothing; it stays branched. W-622 still takes E1 once the series lands (Patron s196)
@@ -26,7 +26,7 @@ queues:
     # s191 D-298 (meets 2041, 2042): W-622 first in next, takes E2 after W-774; W-770 after it
     # s192 route 2048: W-777 takes E2 directly after W-622, ahead of W-770 (W-770 returns to E2 after W-777); W-778 (ops) after W-622
     # s212 D-289 am.5 HOLD (meet 2191, Patron s211): no ready on master (no new building/verifying record) until the restore opus lands wip_limit back to 4; kill_when: the D-289 series landed, five done records in, restore merged
-    # s215 D-289 am.6 (meet 2216, Patron s214): the am.5 hold is lifted for W-787's single ready only; wip_limit stays 5; no other ready on master before W-786; kill_when: W-786 landed
+    # s215 D-289 am.6 (meet 2216, Patron s214): the am.5 hold is lifted for W-792's single ready only (s227, D-289 am.12); wip_limit stays 5; no other ready on master before W-786; kill_when: W-786 landed
     next:
     # s212 meets 2181, 2191 + retro s209: W-772 gains the stacked-series folds (own opera record carried, spec-time probe, series counts once, wip probe)
     # s212 W-772 fold, meet 2181: before a stacked layer's first rung its own studio/opera/<id>.md must be in its branch tree, the stacking step carries master's blob as one separate commit chore(<id>): carry studio/opera/<id>.md from master <sha> or refuses, a test pins a layer filed after its lower layer's base
@@ -38,12 +38,12 @@ queues:
       - { opus: W-784, says: "Lockfile bump clears minimatch advisory GHSA-hqmv-qgp3-jx75 (high): npm audit fails every ci; top of the D-289 am.2 series, on W-774; engineering-lead; bug M8/3; meet 2117; s202" }
       - { opus: W-779, says: "Light-gate cap per file: next-review.test.ts 1800 s in light-gates.ts; unblocks W-774's light gates; feature M8/3; D-299, meet 2057; s193" }
     # s214 W-787 (route 2210 R2) ranked ahead of W-786: the five D-289 layers cannot be closed until it lands, and W-786 waits for the fifth done; producer flow call
-      - { opus: W-787, says: "Next and done read a D-289 hand merge: merge reader behind a switch, series certificate, loud check row; closes the five D-289 layers; engineering-lead; feature M8/3; route 2210; s214" }
+      - { opus: W-792, says: "Split of W-787 (D-289 am.12; routes 2297, 2301): hand merge reader restaged at f74f8013 with one limit (holder W-769); closes the five D-289 layers; M8/3; s227" }
     # s213 W-786 (D-289 am.5 restore) ranked directly after W-779: the am.5 hold bars any ready on master before it, so it precedes W-622; the Patron's s196 order is otherwise unchanged
       - { opus: W-786, says: "Restore wip_limit to 4 after the D-289 series' fifth done (D-289 am.5 kill_when); one config commit; ends the no-ready hold; Patron merges; ops-lead; task M8/2; meet 2191; s213" }
       - { opus: W-763, says: "Prep for W-751: process.test.ts stub helpers; w751-cap-meet-1937; engineering-lead; feature M8/1; s174" }
       - { opus: W-751, says: "codex-ro: read-only Codex seat via an integrity receipt (kit 1703); unblocks every Sol round on the box; engineering-lead; s151; fold (meet 2108, D-270 s200): fix check records on the box" }
-    # s224 W-790 (routes 2272/2277 Q3, meet 2273 Q4 4/4; D-289 am.10 (e)): git-state class cause fix (D-076 D), ranked right after W-751; no ready before W-786 (D-289 am.6) nor before W-787 is done (next.ts, hand-merge.ts)
+    # s224 W-790 (routes 2272/2277 Q3, meet 2273 Q4 4/4; D-289 am.10 (e)): git-state class cause fix (D-076 D), ranked right after W-751; no ready before W-786 (D-289 am.6) nor before W-792 is done (s227, D-289 am.12) (next.ts, hand-merge.ts)
       - { opus: W-790, says: "Git state reads carry an error arm: refExists and boolean git reads in next.ts/integrate.ts read three ways, census row; complements W-185; engineering-lead; task M7/2; high; s224" }
     # s225 W-791 (Patron s224: file it with the leads' review; meet 2282, 4 seats): ranked directly after W-790; no ready before W-786 (D-289 am.6)
       - { opus: W-791, says: "Long performs print progress lines: stderr start/heartbeat/end for fix check, review turns, light gates, merge poll; on by default, no flag; extends W-313; engineering-lead; feature M8/2; s225" }
