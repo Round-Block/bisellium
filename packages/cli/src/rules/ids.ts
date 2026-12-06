@@ -48,6 +48,8 @@ export const RULE_IDS: ReadonlySet<string> = new Set([
   "halted.at",
   "halted.exit",
   "halted.stale",
+  "hand_merge.open",
+  "hand_merge.switch",
   "hook.dead",
   "hook.guard",
   "hook.unknown",
