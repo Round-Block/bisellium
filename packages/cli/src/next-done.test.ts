@@ -2005,3 +2005,39 @@ test("W-787-b1 the switch: check fails loud on a hand merge it cannot read, and 
     "two merges naming W-900: one advisory naming both",
   );
 });
+
+test("W-787-b2 done reads the hand merge: it accepts an opus the merge lands and refuses one it names but cannot tie, never through gh", { timeout: 1_800_000 }, () => {
+  const w = world("w787-b2", "review", { prRequired: true, automated: true });
+  ghDown(w);
+  lowerLayer(w, `${BRANCH}~1`);
+  put(w.studio, "opera/W-902.md", readFileSync(join(w.studio, "opera", "W-899.md"), "utf8").replaceAll("W-899", "W-902").replace('"failed"', '"passed"'));
+  put(w.studio, "briefs/W-902.md", briefText(1).replaceAll(OPUS, "W-902"));
+  put(w.studio, "ci/W-902-review-1.log", "fixture review\n");
+  commitOn(w, "chore(studio): W-902 record, no branch (fixture)");
+  const merge = handMerge(w, `merge: D-289 series (W-902, W-899, ${OPUS}) as one sha`);
+  const done = (id: string) => cli(w, ["done", id, "--sella", "producer", "--studio", w.studio, "--now", T.done], w.repo);
+  // D-021: done writes the record only with the branch gone; the tip stays parked for the reader
+  parkByHand(w);
+
+  // no switch: the GitHub reader decides, and gh exits 4
+  const off = done(OPUS);
+  assert.equal(off.status, 1, ran("without the switch done is refused", off));
+  assert.equal(off.err.split("\n")[0], `${OPUS}: done refused: gh repo view exited 4: To get started with GitHub CLI, please run: gh auth login`, ran("the refusal is gh's", off));
+
+  switchOn(w);
+  // named, but neither its branch nor its parked tip is here (a fresh clone of the one master): held, never settled
+  const absent = done("W-902");
+  assert.equal(absent.status, 1, ran("a named opus with no tip is refused", absent));
+  assert.equal(absent.err.split("\n")[0], `W-902: done refused: the hand merge ${merge.slice(0, 12)} (D-289) names W-902, but neither refs/heads/opus/W-902 nor refs/hand-merged/W-902 is here: only its own tip ties it to the merge (fetch it from the agent clone, D-289 (e)); nothing is settled`, ran("the refusal names the missing refs", absent));
+  // named, its parked tip already on master before the merge: held
+  git(w.repo, ["update-ref", "refs/hand-merged/W-902", git(w.repo, ["merge-base", `${merge}^1`, `${merge}^2`])]);
+  const moved = done("W-902");
+  assert.equal(moved.status, 1, ran("a tip already on master is refused", moved));
+  assert.match(moved.err.split("\n")[0] ?? "", /^W-902: done refused: the hand merge [0-9a-f]{12} \(D-289\) names W-902, but opus\/W-902 [0-9a-f]{12} was already on master before it: the merge does not land it$/, ran("a tip already on master is not landed by the merge", moved));
+  const calls = ghCalls(w).length;
+  // landed: the top layer at its exact tip, read from its parked ref
+  const top = done(OPUS);
+  assert.equal(top.status, 0, ran("done accepts the hand-landed top layer", top));
+  assert.equal(front(w, OPUS)["state"], "done", "the record reads done");
+  assert.equal(ghCalls(w).length, calls, "no gh call for a hand-landed opus");
+});
