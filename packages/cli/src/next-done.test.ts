@@ -2041,3 +2041,79 @@ test("W-787-b2 done reads the hand merge: it accepts an opus the merge lands and
   assert.equal(front(w, OPUS)["state"], "done", "the record reads done");
   assert.equal(ghCalls(w).length, calls, "no gh call for a hand-landed opus");
 });
+
+test("W-787-b3 next names cleanup, then done, for a hand-landed opus, with no pr or merge rung, and holds a named opus it cannot tie", { timeout: 1_800_000 }, () => {
+  const w = world("w787-b3", "review", { prRequired: true, automated: true });
+  ghDown(w);
+  const sha = handMerge(w, `merge: D-289 series (W-902, ${OPUS}) as one sha`);
+  put(w.studio, "opera/W-902.md", recordText({ id: "W-902", title: "unfetched layer (fixture)", state: "building", probationes: {} }));
+  commitOn(w, "chore(studio): W-902 record (fixture)");
+
+  const off = next(w, [OPUS]);
+  assert.notEqual(off.first, `next: ${OPUS} done named`, ran("without the switch the hand merge is not read", off));
+
+  switchOn(w);
+  const before = ghCalls(w).length;
+  const clean = next(w, [OPUS]);
+  assert.equal(clean.first, `next: ${OPUS} cleanup named`, ran("with its branch and worktree, the hand-landed opus is at cleanup", clean));
+  assert.equal(clean.kv.get("why"), `${OPUS} is landed by the Patron's hand merge ${sha.slice(0, 12)} (D-289; series W-902, ${OPUS}, layer 2 of 2); its local branch, worktree or remote-tracking branch remain: the perform parks its tip at refs/hand-merged/${OPUS} and removes them`, ran("the cleanup why", clean));
+  assert.equal(clean.kv.get("command"), `bisellium next ${OPUS} --perform --expect cleanup`, ran("the cleanup command", clean));
+  const tip = parkByHand(w);
+  const named = next(w, [OPUS]);
+  assert.equal(named.first, `next: ${OPUS} done named`, ran("parked, the hand-landed opus is at done", named));
+  assert.equal(named.kv.get("why"), `${OPUS} is landed by the Patron's hand merge ${sha.slice(0, 12)} (D-289; series W-902, ${OPUS}, layer 2 of 2); the trunk record is not done`, ran("the why names the merge and the layer", named));
+  assert.equal(named.kv.get("command"), `bisellium next ${OPUS} --perform --expect done`, ran("the command is the done perform", named));
+  assert.ok(named.out.split("\n").includes("perform 1 of 2: commit; rerun to land"), ran("perform 1 of 2", named));
+  assert.equal(ghCalls(w).length, before, "next reads no gh for a hand-landed opus");
+
+  const held = next(w, ["W-902"]);
+  assert.equal(held.first, "next: W-902 merge held", ran("a named opus with no branch holds at merge", held));
+  assert.equal(held.status, 1, ran("held exits 1", held));
+  assert.equal(held.kv.get("why"), `the hand merge ${sha.slice(0, 12)} (D-289) names W-902, but neither refs/heads/opus/W-902 nor refs/hand-merged/W-902 is here: only its own tip ties it to the merge (fetch it from the agent clone, D-289 (e)); nothing is settled`, ran("the hold names the missing refs", held));
+
+  // a branch back at another tip than the parked one: held, never done
+  git(w.repo, ["branch", BRANCH, `${tip}~1`]);
+  const late = next(w, [OPUS]);
+  assert.equal(late.first, `next: ${OPUS} merge held`, ran("a branch that is not the parked tip holds", late));
+  assert.equal(late.kv.get("why"), `the hand merge ${sha.slice(0, 12)} (D-289) names ${OPUS}, but opus/${OPUS} ${git(w.repo, ["rev-parse", `${tip}~1`]).slice(0, 12)} is not its parked tip ${tip.slice(0, 12)} (refs/hand-merged/${OPUS})`, ran("the hold names both tips", late));
+
+  // route 2288 (3a): a branch that appears after gather's eager reads is the boundary read's `parked: false`; the cleanup rung outranks done
+  const a = world("w787-b3a", "review", { prRequired: true, automated: true });
+  ghDown(a);
+  handMerge(a, `merge: ${OPUS} (D-289)`);
+  switchOn(a);
+  const aTip = parkByHand(a);
+  const fired = join(scratch("w787-b3a-fired"), "n");
+  const appear = shimGit("w787-b3a", `*"worktree list --porcelain"*) if [ ! -f "${fired}" ]; then echo 1 > "${fired}"; "$REAL" update-ref refs/heads/opus/${OPUS} ${aTip}; fi;;`);
+  const appeared = next(a, [OPUS], { env: { GIT_STUB_REAL: appear } });
+  assert.equal(branchExists(a), true, "the shim made the branch appear after gather's tip read");
+  assert.equal(appeared.first, `next: ${OPUS} cleanup named`, ran("a branch that appears after the eager reads is at cleanup", appeared));
+  assert.equal(appeared.kv.get("command"), `bisellium next ${OPUS} --perform --expect cleanup`, ran("the cleanup command", appeared));
+
+  // route 2292 (case 1): a worktree registered after gather's eager list is read by handDone's own last list: cleanup
+  const b = world("w787-b3b", "review", { prRequired: true, automated: true });
+  ghDown(b);
+  handMerge(b, `merge: ${OPUS} (D-289)`);
+  switchOn(b);
+  const bTip = parkByHand(b);
+  const bFired = join(scratch("w787-b3b-fired"), "n");
+  const registers = shimGit("w787-b3b", `*"worktree list --porcelain"*) if [ ! -f "${bFired}" ]; then echo 1 > "${bFired}"; out=$("$REAL" "$@"); s=$?; "$REAL" worktree add -q --detach "${b.wt}" ${bTip} >/dev/null 2>&1; printf '%s\\n' "$out"; exit $s; fi;;`);
+  const registered = next(b, [OPUS], { env: { GIT_STUB_REAL: registers } });
+  assert.ok(git(b.repo, ["worktree", "list", "--porcelain"]).includes(b.wt), "the shim registered the worktree after gather's list");
+  assert.equal(registered.first, `next: ${OPUS} cleanup named`, ran("a worktree registered after the eager reads is at cleanup", registered));
+  assert.equal(registered.kv.get("command"), `bisellium next ${OPUS} --perform --expect cleanup`, ran("the cleanup command", registered));
+
+  // route 2292 (case 2): a remote-tracking ref present after gather's eager read is read by handDone's own last read: cleanup
+  const c = world("w787-b3c", "review", { prRequired: true, automated: true });
+  ghDown(c);
+  handMerge(c, `merge: ${OPUS} (D-289)`);
+  switchOn(c);
+  const cTip = parkByHand(c);
+  const cRef = `refs/remotes/origin/opus/${OPUS}`;
+  const cFired = join(scratch("w787-b3c-fired"), "n");
+  const tracks = shimGit("w787-b3c", `*"show-ref --verify -q ${cRef}"*) if [ ! -f "${cFired}" ]; then echo 1 > "${cFired}"; "$REAL" "$@"; s=$?; "$REAL" update-ref ${cRef} ${cTip}; exit $s; fi;;`);
+  const tracked = next(c, [OPUS], { env: { GIT_STUB_REAL: tracks } });
+  assert.equal(git(c.repo, ["rev-parse", cRef]), cTip, "the shim made the remote-tracking ref appear after gather's read");
+  assert.equal(tracked.first, `next: ${OPUS} cleanup named`, ran("a remote-tracking ref present after the eager reads is at cleanup", tracked));
+  assert.equal(tracked.kv.get("command"), `bisellium next ${OPUS} --perform --expect cleanup`, ran("the cleanup command", tracked));
+});
