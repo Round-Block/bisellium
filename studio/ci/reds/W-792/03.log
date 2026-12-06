@@ -1,0 +1,55 @@
+# behaviour: 3
+# command: node --test-reporter=tap --test-name-pattern=^W-787-b3\s --import tsx packages/cli/src/next-done.test.ts
+# exit: 1
+# at: 2026-12-06T13:34:22.658Z
+# sella: engineering-builder.W-792
+# tree: tree:65df3b5d52847d2f8fe96cdde52ec5ba05b8ed0b
+# ticket: {"opus":"W-792","step":"reds","action":"red","round":3,"actor":"builder","studio":"studio","head":"81603701c2f8af4b43eb4e9bde7db096ab27abd0","brief":"df1535a19adefefebfc063b3a5feb79d78ec9ac7","at":"2026-12-06T13:34:17.030Z"}
+
+TAP version 13
+# Subtest: W-787-b3 next names cleanup, then done, for a hand-landed opus, with no pr or merge rung, and holds a named opus it cannot tie
+not ok 1 - W-787-b3 next names cleanup, then done, for a hand-landed opus, with no pr or merge rung, and holds a named opus it cannot tie
+  ---
+  duration_ms: 5527.92992
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-792/packages/cli/src/next-done.test.ts:64:5404'
+  failureType: 'testCodeFailure'
+  error: |-
+    with its branch and worktree, the hand-landed opus is at cleanup
+    --- exit 1
+    --- stdout
+    next: W-900 pr held
+    actor: producer
+    why: gh repo view exited 4: To get started with GitHub CLI, please run: gh auth login
+    head: opus/W-900 25cd2803cd08
+    health: no step recorded
+    
+    --- stderr
+    
+    + actual - expected
+    
+    + 'next: W-900 pr held'
+    - 'next: W-900 cleanup named'
+                   ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'next: W-900 cleanup named'
+  actual: 'next: W-900 pr held'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-792/packages/cli/src/next-done.test.ts:2058:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5560.777407
