@@ -2331,3 +2331,82 @@ test("W-787-b5 a lower layer takes the top layer's certificate at the hand merge
   const blocks = (JSON.parse(checked.out) as { findings: Finding[] }).findings.filter((f) => f.level === "block" && f.where.includes("W-899"));
   assert.deepEqual(blocks, [], "check over the written record blocks nothing");
 });
+
+test("W-787-b6 a hand-landed opus's done record lands by a local fast-forward of master: no push, no PR", { timeout: 1_800_000 }, () => {
+  const w = world("w787-b6", "review", { prRequired: true, automated: true });
+  ghDown(w);
+  handMerge(w, `merge: ${OPUS} (D-289)`);
+  switchOn(w);
+  assert.equal(next(w, [OPUS, "--perform", "--expect", "cleanup"]).status, 0, "the cleanup is performed");
+  const first = next(w, [OPUS, "--perform", "--expect", "done"]);
+  assert.equal(first.status, 0, ran("perform 1 commits on chore/done-W-900", first));
+  const chore = `chore/done-${OPUS}`;
+  const committed = git(w.repo, ["rev-parse", `refs/heads/${chore}`]);
+  const named = next(w, [OPUS]);
+  assert.equal(named.first, `next: ${OPUS} done named`, ran("perform 2 is named", named));
+  assert.ok(named.out.split("\n").includes("perform 2 of 2: land"), ran("perform 2 of 2 is land", named));
+
+  const pushes = gitCalls(w).filter((a) => a[0] === "push").length;
+  const gh = ghCalls(w).length;
+  const land = next(w, [OPUS, "--perform", "--expect", "done"]);
+  assert.equal(land.status, 0, ran("perform 2 lands", land));
+  assert.equal(git(w.repo, ["rev-parse", "refs/heads/master"]), committed, "master fast-forwarded to the done commit");
+  assert.equal(branchExists(w, chore), false, "the chore branch is deleted");
+  assert.equal(gitCalls(w).filter((a) => a[0] === "push").length, pushes, "nothing is pushed");
+  assert.equal(ghCalls(w).length, gh, "no gh call");
+  assert.ok(land.out.includes(`landed: ${chore} fast-forwarded the local master to ${committed.slice(0, 12)}; nothing pushed (D-289: the Patron's next fetch carries it)`), ran("the land line", land));
+  const after = next(w, [OPUS]);
+  assert.equal(after.first, `next: ${OPUS} checkpoint complete`, ran("after the land the trunk record is done", after));
+
+  // route 2235 (Sol spec-2 finding 1): a done branch another worktree holds is kept and nothing lands; a done branch git
+  // cannot delete after the fast-forward is a hold naming it kept, never a pass
+  const v = world("w787-b6k", "review", { prRequired: true, automated: true });
+  ghDown(v);
+  handMerge(v, `merge: ${OPUS} (D-289)`);
+  switchOn(v);
+  assert.equal(next(v, [OPUS, "--perform", "--expect", "cleanup"]).status, 0, "the second world's cleanup");
+  assert.equal(next(v, [OPUS, "--perform", "--expect", "done"]).status, 0, "the second world's perform 1");
+  const vDone = git(v.repo, ["rev-parse", `refs/heads/${chore}`]);
+  const vMaster = git(v.repo, ["rev-parse", "refs/heads/master"]);
+  const holder = join(v.root, "chore-holder");
+  git(v.repo, ["worktree", "add", "-q", holder, chore]);
+  const owned = next(v, [OPUS, "--perform", "--expect", "done"]);
+  assert.equal(owned.status, 1, ran("a done branch another worktree holds is not landed", owned));
+  assert.match(owned.out, new RegExp(`^why: refusing: ${chore} is checked out in the worktree \\S*chore-holder; it is kept and nothing landed$`, "m"), ran("the hold names the worktree that owns the done branch", owned));
+  assert.equal(git(v.repo, ["rev-parse", "refs/heads/master"]), vMaster, "master is not moved");
+  assert.equal(branchExists(v, chore), true, "the owned done branch is kept");
+  git(v.repo, ["worktree", "remove", holder]);
+  const lock = join(v.repo, ".git", "refs", "heads", "chore", `done-${OPUS}.lock`);
+  writeFileSync(lock, "");
+  const stuck = next(v, [OPUS, "--perform", "--expect", "done"]);
+  assert.equal(stuck.status, 1, ran("a done branch git cannot delete is a hold, not a pass", stuck));
+  assert.ok(stuck.out.includes(`branch: ${chore} kept (`), ran("the hold names the kept branch", stuck));
+  assert.equal(git(v.repo, ["rev-parse", "refs/heads/master"]), vDone, "master is fast-forwarded before the delete fails");
+  rmSync(lock);
+
+  // route 2277 (Sol build review 1, finding 2): the done ref moves after the records-only check; what lands is the oid that
+  // check read, never the moved ref, and the moved ref is kept (the delete is a compare-and-swap on that oid)
+  const m = world("w787-b6m", "review", { prRequired: true, automated: true });
+  ghDown(m);
+  handMerge(m, `merge: ${OPUS} (D-289)`);
+  switchOn(m);
+  assert.equal(next(m, [OPUS, "--perform", "--expect", "cleanup"]).status, 0, "the third world's cleanup");
+  assert.equal(next(m, [OPUS, "--perform", "--expect", "done"]).status, 0, "the third world's perform 1");
+  const mDone = git(m.repo, ["rev-parse", `refs/heads/${chore}`]);
+  const mMaster = git(m.repo, ["rev-parse", "refs/heads/master"]);
+  git(m.repo, ["switch", "-q", "-c", "evil", chore]);
+  put(m.repo, "source.txt", "source changed after the check\n");
+  commitOn(m, "feat: a source change (fixture)", ["source.txt"]);
+  const evil = git(m.repo, ["rev-parse", "HEAD"]);
+  git(m.repo, ["switch", "-q", "master"]);
+  git(m.repo, ["branch", "-q", "-D", "evil"]);
+  const armed = join(scratch("w787-b6m-armed"), "armed");
+  const moving = shimGit("w787-b6m", `*"diff --name-only"*"master..."*) : > "${armed}";;\n"worktree list --porcelain"*) if [ -f "${armed}" ]; then rm -f "${armed}"; "$REAL" -C "${m.repo}" update-ref refs/heads/${chore} ${evil}; fi;;`);
+  const raced = next(m, [OPUS, "--perform", "--expect", "done"], { env: { GIT_STUB_REAL: moving } });
+  assert.equal(raced.status, 1, ran("a done ref moved after the check is a hold", raced));
+  assert.equal(git(m.repo, ["rev-parse", "refs/heads/master"]), mDone, ran("master takes the checked oid, never the moved ref", raced));
+  assert.notEqual(git(m.repo, ["rev-parse", "refs/heads/master"]), evil, "master never takes the moved ref");
+  assert.notEqual(mDone, mMaster, "the checked done commit is not master's old tip");
+  assert.equal(git(m.repo, ["rev-parse", `refs/heads/${chore}`]), evil, "the moved ref is kept");
+  assert.ok(raced.out.includes(`branch: ${chore} kept (`), ran("the hold names the kept branch", raced));
+});
