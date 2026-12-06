@@ -117,7 +117,12 @@ export function readHandLanding(repo: string, manifest: unknown, id: string): Ha
   return { kind: "landed", merge: m, tip: tip.oid, parked: branch.kind === "absent", top, layer: m.ids.indexOf(id) + 1 };
 }
 
-/** `done`'s merge reader (W-123's seam): a hand merge that lands the opus settles it; one that names it but holds refuses; else GitHub's. */
+/**
+ * `done`'s merge reader (W-123's seam): a hand merge that lands the opus settles it; one that names it but holds refuses; else GitHub's.
+ * The reader answers at the seam (brief:53, :66). A tied tip stays in master's history through the merge's second parent, so a parked ref
+ * deleted after this read leaves the done record true. No verb deletes it (brief:57). A ref another process writes after the last read is
+ * not a listed input (brief:86-87). The git writes are compare-and-swap (brief:57, :61). handDone takes the rung's last reads of the worktree list, the remote-tracking ref and the done ref (route 2292).
+ */
 export function handMergeRefusal(repo: string, id: string, manifest?: unknown): string | undefined {
   const read = readHandLanding(repo, manifest, id);
   if (read.kind === "landed") return undefined;

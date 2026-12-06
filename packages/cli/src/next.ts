@@ -51,7 +51,7 @@ import { ID_RE } from "./check.js";
 import { diffPaths, recordOnly } from "../../../scripts/ci-scope.mjs";
 import { CERTIFICATE_CHECK, readCertificate } from "../../../scripts/ci-certificate.mjs";
 import { buildPacket, parsePacketArgs } from "../../../scripts/review-packet.mjs";
-import { boundHead, clean, cleanup, dirtyHold, unstagedEdit, git, sh, identifyPr, landHead, MIN_CHECKS, mergeGate, mergeRefusal, openPr, opusWorktree, quoted, readMergeMode, readMergeQueue, rebindPr, repoSlug, readTip, settleMerged, touched, trackedChanges, type Ctx, type TipRead, type Pr, type PrRead, type StepResult } from "./integrate.js";
+import { boundHead, clean, cleanup, dirtyHold, unstagedEdit, git, sh, identifyPr, landHead, listWorktrees, MIN_CHECKS, mergeGate, openPr, opusWorktree, quoted, readMergeMode, readMergeQueue, rebindPr, repoSlug, readRef, readTip, settleMerged, touched, trackedChanges, type Ctx, type TipRead, type Pr, type PrRead, type StepResult } from "./integrate.js";
 import { runDone, runReady, runRed, runReview } from "./lifecycle.js";
 import { amPatch, readPrototype, readReplay, writeAttempt, type Replay } from "./prototype-replay.js";
 import { OTHER_LOG, classesIn, findingLines } from "@bisellium/commands/class-census.js";
@@ -61,6 +61,7 @@ import { censusUnrun, execStreamRan } from "@bisellium/commands/codex-run.js";
 import { performRewrite, rewriteOf } from "./rewrite.js";
 import { DAILY_TRACKER, dailyRetroOwed, dailyRetroStep, owedRetros } from "./retro.js";
 import { checkEvidence, countBehaviours, isModuleLoadFailure, parseLogHeader } from "./rules/evidence.js";
+import { handMergeRefusal, readHandLanding, type HandLanded, type HandRead } from "./hand-merge.js";
 import { handoffInputs, sessionHandoffFindings } from "./rules/process.js";
 import { instant } from "@bisellium/schema";
 import { readGateStatus } from "@bisellium/pipeline";
@@ -625,6 +626,8 @@ export interface Facts {
   /** the authoritative ui-lead input (`ci/<id>-spec-<n>.log`) of a kind: ui opus whose branch carries a valid one */
   uiReviewInput(): string | undefined;
   pr(): PrClass;
+  /** W-787 (D-289): whether a Patron hand merge on master lands opus/<id> (`readHandLanding`); off without the switch */
+  hand?(): HandRead;
   /** the retros owed (D-039 §1), or why the `retro` setting cannot be read; the one reader is `owedRetros` */
   owed(): { owed: string[] } | { error: string };
   /** W-459: the previous UTC day (real clock) when the daily retro tracker holds no entry for it, or why the tracker cannot be read */
@@ -873,7 +876,10 @@ function sourceCommits(repo: string, studioRel: string, merged: string): { chain
   return { chain };
 }
 /** The merge commit of the opus's settled PR, read through the memoised `pr()`. */
-const mergeOf = (f: Pick<Facts, "pr">): string | undefined => {
+const mergeOf = (f: Pick<Facts, "pr" | "hand">): string | undefined => {
+  // W-787: a hand-landed opus's merge commit is the hand merge's
+  const h = f.hand?.();
+  if (h?.kind === "landed") return h.merge.sha;
   const p = f.pr();
   return p.kind === "settled" ? p.pr.mergeOid : undefined;
 };
@@ -973,6 +979,7 @@ export function gather(repo: string, studioAbs: string, id: string, states: Map<
     uiReviewProblems: memo(() => (usable ? uiProblems(branchRecord, wt.studio, id) : [])),
     uiReviewInput: memo(() => (usable ? uiInput(branchRecord, wt.studio, id) : undefined)),
     pr: memo((): PrClass => classify(repo, tipRead, identifyPr(repo, `opus/${id}`))),
+    hand: memo(() => readHandLanding(repo, manifest, id)),
     owed: memo(() => owedRetros(studioAbs)),
     daily: memo(() => dailyRetroOwed(studioAbs, new Date())),
     wtCiProblem: memo(() => {
@@ -1225,6 +1232,12 @@ function deriveLadder(f: Facts): Derived {
   const hold = (step: Step, why: string): Derived => ({ step, status: "held", actor: "producer", why, extra: [] });
 
   if (f.trunkRecord?.["state"] === "done") return afterDone(f);
+
+  // W-787 (D-289 (a)): a Patron hand merge that names this opus stands in for its PR. Landed, it settles every rung up to
+  // cleanup (the branch stays until done: the reader needs its tip); named but not tied to the merge, it holds, never passes
+  const hand = f.hand?.();
+  if (hand?.kind === "held") return hold("merge", hand.why);
+  if (hand?.kind === "landed") return handDone(f, hand);
 
   // 1 greenlight
   const state = str(rec["state"]);
@@ -1703,6 +1716,32 @@ function deriveLadder(f: Facts): Derived {
     return { ...named("done", "producer", `${id} is MERGED, fetched and cleaned up; no automated certificate is recorded: the perform records the merge queue's certify certificate`, `bisellium next ${id} --perform --expect done`, PERFORM_1), act: "certify", ticket: { action: "done", round: 0 } };
   }
   return { ...named("done", "producer", `${id} is MERGED, fetched and cleaned up; the trunk record is not done`, `bisellium next ${id} --perform --expect done`, PERFORM_1), ticket: { action: "done", round: 0 } };
+}
+
+/** W-787: the hand landing `f.hand` reads, or undefined. */
+const landedOf = (f: Pick<Facts, "hand">): HandLanded | undefined => {
+  const h = f.hand?.();
+  return h?.kind === "landed" ? h : undefined;
+};
+
+/** W-787: the cleanup and done rungs of a hand-landed opus (no pr or merge rung: D-289 (a)'s hand merge stands in for them). */
+function handDone(f: Facts, h: HandLanded): Derived {
+  const { id } = f;
+  const m = h.merge;
+  const at = `${id} is landed by the Patron's hand merge ${m.sha.slice(0, 12)} (${m.decision}; ${m.ids.length > 1 ? `series ${m.ids.join(", ")}, layer ${h.layer} of ${m.ids.length}` : "one opus"})`;
+  const command = `bisellium next ${id} --perform --expect done`;
+  // D-021: done writes the record only once the branch is gone, so the cleanup rung comes first; it parks the tip the reader needs
+  // route 2292: the rung decides on its own last reads of the worktree list, the remote-tracking ref and the done ref, taken after
+  // the boundary read: a branch parked at the boundary (route 2288) and the reads below outrank gather's eager ones
+  const wt = opusWorktree(f.repo, id);
+  if (!wt.listed) return { step: "done", status: "held", actor: "producer", why: `${at}; cannot read the worktree list`, extra: [] };
+  const remote = readRef(f.repo, `refs/remotes/origin/opus/${id}`);
+  if (remote.kind === "error") return { step: "done", status: "held", actor: "producer", why: `${at}; ${clean(remote.reason)}`, extra: [] };
+  if (!h.parked || wt.entry !== undefined || remote.kind === "tip") return { step: "cleanup", status: "named", actor: "producer", why: `${at}; its local branch, worktree or remote-tracking branch remain: the perform parks its tip at refs/hand-merged/${id} and removes them`, command: `bisellium next ${id} --perform --expect cleanup`, extra: [] };
+  if (f.choreDone) return { step: "done", status: "named", actor: "producer", why: `done committed on chore/done-${id}, not on master`, command, extra: [["perform 2 of 2", "land"]], act: "land" };
+  const perform1: [string, string][] = [["perform 1 of 2", "commit; rerun to land"]];
+  if (!f.certified()) return { step: "done", status: "held", actor: "producer", why: `${at}; its automated gates do not certify the hand merge's source tree`, extra: [] };
+  return { step: "done", status: "named", actor: "producer", why: `${at}; the trunk record is not done`, command, extra: perform1, ticket: { action: "done", round: 0 } };
 }
 
 /**
@@ -3869,7 +3908,7 @@ function performDone(f: Facts, d: Derived): StepResult {
   }
   const row = historyRowRefusal(repo, id);
   if (row !== undefined) return heldResult(`refusing: ${row}`);
-  const why = mergeRefusal(repo, id);
+  const why = handMergeRefusal(repo, id, f.manifest);
   if (why !== undefined) return heldResult(`refusing: ${why}`);
   if (refExists(repo, `refs/heads/${chore}`)) return heldResult(`refusing: ${chore} already exists`);
   const figures = checkpointHold(f);
@@ -3882,7 +3921,7 @@ function performDone(f: Facts, d: Derived): StepResult {
     const stuck = rollback(repo, chore, base, staged, drop);
     return heldResult(stuck === undefined ? reason : `${reason}; ${stuck}`);
   };
-  const cap = capture(() => runDone([id, "--sella", "producer", "--studio", f.studioAbs], { mergeRefusal }));
+  const cap = capture(() => runDone([id, "--sella", "producer", "--studio", f.studioAbs], { mergeRefusal: handMergeRefusal }));
   if (cap.exit !== 0) {
     const text = [...cap.err, ...cap.out].map(one).filter(Boolean);
     const r = unwind(text[0] ?? `done exited ${cap.exit}`);
