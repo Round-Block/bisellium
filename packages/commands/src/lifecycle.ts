@@ -402,8 +402,8 @@ const DONE_USAGE = "usage: bisellium done <opus> [--sella <id>] [--studio <dir>]
 const DONE_FROM_STATES = new Set(["building", "verifying", "review"]);
 
 export interface RunDoneOptions extends WriteOptions {
-  /** W-123: the merge reader; the CLI passes integrate.ts's mergeRefusal. */
-  mergeRefusal?: (repo: string, opusId: string) => string | undefined;
+  /** W-123: the merge reader; the CLI passes hand-merge.ts's handMergeRefusal (W-787: it reads the manifest's switch). */
+  mergeRefusal?: (repo: string, opusId: string, manifest?: unknown) => string | undefined;
 }
 
 export function runDone(args: string[], opts: RunDoneOptions = {}): WriteResult {
@@ -546,7 +546,7 @@ export function runDone(args: string[], opts: RunDoneOptions = {}): WriteResult 
         ? `${root} is not inside a git work tree`
         : opts.mergeRefusal === undefined
           ? "no merge reader was supplied"
-          : opts.mergeRefusal(repoRoot, opusId);
+          : opts.mergeRefusal(repoRoot, opusId, manifest);
     if (why !== undefined) {
       console.error(`${opusId}: done refused: ${why}`);
       console.error(`${opusId}: done needs the PR from opus/${opusId} merged and its merge commit in the local master; run: bisellium next ${opusId}`);

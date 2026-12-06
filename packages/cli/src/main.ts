@@ -24,7 +24,7 @@ import { runPause, runResume } from "./pause.js";
 import { runHandoff, runEmit, runAnswer, runGreenlight, runBudget, runPetitio } from "./writes.js";
 import { runDelegate } from "./delegate.js";
 import { runProbe } from "./probe.js";
-import { mergeRefusal } from "./integrate.js";
+import { handMergeRefusal } from "./hand-merge.js";
 import { runReady, runDone, runReview, runRed, runHalt, runLift, runConclude, runWaive, runAmend } from "./lifecycle.js";
 import { liftQueueRefusal } from "./queue.js";
 import { runVerdict } from "./verdict.js";
@@ -125,7 +125,7 @@ async function main(argv: string[]): Promise<number> {
   if (cmd === "conclude") return runConclude(rest).exitCode;
   if (cmd === "waive") return runWaive(rest).exitCode;
   if (cmd === "amend") return runAmend(rest).exitCode;
-  if (cmd === "done") return runDone(rest, { mergeRefusal }).exitCode;
+  if (cmd === "done") return runDone(rest, { mergeRefusal: handMergeRefusal }).exitCode;
   if (cmd === "review") return runReview(rest).exitCode;
   if (cmd === "verdict") return runVerdict(rest).exitCode;
   if (cmd === "red") return (await runRed(rest)).exitCode;

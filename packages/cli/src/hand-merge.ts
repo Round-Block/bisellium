@@ -13,7 +13,7 @@
  * branch (D-021: done writes the record only with the branch gone), the tip it parked at refs/hand-merged/<id>. With
  * neither (a fresh clone of the one master), it holds and never settles.
  */
-import { git } from "./integrate.js";
+import { clean, git, mergeRefusal, readRef, readTip } from "./integrate.js";
 
 type Dict = Record<string, unknown>;
 const isDict = (v: unknown): v is Dict => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -76,4 +76,51 @@ export function handMerges(repo: string): { merges: HandMerge[] } | { error: str
     merges.push({ sha: shas[0]!, first: shas[1]!, second: shas[2]!, ...read });
   }
   return { merges };
+}
+
+export type HandLanded = { kind: "landed"; merge: HandMerge; tip: string; parked: boolean; top: string; layer: number };
+/** Where the hand cleanup parks a landed opus's tip when it deletes the branch. */
+export const parkedRef = (id: string): string => `refs/hand-merged/${id}`;
+export type HandRead = { kind: "off" } | { kind: "none" } | { kind: "held"; why: string } | HandLanded;
+
+const isAncestor = (repo: string, a: string, b: string): boolean | undefined => {
+  const r = git(repo, ["merge-base", "--is-ancestor", a, b]);
+  return r.error === undefined && r.status === 0 ? true : r.error === undefined && r.status === 1 ? false : undefined;
+};
+
+/** Whether a hand merge on master lands opus/<id>: off (no switch), none (no hand merge names it), held (named, not tied), landed. */
+export function readHandLanding(repo: string, manifest: unknown, id: string): HandRead {
+  const sw = readHandMerge(manifest);
+  if (!sw.on) return { kind: "off" };
+  const listed = handMerges(repo);
+  if ("error" in listed) return { kind: "held", why: listed.error };
+  const naming = listed.merges.filter((m) => m.decision === sw.decision && m.ids.includes(id));
+  if (naming.length === 0) return { kind: "none" };
+  if (naming.length > 1) return { kind: "held", why: `more than one hand merge on master names ${id} (${naming.map((m) => short(m.sha)).join(", ")}): ambiguous` };
+  const m = naming[0]!;
+  const at = `the hand merge ${short(m.sha)} (${m.decision}) names ${id}`;
+  const branch = readTip(repo, id);
+  if (branch.kind === "error") return { kind: "held", why: `${at}, but ${clean(branch.reason)}` };
+  const parked = readRef(repo, parkedRef(id));
+  if (parked.kind === "error") return { kind: "held", why: `${at}, but ${clean(parked.reason)}` };
+  if (branch.kind === "tip" && parked.kind === "tip" && branch.oid !== parked.oid) return { kind: "held", why: `${at}, but opus/${id} ${short(branch.oid)} is not its parked tip ${short(parked.oid)} (${parkedRef(id)})` };
+  const tip = branch.kind === "tip" ? branch : parked;
+  if (tip.kind === "absent") return { kind: "held", why: `${at}, but neither refs/heads/opus/${id} nor ${parkedRef(id)} is here: only its own tip ties it to the merge (fetch it from the agent clone, D-289 (e)); nothing is settled` };
+  const inSecond = isAncestor(repo, tip.oid, m.second);
+  if (inSecond === undefined) return { kind: "held", why: `${at}, but git could not compare opus/${id} with the merged head ${short(m.second)}` };
+  if (!inSecond) return { kind: "held", why: `${at}, but opus/${id} ${short(tip.oid)} is not part of its merged head ${short(m.second)}` };
+  const inFirst = isAncestor(repo, tip.oid, m.first);
+  if (inFirst === undefined) return { kind: "held", why: `${at}, but git could not compare opus/${id} with master before it ${short(m.first)}` };
+  if (inFirst) return { kind: "held", why: `${at}, but opus/${id} ${short(tip.oid)} was already on master before it: the merge does not land it` };
+  const top = m.ids[m.ids.length - 1]!;
+  if (id === top && tip.oid !== m.second) return { kind: "held", why: `${at} as its top layer, but opus/${id} ${short(tip.oid)} is not the merged head ${short(m.second)}: a top layer is merged at its exact tip (D-289 (a))` };
+  return { kind: "landed", merge: m, tip: tip.oid, parked: branch.kind === "absent", top, layer: m.ids.indexOf(id) + 1 };
+}
+
+/** `done`'s merge reader (W-123's seam): a hand merge that lands the opus settles it; one that names it but holds refuses; else GitHub's. */
+export function handMergeRefusal(repo: string, id: string, manifest?: unknown): string | undefined {
+  const read = readHandLanding(repo, manifest, id);
+  if (read.kind === "landed") return undefined;
+  if (read.kind === "held") return read.why;
+  return mergeRefusal(repo, id);
 }
