@@ -2116,4 +2116,123 @@ test("W-787-b3 next names cleanup, then done, for a hand-landed opus, with no pr
   assert.equal(git(c.repo, ["rev-parse", cRef]), cTip, "the shim made the remote-tracking ref appear after gather's read");
   assert.equal(tracked.first, `next: ${OPUS} cleanup named`, ran("a remote-tracking ref present after the eager reads is at cleanup", tracked));
   assert.equal(tracked.kv.get("command"), `bisellium next ${OPUS} --perform --expect cleanup`, ran("the cleanup command", tracked));
+
+  // route 2292 (case 3): a done ref present after gather's eager read is read by handDone's own last read: perform 2
+  const d = world("w787-b3d", "review", { prRequired: true, automated: true });
+  ghDown(d);
+  handMerge(d, `merge: ${OPUS} (D-289)`);
+  switchOn(d);
+  assert.equal(next(d, [OPUS, "--perform", "--expect", "cleanup"]).status, 0, "the fourth world's cleanup");
+  assert.equal(next(d, [OPUS, "--perform", "--expect", "done"]).status, 0, "the fourth world's perform 1");
+  const dRef = `refs/heads/chore/done-${OPUS}`;
+  const dOid = git(d.repo, ["rev-parse", dRef]);
+  git(d.repo, ["update-ref", "-d", dRef]);
+  const dFired = join(scratch("w787-b3d-fired"), "n");
+  const returns = shimGit("w787-b3d", `*"show-ref --verify -q ${dRef}"*) if [ ! -f "${dFired}" ]; then echo 1 > "${dFired}"; "$REAL" "$@"; s=$?; "$REAL" update-ref ${dRef} ${dOid}; exit $s; fi;;`);
+  const returned = next(d, [OPUS], { env: { GIT_STUB_REAL: returns } });
+  assert.equal(git(d.repo, ["rev-parse", dRef]), dOid, "the shim made the done ref appear after gather's read");
+  assert.equal(returned.first, `next: ${OPUS} done named`, ran("a done ref present after the eager reads is named", returned));
+  assert.equal(returned.kv.get("why"), `done committed on chore/done-${OPUS}, not on master`, ran("the why is the chore branch's", returned));
+  assert.ok(returned.out.split("\n").includes("perform 2 of 2: land"), ran("a done ref present after the eager reads is perform 2", returned));
+});
+
+test("W-787-b4 the cleanup of a hand-landed opus parks its tip and removes its worktree and branch, reading no PR and fetching nothing", { timeout: 1_800_000 }, () => {
+  const w = world("w787-b4", "review", { prRequired: true, automated: true });
+  ghDown(w);
+  handMerge(w, `merge: ${OPUS} (D-289)`);
+  switchOn(w);
+  const tip = git(w.repo, ["rev-parse", `refs/heads/${BRANCH}`]);
+
+  // a dirty worktree holds, and nothing is removed
+  put(w.wt, "stray.txt", "uncommitted\n");
+  const dirty = next(w, [OPUS, "--perform", "--expect", "cleanup"]);
+  assert.equal(dirty.status, 1, ran("a dirty worktree holds the cleanup", dirty));
+  assert.ok(dirty.out.includes(`why: .worktrees/${OPUS} has uncommitted changes; commit or remove them, then rerun`), ran("the hold names the worktree", dirty));
+  assert.equal(existsSync(w.wt), true, "the worktree is kept");
+  assert.equal(branchExists(w), true, "the branch is kept");
+  git(w.wt, ["clean", "-q", "-f"]);
+
+  // route 2235 (Sol spec-2 finding 1): .worktrees/W-900 registered for another branch holds, and nothing is removed
+  git(w.wt, ["switch", "-q", "-c", "other"]);
+  const foreign = next(w, [OPUS, "--perform", "--expect", "cleanup"]);
+  assert.equal(foreign.status, 1, ran("a worktree registered for another branch holds the cleanup", foreign));
+  assert.ok(foreign.out.includes(`why: .worktrees/${OPUS} is registered for refs/heads/other, not refs/heads/${BRANCH}; nothing is removed`), ran("the hold names the registration", foreign));
+  assert.equal(existsSync(w.wt), true, "the other branch's worktree is kept");
+  assert.equal(branchExists(w), true, "the opus branch is kept with it");
+  git(w.wt, ["switch", "-q", BRANCH]);
+  git(w.repo, ["branch", "-q", "-D", "other"]);
+
+  const calls = ghCalls(w).length;
+  const done = next(w, [OPUS, "--perform", "--expect", "cleanup"]);
+  assert.equal(done.status, 0, ran("the cleanup is performed", done));
+  assert.equal(existsSync(w.wt), false, "the worktree is removed");
+  assert.equal(branchExists(w), false, "the branch is deleted");
+  assert.equal(git(w.repo, ["rev-parse", `refs/hand-merged/${OPUS}`]), tip, "the tip is parked at refs/hand-merged/W-900");
+  assert.ok(done.out.includes(`branch: ${BRANCH} ${tip.slice(0, 12)} parked at refs/hand-merged/${OPUS} and deleted`), ran("the branch line", done));
+  assert.equal(ghCalls(w).length, calls, "no gh call");
+  assert.equal(gitCalls(w).filter((a) => a[0] === "fetch" || a[0] === "push").length, 0, "nothing fetched or pushed");
+  const after = next(w, [OPUS]);
+  assert.equal(after.first, `next: ${OPUS} done named`, ran("after the cleanup the opus is at done", after));
+
+  // route 2277 (Sol build review 1, finding 1): every git input the hand path reads is read three ways at one boundary
+  // (readHandGit): a ref that changes after the read, or a read that fails, holds with nothing deleted
+  const handWorld = (tag: string): { w: World; sha: string } => {
+    const h = world(tag, "review", { prRequired: true, automated: true });
+    ghDown(h);
+    const merge = handMerge(h, `merge: ${OPUS} (D-289)`);
+    switchOn(h);
+    return { w: h, sha: merge };
+  };
+  const trackingRef = `refs/remotes/origin/opus/${OPUS}`;
+  const refAbsent = (h: World, ref: string): boolean => spawnSync(REAL_GIT, ["rev-parse", "--verify", "-q", ref], { cwd: h.repo }).status === 1;
+  /** A shim that deletes `ref` before the real git runs the `n`th and every later `rev-parse --verify -q <ref>`: a change after the read. */
+  const dropAfter = (tag: string, ref: string, n: number): string => {
+    const counter = join(scratch(`${tag}-count`), "n");
+    return shimGit(tag, `*"rev-parse --verify -q ${ref}"*) c=$(cat "${counter}" 2>/dev/null || echo 0); echo $((c + 1)) > "${counter}"; if [ "$c" -ge ${n} ]; then "$REAL" update-ref -d ${ref}; fi;;`);
+  };
+  const noLonger = (tip: string): string => `why: opus/${OPUS} or refs/hand-merged/${OPUS} no longer names the read tip ${tip.slice(0, 12)}; nothing is deleted`;
+
+  // 1. the parked ref is deleted after the read: the branch is gone, so the parked ref is the only tie: held, the tracking ref kept
+  const p = handWorld("w787-b4p");
+  const pTip = parkByHand(p.w);
+  git(p.w.repo, ["update-ref", trackingRef, pTip]);
+  assert.equal(next(p.w, [OPUS]).first, `next: ${OPUS} cleanup named`, "the remote-tracking ref leaves a cleanup to name");
+  const droppedParked = next(p.w, [OPUS, "--perform", "--expect", "cleanup"], { env: { GIT_STUB_REAL: dropAfter("w787-b4p", `refs/hand-merged/${OPUS}`, 2) } });
+  assert.equal(droppedParked.status, 1, ran("a parked ref deleted after the read holds the cleanup", droppedParked));
+  assert.ok(droppedParked.out.includes(noLonger(pTip)), ran("the hold names the read tip", droppedParked));
+  assert.equal(refAbsent(p.w, `refs/hand-merged/${OPUS}`), true, "the shim deleted the parked ref");
+  assert.equal(refAbsent(p.w, trackingRef), false, "the remote-tracking ref is kept");
+
+  // 2. the branch is deleted after the read, nothing parked: held, the tracking ref kept
+  const b = handWorld("w787-b4b");
+  const bTip = git(b.w.repo, ["rev-parse", `refs/heads/${BRANCH}`]);
+  git(b.w.repo, ["worktree", "remove", "--force", b.w.wt]);
+  git(b.w.repo, ["update-ref", trackingRef, bTip]);
+  const droppedBranch = next(b.w, [OPUS, "--perform", "--expect", "cleanup"], { env: { GIT_STUB_REAL: dropAfter("w787-b4b", `refs/heads/${BRANCH}`, 4) } });
+  assert.equal(droppedBranch.status, 1, ran("a branch deleted after the read holds the cleanup", droppedBranch));
+  assert.ok(droppedBranch.out.includes(noLonger(bTip)), ran("the hold names the read tip", droppedBranch));
+  assert.equal(refAbsent(b.w, `refs/heads/${BRANCH}`), true, "the shim deleted the branch");
+  assert.equal(refAbsent(b.w, `refs/hand-merged/${OPUS}`), true, "nothing is parked");
+  assert.equal(refAbsent(b.w, trackingRef), false, "the remote-tracking ref is kept");
+
+  // 3. git worktree list fails: next holds at merge and done refuses, naming the call
+  const l = handWorld("w787-b4l");
+  parkByHand(l.w);
+  const noList = failingGit("w787-b4l", ["worktree list --porcelain"]);
+  const listHeld = next(l.w, [OPUS], { env: { GIT_STUB_REAL: noList } });
+  assert.equal(listHeld.first, `next: ${OPUS} merge held`, ran("a failing worktree list holds at merge", listHeld));
+  assert.equal(listHeld.kv.get("why"), `the hand merge ${l.sha.slice(0, 12)} (D-289) names ${OPUS}, but git worktree list failed`, ran("the hold names the call", listHeld));
+  const listDone = cli(l.w, ["done", OPUS, "--sella", "producer", "--studio", l.w.studio, "--now", T.done], l.w.repo, { GIT_STUB_REAL: noList });
+  assert.equal(listDone.status, 1, ran("done is refused", listDone));
+  assert.equal(listDone.err.split("\n")[0], `${OPUS}: done refused: the hand merge ${l.sha.slice(0, 12)} (D-289) names ${OPUS}, but git worktree list failed`, ran("the refusal names the call", listDone));
+
+  // 4. the remote-tracking ref cannot be read (a corrupt loose ref): next holds at merge, never at done
+  const t = handWorld("w787-b4t");
+  parkByHand(t.w);
+  mkdirSync(join(t.w.repo, ".git", "refs", "remotes", "origin", "opus"), { recursive: true });
+  writeFileSync(join(t.w.repo, ".git", "refs", "remotes", "origin", "opus", OPUS), "0000000000000000000000000000000000000001\n");
+  const trackHeld = next(t.w, [OPUS]);
+  assert.equal(trackHeld.first, `next: ${OPUS} merge held`, ran("an unreadable remote-tracking ref holds at merge", trackHeld));
+  // one-sided: the tail after "cannot read <ref>: " is git's own stderr for the corrupt loose ref, which varies by git version
+  assert.match(trackHeld.kv.get("why") ?? "", new RegExp(`^the hand merge ${t.sha.slice(0, 12)} \\(D-289\\) names ${OPUS}, but cannot read ${trackingRef}: `), ran("the hold names the ref", trackHeld));
 });
