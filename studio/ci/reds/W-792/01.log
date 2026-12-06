@@ -1,0 +1,47 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-787-b1\s --import tsx packages/cli/src/next-done.test.ts
+# exit: 1
+# at: 2026-12-06T13:32:47.427Z
+# sella: engineering-builder.W-792
+# tree: tree:74ca05d84dd0b57acbffa9a350cf1e583cb6f266
+# ticket: {"opus":"W-792","step":"reds","action":"red","round":1,"actor":"builder","studio":"studio","head":"3504d2cbd60d20db023e1a09231292013fa84ffc","brief":"df1535a19adefefebfc063b3a5feb79d78ec9ac7","at":"2026-12-06T13:32:40.055Z"}
+
+TAP version 13
+# Subtest: W-787-b1 the switch: check fails loud on a hand merge it cannot read, and advises an open layer while the switch is on
+not ok 1 - W-787-b1 the switch: check fails loud on a hand merge it cannot read, and advises an open layer while the switch is on
+  ---
+  duration_ms: 4590.66223
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-792/packages/cli/src/next-done.test.ts:64:569'
+  failureType: 'testCodeFailure'
+  error: |-
+    a missing switch blocks: []
+    + actual - expected
+    
+    + []
+    - [
+    -   'hand_merge.switch block opera/'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'hand_merge.switch block opera/'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-792/packages/cli/src/next-done.test.ts:1973:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4855.987492
