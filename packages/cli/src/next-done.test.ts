@@ -11,6 +11,7 @@ import { sourceTreeHash } from "@bisellium/shim";
 import { runDone } from "@bisellium/commands/lifecycle.js";
 import { parseFrontMatter } from "@bisellium/adapter-native";
 import { Alt, BRANCH, FAST, HANDOFF_DONE, Json, MIN_CHECKS, OPUS, Out, PR_NUMBER, QUEUE_RULES, REAL_GIT, Reply, SETUP_ENV, SLOT_MATCH, SLUG, SlotName, SlotValue, T, World, advanceOrigin, asRule, branchExists, briefText, cand, check, cli, commit, editRecord, eventsOf, expectHeld, expectStep, failingGit, ghCalls, ghMerges, git, gitCalls, gitYesNo, greens, landMerge, markDone, mergedList, modeLine, mutating, next, openList, outLines, parse, performMerge, performPr, prArgs, put, queueWorld, ran, recordOf, putBrief, recordText, remoteBranchExists, review, reviewed, scenario, sign, srWorld, certificateRun, checkRunsOf, scratch, sourceTree, stagedPaths, touchHandoff, unmatched, verb, viewOf, world, writeReceipt, writeTranscript } from "./next-world.test.js";
+import { NOW_ISO, ensureMaster } from "./next-world.test.js";
 
 
 // ---------------------------------------------------------------------------
@@ -1890,4 +1891,117 @@ test("W-489-b4 behaviour 4: the done perform removes the worktrees that carry it
   expectStep(ob, "done", "performed", "the done perform still succeeds when a remote ref cannot be read");
   assert.equal(outLines(ob).filter((l) => /^worktree kept: .* \(its PR cannot be read: git show-ref .* exited 128\)$/.test(l) && l.includes(badPath)).length, 1, ran("the worktree whose remote ref cannot be read is kept for its PR", ob));
   assert.equal(existsSync(badPath), true, "the worktree stays");
+});
+
+// ---------------------------------------------------------------------------
+// W-787 (D-289; route 2210): next, done and check read a Patron hand merge. Rows W-787-b1 to W-787-b6, one per behaviour
+// of studio/briefs/W-787.md. The fixture's gh answers `repo view` and `pr list` with exit 4, as GitHub does from the box.
+// No row reads a real-studio path: the read guard (W-139) admits one only from a test:record command (package.json); the
+// real studio's switch is held by check's hand_merge.switch rule and check.test.ts's real-studio rows (revision 5).
+// ---------------------------------------------------------------------------
+const GH_DOWN = { exit: 4, stderr: "To get started with GitHub CLI, please run: gh auth login\n" };
+const SWITCH = "  hand_merge: { decision: D-289, kill_when: W-769 }\n";
+
+/** The fixture as GitHub looks from the box: every gh read exits 4. */
+function ghDown(w: World): void {
+  scenario(w, { repoView: GH_DOWN, list: GH_DOWN });
+}
+/** Commit `paths` on master alone: the fixture's commit() would add -A, and with it the opus worktree as a gitlink. */
+function commitOn(w: World, message: string, paths = ["studio"]): void {
+  git(w.repo, ["add", "--", ...paths]);
+  git(w.repo, ["commit", "-q", "-m", message]);
+}
+/** The Patron's hand merge of `branch` into master, --no-ff, with `subject`; its sha. */
+function handMerge(w: World, subject: string, branch = BRANCH): string {
+  ensureMaster(w);
+  git(w.repo, ["merge", "-q", "--no-ff", "-m", subject, branch]);
+  return git(w.repo, ["rev-parse", "HEAD"]);
+}
+/** The switch and its kill_when record, committed on master (records only). */
+function switchOn(w: World, line = SWITCH, killState = "backlog"): void {
+  const path = join(w.studio, "bisellium.yml");
+  const text = readFileSync(path, "utf8").replace(/^ {2}hand_merge: .*\n/m, "");
+  put(w.studio, "bisellium.yml", `${text}${line}`);
+  put(w.studio, "opera/W-769.md", recordText({ id: "W-769", title: "forge canary (fixture)", state: killState, probationes: {} }));
+  commitOn(w, "chore(studio): hand_merge switch (fixture)");
+}
+/** The fixture's stand-in for the hand cleanup (row b4 pins the perform): worktree removed, tip parked, branch deleted. */
+function parkByHand(w: World, id = OPUS): string {
+  const tip = git(w.repo, ["rev-parse", `refs/heads/opus/${id}`]);
+  if (id === OPUS) git(w.repo, ["worktree", "remove", "--force", w.wt]);
+  git(w.repo, ["update-ref", `refs/hand-merged/${id}`, tip]);
+  git(w.repo, ["update-ref", "-d", `refs/heads/opus/${id}`, tip]);
+  return tip;
+}
+/** A real-git wrapper (for GIT_STUB_REAL) running `arms` (sh `case "$*"` arms; $REAL is the real git) before every call it passes on. */
+function shimGit(tag: string, arms: string): string {
+  const wrapper = join(scratch(`${tag}-git`), "git-real");
+  writeFileSync(wrapper, `#!/bin/sh\nREAL="${REAL_GIT}"\ncase "$*" in\n${arms}\nesac\nexec "$REAL" "$@"\n`, { mode: 0o755 });
+  return wrapper;
+}
+type Finding = { rule: string; level: string; where: string; message: string };
+function findings(w: World): Finding[] {
+  const o = cli(w, ["check", w.studio, "--repo", w.repo, "--json", "--now", NOW_ISO], w.repo);
+  return (JSON.parse(o.out) as { findings: Finding[] }).findings.filter((f) => f.rule.startsWith("hand_merge."));
+}
+/** A lower layer W-899: its branch at `at`, its record on master with a failed tests gate at another tree (W-761's shape). */
+function lowerLayer(w: World, at: string, tests: "failed" | "none" = "failed"): void {
+  git(w.repo, ["branch", "opus/W-899", at]);
+  const gates: Record<string, unknown> = {
+    spec: { sella: "architect", status: "passed", evidence: "briefs/W-899.md", at: T.ready },
+    review: { sella: "qa-lead", status: "passed", evidence: "ci/W-899-review-1.log", at: T.review1 },
+    sec: { sella: "qa-lead", status: "passed", evidence: "ci/W-899-review-1.log", at: T.review1 },
+  };
+  if (tests === "failed") {
+    gates["tests"] = { status: "failed", evidence: "ci/W-899-tests-aaaaaaaa.log", certifies: `tree:${"a".repeat(40)}` };
+    put(w.studio, "ci/W-899-tests-aaaaaaaa.log", `certifies: tree:${"a".repeat(40)}\ncommand: node -e 0\nexit code: 1\n`);
+  }
+  put(w.studio, "briefs/W-899.md", briefText(1).replaceAll(OPUS, "W-899"));
+  put(w.studio, "ci/W-899-review-1.log", "fixture review\n");
+  put(w.studio, "opera/W-899.md", recordText({ id: "W-899", title: "lower layer (fixture)", state: "building", spec: "briefs/W-899.md", builder_runtime: "isolated", probationes: gates }));
+  commitOn(w, "chore(studio): W-899 record (fixture)");
+}
+const front = (w: World, id: string, ref?: string): Record<string, unknown> =>
+  parseFrontMatter<Record<string, unknown>>(ref === undefined ? readFileSync(join(w.studio, "opera", `${id}.md`), "utf8") : git(w.repo, ["show", `${ref}:studio/opera/${id}.md`])).data;
+
+test("W-787-b1 the switch: check fails loud on a hand merge it cannot read, and advises an open layer while the switch is on", { timeout: 1_800_000 }, () => {
+  const w = world("w787-b1", "review", { prRequired: true, automated: true });
+  ghDown(w);
+  const sha = handMerge(w, `merge: ${OPUS} (D-289)`);
+  // no switch: a hand merge on master naming an opus that is not done blocks, naming it
+  const missing = findings(w);
+  assert.deepEqual(missing.map((f) => `${f.rule} ${f.level} ${f.where}`), ["hand_merge.switch block opera/"], `a missing switch blocks: ${JSON.stringify(missing)}`);
+  assert.equal(missing[0]!.message, `the hand merge ${sha.slice(0, 12)} on master (D-289) names ${OPUS}, not done, and integration.hand_merge is missing: next reads no hand merge, so none of them can close (W-787)`);
+  // on: the open layer is advised, never blocked
+  switchOn(w);
+  const open = findings(w);
+  assert.deepEqual(open, [{ rule: "hand_merge.open", level: "advise", where: "opera/", message: `${OPUS} is landed by the hand merge ${sha.slice(0, 12)} (D-289) and not done: bisellium next ${OPUS} names its done` }], "the open layer is one advisory");
+  // malformed: blocks, and the merged opus is named as for a missing switch
+  switchOn(w, "  hand_merge: on\n");
+  assert.deepEqual(findings(w).map((f) => `${f.rule} ${f.where}`), ["hand_merge.switch bisellium.yml#integration.hand_merge", "hand_merge.switch opera/"], "a malformed switch blocks twice");
+  switchOn(w, "  hand_merge: { decision: D-289, kill_when: W-769, extra: 1 }\n");
+  assert.equal(findings(w)[0]?.message, "integration.hand_merge must be exactly { decision: D-<n>, kill_when: W-<n> }; next reads no hand merge (W-787)", "an extra key is malformed");
+  // kill_when done: the route has expired
+  switchOn(w, SWITCH, "done");
+  assert.ok(findings(w).some((f) => f.rule === "hand_merge.switch" && f.message === "W-769 is done: the D-289 route has expired; remove integration.hand_merge (its kill_when)"), "a done kill_when blocks");
+  // the opus done: nothing is open
+  switchOn(w);
+  put(w.studio, `opera/${OPUS}.md`, readFileSync(join(w.studio, "opera", `${OPUS}.md`), "utf8").replace(/^state: .*$/m, 'state: "done"'));
+  assert.deepEqual(findings(w), [], "every named opus done: no hand_merge finding");
+
+  // route 2277 (Sol build review 1, finding 3): two merges naming W-900: one advisory, naming both, as next holds it ambiguous
+  const v = world("w787-b1-two", "review", { prRequired: true, automated: true });
+  ghDown(v);
+  const first = handMerge(v, `merge: ${OPUS} (D-289)`);
+  git(v.repo, ["switch", "-q", "-c", "side", "master"]);
+  put(v.repo, "side.txt", "a second line of work\n");
+  commitOn(v, "feat: a side commit (fixture)", ["side.txt"]);
+  git(v.repo, ["switch", "-q", "master"]);
+  const second = handMerge(v, `merge: ${OPUS} (D-289)`, "side");
+  switchOn(v);
+  assert.deepEqual(
+    findings(v),
+    [{ rule: "hand_merge.open", level: "advise", where: "opera/", message: `${OPUS} is named by more than one hand merge on master (${second.slice(0, 12)}, ${first.slice(0, 12)}; D-289) and not done: bisellium next holds it as ambiguous` }],
+    "two merges naming W-900: one advisory naming both",
+  );
 });
