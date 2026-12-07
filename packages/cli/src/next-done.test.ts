@@ -2236,3 +2236,98 @@ test("W-787-b4 the cleanup of a hand-landed opus parks its tip and removes its w
   // one-sided: the tail after "cannot read <ref>: " is git's own stderr for the corrupt loose ref, which varies by git version
   assert.match(trackHeld.kv.get("why") ?? "", new RegExp(`^the hand merge ${t.sha.slice(0, 12)} \\(D-289\\) names ${OPUS}, but cannot read ${trackingRef}: `), ran("the hold names the ref", trackHeld));
 });
+
+test("W-787-b5 a lower layer takes the top layer's certificate at the hand merge's tree, naming the log it supersedes; held when none stands", { timeout: 1_800_000 }, () => {
+  const w = world("w787-b5", "review", { prRequired: true, automated: true });
+  ghDown(w);
+  lowerLayer(w, `${BRANCH}~1`);
+  const sha = handMerge(w, `merge: D-289 series (W-899, ${OPUS}) as one sha`);
+  switchOn(w);
+  const tree = sourceTree(w.repo);
+  const failedLog = readFileSync(join(w.studio, "ci", "W-899-tests-aaaaaaaa.log"), "utf8");
+  const top = readFileSync(join(w.studio, "opera", `${OPUS}.md`), "utf8");
+
+  const cleaned = next(w, ["W-899", "--perform", "--expect", "cleanup"]);
+  assert.equal(cleaned.status, 0, ran("the lower layer's cleanup", cleaned));
+  const named = next(w, ["W-899"]);
+  assert.equal(named.first, "next: W-899 done named", ran("the lower layer is at done", named));
+  assert.equal(named.kv.get("why"), `W-899 is landed by the Patron's hand merge ${sha.slice(0, 12)} (D-289; series W-899, ${OPUS}, layer 1 of 2); no certificate is recorded at the hand merge's source tree ${tree.slice(0, 17)}: the perform records the top layer ${OPUS}'s certificate (D-289 am.2)`, ran("the why names the series certificate", named));
+
+  // the top layer's gate certifies another tree: held
+  put(w.studio, `opera/${OPUS}.md`, top.replace(tree, `tree:${"b".repeat(40)}`));
+  const noTop = next(w, ["W-899"]);
+  assert.equal(noTop.first, "next: W-899 done held", ran("no series certificate stands", noTop));
+  assert.equal(noTop.kv.get("why"), `W-899 is landed by the Patron's hand merge ${sha.slice(0, 12)} (D-289; series W-899, ${OPUS}, layer 1 of 2); the top layer's certificate does not stand: ${OPUS}'s tests gate is not passed at ${tree.slice(0, 17)}`, ran("the hold names the top layer's gate", noTop));
+  put(w.studio, `opera/${OPUS}.md`, top);
+
+  // master's source moves by a plain commit: held
+  put(w.repo, "source.txt", "moved on master\n");
+  commitOn(w, "feat: a plain source commit (fixture)", ["source.txt"]);
+  const plain = git(w.repo, ["rev-parse", "HEAD"]);
+  const moved = next(w, ["W-899"]);
+  assert.equal(moved.first, "next: W-899 done held", ran("a plain source move after the hand merge holds", moved));
+  assert.equal(moved.kv.get("why"), `W-899 is landed by the Patron's hand merge ${sha.slice(0, 12)} (D-289; series W-899, ${OPUS}, layer 1 of 2); master's source changed since the hand merge ${sha.slice(0, 12)} at ${plain.slice(0, 12)}, which is not a hand merge: no kept certificate covers it`, ran("the hold names the move", moved));
+  git(w.repo, ["reset", "-q", "--hard", "HEAD~1"]);
+
+  // master's source moves by a later hand merge whose own top layer certifies its tree: the series certificate stands
+  git(w.repo, ["switch", "-q", "-c", "opus/W-903"]);
+  put(w.repo, "later.txt", "a later opus\n");
+  commitOn(w, "feat(W-903): later source (fixture)", ["later.txt"]);
+  const laterTree = sourceTree(w.repo);
+  put(w.studio, "ci/W-903-tests-cccccccc.log", `certifies: ${laterTree}\ncommand: node -e 0\nexit code: 0\n`);
+  put(w.studio, "opera/W-903.md", recordText({ id: "W-903", title: "later (fixture)", state: "review", probationes: { tests: { status: "passed", evidence: "ci/W-903-tests-cccccccc.log", certifies: laterTree } } }));
+  commitOn(w, "chore(studio): W-903 gates (fixture)");
+  git(w.repo, ["switch", "-q", "master"]);
+  const later = handMerge(w, "merge: W-903 (D-289)", "opus/W-903");
+  const chained = next(w, ["W-899"]);
+  assert.equal(chained.first, "next: W-899 done named", ran("a later certified hand merge keeps the series certificate", chained));
+
+  // route 2219 item 1a: the later merge's top record points at a log that is not there: held, as recordSeries would hold
+  const w903 = readFileSync(join(w.studio, "opera", "W-903.md"), "utf8");
+  put(w.studio, "opera/W-903.md", w903.replace("ci/W-903-tests-cccccccc.log", "ci/W-903-tests-dddddddd.log"));
+  const noLog = next(w, ["W-899"]);
+  assert.equal(noLog.first, "next: W-899 done held", ran("a later merge whose top record points at a missing log holds", noLog));
+  assert.equal(noLog.kv.get("why"), `W-899 is landed by the Patron's hand merge ${sha.slice(0, 12)} (D-289; series W-899, ${OPUS}, layer 1 of 2); master's source changed since the hand merge ${sha.slice(0, 12)} at the hand merge ${later.slice(0, 12)}, and W-903's tests evidence ci/W-903-tests-dddddddd.log is not a readable regular file`, ran("the hold names the missing log", noLog));
+  put(w.studio, "opera/W-903.md", w903);
+
+  // route 2235 (Sol spec-2 finding 2): every destination is proven absent before any write; a log already at the
+  // destination holds the perform, byte-identical, and the record is not edited
+  const dest = `ci/W-899-tests-${tree.slice(5)}.log`;
+  put(w.studio, dest, "ORIGINAL EARLIER EVIDENCE\n");
+  commitOn(w, "chore(studio): a log already at the destination (fixture)");
+  const w899 = readFileSync(join(w.studio, "opera", "W-899.md"), "utf8");
+  const clash = next(w, ["W-899", "--perform", "--expect", "done"]);
+  assert.equal(clash.status, 1, ran("a pre-existing destination log holds the perform", clash));
+  assert.ok(clash.out.includes(`why: refusing: the series certificate cannot be recorded: ${dest} already exists; nothing is written (an earlier log is never edited)`), ran("the hold names the destination", clash));
+  assert.equal(readFileSync(join(w.studio, dest), "utf8"), "ORIGINAL EARLIER EVIDENCE\n", "the destination log stays byte-identical");
+  assert.equal(readFileSync(join(w.studio, "opera", "W-899.md"), "utf8"), w899, "the held perform edits no record");
+  git(w.repo, ["reset", "-q", "--hard", "HEAD~1"]);
+  // the gate's earlier evidence already names the destination (absent): held, nothing written
+  put(w.studio, "opera/W-899.md", w899.replace("ci/W-899-tests-aaaaaaaa.log", dest));
+  commitOn(w, "chore(studio): W-899's evidence names the destination (fixture)");
+  const same = next(w, ["W-899", "--perform", "--expect", "done"]);
+  assert.equal(same.status, 1, ran("an earlier evidence equal to the destination holds the perform", same));
+  assert.ok(same.out.includes(`why: refusing: the series certificate cannot be recorded: W-899's tests gate already names ${dest}, the series certificate's own name: nothing is written (an earlier log is never edited)`), ran("the hold names the evidence", same));
+  assert.equal(existsSync(join(w.studio, dest)), false, "no log is written at the destination");
+  git(w.repo, ["reset", "-q", "--hard", "HEAD~1"]);
+
+  const perform = next(w, ["W-899", "--perform", "--expect", "done"]);
+  assert.equal(perform.status, 0, ran("the perform records the series certificate and commits", perform));
+  const chore = "chore/done-W-899";
+  const rec = front(w, "W-899", chore);
+  const name = `ci/W-899-tests-${tree.slice(5)}.log`;
+  assert.deepEqual((rec["probationes"] as Record<string, unknown>)["tests"], { status: "passed", evidence: name, certifies: tree, supersedes: "ci/W-899-tests-aaaaaaaa.log" }, "the tests gate moves to the series certificate and names the log it supersedes");
+  assert.equal(rec["state"], "done", "the record is done");
+  const log = git(w.repo, ["show", `${chore}:studio/${name}`]);
+  assert.equal(log.split("\n")[0], `certifies: ${tree}`, "the certificate's first line");
+  assert.match(log, new RegExp(`^command: series certificate \\(D-289 amendment 2\\): ${OPUS}'s tests gate ci/${OPUS}-tests-[0-9a-f]+\\.log sha256:[0-9a-f]{64}, the top layer of the hand merge ${sha} \\(D-289 series W-899, ${OPUS}; W-899 is layer 1\\)\\ngap: the Patron's merge-time ci for ${sha} kept no log \\(route 2210 item 2; not backfilled\\)$`, "m"), "the certificate names the top layer's log and its digest");
+  assert.match(log, /^supersedes: ci\/W-899-tests-aaaaaaaa\.log \(failed at tree:a{40}; never edited\)$/m, "the certificate names the failed log");
+  assert.equal(git(w.repo, ["show", `${chore}:studio/ci/W-899-tests-aaaaaaaa.log`]) + "\n", failedLog, "the failed log is never edited");
+
+  // route 2219 item 4: check reads the written record, its supersedes key included, with no block on it or its logs
+  // (the fixture's own W-900 and W-903 records carry blocks of their own: no handoff, no spec gate; not this row's)
+  git(w.repo, ["switch", "-q", chore]);
+  const checked = cli(w, ["check", w.studio, "--repo", w.repo, "--json", "--now", NOW_ISO], w.repo);
+  const blocks = (JSON.parse(checked.out) as { findings: Finding[] }).findings.filter((f) => f.level === "block" && f.where.includes("W-899"));
+  assert.deepEqual(blocks, [], "check over the written record blocks nothing");
+});
