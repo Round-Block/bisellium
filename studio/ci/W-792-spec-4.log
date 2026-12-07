@@ -1,0 +1,21 @@
+# opus: W-792
+# phase: spec
+# round: 4
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a24b73-3065-7421-864c-91a92feccfae
+# outcome: passed
+# at: 2026-12-07T00:22:27.095Z
+# tree: tree:9545421ce31aaf7d14b7762efedf64855e5ad9e4
+# brief: briefs/W-792.md blob:5b80effcf15ec6feae1f0fc9845090194d88d0ba
+# ticket: {"opus":"W-792","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"f8dc5926c350901d976136b7ecdfeae96b135647","brief":"5b80effcf15ec6feae1f0fc9845090194d88d0ba","at":"2026-12-07T00:22:14.781Z"}
+
+## Findings
+1. advisory — brief:11 [severity: S4] Reached through ci/W-792-spec-2.log #2’s class and outside the scoped delta: `rg 'case 3.*commit|route 2305'` showed the source summary still places case 3 at row b4’s commit, although the revised series moves it to behaviour 4. Replace brief:11’s parenthetical with `(A: route 2305’s former placement of row W-787-b3’s route 2292 case 3 at row W-787-b4’s commit, superseded by route 2315’s move to behaviour 4’s commit; B(b): the tree proof with master’s record paths excluded)`. [class: spec×stale-citation-residue] — check: none: revision source-summary sweep
+2. advisory — brief:248 [severity: S4] `nl` showed prototype-replay.ts:23 accepts both `[PATCH]` and `[PATCH n/m]`, while lines 60–61 separately match the test and feat forms; the mbox subjects use plain `[PATCH]`. Replace `:60 matches the whole subject against that one-line form and :23 strips only a [PATCH n/m] prefix` with `:60-61 match the whole subject against those one-line forms and :23 strips a [PATCH] or [PATCH n/m] prefix`. [class: spec×stale-citation-residue] — check: none: recount prose claims against the cited source lines
+
+## Earlier findings
+
+## Verdict
+The delta fixes the prerequisite-replay defect and all changed behavioral and evidence claims are feasible; only advisory citation wording remains.
+VERDICT: PASS
