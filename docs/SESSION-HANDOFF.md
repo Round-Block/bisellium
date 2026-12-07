@@ -43,7 +43,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-286/D-287 (11-29): W-750 supersedes W-168 b3; W-739 r2 FAIL.
 - D-288 (11-30): W-751 keeps 10 behaviours, dissent.
 - w751-cap-meet-1937 (11-30): no 3rd W-751 spec round; rows to W-763.
-- D-289 am.14 (12-07): W-792 (ex-W-787) built b1-b6,r01-06; ci: 75m cap, no fail; cap->90 on master (D-294 am.); 1 more ci, master's CLI; Sol r1; Patron hand merge; stop or brief edit = leads' meet; W-763, W-751 after W-786; wip_limit 5 till W-786.
+- D-289 am.14 (12-07): W-792 (ex-W-787) built b1-b6,r01-06; ci: 75m cap, no fail; cap 90 landed 7baeaa02; 1 more ci, master's CLI; Sol r1; Patron hand merge; stop or brief edit = leads' meet; W-763, W-751 after W-786; wip_limit 5 till W-786.
 - D-290 (12-01): gh stand-in at branch rung, till W-769.
 - GitHub flagged (11-27): no push/land/PR; route D-289.
 - Records UTC; Patron reads SGT.
@@ -74,8 +74,8 @@ Records PR (post-forge): current-state.md updates 569-612.
 
 Patron items: managed-settings gaps; box patching; none for opus B till the forge works.
 
-Next (s232; not branched unless said):
-1. D-289 am.14 (12-07): W-792 (ex-W-787) built b1-b6; ci: 75m cap; cap->90 on master (D-294 am.); 1 more ci, master's CLI; Sol r1; Patron hand merge, five dones in series order, W-786 restores wip_limit 4, then W-763, W-751, W-790, W-791.
+Next (s233; not branched unless said):
+1. D-289 am.14 (12-07): W-792 (ex-W-787) built b1-b6; ci: 75m cap; cap 90 landed 7baeaa02; 1 more ci, master's CLI; Sol r1; Patron hand merge, five dones in series order, W-786 restores wip_limit 4, then W-763, W-751, W-790, W-791.
 1b. W-771 (git identity, D-292 B/P3): rank above W-761; greenlit s186.
 1c. W-781 (bug, ops, M8/2): codex-ro quiet check ignores usage/, seat kit folder; greenlit 12-02.
 1d. W-780 (subtask W-739, M7/2, D-299): cut per-row next spawns in next-review.test.ts; branches after W-774; greenlit 12-02.
