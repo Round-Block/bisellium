@@ -26,7 +26,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - Until W-372: orchestrator waits on isInMergeQueue; merge perform printing `QUEUE_TIMEOUT` on a still-queued PR reruns with `--poll-ms 20000 --max-polls 150`; ladder-runner enqueues with `--max-polls 2`.
 - Until W-283: publish refused for newer live version: read live page, merge, publish; status republish reads whole saved live page. Done reads certify's certificate from its check run, else artifact host (named once if refused).
 - Until W-371: Codex UI builder gets `-c 'sandbox_workspace_write.writable_roots=["<evidence dir>"]'`, edits only; ladder-runner commits, takes `next`, records each red. `worktree add -b` needs `--no-track`.
-- Standing: Codex UI builder runs `codex-passes/ui-run.sh`; sandboxed `claude -p` reviewer can't be resumed: reissue shape refusal in fresh session. Brief spells record writes `npm run -s bisellium -- …`, never bare `bisellium`; run ~/.bisellium-evidence/declared-reds-check.mts <brief> <id> before any sign. Codex workspace-write from Claude sandbox needs `-c sandbox_workspace_write.exclude_slash_tmp=true`; read-only needs nothing.
+- Standing: Codex UI builder runs `codex-passes/ui-run.sh`; sandboxed `claude -p` reviewer can't be resumed: reissue shape refusal in fresh session. Brief spells record writes `npm run -s bisellium -- …`, never bare `bisellium`; run ~/.bisellium-evidence/declared-reds-check.mts <brief> <id> before any sign. Codex (Claude sandbox) workspace-write: `-c sandbox_workspace_write.exclude_slash_tmp=true`; read-only: codex-ro, never plain `codex exec`; census by hand.
 - Standing: launch timer off (s148); every session Patron-opened. Session waiting on Patron asks in current-state.md, push-notifies once, continues other lanes, never decides Patron-only call. Long steps: background call + exit file, until-loop wait.
 5. Standing until their opus lands:
 - D-085 F: fix census + daily retro.
@@ -43,7 +43,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-286/D-287 (11-29): W-750 supersedes W-168 b3; W-739 r2 FAIL.
 - D-288 (11-30): W-751 keeps 10 behaviours, dissent.
 - w751-cap-meet-1937 (11-30): no 3rd W-751 spec round; rows to W-763.
-- D-289 am.15 (12-07): W-792 (ex-W-787) merged 9c4e48e9, six cleaned; ONE ci --opus W-792 on master (fail/cut = meet), then done; W-793 spec, build, Sol, Patron hand merge; five dones; W-786; no master source commit till then; wip_limit 5.
+- D-289 am.16 (12-07): W-792 merged 9c4e48e9, 6 cleaned; main ci failed (agents can't write apps/); 1 ci W-792 in clone of master (fail/cut=meet), done; W-793 spec/build/Sol/Patron merge; 5 dones; W-786; no master commit till then; wip_limit 5.
 - D-290 (12-01): gh stand-in at branch rung, till W-769.
 - GitHub flagged (11-27): no push/land/PR; route D-289.
 - Records UTC; Patron reads SGT.
@@ -74,8 +74,8 @@ Records PR (post-forge): current-state.md updates 569-612.
 
 Patron items: managed-settings gaps; box patching; none for opus B till the forge works.
 
-Next (s235; not branched unless said):
-1. D-289 am.15 (12-07): W-792 (ex-W-787): one ci on master, done; W-793 (feature, eng, M8/3; greenlit 12-07) Patron hand merge; five dones in series order, W-786 restores wip_limit 4, then W-763, W-751, W-790, W-791.
+Next (s236; not branched unless said):
+1. D-289 am.16 (12-07): W-792 (ex-W-787): one ci in a fresh clone of master, done; W-793 (feature, eng, M8/3; greenlit 12-07) Patron merges; 5 dones, W-786 restores wip_limit 4, then W-763, W-751, W-790, W-791.
 1b. W-771 (git identity, D-292 B/P3): rank above W-761; greenlit s186.
 1c. W-781 (bug, ops, M8/2): codex-ro quiet check ignores usage/, seat kit folder; greenlit 12-02.
 1d. W-780 (subtask W-739, M7/2, D-299): cut per-row next spawns in next-review.test.ts; branches after W-774; greenlit 12-02.
