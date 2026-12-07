@@ -194,7 +194,7 @@ row("W-604-b6 a reads row judges only the series' files", async () => {
   assert.equal(of(own.rows(), "reads", "src/r.test.mjs")[0], "1", `the series' own unlisted read fails its reads row (rows ${brief(own.rows())})`);
 });
 
-// W-774 (D-295; leads' meet w774-presign-gate-meet-2034, Patron s189): the shared row's ceiling is D-294's 75 minutes, a
+// W-774 (D-295; leads' meet w774-presign-gate-meet-2034, Patron s189): the shared row's ceiling is D-294's first 75 minutes (amendment 1 raised GATE_TIMEOUT_MS to 90; D-295's ceiling stays), a
 // stopgap until W-739 meets its <20 min suite bar on the box or W-756 gives per-host values. The concurrent next family is
 // 19 files at 0e1f23ee; under ci on the 4-core box it ran 41-44 minutes, and past 1800 s alone on an idle box (kit 2035).
 const FAMILY_19 = "node --test " + Array.from({ length: 19 }, (_, i) => "src/f" + i + ".test.ts").join(" ");

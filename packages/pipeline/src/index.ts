@@ -52,10 +52,10 @@ export interface MergePipeline {
   run(opts: PipelineRunOpts): Promise<Record<string, GateRunResult>>;
 }
 
-/** Wall-clock cap on one automated gate command under `verify`, and on one `bisellium ci` step. D-294: 75 minutes on
- *  every host, a stopgap over the box's measured tests gate (about 53 minutes; W-738's 45 before it) until W-756 gives
- *  per-host values. kill_when: W-739 meets its <20 min suite bar on the box. */
-export const GATE_TIMEOUT_MS = 75 * 60_000;
+/** Wall-clock cap on one automated gate command under `verify`, and on one `bisellium ci` step. D-294: 90 minutes on
+ *  every host, a stopgap over the box's tests gate (64m23s measured 12-05, about 76-78 minutes projected at W-792's tree
+ *  88d1b87e; 75 minutes before amendment 1) until W-756 gives per-host values. kill_when: W-739 meets its <20 min suite bar on the box. */
+export const GATE_TIMEOUT_MS = 90 * 60_000;
 const LOG_TAIL_LINES = 200;
 
 const toPosix = (p: string): string => p.split(sep).join("/");

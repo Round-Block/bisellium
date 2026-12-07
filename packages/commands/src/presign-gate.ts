@@ -52,8 +52,9 @@ export const isShared = (row: GateRow): boolean => (row.kind === "test" || row.k
  * kill_when: W-739 meets its <20 min suite bar on the box, or W-756 gives per-host values.
  */
 export const PER_FILE_MS = 240_000;
-/** The shared-row ceiling. D-295: 75 minutes, the D-294 tests cap, a stopgap over the next family's measured 41-44
- *  minutes. kill_when: W-739 meets its <20 min suite bar on the box, or W-756 gives per-host values. */
+/** The shared-row ceiling. D-295: 75 minutes, the D-294 tests cap, as first ruled (D-294 amendment 1 raised
+ *  GATE_TIMEOUT_MS to 90; this ceiling stays), a stopgap over the next family's measured 41-44 minutes. kill_when: W-739
+ *  meets its <20 min suite bar on the box, or W-756 gives per-host values. */
 export const SHARED_MAX_MS = 75 * 60_000;
 export const sharedTimeoutMs = (command: string, rowTimeoutMs: number, perFileMs: number): number =>
   Math.min(SHARED_MAX_MS, Math.max(rowTimeoutMs, testFiles(command).length * perFileMs));
