@@ -61,7 +61,7 @@ import { censusUnrun, execStreamRan } from "@bisellium/commands/codex-run.js";
 import { performRewrite, rewriteOf } from "./rewrite.js";
 import { DAILY_TRACKER, dailyRetroOwed, dailyRetroStep, owedRetros } from "./retro.js";
 import { checkEvidence, countBehaviours, isModuleLoadFailure, parseLogHeader } from "./rules/evidence.js";
-import { handCleanup, handMergeRefusal, readHandLanding, type HandLanded, type HandRead } from "./hand-merge.js";
+import { gatesCertify, handCleanup, handMergeRefusal, handTree, readHandLanding, recordSeries, type HandLanded, type HandRead } from "./hand-merge.js";
 import { handoffInputs, sessionHandoffFindings } from "./rules/process.js";
 import { instant } from "@bisellium/schema";
 import { readGateStatus } from "@bisellium/pipeline";
@@ -628,6 +628,8 @@ export interface Facts {
   pr(): PrClass;
   /** W-787 (D-289): whether a Patron hand merge on master lands opus/<id> (`readHandLanding`); off without the switch */
   hand?(): HandRead;
+  /** W-787: the source tree a hand-landed opus is certified at (`handTree`), or why none stands; undefined when not hand-landed */
+  handTree?(): { tree: string } | { why: string } | undefined;
   /** the retros owed (D-039 §1), or why the `retro` setting cannot be read; the one reader is `owedRetros` */
   owed(): { owed: string[] } | { error: string };
   /** W-459: the previous UTC day (real clock) when the daily retro tracker holds no entry for it, or why the tracker cannot be read */
@@ -701,10 +703,12 @@ type Certificate = { ok: true; stage: string[] } | { ok: false; why: string };
  * regular file named `ci/<id>-<gate>-<hex>.log` that git tracks or can stage. `stage` lists the untracked ones.
  * Anything missing, unreadable or unlistable is a refusal, never an omission.
  */
-function certificate(repo: string, studioRel: string, studioAbs: string, excludes: string[], manifest: Manifest, trunkRecord: Dict | undefined, id: string, merged?: string): Certificate {
+function certificate(repo: string, studioRel: string, studioAbs: string, excludes: string[], manifest: Manifest, trunkRecord: Dict | undefined, id: string, merged?: string, hand?: { tree: string } | { why: string }): Certificate {
+  // W-787 (D-289 am.2): a hand-landed opus is certified at the hand merge's source tree (`handTree`), or not at all
+  if (hand !== undefined && "why" in hand) return { ok: false, why: hand.why };
   let want: string;
   try {
-    want = `tree:${sourceTreeHash(repo, excludes, TRUNK)}`;
+    want = hand?.tree ?? `tree:${sourceTreeHash(repo, excludes, TRUNK)}`;
   } catch {
     return { ok: false, why: "could not hash the trunk's source tree" };
   }
@@ -713,7 +717,7 @@ function certificate(repo: string, studioRel: string, studioAbs: string, exclude
   // W-259: gates that certify another tree may certify the merge commit's own tree (certify's), which stands while master
   // changed only records since it; every gate certifies the one tree
   const first = gates.length === 0 ? undefined : (rec?.["probationes"] as Dict | undefined)?.[gates[0]!];
-  if (merged !== undefined && isDict(first) && first["certifies"] !== want) {
+  if (hand === undefined && merged !== undefined && isDict(first) && first["certifies"] !== want) {
     const m = mergedTree(repo, studioRel, excludes, merged, id);
     if ("tree" in m && first["certifies"] === m.tree) want = m.tree;
   }
@@ -932,7 +936,7 @@ export function gather(repo: string, studioAbs: string, id: string, states: Map<
     trunkRecord,
     branch,
     branchRecord,
-    certified: memo(() => certificate(repo, studioRel, studioAbs, excludes, manifest, trunkRecord, id, mergeOf(facts)).ok),
+    certified: memo(() => certificate(repo, studioRel, studioAbs, excludes, manifest, trunkRecord, id, mergeOf(facts), facts.handTree?.()).ok),
     work: fsSrc(studioAbs),
     choreDone,
     residue: tip !== undefined || entry !== undefined || remoteTracking,
@@ -980,6 +984,10 @@ export function gather(repo: string, studioAbs: string, id: string, states: Map<
     uiReviewInput: memo(() => (usable ? uiInput(branchRecord, wt.studio, id) : undefined)),
     pr: memo((): PrClass => classify(repo, tipRead, identifyPr(repo, `opus/${id}`))),
     hand: memo(() => readHandLanding(repo, manifest, id)),
+    handTree: memo(() => {
+      const h = facts.hand?.();
+      return h?.kind === "landed" ? handTree(repo, studioRel, studioAbs, excludes, manifest, handGates(manifest, studioAbs, trunkRecord, id), h, (x) => recordOf(fsSrc(studioAbs), x)) : undefined;
+    }),
     owed: memo(() => owedRetros(studioAbs)),
     daily: memo(() => dailyRetroOwed(studioAbs, new Date())),
     wtCiProblem: memo(() => {
@@ -1125,7 +1133,7 @@ export interface Derived {
   order?: Order;
   pr?: Pr;
   /** what `--perform` does at this rung, where the rung has more than one reading */
-  act?: "verify" | "certify" | "commit-opus" | "land" | "replay" | "fix-check" | "rewrite" | "rebind" | "light-gates";
+  act?: "verify" | "certify" | "commit-opus" | "land" | "replay" | "fix-check" | "rewrite" | "rebind" | "light-gates" | "series";
   /** W-233: the action a step ticket would authorise at this derivation (only `refreshTicket` reads it) */
   ticket?: { action: TicketAction; round: number };
   extra: [string, string][];
@@ -1718,6 +1726,10 @@ function deriveLadder(f: Facts): Derived {
   return { ...named("done", "producer", `${id} is MERGED, fetched and cleaned up; the trunk record is not done`, `bisellium next ${id} --perform --expect done`, PERFORM_1), ticket: { action: "done", round: 0 } };
 }
 
+/** W-787: the automated gates a hand-landed opus's certificate covers, as `certificate` counts them. */
+const handGates = (manifest: Manifest, studioAbs: string, trunkRecord: Dict | undefined, id: string): string[] =>
+  [...new Set([...automatedGates(manifest, recordOf(fsSrc(studioAbs), id)), ...automatedGates(manifest, trunkRecord)])];
+
 /** W-787: the hand landing `f.hand` reads, or undefined. */
 const landedOf = (f: Pick<Facts, "hand">): HandLanded | undefined => {
   const h = f.hand?.();
@@ -1742,7 +1754,15 @@ function handDone(f: Facts, h: HandLanded): Derived {
   if (chore.kind === "error") return { step: "done", status: "held", actor: "producer", why: `${at}; ${clean(chore.reason)}`, extra: [] };
   if (chore.kind === "tip" && recordOf(gitSrc(f.repo, chore.oid, f.studioRel), id)?.["state"] === "done") return { step: "done", status: "named", actor: "producer", why: `done committed on chore/done-${id}, not on master`, command, extra: [["perform 2 of 2", "land"]], act: "land" };
   const perform1: [string, string][] = [["perform 1 of 2", "commit; rerun to land"]];
-  if (!f.certified()) return { step: "done", status: "held", actor: "producer", why: `${at}; its automated gates do not certify the hand merge's source tree`, extra: [] };
+  const t = f.handTree?.();
+  if (t === undefined || "why" in t) return { step: "done", status: "held", actor: "producer", why: `${at}; ${t === undefined ? "no certificate tree is read" : t.why}`, extra: [] };
+  if (!f.certified()) {
+    // D-289 am.2: a lower layer takes the top layer's certificate; the top layer's own gates must certify the tree
+    if (id === h.top) return { step: "done", status: "held", actor: "producer", why: `${at}; its own automated gates do not certify the hand merge's source tree ${t.tree.slice(0, 17)}, and a top layer takes no series certificate`, extra: [] };
+    const top = gatesCertify(recordOf(fsSrc(f.studioAbs), h.top), handGates(f.manifest, f.studioAbs, f.trunkRecord, id), t.tree, h.top);
+    if (top !== undefined) return { step: "done", status: "held", actor: "producer", why: `${at}; the top layer's certificate does not stand: ${top}`, extra: [] };
+    return { step: "done", status: "named", actor: "producer", why: `${at}; no certificate is recorded at the hand merge's source tree ${t.tree.slice(0, 17)}: the perform records the top layer ${h.top}'s certificate (D-289 am.2)`, command, extra: perform1, act: "series", ticket: { action: "done", round: 0 } };
+  }
   return { step: "done", status: "named", actor: "producer", why: `${at}; the trunk record is not done`, command, extra: perform1, ticket: { action: "done", round: 0 } };
 }
 
@@ -3898,6 +3918,15 @@ function performDone(f: Facts, d: Derived): StepResult {
   if (dirty !== undefined) return dirty;
   if (d.act === "verify") return heldResult(`refusing: no automated certificate is recorded; run: ${d.command ?? ""}`);
   let recorded: string[] = [];
+  // W-787 (D-289 am.2): a lower layer of a hand-merged series records its top layer's certificate at the hand merge's tree
+  const hand = f.hand?.();
+  const ht = f.handTree?.();
+  if (d.act === "series") {
+    if (hand?.kind !== "landed" || ht === undefined || "why" in ht) return heldResult(`refusing: the series certificate cannot be recorded: ${ht !== undefined && "why" in ht ? ht.why : "the hand merge does not land it"}`);
+    const s = recordSeries(f.studioAbs, id, handGates(f.manifest, f.studioAbs, f.trunkRecord, id), ht.tree, hand, (x) => recordOf(fsSrc(f.studioAbs), x), join(f.studioAbs, recordRel(id)));
+    if ("why" in s) return heldResult(`refusing: the series certificate cannot be recorded: ${s.why}`);
+    recorded = s.lines;
+  }
   if (d.act === "certify") {
     let c: ReturnType<typeof recordCertify>;
     try {
@@ -3936,7 +3965,7 @@ function performDone(f: Facts, d: Derived): StepResult {
     return { ok: false, lines: [...r.lines, ...changed.map((p) => `changed: ${p}`)] };
   }
   // verify's certificates are new files: exactly the evidence each automated gate recorded, validated again on the record to be committed
-  const cert = certificate(repo, f.studioRel, f.studioAbs, f.excludes, f.manifest, f.trunkRecord, id, mergeOf(f));
+  const cert = certificate(repo, f.studioRel, f.studioAbs, f.excludes, f.manifest, f.trunkRecord, id, mergeOf(f), ht);
   if (!cert.ok) return unwind(`refusing: the certificate is not committable: ${cert.why}`);
   const stage = [...new Set([only, ...changed, ...cert.stage])];
   const staged = git(repo, ["add", "--", ...stage]);

@@ -13,6 +13,14 @@
  * branch (D-021: done writes the record only with the branch gone), the tip it parked at refs/hand-merged/<id>. With
  * neither (a fresh clone of the one master), it holds and never settles.
  */
+import { createHash } from "node:crypto";
+import { closeSync, constants, openSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { sourceTreeHash } from "@bisellium/shim";
+import { editOpusFrontMatter } from "@bisellium/commands/frontmatter.js";
+import { ensureRealDirectory } from "@bisellium/commands/ids.js";
+import { readContainedRegularFile } from "@bisellium/commands/opus-model.js";
+import { diffPaths, recordOnly } from "../../../scripts/ci-scope.mjs";
 import { clean, git, mergeRefusal, opusWorktree, readRef, readTip, type StepResult, type TipRead } from "./integrate.js";
 
 type Dict = Record<string, unknown>;
@@ -204,4 +212,143 @@ export function handMergeRefusal(repo: string, id: string, manifest?: unknown): 
   if (read.kind === "landed") return undefined;
   if (read.kind === "held") return read.why;
   return mergeRefusal(repo, id);
+}
+
+/** A record's front matter as the caller reads it from the officina's working tree (next passes its own reader), or undefined. */
+export type RecordRead = (id: string) => Dict | undefined;
+
+/** Why a record's automated `gates` do not all certify `tree` (passed, certifying it, with evidence), or undefined. */
+export function gatesCertify(rec: Dict | undefined, gates: string[], tree: string, who: string): string | undefined {
+  const p = isDict(rec?.["probationes"]) ? (rec["probationes"] as Dict) : {};
+  for (const gate of gates) {
+    const g = p[gate];
+    if (!isDict(g) || g["status"] !== "passed" || g["certifies"] !== tree || typeof g["evidence"] !== "string") return `${who}'s ${gate} gate is not passed at ${tree.slice(0, 17)}`;
+  }
+  return undefined;
+}
+
+/**
+ * The source tree a hand-landed opus is certified at: the hand merge's own (`tree:<hex>`), while every first-parent commit
+ * on master since it changes only officina records or is itself a hand merge whose top layer's gates, on its working record,
+ * certify that merge's own source tree with kept logs (`topCertificate`, the file check `recordSeries` applies; route 2219
+ * item 1a; the Patron's merge-time ci has none, a named gap). Records are read through `record`, the caller's reader of the
+ * officina's working tree; logs from `studioAbs`.
+ */
+export function handTree(repo: string, studioRel: string, studioAbs: string, excludes: string[], manifest: unknown, gates: string[], read: HandLanded, record: RecordRead): { tree: string } | { why: string } {
+  let tree: string;
+  try {
+    tree = `tree:${sourceTreeHash(repo, excludes, read.merge.sha)}`;
+  } catch {
+    return { why: `could not hash the hand merge ${short(read.merge.sha)}'s source tree` };
+  }
+  const listed = git(repo, ["rev-list", "--first-parent", "--parents", "--reverse", `${read.merge.sha}..${TRUNK}`]);
+  if (listed.error !== undefined || listed.status !== 0) return { why: `could not list master's commits since the hand merge ${short(read.merge.sha)}` };
+  const merges = handMerges(repo);
+  if ("error" in merges) return { why: merges.error };
+  const sw = readHandMerge(manifest);
+  for (const row of listed.stdout.split("\n").filter((l) => l !== "")) {
+    const [sha = "", parent = ""] = row.split(" ");
+    const paths = diffPaths(repo, parent, sha);
+    if (paths === undefined) return { why: `could not read what ${short(sha)} changed on master` };
+    if (recordOnly(paths, studioRel)) continue;
+    const later = merges.merges.find((m) => m.sha === sha && sw.on && m.decision === sw.decision);
+    if (later === undefined) return { why: `master's source changed since the hand merge ${short(read.merge.sha)} at ${short(sha)}, which is not a hand merge: no kept certificate covers it` };
+    let at: string;
+    try {
+      at = `tree:${sourceTreeHash(repo, excludes, sha)}`;
+    } catch {
+      return { why: `could not hash the hand merge ${short(sha)}'s source tree` };
+    }
+    const top = later.ids[later.ids.length - 1]!;
+    const kept = topCertificate(studioAbs, record(top), gates, at, top);
+    if ("why" in kept) return { why: `master's source changed since the hand merge ${short(read.merge.sha)} at the hand merge ${short(sha)}, and ${kept.why}` };
+  }
+  return { tree };
+}
+
+const esc = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Why a top layer's certificate at `tree` does not stand, or its kept logs with their sha256: every automated gate passed at
+ * `tree` on its working record (`gatesCertify`) with evidence `ci/<top>-<gate>-<hex>.log`, a readable regular file under ci/.
+ * `recordSeries` and `handTree`'s chain apply this one check (route 2219 item 1a).
+ */
+export function topCertificate(studioAbs: string, rec: Dict | undefined, gates: string[], tree: string, top: string): { sources: Map<string, { evidence: string; digest: string }> } | { why: string } {
+  const bad = gatesCertify(rec, gates, tree, top);
+  if (bad !== undefined) return { why: bad };
+  const sources = new Map<string, { evidence: string; digest: string }>();
+  for (const gate of gates) {
+    const evidence = ((rec!["probationes"] as Dict)[gate] as Dict)["evidence"] as string;
+    if (!new RegExp(`^ci/${esc(top)}-${esc(gate)}-[0-9a-f]+\\.log$`).test(evidence)) return { why: `${top}'s ${gate} gate records no evidence of the form ci/${top}-${gate}-<hex>.log` };
+    const file = readContainedRegularFile(studioAbs, evidence, "ci");
+    if ("error" in file) return { why: `${top}'s ${gate} evidence ${evidence} is not a readable regular file` };
+    sources.set(gate, { evidence, digest: createHash("sha256").update(file.bytes).digest("hex") });
+  }
+  return { sources };
+}
+
+/**
+ * D-289 amendment 2: a lower layer of a hand-merged series takes its top layer's certificate. For each automated gate, the
+ * top layer's certificate must stand (`topCertificate`); then this opus's `ci/<id>-<gate>-<tree hex>.log` is written naming
+ * that log, its sha256 and the gap (the Patron's merge-time ci kept no log), and the record's gate moves to it.
+ * The gate's earlier evidence, when it names another log, is never edited: the record names it as `supersedes`.
+ */
+export function recordSeries(studioAbs: string, id: string, gates: string[], tree: string, read: HandLanded, record: RecordRead, recordPath: string): { lines: string[] } | { why: string } {
+  if (id === read.top) return { why: `${id} is the series' top layer: its own gates must certify the hand merge's source tree` };
+  const kept = topCertificate(studioAbs, record(read.top), gates, tree, read.top);
+  if ("why" in kept) return { why: `the top layer's certificate does not stand: ${kept.why}` };
+  const own = record(id);
+  if (own === undefined) return { why: `opera/${id}.md cannot be read` };
+  const sources = kept.sources;
+  const ci = ensureRealDirectory(studioAbs, "ci");
+  const ownGates = isDict(own["probationes"]) ? (own["probationes"] as Dict) : {};
+  const series = `${read.merge.decision} series ${read.merge.ids.join(", ")}`;
+  const name = (gate: string): string => `${id}-${gate}-${tree.slice(5)}.log`;
+  const earlier = (gate: string): string | undefined => {
+    const prior = isDict(ownGates[gate]) ? (ownGates[gate] as Dict) : undefined;
+    return typeof prior?.["evidence"] === "string" ? (prior["evidence"] as string) : undefined;
+  };
+  // route 2235 (Sol spec-2 finding 2): every destination is proven absent, and no earlier evidence names it, before any write
+  for (const gate of gates) {
+    const dest = `ci/${name(gate)}`;
+    if (earlier(gate) === dest) return { why: `${id}'s ${gate} gate already names ${dest}, the series certificate's own name: nothing is written (an earlier log is never edited)` };
+    const there = readContainedRegularFile(studioAbs, dest, "ci");
+    if (!("error" in there) || there.code !== "ENOENT") return { why: `${dest} ${"error" in there ? `cannot be read as absent (${there.code ?? "no error code"})` : "already exists"}; nothing is written (an earlier log is never edited)` };
+  }
+  const out: string[] = [];
+  const written = new Map<string, { evidence: string; supersedes?: string }>();
+  for (const gate of gates) {
+    const src = sources.get(gate)!;
+    const prior = isDict(ownGates[gate]) ? (ownGates[gate] as Dict) : undefined;
+    const priorEvidence = earlier(gate);
+    const supersedes = priorEvidence;
+    const priorLine = supersedes === undefined ? `supersedes: none (no ${gate} log was recorded for ${id})` : `supersedes: ${supersedes} (${typeof prior?.["status"] === "string" ? prior["status"] : "unstated"} at ${typeof prior?.["certifies"] === "string" ? prior["certifies"] : "an unstated tree"}; never edited)`;
+    // route 2219 item 1b: the named gap (route 2210 item 2), carried on every series certificate, never backfilled
+    const gap = `gap: the Patron's merge-time ci for ${read.merge.sha} kept no log (route 2210 item 2; not backfilled)`;
+    const body = [`certifies: ${tree}`, `command: series certificate (D-289 amendment 2): ${read.top}'s ${gate} gate ${src.evidence} sha256:${src.digest}, the top layer of the hand merge ${read.merge.sha} (${series}; ${id} is layer ${read.layer})`, gap, "exit code: 0", priorLine, ""].join("\n");
+    // O_EXCL: an existing file is never opened, so never truncated (EEXIST); O_NOFOLLOW: a planted symlink is refused (ELOOP)
+    let fd: number;
+    try {
+      fd = openSync(join(ci, name(gate)), constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o666);
+    } catch (e) {
+      return { why: `ci/${name(gate)} could not be created (${(e as NodeJS.ErrnoException).code ?? "no error code"}); it is never truncated, and the record is not edited${out.length > 0 ? ` (written before it: ${[...written.values()].map((x) => x.evidence).join(", ")})` : ""}` };
+    }
+    try {
+      writeFileSync(fd, body);
+    } finally {
+      closeSync(fd);
+    }
+    written.set(gate, { evidence: `ci/${name(gate)}`, ...(supersedes === undefined ? {} : { supersedes }) });
+    out.push(`certificate: ${gate} ci/${name(gate)} from ${src.evidence}${supersedes === undefined ? "" : `, superseding ${supersedes}`}`);
+  }
+  editOpusFrontMatter(recordPath, (doc) => {
+    for (const [gate, w] of written) {
+      doc.setIn(["probationes", gate, "status"], "passed");
+      doc.setIn(["probationes", gate, "evidence"], w.evidence);
+      doc.setIn(["probationes", gate, "certifies"], tree);
+      if (w.supersedes !== undefined) doc.setIn(["probationes", gate, "supersedes"], w.supersedes);
+    }
+    return undefined;
+  });
+  return { lines: [`certificate: the series certificate of ${read.top} at ${tree} (${series})`, ...out] };
 }
