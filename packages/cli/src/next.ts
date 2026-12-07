@@ -61,7 +61,7 @@ import { censusUnrun, execStreamRan } from "@bisellium/commands/codex-run.js";
 import { performRewrite, rewriteOf } from "./rewrite.js";
 import { DAILY_TRACKER, dailyRetroOwed, dailyRetroStep, owedRetros } from "./retro.js";
 import { checkEvidence, countBehaviours, isModuleLoadFailure, parseLogHeader } from "./rules/evidence.js";
-import { handMergeRefusal, readHandLanding, type HandLanded, type HandRead } from "./hand-merge.js";
+import { handCleanup, handMergeRefusal, readHandLanding, type HandLanded, type HandRead } from "./hand-merge.js";
 import { handoffInputs, sessionHandoffFindings } from "./rules/process.js";
 import { instant } from "@bisellium/schema";
 import { readGateStatus } from "@bisellium/pipeline";
@@ -1738,7 +1738,9 @@ function handDone(f: Facts, h: HandLanded): Derived {
   const remote = readRef(f.repo, `refs/remotes/origin/opus/${id}`);
   if (remote.kind === "error") return { step: "done", status: "held", actor: "producer", why: `${at}; ${clean(remote.reason)}`, extra: [] };
   if (!h.parked || wt.entry !== undefined || remote.kind === "tip") return { step: "cleanup", status: "named", actor: "producer", why: `${at}; its local branch, worktree or remote-tracking branch remain: the perform parks its tip at refs/hand-merged/${id} and removes them`, command: `bisellium next ${id} --perform --expect cleanup`, extra: [] };
-  if (f.choreDone) return { step: "done", status: "named", actor: "producer", why: `done committed on chore/done-${id}, not on master`, command, extra: [["perform 2 of 2", "land"]], act: "land" };
+  const chore = readRef(f.repo, `refs/heads/chore/done-${id}`);
+  if (chore.kind === "error") return { step: "done", status: "held", actor: "producer", why: `${at}; ${clean(chore.reason)}`, extra: [] };
+  if (chore.kind === "tip" && recordOf(gitSrc(f.repo, chore.oid, f.studioRel), id)?.["state"] === "done") return { step: "done", status: "named", actor: "producer", why: `done committed on chore/done-${id}, not on master`, command, extra: [["perform 2 of 2", "land"]], act: "land" };
   const perform1: [string, string][] = [["perform 1 of 2", "commit; rerun to land"]];
   if (!f.certified()) return { step: "done", status: "held", actor: "producer", why: `${at}; its automated gates do not certify the hand merge's source tree`, extra: [] };
   return { step: "done", status: "named", actor: "producer", why: `${at}; the trunk record is not done`, command, extra: perform1, ticket: { action: "done", round: 0 } };
@@ -4282,9 +4284,12 @@ export async function runNext(argv: string[]): Promise<{ exitCode: number }> {
           case "merge":
             result = d2.pr === undefined ? heldResult("no identified PR to merge") : await mergeGate(ctx, d2.pr);
             break;
-          case "cleanup":
-            result = cleanup(ctx);
+          case "cleanup": {
+            // W-787: a hand-landed opus's cleanup reads no PR and fetches nothing
+            const landed = landedOf(f);
+            result = landed !== undefined ? handCleanup(repo, id, landed) : cleanup(ctx);
             break;
+          }
           case "reds":
             result = await performReds(f, a.nowMs, a.testClock, log);
             break;

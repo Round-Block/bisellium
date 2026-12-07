@@ -13,7 +13,7 @@
  * branch (D-021: done writes the record only with the branch gone), the tip it parked at refs/hand-merged/<id>. With
  * neither (a fresh clone of the one master), it holds and never settles.
  */
-import { clean, git, mergeRefusal, readRef, readTip } from "./integrate.js";
+import { clean, git, mergeRefusal, opusWorktree, readRef, readTip, type StepResult, type TipRead } from "./integrate.js";
 
 type Dict = Record<string, unknown>;
 const isDict = (v: unknown): v is Dict => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -88,6 +88,34 @@ const isAncestor = (repo: string, a: string, b: string): boolean | undefined => 
   return r.error === undefined && r.status === 0 ? true : r.error === undefined && r.status === 1 ? false : undefined;
 };
 
+/** A ref that git's show-ref reads, three ways: present, absent (exit 1 and silent), or unreadable (a dangling or broken ref). */
+function showRef(repo: string, ref: string): "present" | "absent" | { error: string } {
+  const r = git(repo, ["show-ref", "--verify", "-q", ref]);
+  if (r.error === undefined && r.status === 0) return "present";
+  if (r.error === undefined && r.status === 1 && r.stderr.trim() === "") return "absent";
+  return { error: `cannot read ${ref}: ${r.error !== undefined ? clean(r.error.message) : clean(r.stderr.trim().split("\n")[0] ?? "") || `exit ${r.status ?? "unknown"}`}` };
+}
+
+/**
+ * The one boundary every hand path reads (route 2277, Sol build review 1 finding 1): each git input the hand path uses,
+ * read three ways (a tip, absent, or an error): the branch, the parked ref, the worktree list, the remote-tracking ref and
+ * the done ref. The first failure is returned with its call; `readHandLanding` holds on it, and `handCleanup` reads it again
+ * before it writes, so neither discovery nor cleanup reads an unreadable input as an absent one.
+ */
+type Read3 = Exclude<TipRead, { kind: "error" }>;
+function readHandGit(repo: string, id: string): { branch: Read3; parked: Read3 } | { error: string } {
+  const branch = readTip(repo, id);
+  if (branch.kind === "error") return { error: clean(branch.reason) };
+  const parked = readRef(repo, parkedRef(id));
+  if (parked.kind === "error") return { error: clean(parked.reason) };
+  if (!opusWorktree(repo, id).listed) return { error: "git worktree list failed" };
+  for (const ref of [`refs/remotes/origin/opus/${id}`, `refs/heads/chore/done-${id}`]) {
+    const read = showRef(repo, ref);
+    if (typeof read === "object") return read;
+  }
+  return { branch, parked };
+}
+
 /** Whether a hand merge on master lands opus/<id>: off (no switch), none (no hand merge names it), held (named, not tied), landed. */
 export function readHandLanding(repo: string, manifest: unknown, id: string): HandRead {
   const sw = readHandMerge(manifest);
@@ -99,10 +127,9 @@ export function readHandLanding(repo: string, manifest: unknown, id: string): Ha
   if (naming.length > 1) return { kind: "held", why: `more than one hand merge on master names ${id} (${naming.map((m) => short(m.sha)).join(", ")}): ambiguous` };
   const m = naming[0]!;
   const at = `the hand merge ${short(m.sha)} (${m.decision}) names ${id}`;
-  const branch = readTip(repo, id);
-  if (branch.kind === "error") return { kind: "held", why: `${at}, but ${clean(branch.reason)}` };
-  const parked = readRef(repo, parkedRef(id));
-  if (parked.kind === "error") return { kind: "held", why: `${at}, but ${clean(parked.reason)}` };
+  const git3 = readHandGit(repo, id);
+  if ("error" in git3) return { kind: "held", why: `${at}, but ${git3.error}` };
+  const { branch, parked } = git3;
   if (branch.kind === "tip" && parked.kind === "tip" && branch.oid !== parked.oid) return { kind: "held", why: `${at}, but opus/${id} ${short(branch.oid)} is not its parked tip ${short(parked.oid)} (${parkedRef(id)})` };
   const tip = branch.kind === "tip" ? branch : parked;
   if (tip.kind === "absent") return { kind: "held", why: `${at}, but neither refs/heads/opus/${id} nor ${parkedRef(id)} is here: only its own tip ties it to the merge (fetch it from the agent clone, D-289 (e)); nothing is settled` };
@@ -115,6 +142,55 @@ export function readHandLanding(repo: string, manifest: unknown, id: string): Ha
   const top = m.ids[m.ids.length - 1]!;
   if (id === top && tip.oid !== m.second) return { kind: "held", why: `${at} as its top layer, but opus/${id} ${short(tip.oid)} is not the merged head ${short(m.second)}: a top layer is merged at its exact tip (D-289 (a))` };
   return { kind: "landed", merge: m, tip: tip.oid, parked: branch.kind === "absent", top, layer: m.ids.indexOf(id) + 1 };
+}
+
+/**
+ * The cleanup rung of a hand-landed opus (D-289 (a): no PR to re-read, nothing fetched): its worktree is removed when clean,
+ * its tip parked at refs/hand-merged/<id> and the branch deleted by compare-and-swap, and a remote-tracking opus/<id>
+ * deleted. Each step re-reads; a dirty worktree, a parked ref naming another tip or a failed git write holds.
+ */
+export function handCleanup(repo: string, id: string, read: HandLanded): StepResult {
+  const out: string[] = [];
+  const stop = (why: string): StepResult => ({ ok: false, lines: [...out, `why: ${why}`] });
+  // the boundary read first, before any write: the branch or the parked ref must still name the tip the landing was read at
+  const now = readHandGit(repo, id);
+  if ("error" in now) return stop(`${now.error}; nothing is removed`);
+  const moved = (t: Read3): boolean => t.kind === "tip" && t.oid !== read.tip;
+  if ((now.branch.kind === "absent" && now.parked.kind === "absent") || moved(now.branch) || moved(now.parked)) return stop(`opus/${id} or ${parkedRef(id)} no longer names the read tip ${short(read.tip)}; nothing is deleted`);
+  const { dir, entry, listed } = opusWorktree(repo, id);
+  if (!listed) return stop("git worktree list failed; nothing is removed");
+  // route 2235 (Sol spec-2 finding 1): .worktrees/<id> is absent or registered for refs/heads/opus/<id>; any other holds
+  if (entry !== undefined && entry.branch !== `refs/heads/opus/${id}`) return stop(`.worktrees/${id} is registered for ${entry.branch === undefined ? "a detached HEAD" : clean(entry.branch)}, not refs/heads/opus/${id}; nothing is removed`);
+  if (entry !== undefined) {
+    const status = git(dir, ["status", "--porcelain"]);
+    if (status.error !== undefined || status.status !== 0) return stop(`git status failed in .worktrees/${id}; nothing is removed`);
+    if (status.stdout.trim() !== "") return stop(`.worktrees/${id} has uncommitted changes; commit or remove them, then rerun`);
+    const removed = git(repo, ["worktree", "remove", dir]);
+    if (removed.error !== undefined || removed.status !== 0) return stop(`git worktree remove .worktrees/${id} failed: ${clean(removed.stderr)}`);
+    out.push(`worktree: removed .worktrees/${id}`);
+  } else out.push("worktree: none");
+  const branch = readTip(repo, id);
+  if (branch.kind === "error") return stop(clean(branch.reason));
+  if (branch.kind === "tip") {
+    if (branch.oid !== read.tip) return stop(`opus/${id} moved to ${short(branch.oid)} since the read ${short(read.tip)}`);
+    const prior = readRef(repo, parkedRef(id));
+    if (prior.kind === "error") return stop(clean(prior.reason));
+    if (prior.kind === "tip" && prior.oid !== read.tip) return stop(`${parkedRef(id)} names ${short(prior.oid)}, not opus/${id}'s tip ${short(read.tip)}`);
+    const park = git(repo, ["update-ref", parkedRef(id), read.tip, prior.kind === "tip" ? prior.oid : ""]);
+    if (park.error !== undefined || park.status !== 0) return stop(`could not park opus/${id}'s tip at ${parkedRef(id)}: ${clean(park.stderr)}`);
+    const dropped = git(repo, ["update-ref", "-d", `refs/heads/opus/${id}`, read.tip]);
+    if (dropped.error !== undefined || dropped.status !== 0) return stop(`could not delete opus/${id}: ${clean(dropped.stderr)}`);
+    out.push(`branch: opus/${id} ${short(read.tip)} parked at ${parkedRef(id)} and deleted`);
+  } else out.push(`branch: none (parked at ${parkedRef(id)})`);
+  const tracking = readRef(repo, `refs/remotes/origin/opus/${id}`);
+  if (tracking.kind === "error") return stop(clean(tracking.reason));
+  if (tracking.kind === "tip") {
+    const dropped = git(repo, ["update-ref", "-d", `refs/remotes/origin/opus/${id}`, tracking.oid]);
+    if (dropped.error !== undefined || dropped.status !== 0) return stop(`could not delete origin/opus/${id}: ${clean(dropped.stderr)}`);
+    out.push(`remote-tracking: origin/opus/${id} deleted`);
+  }
+  out.push(`nothing fetched or pushed; no PR read (${read.merge.decision}: the hand merge ${short(read.merge.sha)} stands in for it)`);
+  return { ok: true, lines: out };
 }
 
 /**

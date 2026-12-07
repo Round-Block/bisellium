@@ -2116,6 +2116,24 @@ test("W-787-b3 next names cleanup, then done, for a hand-landed opus, with no pr
   assert.equal(git(c.repo, ["rev-parse", cRef]), cTip, "the shim made the remote-tracking ref appear after gather's read");
   assert.equal(tracked.first, `next: ${OPUS} cleanup named`, ran("a remote-tracking ref present after the eager reads is at cleanup", tracked));
   assert.equal(tracked.kv.get("command"), `bisellium next ${OPUS} --perform --expect cleanup`, ran("the cleanup command", tracked));
+
+  // route 2292 (case 3): a done ref present after gather's eager read is read by handDone's own last read: perform 2
+  const d = world("w787-b3d", "review", { prRequired: true, automated: true });
+  ghDown(d);
+  handMerge(d, `merge: ${OPUS} (D-289)`);
+  switchOn(d);
+  assert.equal(next(d, [OPUS, "--perform", "--expect", "cleanup"]).status, 0, "the fourth world's cleanup");
+  assert.equal(next(d, [OPUS, "--perform", "--expect", "done"]).status, 0, "the fourth world's perform 1");
+  const dRef = `refs/heads/chore/done-${OPUS}`;
+  const dOid = git(d.repo, ["rev-parse", dRef]);
+  git(d.repo, ["update-ref", "-d", dRef]);
+  const dFired = join(scratch("w787-b3d-fired"), "n");
+  const returns = shimGit("w787-b3d", `*"show-ref --verify -q ${dRef}"*) if [ ! -f "${dFired}" ]; then echo 1 > "${dFired}"; "$REAL" "$@"; s=$?; "$REAL" update-ref ${dRef} ${dOid}; exit $s; fi;;`);
+  const returned = next(d, [OPUS], { env: { GIT_STUB_REAL: returns } });
+  assert.equal(git(d.repo, ["rev-parse", dRef]), dOid, "the shim made the done ref appear after gather's read");
+  assert.equal(returned.first, `next: ${OPUS} done named`, ran("a done ref present after the eager reads is named", returned));
+  assert.equal(returned.kv.get("why"), `done committed on chore/done-${OPUS}, not on master`, ran("the why is the chore branch's", returned));
+  assert.ok(returned.out.split("\n").includes("perform 2 of 2: land"), ran("a done ref present after the eager reads is perform 2", returned));
 });
 
 test("W-787-b4 the cleanup of a hand-landed opus parks its tip and removes its worktree and branch, reading no PR and fetching nothing", { timeout: 1_800_000 }, () => {
