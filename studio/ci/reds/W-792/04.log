@@ -1,0 +1,50 @@
+# behaviour: 4
+# command: node --test-reporter=tap --test-name-pattern=^W-787-b4\s --import tsx packages/cli/src/next-done.test.ts
+# exit: 1
+# at: 2026-12-07T00:33:29.643Z
+# sella: engineering-builder.W-792
+# tree: tree:f789b7152b86f59747ea65557f8669146b7cdce9
+# ticket: {"opus":"W-792","step":"reds","action":"red","round":4,"actor":"builder","studio":"studio","head":"386ed90c896a8de6f891af1a8934a96f471e9dfb","brief":"5b80effcf15ec6feae1f0fc9845090194d88d0ba","at":"2026-12-07T00:33:24.554Z"}
+
+TAP version 13
+# Subtest: W-787-b4 the cleanup of a hand-landed opus parks its tip and removes its worktree and branch, reading no PR and fetching nothing
+not ok 1 - W-787-b4 the cleanup of a hand-landed opus parks its tip and removes its worktree and branch, reading no PR and fetching nothing
+  ---
+  duration_ms: 3853.526036
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-792/packages/cli/src/next-done.test.ts:64:10876'
+  failureType: 'testCodeFailure'
+  error: |-
+    the hold names the worktree
+    --- exit 1
+    --- stdout
+    next: W-900 cleanup held
+    worktree: held (gh repo view exited 4: To get started with GitHub CLI, please run: gh auth login)
+    why: gh repo view exited 4: To get started with GitHub CLI, please run: gh auth login
+    next-step: cleanup
+    usage: Claude unread (no status-line file); Codex unread (no session log holds a week rate_limits)
+    cost: Claude week unread, Codex week unread over 11.0 h since the first spec signature
+    
+    --- stderr
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-792/packages/cli/src/next-done.test.ts:2132:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3880.846838
