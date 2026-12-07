@@ -141,6 +141,9 @@ integration:
   pr:
     required: true
     reviewer: qa-lead
+  # W-787 (D-289 (a)): a Patron hand merge stands in for a GitHub PR, read by next, done and check (hand_merge.switch);
+  # malformed, next reads it as off and check blocks; once kill_when (W-769, the forge canary) is done, check blocks until removed.
+  hand_merge: { decision: D-289, kill_when: W-769 }
 standing_rules:
   - "Test-first with a recorded red."
   - "Mechanical work is a script you write, run and keep."

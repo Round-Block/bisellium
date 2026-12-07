@@ -1,0 +1,51 @@
+# behaviour: 2
+# command: node --test-reporter=tap --test-name-pattern=^W-787-b2\s --import tsx packages/cli/src/next-done.test.ts
+# exit: 1
+# at: 2026-12-06T13:33:36.177Z
+# sella: engineering-builder.W-792
+# tree: tree:035bbe090472ef1410dd65f8923470d627957799
+# ticket: {"opus":"W-792","step":"reds","action":"red","round":2,"actor":"builder","studio":"studio","head":"b3b606ebe631983f02e8cfaaf05dc587bcb1ebbe","brief":"df1535a19adefefebfc063b3a5feb79d78ec9ac7","at":"2026-12-06T13:33:29.720Z"}
+
+TAP version 13
+# Subtest: W-787-b2 done reads the hand merge: it accepts an opus the merge lands and refuses one it names but cannot tie, never through gh
+not ok 1 - W-787-b2 done reads the hand merge: it accepts an opus the merge lands and refuses one it names but cannot tie, never through gh
+  ---
+  duration_ms: 5539.257784
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-792/packages/cli/src/next-done.test.ts:64:3121'
+  failureType: 'testCodeFailure'
+  error: |-
+    the refusal names the missing refs
+    --- exit 1
+    --- stdout
+    
+    --- stderr
+    W-902: done refused: gh repo view exited 4: To get started with GitHub CLI, please run: gh auth login
+    W-902: done needs the PR from opus/W-902 merged and its merge commit in the local master; run: bisellium next W-902
+    
+    + actual - expected
+    
+    + 'W-902: done refused: gh repo view exited 4: To get started with GitHub CLI, please run: gh auth login'
+    - 'W-902: done refused: the hand merge 565a9f28e76c (D-289) names W-902, but neither refs/heads/opus/W-902 nor refs/hand-merged/W-902 is here: only its own tip ties it to the merge (fetch it from the agent clone, D-289 (e)); nothing is settled'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'W-902: done refused: the hand merge 565a9f28e76c (D-289) names W-902, but neither refs/heads/opus/W-902 nor refs/hand-merged/W-902 is here: only its own tip ties it to the merge (fetch it from the agent clone, D-289 (e)); nothing is settled'
+  actual: 'W-902: done refused: gh repo view exited 4: To get started with GitHub CLI, please run: gh auth login'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-792/packages/cli/src/next-done.test.ts:2031:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5575.092094

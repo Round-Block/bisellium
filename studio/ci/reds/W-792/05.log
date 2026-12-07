@@ -1,0 +1,54 @@
+# behaviour: 5
+# command: node --test-reporter=tap --test-name-pattern=^W-787-b5\s --import tsx packages/cli/src/next-done.test.ts
+# exit: 1
+# at: 2026-12-07T00:36:54.935Z
+# sella: engineering-builder.W-792
+# tree: tree:1902825b4ef7d05cf629c4a01e3265c2dc758c0f
+# ticket: {"opus":"W-792","step":"reds","action":"red","round":5,"actor":"builder","studio":"studio","head":"2196f4bc9932b2c89f7ccc629181edeb1f77a358","brief":"5b80effcf15ec6feae1f0fc9845090194d88d0ba","at":"2026-12-07T00:36:49.465Z"}
+
+TAP version 13
+# Subtest: W-787-b5 a lower layer takes the top layer's certificate at the hand merge's tree, naming the log it supersedes; held when none stands
+not ok 1 - W-787-b5 a lower layer takes the top layer's certificate at the hand merge's tree, naming the log it supersedes; held when none stands
+  ---
+  duration_ms: 4961.35095
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-792/packages/cli/src/next-done.test.ts:64:18194'
+  failureType: 'testCodeFailure'
+  error: |-
+    the lower layer is at done
+    --- exit 1
+    --- stdout
+    next: W-899 done held
+    actor: producer
+    why: W-899 is landed by the Patron's hand merge 99a0e92645e7 (D-289; series W-899, W-900, layer 1 of 2); its automated gates do not certify the hand merge's source tree
+    health: no step recorded
+    
+    --- stderr
+    
+    + actual - expected
+    
+    + 'next: W-899 done held'
+    - 'next: W-899 done named'
+                        ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'next: W-899 done named'
+  actual: 'next: W-899 done held'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-792/packages/cli/src/next-done.test.ts:2253:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5007.92433

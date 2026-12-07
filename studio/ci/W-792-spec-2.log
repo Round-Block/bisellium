@@ -1,0 +1,19 @@
+# opus: W-792
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a24b73-3065-7421-864c-91a92feccfae
+# outcome: passed
+# at: 2026-12-06T13:17:02.339Z
+# tree: tree:1fecaadc32ae759ce0cf5f8667877173527808aa
+# brief: briefs/W-792.md blob:df1535a19adefefebfc063b3a5feb79d78ec9ac7
+# ticket: {"opus":"W-792","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"568bcb519c97ba48ebd81e7691047bd97ef0ddd4","brief":"df1535a19adefefebfc063b3a5feb79d78ec9ac7","at":"2026-12-06T13:16:50.004Z"}
+
+## Findings
+1. advisory — brief:68 [severity: S4] The deletion mechanism is stale at every site: brief:68 twice, :94 twice, and :200 say `branch -d`, while `git show ae7a4711:packages/cli/src/next.ts` printed `update-ref -d refs/heads/${head} <read oid>` at line 3604; the b6 row passed. Replace brief:68’s two `branch -d` phrases with ``update-ref -d refs/heads/chore/done-<id> <read oid>``, remove `branch -d` from brief:94’s input lists because `update-ref` is already listed, and make the same replacement at brief:200. [class: spec×prose-contradiction-under-revision] — check: none: wording sweep for the obsolete command
+2. advisory — brief:214 [severity: S4] The containment-row citations are baseline locations presented as current: `git show ae7a4711:packages/cli/src/containment.test.ts | rg 'W-163-b6 behaviour 6|W-423-b5 behaviour 5'` printed lines 1295 and 1601, not 1293 and 1599; the same stale sites recur at brief:220. Replace brief:214’s citation with `packages/cli/src/containment.test.ts:1295 at ae7a4711 (master:1293)`, and brief:220’s citations with `:1295` and `:1601`. [class: spec×stale-citation-residue] — check: none: recount brief citations against the prototype head
+
+## Verdict
+The input boundary and six behaviours are feasible under the stated limits; only non-blocking stale wording and citations remain.
+VERDICT: PASS

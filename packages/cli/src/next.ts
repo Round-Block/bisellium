@@ -51,7 +51,7 @@ import { ID_RE } from "./check.js";
 import { diffPaths, recordOnly } from "../../../scripts/ci-scope.mjs";
 import { CERTIFICATE_CHECK, readCertificate } from "../../../scripts/ci-certificate.mjs";
 import { buildPacket, parsePacketArgs } from "../../../scripts/review-packet.mjs";
-import { boundHead, clean, cleanup, dirtyHold, unstagedEdit, git, sh, identifyPr, landHead, MIN_CHECKS, mergeGate, mergeRefusal, openPr, opusWorktree, quoted, readMergeMode, readMergeQueue, rebindPr, repoSlug, readTip, settleMerged, touched, trackedChanges, type Ctx, type TipRead, type Pr, type PrRead, type StepResult } from "./integrate.js";
+import { boundHead, clean, cleanup, dirtyHold, unstagedEdit, git, sh, identifyPr, landHead, listWorktrees, MIN_CHECKS, mergeGate, openPr, opusWorktree, quoted, readMergeMode, readMergeQueue, rebindPr, repoSlug, readRef, readTip, settleMerged, touched, trackedChanges, type Ctx, type TipRead, type Pr, type PrRead, type StepResult } from "./integrate.js";
 import { runDone, runReady, runRed, runReview } from "./lifecycle.js";
 import { amPatch, readPrototype, readReplay, writeAttempt, type Replay } from "./prototype-replay.js";
 import { OTHER_LOG, classesIn, findingLines } from "@bisellium/commands/class-census.js";
@@ -61,6 +61,7 @@ import { censusUnrun, execStreamRan } from "@bisellium/commands/codex-run.js";
 import { performRewrite, rewriteOf } from "./rewrite.js";
 import { DAILY_TRACKER, dailyRetroOwed, dailyRetroStep, owedRetros } from "./retro.js";
 import { checkEvidence, countBehaviours, isModuleLoadFailure, parseLogHeader } from "./rules/evidence.js";
+import { gatesCertify, handCleanup, handMergeRefusal, handTree, readHandLanding, recordSeries, type HandLanded, type HandRead } from "./hand-merge.js";
 import { handoffInputs, sessionHandoffFindings } from "./rules/process.js";
 import { instant } from "@bisellium/schema";
 import { readGateStatus } from "@bisellium/pipeline";
@@ -625,6 +626,10 @@ export interface Facts {
   /** the authoritative ui-lead input (`ci/<id>-spec-<n>.log`) of a kind: ui opus whose branch carries a valid one */
   uiReviewInput(): string | undefined;
   pr(): PrClass;
+  /** W-787 (D-289): whether a Patron hand merge on master lands opus/<id> (`readHandLanding`); off without the switch */
+  hand?(): HandRead;
+  /** W-787: the source tree a hand-landed opus is certified at (`handTree`), or why none stands; undefined when not hand-landed */
+  handTree?(): { tree: string } | { why: string } | undefined;
   /** the retros owed (D-039 §1), or why the `retro` setting cannot be read; the one reader is `owedRetros` */
   owed(): { owed: string[] } | { error: string };
   /** W-459: the previous UTC day (real clock) when the daily retro tracker holds no entry for it, or why the tracker cannot be read */
@@ -698,10 +703,12 @@ type Certificate = { ok: true; stage: string[] } | { ok: false; why: string };
  * regular file named `ci/<id>-<gate>-<hex>.log` that git tracks or can stage. `stage` lists the untracked ones.
  * Anything missing, unreadable or unlistable is a refusal, never an omission.
  */
-function certificate(repo: string, studioRel: string, studioAbs: string, excludes: string[], manifest: Manifest, trunkRecord: Dict | undefined, id: string, merged?: string): Certificate {
+function certificate(repo: string, studioRel: string, studioAbs: string, excludes: string[], manifest: Manifest, trunkRecord: Dict | undefined, id: string, merged?: string, hand?: { tree: string } | { why: string }): Certificate {
+  // W-787 (D-289 am.2): a hand-landed opus is certified at the hand merge's source tree (`handTree`), or not at all
+  if (hand !== undefined && "why" in hand) return { ok: false, why: hand.why };
   let want: string;
   try {
-    want = `tree:${sourceTreeHash(repo, excludes, TRUNK)}`;
+    want = hand?.tree ?? `tree:${sourceTreeHash(repo, excludes, TRUNK)}`;
   } catch {
     return { ok: false, why: "could not hash the trunk's source tree" };
   }
@@ -710,7 +717,7 @@ function certificate(repo: string, studioRel: string, studioAbs: string, exclude
   // W-259: gates that certify another tree may certify the merge commit's own tree (certify's), which stands while master
   // changed only records since it; every gate certifies the one tree
   const first = gates.length === 0 ? undefined : (rec?.["probationes"] as Dict | undefined)?.[gates[0]!];
-  if (merged !== undefined && isDict(first) && first["certifies"] !== want) {
+  if (hand === undefined && merged !== undefined && isDict(first) && first["certifies"] !== want) {
     const m = mergedTree(repo, studioRel, excludes, merged, id);
     if ("tree" in m && first["certifies"] === m.tree) want = m.tree;
   }
@@ -873,7 +880,10 @@ function sourceCommits(repo: string, studioRel: string, merged: string): { chain
   return { chain };
 }
 /** The merge commit of the opus's settled PR, read through the memoised `pr()`. */
-const mergeOf = (f: Pick<Facts, "pr">): string | undefined => {
+const mergeOf = (f: Pick<Facts, "pr" | "hand">): string | undefined => {
+  // W-787: a hand-landed opus's merge commit is the hand merge's
+  const h = f.hand?.();
+  if (h?.kind === "landed") return h.merge.sha;
   const p = f.pr();
   return p.kind === "settled" ? p.pr.mergeOid : undefined;
 };
@@ -926,7 +936,7 @@ export function gather(repo: string, studioAbs: string, id: string, states: Map<
     trunkRecord,
     branch,
     branchRecord,
-    certified: memo(() => certificate(repo, studioRel, studioAbs, excludes, manifest, trunkRecord, id, mergeOf(facts)).ok),
+    certified: memo(() => certificate(repo, studioRel, studioAbs, excludes, manifest, trunkRecord, id, mergeOf(facts), facts.handTree?.()).ok),
     work: fsSrc(studioAbs),
     choreDone,
     residue: tip !== undefined || entry !== undefined || remoteTracking,
@@ -973,6 +983,11 @@ export function gather(repo: string, studioAbs: string, id: string, states: Map<
     uiReviewProblems: memo(() => (usable ? uiProblems(branchRecord, wt.studio, id) : [])),
     uiReviewInput: memo(() => (usable ? uiInput(branchRecord, wt.studio, id) : undefined)),
     pr: memo((): PrClass => classify(repo, tipRead, identifyPr(repo, `opus/${id}`))),
+    hand: memo(() => readHandLanding(repo, manifest, id)),
+    handTree: memo(() => {
+      const h = facts.hand?.();
+      return h?.kind === "landed" ? handTree(repo, studioRel, studioAbs, excludes, manifest, handGates(manifest, studioAbs, trunkRecord, id), h, (x) => recordOf(fsSrc(studioAbs), x)) : undefined;
+    }),
     owed: memo(() => owedRetros(studioAbs)),
     daily: memo(() => dailyRetroOwed(studioAbs, new Date())),
     wtCiProblem: memo(() => {
@@ -1118,7 +1133,7 @@ export interface Derived {
   order?: Order;
   pr?: Pr;
   /** what `--perform` does at this rung, where the rung has more than one reading */
-  act?: "verify" | "certify" | "commit-opus" | "land" | "replay" | "fix-check" | "rewrite" | "rebind" | "light-gates";
+  act?: "verify" | "certify" | "commit-opus" | "land" | "replay" | "fix-check" | "rewrite" | "rebind" | "light-gates" | "series";
   /** W-233: the action a step ticket would authorise at this derivation (only `refreshTicket` reads it) */
   ticket?: { action: TicketAction; round: number };
   extra: [string, string][];
@@ -1225,6 +1240,12 @@ function deriveLadder(f: Facts): Derived {
   const hold = (step: Step, why: string): Derived => ({ step, status: "held", actor: "producer", why, extra: [] });
 
   if (f.trunkRecord?.["state"] === "done") return afterDone(f);
+
+  // W-787 (D-289 (a)): a Patron hand merge that names this opus stands in for its PR. Landed, it settles every rung up to
+  // cleanup (the branch stays until done: the reader needs its tip); named but not tied to the merge, it holds, never passes
+  const hand = f.hand?.();
+  if (hand?.kind === "held") return hold("merge", hand.why);
+  if (hand?.kind === "landed") return handDone(f, hand);
 
   // 1 greenlight
   const state = str(rec["state"]);
@@ -1703,6 +1724,46 @@ function deriveLadder(f: Facts): Derived {
     return { ...named("done", "producer", `${id} is MERGED, fetched and cleaned up; no automated certificate is recorded: the perform records the merge queue's certify certificate`, `bisellium next ${id} --perform --expect done`, PERFORM_1), act: "certify", ticket: { action: "done", round: 0 } };
   }
   return { ...named("done", "producer", `${id} is MERGED, fetched and cleaned up; the trunk record is not done`, `bisellium next ${id} --perform --expect done`, PERFORM_1), ticket: { action: "done", round: 0 } };
+}
+
+/** W-787: the automated gates a hand-landed opus's certificate covers, as `certificate` counts them. */
+const handGates = (manifest: Manifest, studioAbs: string, trunkRecord: Dict | undefined, id: string): string[] =>
+  [...new Set([...automatedGates(manifest, recordOf(fsSrc(studioAbs), id)), ...automatedGates(manifest, trunkRecord)])];
+
+/** W-787: the hand landing `f.hand` reads, or undefined. */
+const landedOf = (f: Pick<Facts, "hand">): HandLanded | undefined => {
+  const h = f.hand?.();
+  return h?.kind === "landed" ? h : undefined;
+};
+
+/** W-787: the cleanup and done rungs of a hand-landed opus (no pr or merge rung: D-289 (a)'s hand merge stands in for them). */
+function handDone(f: Facts, h: HandLanded): Derived {
+  const { id } = f;
+  const m = h.merge;
+  const at = `${id} is landed by the Patron's hand merge ${m.sha.slice(0, 12)} (${m.decision}; ${m.ids.length > 1 ? `series ${m.ids.join(", ")}, layer ${h.layer} of ${m.ids.length}` : "one opus"})`;
+  const command = `bisellium next ${id} --perform --expect done`;
+  // D-021: done writes the record only once the branch is gone, so the cleanup rung comes first; it parks the tip the reader needs
+  // route 2292: the rung decides on its own last reads of the worktree list, the remote-tracking ref and the done ref, taken after
+  // the boundary read: a branch parked at the boundary (route 2288) and the reads below outrank gather's eager ones
+  const wt = opusWorktree(f.repo, id);
+  if (!wt.listed) return { step: "done", status: "held", actor: "producer", why: `${at}; cannot read the worktree list`, extra: [] };
+  const remote = readRef(f.repo, `refs/remotes/origin/opus/${id}`);
+  if (remote.kind === "error") return { step: "done", status: "held", actor: "producer", why: `${at}; ${clean(remote.reason)}`, extra: [] };
+  if (!h.parked || wt.entry !== undefined || remote.kind === "tip") return { step: "cleanup", status: "named", actor: "producer", why: `${at}; its local branch, worktree or remote-tracking branch remain: the perform parks its tip at refs/hand-merged/${id} and removes them`, command: `bisellium next ${id} --perform --expect cleanup`, extra: [] };
+  const chore = readRef(f.repo, `refs/heads/chore/done-${id}`);
+  if (chore.kind === "error") return { step: "done", status: "held", actor: "producer", why: `${at}; ${clean(chore.reason)}`, extra: [] };
+  if (chore.kind === "tip" && recordOf(gitSrc(f.repo, chore.oid, f.studioRel), id)?.["state"] === "done") return { step: "done", status: "named", actor: "producer", why: `done committed on chore/done-${id}, not on master`, command, extra: [["perform 2 of 2", "land"]], act: "land" };
+  const perform1: [string, string][] = [["perform 1 of 2", "commit; rerun to land"]];
+  const t = f.handTree?.();
+  if (t === undefined || "why" in t) return { step: "done", status: "held", actor: "producer", why: `${at}; ${t === undefined ? "no certificate tree is read" : t.why}`, extra: [] };
+  if (!f.certified()) {
+    // D-289 am.2: a lower layer takes the top layer's certificate; the top layer's own gates must certify the tree
+    if (id === h.top) return { step: "done", status: "held", actor: "producer", why: `${at}; its own automated gates do not certify the hand merge's source tree ${t.tree.slice(0, 17)}, and a top layer takes no series certificate`, extra: [] };
+    const top = gatesCertify(recordOf(fsSrc(f.studioAbs), h.top), handGates(f.manifest, f.studioAbs, f.trunkRecord, id), t.tree, h.top);
+    if (top !== undefined) return { step: "done", status: "held", actor: "producer", why: `${at}; the top layer's certificate does not stand: ${top}`, extra: [] };
+    return { step: "done", status: "named", actor: "producer", why: `${at}; no certificate is recorded at the hand merge's source tree ${t.tree.slice(0, 17)}: the perform records the top layer ${h.top}'s certificate (D-289 am.2)`, command, extra: perform1, act: "series", ticket: { action: "done", round: 0 } };
+  }
+  return { step: "done", status: "named", actor: "producer", why: `${at}; the trunk record is not done`, command, extra: perform1, ticket: { action: "done", round: 0 } };
 }
 
 /**
@@ -3500,15 +3561,49 @@ async function fixCheckSteps(f: Facts, testClock: boolean, log: (line: string) =
 }
 
 /** W-243: a landing head may change officina records only (`recordOnly`, the list certify reads): anything else is refused before the push. */
-export async function performLanding(f: { repo: string; studioRel: string }, ctx: Ctx, head: string): Promise<StepResult> {
-  const paths = diffPaths(f.repo, TRUNK, `refs/heads/${head}`);
+export async function performLanding(f: { repo: string; studioRel: string }, ctx: Ctx, head: string, local = false): Promise<StepResult> {
+  // route 2277 (Sol build review 1, finding 2): the local path reads the done ref once, and checks and lands that oid
+  let source = `refs/heads/${head}`;
+  let oid: string | undefined;
+  if (local) {
+    const read = readRef(f.repo, source);
+    if (read.kind !== "tip") return heldResult(`refusing: ${read.kind === "error" ? clean(read.reason) : `${source} is absent`}; ${head} is kept and nothing landed`);
+    oid = read.oid;
+    source = oid;
+  }
+  const paths = diffPaths(f.repo, TRUNK, source);
   if (paths === undefined) return heldResult(`refusing: could not read what ${head} changes (git diff failed); nothing pushed`);
   // the whole list, as certify judges it: an empty diff is not records-only either
   if (!recordOnly(paths, f.studioRel)) {
     const outside = paths.filter((p) => !recordOnly([p], f.studioRel));
     return heldResult(`refusing: ${head} changes ${outside.length === 0 ? "nothing" : outside.slice(0, 5).map((p) => clean(p)).join(", ")}, outside the officina records; nothing pushed`);
   }
+  if (oid !== undefined) return landLocal(f.repo, head, oid);
   return landHead({ ...ctx, head });
+}
+
+/**
+ * W-787 (D-289 (a), (e)): a hand-landed opus's records-only done branch lands by a fast-forward of the local master, from the
+ * main checkout on master, and the branch is deleted; nothing is pushed and no PR is read: the Patron's next fetch of the
+ * agent clone's master carries it to the one master.
+ */
+function landLocal(repo: string, head: string, oid: string): StepResult {
+  const at = git(repo, ["symbolic-ref", "-q", "HEAD"]);
+  if (at.error !== undefined || (at.status !== 0 && at.status !== 1)) return heldResult(`refusing: git symbolic-ref HEAD failed (${one(at.stderr || `exit ${at.status ?? "unknown"}`)}); ${head} is kept and nothing landed`);
+  if (at.stdout.trim() !== TRUNK) return heldResult(`refusing: ${head} lands from the main checkout on master`);
+  // route 2235 (Sol spec-2 finding 1): no worktree owns the done branch, read before the fast-forward
+  const trees = listWorktrees(repo);
+  if (trees === undefined) return heldResult(`refusing: git worktree list failed; ${head} is kept and nothing landed`);
+  const owner = trees.find((e) => e.branch === `refs/heads/${head}`);
+  if (owner !== undefined) return heldResult(`refusing: ${head} is checked out in the worktree ${clean(owner.path)}; it is kept and nothing landed`);
+  const ff = git(repo, ["merge", "-q", "--ff-only", oid]);
+  if (ff.status !== 0 || ff.error !== undefined) return heldResult(`refusing: master cannot fast-forward to ${head} (${one(ff.stderr || `exit ${ff.status ?? "unknown"}`)}); nothing pushed`);
+  const sha = git(repo, ["rev-parse", "--short=12", TRUNK]).stdout.trim();
+  const landed = `landed: ${head} fast-forwarded the local master to ${sha}; nothing pushed (D-289: the Patron's next fetch carries it)`;
+  // a compare-and-swap delete: a done ref that moved since the records-only check is kept
+  const dropped = git(repo, ["update-ref", "-d", `refs/heads/${head}`, oid]);
+  if (dropped.error !== undefined || dropped.status !== 0) return { ok: false, lines: [landed, `branch: ${head} kept (${one(dropped.stderr || `exit ${dropped.status ?? "unknown"}`)})`, `why: master is fast-forwarded, but ${head} could not be deleted: it is kept, and the land is not complete until it is deleted`] };
+  return { ok: true, lines: [landed, `branch: ${head} deleted`] };
 }
 
 /** W-610 (w610-proof-meet-1112): the full suites ordered at one reviewed tree before a failed ci goes to a builder (one rerun for an environment failure). */
@@ -3857,6 +3952,15 @@ function performDone(f: Facts, d: Derived): StepResult {
   if (dirty !== undefined) return dirty;
   if (d.act === "verify") return heldResult(`refusing: no automated certificate is recorded; run: ${d.command ?? ""}`);
   let recorded: string[] = [];
+  // W-787 (D-289 am.2): a lower layer of a hand-merged series records its top layer's certificate at the hand merge's tree
+  const hand = f.hand?.();
+  const ht = f.handTree?.();
+  if (d.act === "series") {
+    if (hand?.kind !== "landed" || ht === undefined || "why" in ht) return heldResult(`refusing: the series certificate cannot be recorded: ${ht !== undefined && "why" in ht ? ht.why : "the hand merge does not land it"}`);
+    const s = recordSeries(f.studioAbs, id, handGates(f.manifest, f.studioAbs, f.trunkRecord, id), ht.tree, hand, (x) => recordOf(fsSrc(f.studioAbs), x), join(f.studioAbs, recordRel(id)));
+    if ("why" in s) return heldResult(`refusing: the series certificate cannot be recorded: ${s.why}`);
+    recorded = s.lines;
+  }
   if (d.act === "certify") {
     let c: ReturnType<typeof recordCertify>;
     try {
@@ -3869,7 +3973,7 @@ function performDone(f: Facts, d: Derived): StepResult {
   }
   const row = historyRowRefusal(repo, id);
   if (row !== undefined) return heldResult(`refusing: ${row}`);
-  const why = mergeRefusal(repo, id);
+  const why = handMergeRefusal(repo, id, f.manifest);
   if (why !== undefined) return heldResult(`refusing: ${why}`);
   if (refExists(repo, `refs/heads/${chore}`)) return heldResult(`refusing: ${chore} already exists`);
   const figures = checkpointHold(f);
@@ -3882,7 +3986,7 @@ function performDone(f: Facts, d: Derived): StepResult {
     const stuck = rollback(repo, chore, base, staged, drop);
     return heldResult(stuck === undefined ? reason : `${reason}; ${stuck}`);
   };
-  const cap = capture(() => runDone([id, "--sella", "producer", "--studio", f.studioAbs], { mergeRefusal }));
+  const cap = capture(() => runDone([id, "--sella", "producer", "--studio", f.studioAbs], { mergeRefusal: handMergeRefusal }));
   if (cap.exit !== 0) {
     const text = [...cap.err, ...cap.out].map(one).filter(Boolean);
     const r = unwind(text[0] ?? `done exited ${cap.exit}`);
@@ -3895,7 +3999,7 @@ function performDone(f: Facts, d: Derived): StepResult {
     return { ok: false, lines: [...r.lines, ...changed.map((p) => `changed: ${p}`)] };
   }
   // verify's certificates are new files: exactly the evidence each automated gate recorded, validated again on the record to be committed
-  const cert = certificate(repo, f.studioRel, f.studioAbs, f.excludes, f.manifest, f.trunkRecord, id, mergeOf(f));
+  const cert = certificate(repo, f.studioRel, f.studioAbs, f.excludes, f.manifest, f.trunkRecord, id, mergeOf(f), ht);
   if (!cert.ok) return unwind(`refusing: the certificate is not committable: ${cert.why}`);
   const stage = [...new Set([only, ...changed, ...cert.stage])];
   const staged = git(repo, ["add", "--", ...stage]);
@@ -4243,9 +4347,12 @@ export async function runNext(argv: string[]): Promise<{ exitCode: number }> {
           case "merge":
             result = d2.pr === undefined ? heldResult("no identified PR to merge") : await mergeGate(ctx, d2.pr);
             break;
-          case "cleanup":
-            result = cleanup(ctx);
+          case "cleanup": {
+            // W-787: a hand-landed opus's cleanup reads no PR and fetches nothing
+            const landed = landedOf(f);
+            result = landed !== undefined ? handCleanup(repo, id, landed) : cleanup(ctx);
             break;
+          }
           case "reds":
             result = await performReds(f, a.nowMs, a.testClock, log);
             break;
@@ -4253,7 +4360,7 @@ export async function runNext(argv: string[]): Promise<{ exitCode: number }> {
             result = d2.act === "fix-check" ? await performFixCheck(f, a.testClock, log) : await performReview(f, d2, a.nowMs, a.testClock, log);
             break;
           default:
-            result = d2.act === "land" ? await performLanding(f, ctx, `chore/done-${id}`) : (handoffHold(f) ?? performDone(f, d2));
+            result = d2.act === "land" ? await performLanding(f, ctx, `chore/done-${id}`, f.hand?.().kind === "landed") : (handoffHold(f) ?? performDone(f, d2));
         }
         log(`${d2.step} ${result.ok ? "performed" : "held"}`);
         // W-430: every rung performed (or held once performing) takes a usage reading, appended and printed
