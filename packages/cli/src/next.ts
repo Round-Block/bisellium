@@ -3561,15 +3561,49 @@ async function fixCheckSteps(f: Facts, testClock: boolean, log: (line: string) =
 }
 
 /** W-243: a landing head may change officina records only (`recordOnly`, the list certify reads): anything else is refused before the push. */
-export async function performLanding(f: { repo: string; studioRel: string }, ctx: Ctx, head: string): Promise<StepResult> {
-  const paths = diffPaths(f.repo, TRUNK, `refs/heads/${head}`);
+export async function performLanding(f: { repo: string; studioRel: string }, ctx: Ctx, head: string, local = false): Promise<StepResult> {
+  // route 2277 (Sol build review 1, finding 2): the local path reads the done ref once, and checks and lands that oid
+  let source = `refs/heads/${head}`;
+  let oid: string | undefined;
+  if (local) {
+    const read = readRef(f.repo, source);
+    if (read.kind !== "tip") return heldResult(`refusing: ${read.kind === "error" ? clean(read.reason) : `${source} is absent`}; ${head} is kept and nothing landed`);
+    oid = read.oid;
+    source = oid;
+  }
+  const paths = diffPaths(f.repo, TRUNK, source);
   if (paths === undefined) return heldResult(`refusing: could not read what ${head} changes (git diff failed); nothing pushed`);
   // the whole list, as certify judges it: an empty diff is not records-only either
   if (!recordOnly(paths, f.studioRel)) {
     const outside = paths.filter((p) => !recordOnly([p], f.studioRel));
     return heldResult(`refusing: ${head} changes ${outside.length === 0 ? "nothing" : outside.slice(0, 5).map((p) => clean(p)).join(", ")}, outside the officina records; nothing pushed`);
   }
+  if (oid !== undefined) return landLocal(f.repo, head, oid);
   return landHead({ ...ctx, head });
+}
+
+/**
+ * W-787 (D-289 (a), (e)): a hand-landed opus's records-only done branch lands by a fast-forward of the local master, from the
+ * main checkout on master, and the branch is deleted; nothing is pushed and no PR is read: the Patron's next fetch of the
+ * agent clone's master carries it to the one master.
+ */
+function landLocal(repo: string, head: string, oid: string): StepResult {
+  const at = git(repo, ["symbolic-ref", "-q", "HEAD"]);
+  if (at.error !== undefined || (at.status !== 0 && at.status !== 1)) return heldResult(`refusing: git symbolic-ref HEAD failed (${one(at.stderr || `exit ${at.status ?? "unknown"}`)}); ${head} is kept and nothing landed`);
+  if (at.stdout.trim() !== TRUNK) return heldResult(`refusing: ${head} lands from the main checkout on master`);
+  // route 2235 (Sol spec-2 finding 1): no worktree owns the done branch, read before the fast-forward
+  const trees = listWorktrees(repo);
+  if (trees === undefined) return heldResult(`refusing: git worktree list failed; ${head} is kept and nothing landed`);
+  const owner = trees.find((e) => e.branch === `refs/heads/${head}`);
+  if (owner !== undefined) return heldResult(`refusing: ${head} is checked out in the worktree ${clean(owner.path)}; it is kept and nothing landed`);
+  const ff = git(repo, ["merge", "-q", "--ff-only", oid]);
+  if (ff.status !== 0 || ff.error !== undefined) return heldResult(`refusing: master cannot fast-forward to ${head} (${one(ff.stderr || `exit ${ff.status ?? "unknown"}`)}); nothing pushed`);
+  const sha = git(repo, ["rev-parse", "--short=12", TRUNK]).stdout.trim();
+  const landed = `landed: ${head} fast-forwarded the local master to ${sha}; nothing pushed (D-289: the Patron's next fetch carries it)`;
+  // a compare-and-swap delete: a done ref that moved since the records-only check is kept
+  const dropped = git(repo, ["update-ref", "-d", `refs/heads/${head}`, oid]);
+  if (dropped.error !== undefined || dropped.status !== 0) return { ok: false, lines: [landed, `branch: ${head} kept (${one(dropped.stderr || `exit ${dropped.status ?? "unknown"}`)})`, `why: master is fast-forwarded, but ${head} could not be deleted: it is kept, and the land is not complete until it is deleted`] };
+  return { ok: true, lines: [landed, `branch: ${head} deleted`] };
 }
 
 /** W-610 (w610-proof-meet-1112): the full suites ordered at one reviewed tree before a failed ci goes to a builder (one rerun for an environment failure). */
@@ -4326,7 +4360,7 @@ export async function runNext(argv: string[]): Promise<{ exitCode: number }> {
             result = d2.act === "fix-check" ? await performFixCheck(f, a.testClock, log) : await performReview(f, d2, a.nowMs, a.testClock, log);
             break;
           default:
-            result = d2.act === "land" ? await performLanding(f, ctx, `chore/done-${id}`) : (handoffHold(f) ?? performDone(f, d2));
+            result = d2.act === "land" ? await performLanding(f, ctx, `chore/done-${id}`, f.hand?.().kind === "landed") : (handoffHold(f) ?? performDone(f, d2));
         }
         log(`${d2.step} ${result.ok ? "performed" : "held"}`);
         // W-430: every rung performed (or held once performing) takes a usage reading, appended and printed
