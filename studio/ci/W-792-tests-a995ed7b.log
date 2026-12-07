@@ -1,0 +1,204 @@
+certifies: tree:a995ed7bb57aa910dfd9ecb73d9a35a93328b599
+command: node scripts/test-reads.mjs
+exit code: 1
+
+GET /api/live 200 60ms
+GET /api/live 200 60ms
+GET /api/live 200 59ms
+GET /api/live 200 59ms
+GET /api/live 200 58ms
+GET /api/live 200 58ms
+GET /api/live 200 57ms
+GET /api/live 200 57ms
+GET /api/live 200 56ms
+GET /api/live 200 56ms
+GET /api/live 200 55ms
+GET /api/live 200 55ms
+GET /api/live 200 54ms
+GET /api/live 200 54ms
+GET /api/live 200 53ms
+GET /api/live 200 53ms
+GET /api/live 200 52ms
+GET /api/live 200 52ms
+GET /api/live 200 51ms
+GET /api/live 200 51ms
+GET /api/live 200 51ms
+GET /api/live 200 50ms
+GET /api/live 200 50ms
+GET /api/live 200 50ms
+GET /api/live 200 50ms
+GET /api/live 200 49ms
+GET /api/live 200 49ms
+GET /api/live 200 48ms
+GET /api/live 200 48ms
+GET /api/live 200 47ms
+GET /api/live 200 47ms
+GET /api/live 200 47ms
+GET /api/live 200 46ms
+GET /api/live 200 46ms
+GET /api/live 200 45ms
+GET /api/live 200 45ms
+GET /api/live 200 44ms
+GET /api/live 200 44ms
+GET /api/officina 200 13ms
+GET /api/events 200 4ms
+GET /api/events?limit=3 200 2ms
+GET /api/events?limit=9999 200 5ms
+GET /api/events?since=2 200 5ms
+GET /api/events?since=2026-09-18T17%3A00%3A00.000Z 200 2ms
+GET /api/events 200 1ms
+GET /api/events?item=W-002 200 1ms
+GET /api/events?item=W-002&limit=2 200 1ms
+GET /api/events?item=W-002 200 1ms
+GET /api/events?item=NOPE-NOT-REAL 200 0ms
+GET /api/events?item=..%2F..%2Fetc%2Fpasswd 200 1ms
+GET /api/events?item=W-002&since=1 400 0ms
+GET /api/events?item=W-002 200 1ms
+POST /api/_poll 200 24ms
+GET /api/live 200 60ms
+GET /api/inbox 403 2ms
+GET /api/officina 403 0ms
+GET /api/officina 403 0ms
+GET /api/officina 403 0ms
+GET /api/officina 403 1ms
+GET /api/officina 403 0ms
+GET /api/live?token=*** 403 0ms
+GET / 403 0ms
+GET /assets/index.js 403 0ms
+POST /api/greenlight 403 0ms
+GET /api/officina 200 9ms
+GET /api/officina 200 9ms
+GET /api/officina 200 5ms
+POST /api/greenlight 200 1ms
+GET /api/officina 401 1ms
+GET /api/models 401 1ms
+GET /api/opera 401 0ms
+GET /api/opus/W-001 401 0ms
+GET /api/inbox 401 1ms
+GET /api/acta 401 0ms
+GET /api/aerarium 401 1ms
+GET /api/providers 401 0ms
+GET /api/health 401 0ms
+GET /api/completion 401 1ms
+GET /api/timeline/patron 401 1ms
+GET /api/events 401 0ms
+GET /api/receipts 401 0ms
+GET /api/live 401 0ms
+GET /api/no-such-route 401 0ms
+GET /api/officina 401 1ms
+GET /api/officina 401 0ms
+GET /api/live?token=*** 401 0ms
+GET /api/officina 200 6ms
+GET /api/opus/W-001 200 2ms
+GET /api/inbox?token=*** 401 1ms
+GET / 200 1ms
+GET /assets/no-such-asset.js 404 1ms
+GET /api/inbox?token=*** 401 1ms
+GET /api/inbox?%74oken=redacted 401 0ms
+GET /api/inbox?to%6Ben=redacted 401 0ms
+GET /api/inbox?%74%6F%6B%65%6E=redacted 401 1ms
+GET /api/live?%74oken=redacted&token=*** 401 0ms
+GET /api/inbox?%74oken=redacted&token=*** 401 0ms
+GET /api/inbox?x=1&%74oken=redacted&y=2 401 0ms
+GET /api/live?token=***&%74oken=redacted 401 0ms
+GET /api/inbox?token=***&%74oken=redacted 401 0ms
+GET /api/live?Token=*** 401 0ms
+GET /api/inbox?Token=*** 401 1ms
+GET /api/live?TOKEN=*** 401 0ms
+GET /api/inbox?TOKEN=*** 401 1ms
+GET /api/live?%54oken=redacted 401 1ms
+GET /api/inbox?%54oken=redacted 401 1ms
+GET /api/live?%74oken=redacted 200 1ms
+fatal: not a git repository (or any of the parent directories): .git
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+--spec "/etc/passwd" must be an officina-relative path with no ".." segment, inside the studio
+--spec "../escape.md" must be an officina-relative path with no ".." segment, inside the studio
+--spec "briefs/../../escape.md" must be an officina-relative path with no ".." segment, inside the studio
+usage: bisellium new --kind <kind> --collegium <collegium> --title <title> [--arc <id>] [--parent <id>] [--spec <path>] [--description <text>] [--brief] [dir]
+/********.yml not found — not a studio
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+retro: finding class "x" has empty evidence — refusing to file a lesson with no evidence
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+warning: Git ref-wide allocation unavailable; using local records only
+--- npm test failed (exit 1): its last 2 of 2 failing lines on stdout ---
+not ok 3 - W-096 behaviour 3: UI completion requires a fresh served-e2e result
+# fail 1
+--- npm test: its last 50 lines of stdout ---
+      calls:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/********.test.ts:1511:12)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-096 behaviour 4: done UI claims require a current scoped Patron ruling
+ok 4 - W-096 behaviour 4: done UI claims require a current scoped Patron ruling
+  ---
+  duration_ms: 165.169745
+  type: 'test'
+  ...
+# Subtest: W-096 behaviour 5: arcs and subtask parents are bounded valid references
+ok 5 - W-096 behaviour 5: arcs and subtask parents are bounded valid references
+  ---
+  duration_ms: 372.158421
+  type: 'test'
+  ...
+# Subtest: W-096 behaviour 6: successful lifecycle transitions persist their exact start and end
+ok 6 - W-096 behaviour 6: successful lifecycle transitions persist their exact start and end
+  ---
+  duration_ms: 1047.619453
+  type: 'test'
+  ...
+# Subtest: W-096 behaviour 7: title is a one-line summary at every native writer boundary
+ok 7 - W-096 behaviour 7: title is a one-line summary at every native writer boundary
+  ---
+  duration_ms: 85399.255299
+  type: 'test'
+  ...
+# Subtest: W-416-b1 behaviour 1: a build review recorded before the current ui-lead input is superseded in check and blocks nothing; every other stale or false citation still blocks
+ok 8 - W-416-b1 behaviour 1: a build review recorded before the current ui-lead input is superseded in check and blocks nothing; every other stale or false citation still blocks
+  ---
+  duration_ms: 251.27055
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104699.207181
+
