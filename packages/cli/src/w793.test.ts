@@ -152,3 +152,34 @@ test("W-793-b1 a plain source commit after a hand merge is covered by a later ha
   assert.equal(off.kv.get("why"), `${at}${since} the hand merge ${stale.slice(0, 12)}, and W-906's tests gate is not passed at ${treeAt(w, stale).slice(0, 17)}`, ran("the hold names the merge whose tree is not certified", off));
   assert.notEqual(treeAt(w, stale), treeAt(w, `${stale}^2`), "the merge's tree is not its tip's");
 });
+
+test("W-793-b2 check advises a direct source commit on master that leaves a hand merge's open opera unable to close, while the switch is on", { timeout: 1_800_000 }, () => {
+  const w = world("w793-b2", "review", { prRequired: true, automated: true });
+  ghDown(w);
+  const sha = handMerge(w, `merge: ${OPUS} (D-289)`);
+  switchOn(w);
+  const open = { rule: "hand_merge.open", level: "advise", where: "opera/", message: `${OPUS} is landed by the hand merge ${sha.slice(0, 12)} (D-289) and not done: bisellium next ${OPUS} names its done` };
+  assert.deepEqual(findings(w), [open], "a records-only line since the hand merge: no uncovered advisory");
+
+  // a direct source commit on master while W-900 is open: one advisory, naming the commit and the open opus
+  const plain = plainCommit(w, "direct");
+  const uncovered = findings(w);
+  assert.deepEqual(
+    uncovered,
+    [open, { rule: "hand_merge.uncovered", level: "advise", where: "opera/", message: `${OPUS}, landed by the hand merge ${sha.slice(0, 12)} (D-289), cannot close: master's source changed since the hand merge ${sha.slice(0, 12)} at ${plain.slice(0, 12)}, which is not a hand merge: no kept certificate covers it (W-793)` }],
+    `a plain source commit after an open hand merge is advised: ${JSON.stringify(uncovered)}`,
+  );
+
+  // a later hand merge certified at its own tree covers it: the advisory clears
+  laterMerge(w, "W-903", true);
+  assert.deepEqual(findings(w).filter((f) => f.rule === "hand_merge.uncovered"), [], "a later certified hand merge clears the advisory");
+
+  // the switch is the rule's: missing, the rule is off and the hand merge blocks as a missing switch (W-787-b1)
+  plainCommit(w, "again");
+  const yml = readFileSync(join(w.studio, "bisellium.yml"), "utf8");
+  put(w.studio, "bisellium.yml", yml.replace(/^ {2}hand_merge: .*\n/m, ""));
+  commitOn(w, "chore(studio): the switch removed (fixture)");
+  const off = findings(w);
+  assert.deepEqual(off.filter((f) => f.rule === "hand_merge.uncovered"), [], "without the switch the rule is off");
+  assert.ok(off.some((f) => f.rule === "hand_merge.switch" && f.level === "block"), "without the switch the hand merge blocks as a missing switch");
+});
