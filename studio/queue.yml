@@ -35,6 +35,8 @@ queues:
     # s212 W-772 fold, route 2192: probe prints the certified tree before and after a planned config commit and the next order each gets
     # s212 retro 2026-12-03 folded×w389: W-389 re-ranked from deferred to directly below W-772 (producer's ranking call)
     # s202 D-289 am.2 (meets 1984, 2117; Patron s201): one series, one sha: master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784; W-784 first in next, branches on the rebased W-774; one ci --opus on its tree counts for all five
+    # s242 route 2388 (engineering lead, cause: code): W-794 ranked first: the dones of W-779, W-774 and W-784 hold on it (the greenlight search misses filings hidden by the D-289 hand merge); lands by the Patron's hand merge; producer flow call; kill_when: W-794 landed
+      - { opus: W-794, says: "Greenlight search (next.ts greenlitAt) sees a filing hidden by a hand merge: --full-history, fixture red; unblocks the dones of W-779, W-774, W-784; engineering-lead; bug M8/3; route 2388; s242" }
     # s235 D-289 am.15 (route 2350, meet 2351 5/5, Patron s235): W-793 ranked first, ahead of W-786; one-time exception to am.6's ready order; lands by the Patron's hand merge; kill_when: W-793 landed
       - { opus: W-793, says: "Later certified hand merge covers plain commit (handTree); check rule on a direct master source commit in an open hand-merge chain; closes the five D-289 dones; engineering-lead; feature M8/3; s235" }
       - { opus: W-784, says: "Lockfile bump clears minimatch advisory GHSA-hqmv-qgp3-jx75 (high): npm audit fails every ci; top of the D-289 am.2 series, on W-774; engineering-lead; bug M8/3; meet 2117; s202" }
