@@ -3687,9 +3687,11 @@ function commitTime(repo: string, rev: string): Date | undefined {
   return r.error === undefined && r.status === 0 ? instant(r.stdout.trim()) : undefined;
 }
 /** W-495: the greenlight: the committer time of the oldest master commit that added or removed its record's
- *  `state: greenlit` line, quoted or not (the commit that wrote it), or undefined. */
+ *  `state: greenlit` line, quoted or not (the commit that wrote it), or undefined. W-794: over master's whole ancestry
+ *  (`--full-history`): git's default simplification follows, at a merge, only a parent whose record is the merge's own, so
+ *  a filing on master behind a merge that kept a branch's bytes was dropped (no greenlight, or a later carry's time). */
 export function greenlitAt(repo: string, studioRel: string, id: string): Date | undefined {
-  const r = git(repo, ["log", "--reverse", "--format=%cI", "-G^state: .?greenlit.?$", TRUNK, "--", `${studioRel}/${recordRel(id)}`]);
+  const r = git(repo, ["log", "--full-history", "--reverse", "--format=%cI", "-G^state: .?greenlit.?$", TRUNK, "--", `${studioRel}/${recordRel(id)}`]);
   return r.error === undefined && r.status === 0 ? instant(r.stdout.split("\n")[0]?.trim()) : undefined;
 }
 
