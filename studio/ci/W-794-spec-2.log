@@ -1,0 +1,19 @@
+# opus: W-794
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a2563b-576a-7ef0-affa-05d8b55af7ec
+# outcome: passed
+# at: 2026-12-08T15:24:50.851Z
+# tree: tree:b7d299e33c5fb8d6b2ec3f5240d282110d6a4374
+# brief: briefs/W-794.md blob:2b625095201afc9f324064bb2bcceebb76fcfa3a
+# ticket: {"opus":"W-794","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"3e8f47a26b7dc20ddfd7e0e271677b3b093caf0c","brief":"2b625095201afc9f324064bb2bcceebb76fcfa3a","at":"2026-12-08T15:24:39.621Z"}
+
+## Findings
+1. advisory — brief:49 [severity: S4] The promise and Input-domain row at brief:63 exclude root commits by calling every listed commit one-parent; my `node --import tsx` root probe printed `parents ""` and `greenlitAt 2026-11-01T10:00:00.000Z`. Replace `a one-parent commit` at brief:49 with `a root or one-parent commit`, and `one-parent commits` at brief:63 with `root and one-parent commits`. [class: spec×input-domain-missing-or-unenforceable] — check: packages/cli/src/w495.test.ts
+2. advisory — brief:76 [severity: S4] This is the sole stale duration: `tail -20 reds/green-w495-whole-g1.out` printed `# duration_ms 14143.586873` and `# exit: 0 seconds: 15`; brief:55 correctly says 15 s. Replace `16 s` with `15 s`. [class: spec×stale-citation-residue] — check: none: make scripts/recount.py compare cited elapsed-second claims with their named run logs
+
+## Verdict
+The changed reader fails closed and the promises are feasible; these two advisory corrections do not block the build.
+VERDICT: PASS
