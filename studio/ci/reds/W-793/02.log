@@ -1,0 +1,71 @@
+# behaviour: 2
+# command: node --test-reporter=tap --test-name-pattern=^W-793-b2\s --import tsx packages/cli/src/w793.test.ts
+# exit: 1
+# at: 2026-12-08T07:18:28.724Z
+# sella: engineering-architect
+# tree: tree:49c916798d750536e64c7c7d4df5592b3c48a996
+# ticket: {"opus":"W-793","step":"reds","action":"red","round":2,"actor":"producer","studio":"studio","head":"74af62e54189c536e131e5f81fc89f09ec45dc88","brief":"1a8ca790191a0c6c29f81697a46f037d1d62ea4f","at":"2026-12-08T07:18:28.608Z"}
+
+TAP version 13
+# Subtest: W-793-b2 check advises a direct source commit on master that leaves a hand merge's open opera unable to close, while the switch is on
+not ok 1 - W-793-b2 check advises a direct source commit on master that leaves a hand merge's open opera unable to close, while the switch is on
+  ---
+  duration_ms: 6673.578028
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-793/packages/cli/src/w793.test.ts:12:1000'
+  failureType: 'testCodeFailure'
+  error: |-
+    a plain source commit after an open hand merge is advised: [{"rule":"hand_merge.open","level":"advise","where":"opera/","message":"W-900 is landed by the hand merge 863cb20285e7 (D-289) and not done: bisellium next W-900 names its done"}]
+    + actual - expected
+    
+      [
+        {
+          level: 'advise',
+          message: 'W-900 is landed by the hand merge 863cb20285e7 (D-289) and not done: bisellium next W-900 names its done',
+          rule: 'hand_merge.open',
+          where: 'opera/'
+        },
+    -   {
+    -     level: 'advise',
+    -     message: "W-900, landed by the hand merge 863cb20285e7 (D-289), cannot close: master's source changed since the hand merge 863cb20285e7 at 48625ed8b531, which is not a hand merge: no kept certificate covers it (W-793)",
+    -     rule: 'hand_merge.uncovered',
+    -     where: 'opera/'
+    -   }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      rule: 'hand_merge.open'
+      level: 'advise'
+      where: 'opera/'
+      message: 'W-900 is landed by the hand merge 863cb20285e7 (D-289) and not done: bisellium next W-900 names its done'
+    1:
+      rule: 'hand_merge.uncovered'
+      level: 'advise'
+      where: 'opera/'
+      message: "W-900, landed by the hand merge 863cb20285e7 (D-289), cannot close: master's source changed since the hand merge 863cb20285e7 at 48625ed8b531, which is not a hand merge: no kept certificate covers it (W-793)"
+  actual:
+    0:
+      rule: 'hand_merge.open'
+      level: 'advise'
+      where: 'opera/'
+      message: 'W-900 is landed by the hand merge 863cb20285e7 (D-289) and not done: bisellium next W-900 names its done'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-793/packages/cli/src/w793.test.ts:167:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6749.48123

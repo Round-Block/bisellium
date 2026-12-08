@@ -1,0 +1,20 @@
+# opus: W-793
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a253fe-8fd6-73e2-89e3-fc6f82480d6f
+# outcome: passed
+# at: 2026-12-08T05:06:59.711Z
+# tree: tree:a995ed7bb57aa910dfd9ecb73d9a35a93328b599
+# brief: briefs/W-793.md blob:1a8ca790191a0c6c29f81697a46f037d1d62ea4f
+# ticket: {"opus":"W-793","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"876831345f4e93f4a89466bbfa3e44c47486272b","brief":"1a8ca790191a0c6c29f81697a46f037d1d62ea4f","at":"2026-12-08T05:06:52.071Z"}
+
+## Findings
+1. advisory — brief:78 [severity: S4] The Input domain omits the readers added by `w793.test.ts` and the real-studio block; `read-enumeration.out` printed five added real-studio read sites, while `git show 46547791:packages/cli/src/w793.test.ts` showed added fixture `git`, `readFileSync`, `sourceTreeHash`, `next`, and `cli(check)` calls. It also names `opusRecords` as the unreadable-record rejector although that function catches and omits the record; replace brief:78 with its current row followed by: “| 6. W-793 fixture rows: fixture Git history and files, `sourceTreeHash`, and reused `next`/`check` CLI calls (including the gh-exit-4 scenario) | each setup call succeeds and each CLI result has the exact output domain asserted by its case | fixture `git` and `sourceTreeHash` throw on failure; `readFileSync`/`JSON.parse` errors fail the `node:test` row; `assert.equal`, `assert.deepEqual`, and `assert.ok` reject unexpected CLI results |” and “| 7. the real-studio consistency block’s `checkStudio`, `parseYaml(readFileSync(...bisellium.yml))`, `handMerges`, direct `readFront`, `realpathSync`, and `chainHold` reads | rows 1–5’s valid domains | `checkStudio` supplies blocking manifest/record findings, the local `check` function records mismatches, `process.exit(failed ? 1 : 0)` refuses them, and an uncaught file/parse/realpath error makes the command non-zero |”. [class: spec×input-domain-missing-or-unenforceable] — check: none: brief admission does not compare added test readers with Input-domain rows
+2. advisory — brief:59 [severity: S4] The real-studio promise uses two readers of the same truth without D-070’s reconciliation: `git show 46547791:packages/cli/src/check.test.ts` printed production `checkStudio` at line 761 and a separate `parseYaml`/`readFront`/`handMerges`/`chainHold` oracle at lines 763–777. Append to the promise’s limit: “Reader reconciliation: emitted findings trust `checkStudio` → `checkHandMerge` (`opusRecords`, `automatedOf`, `readSourceExcludes`); the independent test oracle uses `parseYaml(readFileSync)`, `handMerges`, direct `readFront`, `effectiveProbationes`, `realpathSync`, and `chainHold`, and compares merge shas and advisory levels. Both omit an unreadable named record; malformed manifest/excludes or unresolved paths make `checkStudio` block or the oracle throw, so the enclosing command fails; production remains authoritative for advisory ids and reasons.” [class: spec×promise-contract-not-declared] — check: none: D-070 reader reconciliation is prose-only
+
+## Verdict
+The authenticated prototype and executed probes support both behaviours; the remaining findings are advisory boundary disclosures.
+
+VERDICT: PASS

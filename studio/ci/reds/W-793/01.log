@@ -1,0 +1,54 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-793-b1\s --import tsx packages/cli/src/w793.test.ts
+# exit: 1
+# at: 2026-12-08T07:18:07.957Z
+# sella: engineering-architect
+# tree: tree:adae313db712296ea0551ccbec692a3b857cc70b
+# ticket: {"opus":"W-793","step":"reds","action":"red","round":1,"actor":"producer","studio":"studio","head":"4afbebd7bec3bcad5260293debd0e56076931b7e","brief":"1a8ca790191a0c6c29f81697a46f037d1d62ea4f","at":"2026-12-08T07:18:07.846Z"}
+
+TAP version 13
+# Subtest: W-793-b1 a plain source commit after a hand merge is covered by a later hand merge certified at its own tree, and holds otherwise
+not ok 1 - W-793-b1 a plain source commit after a hand merge is covered by a later hand merge certified at its own tree, and holds otherwise
+  ---
+  duration_ms: 7857.363459
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-793/packages/cli/src/w793.test.ts:9:349'
+  failureType: 'testCodeFailure'
+  error: |-
+    two plain source commits before a certified hand merge are covered
+    --- exit 1
+    --- stdout
+    next: W-899 done held
+    actor: producer
+    why: W-899 is landed by the Patron's hand merge 8e697a4f7fb4 (D-289; series W-899, W-900, layer 1 of 2); master's source changed since the hand merge 8e697a4f7fb4 at 9f9f065c2adf, which is not a hand merge: no kept certificate covers it
+    health: no step recorded
+    
+    --- stderr
+    
+    + actual - expected
+    
+    + 'next: W-899 done held'
+    - 'next: W-899 done named'
+                        ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'next: W-899 done named'
+  actual: 'next: W-899 done held'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-793/packages/cli/src/w793.test.ts:114:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8073.191181

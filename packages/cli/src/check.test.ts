@@ -6,14 +6,16 @@
  * (W-12). Against temp copies of examples/sample-studio, `--repo` pointed at
  * the real bisellium repo so `sourceTreeHash` has something real to hash.
  */
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { sourceTreeHash } from "@bisellium/shim";
-import { deriveSubject, snapshotDir } from "@bisellium/adapter-native";
+import { deriveSubject, readFront, snapshotDir } from "@bisellium/adapter-native";
+import { effectiveProbationes } from "@bisellium/commands/opus-model.js";
 import { checkStudio } from "./check.js";
 import { RULE_IDS } from "./rules/ids.js";
+import { chainHold, handMerges, readHandMerge } from "./hand-merge.js";
 
 const repo = resolve(process.argv[2] ?? ".");
 const sampleStudio = resolve(repo, "examples/sample-studio");
@@ -749,6 +751,34 @@ try {
   }
 } finally {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
+}
+
+// W-793 (D-289 amendments 15 (g) and 16 (g); meet 2360 Q7): hand_merge.uncovered on the real studio, its switch
+// integration.hand_merge (missing or malformed while a hand merge names an open opus: hand_merge.switch's block). Read live,
+// no fact of master pinned: check advises exactly the hand merges under the switch's decision whose open opera (each named by
+// no other merge) chainHold's walk holds, over next's exclude list and each opus's automated gates; the rule only advises.
+{
+  const real = checkStudio(realStudio, NOW, { repo });
+  const hand = real.findings.filter((f) => f.rule.startsWith("hand_merge."));
+  const manifest = parseYaml(readFileSync(join(realStudio, "bisellium.yml"), "utf8")) as { probationes?: { id: string; name: string; kind: string }[]; source_excludes?: string[] };
+  const sw = readHandMerge(manifest);
+  const listed = handMerges(repo);
+  const merges = !sw.on || "error" in listed ? [] : listed.merges.filter((m) => m.decision === sw.decision);
+  const rec = (id: string): Record<string, unknown> | undefined => {
+    try {
+      return readFront<Record<string, unknown>>(join(realStudio, "opera", `${id}.md`)).data;
+    } catch {
+      return undefined;
+    }
+  };
+  const open = (id: string): boolean => ![undefined, "done"].includes(rec(id)?.["state"] as string | undefined) && merges.filter((m) => m.ids.includes(id)).length === 1;
+  const excludes = [relative(realpathSync(repo), realpathSync(realStudio)).split("\\").join("/"), ".bisellium", ...(manifest.source_excludes ?? [])];
+  const gates = (id: string): string[] => effectiveProbationes(rec(id)?.["kind"], manifest.probationes ?? []).probationes.filter((g) => g.kind === "automated").map((g) => g.id);
+  const held = merges.filter((m) => m.ids.filter(open).some((id) => chainHold(repo, excludes[0]!, realStudio, excludes, manifest, gates(id), m.sha, rec) !== undefined)).map((m) => m.sha.slice(0, 12));
+  const advised = hand.filter((f) => f.rule === "hand_merge.uncovered").map((f) => /, landed by the hand merge ([0-9a-f]{12}) /.exec(f.message)?.[1] ?? f.message);
+  check("[W-793] studio: hand_merge.uncovered is a registered rule id", RULE_IDS.has("hand_merge.uncovered"));
+  check("[W-793] studio: hand_merge.uncovered names exactly the hand merges chainHold's walk holds", JSON.stringify(advised) === JSON.stringify(held), JSON.stringify({ advised, held, merges: merges.map((m) => m.sha.slice(0, 12)) }));
+  check("[W-793] studio: hand_merge.uncovered only advises on the real studio", hand.every((f) => f.rule !== "hand_merge.uncovered" || f.level === "advise"), JSON.stringify(hand.filter((f) => f.rule === "hand_merge.uncovered")));
 }
 
 process.exit(failed ? 1 : 0);
