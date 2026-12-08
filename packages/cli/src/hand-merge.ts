@@ -228,11 +228,9 @@ export function gatesCertify(rec: Dict | undefined, gates: string[], tree: strin
 }
 
 /**
- * The source tree a hand-landed opus is certified at: the hand merge's own (`tree:<hex>`), while every first-parent commit
- * on master since it changes only officina records or is itself a hand merge whose top layer's gates, on its working record,
- * certify that merge's own source tree with kept logs (`topCertificate`, the file check `recordSeries` applies; route 2219
- * item 1a; the Patron's merge-time ci has none, a named gap). Records are read through `record`, the caller's reader of the
- * officina's working tree; logs from `studioAbs`.
+ * The source tree a hand-landed opus is certified at: the hand merge's own (`tree:<hex>`), while master's first-parent line
+ * since it stands (`chainHold`). Records are read through `record`, the caller's reader of the officina's working tree; logs
+ * from `studioAbs`.
  */
 export function handTree(repo: string, studioRel: string, studioAbs: string, excludes: string[], manifest: unknown, gates: string[], read: HandLanded, record: RecordRead): { tree: string } | { why: string } {
   let tree: string;
@@ -241,29 +239,51 @@ export function handTree(repo: string, studioRel: string, studioAbs: string, exc
   } catch {
     return { why: `could not hash the hand merge ${short(read.merge.sha)}'s source tree` };
   }
-  const listed = git(repo, ["rev-list", "--first-parent", "--parents", "--reverse", `${read.merge.sha}..${TRUNK}`]);
-  if (listed.error !== undefined || listed.status !== 0) return { why: `could not list master's commits since the hand merge ${short(read.merge.sha)}` };
+  const why = chainHold(repo, studioRel, studioAbs, excludes, manifest, gates, read.merge.sha, record);
+  return why === undefined ? { tree } : { why };
+}
+
+/**
+ * Why master's first-parent line since the hand merge `from` does not stand, or undefined (W-793, D-289 amendment 15; route
+ * 2350, meet 2351). Walked oldest first: a records-only commit is skipped; a plain (one-parent) source commit is pending; a
+ * hand merge under the switch's decision whose top layer's gates, on its working record, certify that merge's own source tree
+ * with kept logs (`topCertificate`, the file check `recordSeries` applies; route 2219 item 1a) clears every commit pending
+ * before it, since its certified tree contains them; any other two-parent commit, and a hand merge whose certificate does not
+ * stand, holds at once; a commit still pending at the end holds, naming the first. `next`'s done (`handTree`) and `check`'s
+ * hand_merge.uncovered read this one walk.
+ */
+export function chainHold(repo: string, studioRel: string, studioAbs: string, excludes: string[], manifest: unknown, gates: string[], from: string, record: RecordRead): string | undefined {
+  const listed = git(repo, ["rev-list", "--first-parent", "--parents", "--reverse", `${from}..${TRUNK}`]);
+  if (listed.error !== undefined || listed.status !== 0) return `could not list master's commits since the hand merge ${short(from)}`;
   const merges = handMerges(repo);
-  if ("error" in merges) return { why: merges.error };
+  if ("error" in merges) return merges.error;
   const sw = readHandMerge(manifest);
+  const plain = `master's source changed since the hand merge ${short(from)} at`;
+  let pending: string | undefined;
   for (const row of listed.stdout.split("\n").filter((l) => l !== "")) {
-    const [sha = "", parent = ""] = row.split(" ");
+    const [sha = "", parent = "", ...others] = row.split(" ");
     const paths = diffPaths(repo, parent, sha);
-    if (paths === undefined) return { why: `could not read what ${short(sha)} changed on master` };
+    if (paths === undefined) return `could not read what ${short(sha)} changed on master`;
     if (recordOnly(paths, studioRel)) continue;
     const later = merges.merges.find((m) => m.sha === sha && sw.on && m.decision === sw.decision);
-    if (later === undefined) return { why: `master's source changed since the hand merge ${short(read.merge.sha)} at ${short(sha)}, which is not a hand merge: no kept certificate covers it` };
+    if (later === undefined && others.length === 0) {
+      // a plain source commit: pending until a later certified hand merge covers it
+      pending ??= sha;
+      continue;
+    }
+    if (later === undefined) return `${plain} ${short(sha)}, which is not a hand merge: no kept certificate covers it`;
     let at: string;
     try {
       at = `tree:${sourceTreeHash(repo, excludes, sha)}`;
     } catch {
-      return { why: `could not hash the hand merge ${short(sha)}'s source tree` };
+      return `could not hash the hand merge ${short(sha)}'s source tree`;
     }
     const top = later.ids[later.ids.length - 1]!;
     const kept = topCertificate(studioAbs, record(top), gates, at, top);
-    if ("why" in kept) return { why: `master's source changed since the hand merge ${short(read.merge.sha)} at the hand merge ${short(sha)}, and ${kept.why}` };
+    if ("why" in kept) return `${plain} the hand merge ${short(sha)}, and ${kept.why}`;
+    pending = undefined;
   }
-  return { tree };
+  return pending === undefined ? undefined : `${plain} ${short(pending)}, which is not a hand merge: no kept certificate covers it`;
 }
 
 const esc = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
