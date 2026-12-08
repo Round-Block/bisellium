@@ -6,39 +6,57 @@
  * advise: with the switch on, each opus of this officina a hand merge on master names and whose record is not done, so the
  * closeout stays listed on every check until the last done. Advise, not block: every `check` the closeout route runs before
  * each done, and every light gate, would stop on it. An id with no record here is another officina's and is skipped.
+ * `hand_merge.uncovered`, advise (W-793, D-289 amendment 15 (g)): with `--repo` and the switch on, a hand merge naming open
+ * opera whose first-parent line since it does not stand (`chainHold`, the walk next's done reads: a direct source commit on
+ * master that no later certified hand merge covers, or a later hand merge whose certificate does not stand) is named with
+ * its open ids. Advise, not block: the ci that certifies the covering hand merge runs `check` itself.
  */
-import { basename, join } from "node:path";
+import { realpathSync } from "node:fs";
+import { basename, join, relative } from "node:path";
 import { listMd, readFront } from "@bisellium/adapter-native";
+import { effectiveProbationes } from "@bisellium/commands/opus-model.js";
+import { readSourceExcludes } from "@bisellium/commands/verdict.js";
 import type { Finding, RuleOpts } from "../check.js";
-import { handMerges, readHandMerge, type HandMerge } from "../hand-merge.js";
+import { chainHold, handMerges, readHandMerge, type HandMerge } from "../hand-merge.js";
 
-/** Every readable opera record's state by id ("" when it has none), read as delta-review reads lessons: listMd, then readFront. */
-function opusStates(root: string): Map<string, string> | undefined {
+type Dict = Record<string, unknown>;
+
+/** Every readable opera record's front matter by id, read as delta-review reads lessons: listMd, then readFront. */
+function opusRecords(root: string): Map<string, Dict> | undefined {
   let files: string[];
   try {
     files = listMd(join(root, "opera"));
   } catch {
     return undefined;
   }
-  const states = new Map<string, string>();
+  const records = new Map<string, Dict>();
   for (const p of files) {
     try {
-      const data = readFront<Record<string, unknown>>(p).data;
-      states.set(basename(p, ".md"), typeof data?.["state"] === "string" ? data["state"] : "");
+      const data = readFront<Dict>(p).data;
+      records.set(basename(p, ".md"), typeof data === "object" && data !== null ? data : {});
     } catch {
       // an unreadable record is another rule's finding; here it reads as absent
     }
   }
-  return states;
+  return records;
+}
+
+/** The automated gates of the named records' kinds, as next's handGates counts them (the manifest's, plus a UI opus's own). */
+function automatedOf(manifest: unknown, records: (Dict | undefined)[]): string[] {
+  const declared = typeof manifest === "object" && manifest !== null && Array.isArray((manifest as Dict)["probationes"]) ? ((manifest as Dict)["probationes"] as { id: string; name: string; kind: string }[]) : [];
+  return [...new Set(records.flatMap((rec) => effectiveProbationes(rec?.["kind"], declared).probationes.filter((p) => p.kind === "automated").map((p) => p.id)))];
 }
 
 export function checkHandMerge(root: string, opts: RuleOpts): Finding[] {
   const out: Finding[] = [];
   const block = (where: string, message: string): Finding => ({ rule: "hand_merge.switch", level: "block", where, message });
   const sw = readHandMerge(opts.manifest);
-  const states = opusStates(root);
-  if (states === undefined) return [block("opera/", "opera/ cannot be listed, so no hand merge or kill_when can be read against its records")];
-  const stateOf = (id: string): string | undefined => states.get(id);
+  const records = opusRecords(root);
+  if (records === undefined) return [block("opera/", "opera/ cannot be listed, so no hand merge or kill_when can be read against its records")];
+  const stateOf = (id: string): string | undefined => {
+    const rec = records.get(id);
+    return rec === undefined ? undefined : typeof rec["state"] === "string" ? rec["state"] : "";
+  };
   if (sw.problem !== undefined) out.push(block("bisellium.yml#integration.hand_merge", `${sw.problem}; next reads no hand merge (W-787)`));
   if (sw.on) {
     const kill = stateOf(sw.killWhen);
@@ -69,6 +87,24 @@ export function checkHandMerge(root: string, opts: RuleOpts): Finding[] {
         ? `${id} is landed by the hand merge ${only.sha.slice(0, 12)} (${only.decision}) and not done: bisellium next ${id} names its done`
         : `${id} is named by more than one hand merge on master (${merges.map((m) => m.sha.slice(0, 12)).join(", ")}; ${sw.on ? sw.decision : ""}) and not done: bisellium next holds it as ambiguous`;
     out.push({ rule: "hand_merge.open", level: "advise", where: "opera/", message });
+  }
+  // W-793: each hand merge's open ids (an id two merges name is the ambiguous advisory's), walked as next's done walks them,
+  // over the exclude list next's gather passes to handTree (the repository and the studio each read through realpath)
+  const excludes = readSourceExcludes(opts.manifest as Parameters<typeof readSourceExcludes>[0]);
+  if (!sw.on || "error" in excludes) return out;
+  let studioRel: string;
+  try {
+    studioRel = relative(realpathSync(opts.repo), realpathSync(root)).split("\\").join("/");
+  } catch {
+    return out; // an unresolvable path: check reads no hand merge's line (a stated limit)
+  }
+  for (const m of listed.merges) {
+    if (m.decision !== sw.decision) continue;
+    const ids = m.ids.filter((id) => opened.get(id)?.length === 1);
+    if (ids.length === 0) continue;
+    const gates = automatedOf(opts.manifest, ids.map((id) => records.get(id)));
+    const why = chainHold(opts.repo, studioRel, root, [studioRel, ".bisellium", ...excludes.excludes], opts.manifest, gates, m.sha, (id) => records.get(id));
+    if (why !== undefined) out.push({ rule: "hand_merge.uncovered", level: "advise", where: "opera/", message: `${ids.join(", ")}, landed by the hand merge ${m.sha.slice(0, 12)} (${m.decision}), cannot close: ${why} (W-793)` });
   }
   return out;
 }
