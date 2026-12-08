@@ -1,0 +1,5 @@
+certifies: tree:1fecaadc32ae759ce0cf5f8667877173527808aa
+command: series certificate (D-289 amendment 2): W-784's tests gate ci/W-784-tests-1fecaadc.log sha256:17a079868220789a8d60a33c56fa2098c4e141fa7a20b2d074d85dc944a5122f, the top layer of the hand merge a9781715687ab046a34e4bc5315869f9ae8f5322 (D-289 series W-770, W-761, W-779, W-774, W-784; W-761 is layer 2)
+gap: the Patron's merge-time ci for a9781715687ab046a34e4bc5315869f9ae8f5322 kept no log (route 2210 item 2; not backfilled)
+exit code: 0
+supersedes: ci/W-761-tests-e9e5c177.log (failed at tree:e9e5c1779967049c810aa0db3c57c04828410a5c; never edited)
