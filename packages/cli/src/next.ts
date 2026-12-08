@@ -3688,7 +3688,7 @@ function commitTime(repo: string, rev: string): Date | undefined {
 }
 /** W-495: the greenlight: the committer time of the oldest master commit that added or removed its record's
  *  `state: greenlit` line, quoted or not (the commit that wrote it), or undefined. */
-function greenlitAt(repo: string, studioRel: string, id: string): Date | undefined {
+export function greenlitAt(repo: string, studioRel: string, id: string): Date | undefined {
   const r = git(repo, ["log", "--reverse", "--format=%cI", "-G^state: .?greenlit.?$", TRUNK, "--", `${studioRel}/${recordRel(id)}`]);
   return r.error === undefined && r.status === 0 ? instant(r.stdout.split("\n")[0]?.trim()) : undefined;
 }
