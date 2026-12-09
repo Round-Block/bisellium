@@ -12,7 +12,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, test } from "node:test";
-import { NOW_ISO, OPUS, T, branchExists, commit, expectHeld, expectStep, git, mergedList, next, outLines, put, ran, scenario, touchHandoff, world } from "./next-world.test.js";
+import { NOW_ISO, OPUS, T, branchExists, commit, expectHeld, expectStep, git, mergedList, next, outLines, put, ran, SETUP_ENV, scenario, touchHandoff, world } from "./next-world.test.js";
+import { greenlitAt } from "./next.js";
 
 const made: string[] = [];
 after(() => {
@@ -284,4 +285,77 @@ test("W-495-b4 duplicate rows are rejected before any write: the kept rows scrip
   const none = run("<tr><td>nothing</td></tr>\n");
   assert.notEqual(none.status, 0, "no row naming the opus stops the script");
   assert.match(none.stderr, /W-1: 0 history rows name W-1 shipped; exactly one is expected/, "and the message names the count: none");
+});
+
+// W-794: the greenlight search reads master's whole ancestry, merge parents included. Git's default history simplification
+// follows, at a merge, only a parent whose copy of the record is the merge's own, so a greenlight filed on master is dropped
+// when a branch cut before it re-adds the record and the merge keeps the branch's bytes (the D-289 series, a9781715).
+const T0 = "2026-11-01T00:00:00+00:00";
+const T_SIDE = "2026-11-01T01:00:00+00:00";
+const T_FILED = "2026-11-01T10:00:00+00:00";
+const T_CARRY = "2026-11-02T04:00:00+00:00";
+const T_READY = "2026-11-02T05:00:00+00:00";
+const T_MERGE = "2026-11-02T06:00:00+00:00";
+const ID = "W-901";
+const REC = `studio/opera/${ID}.md`;
+const recordAt = (state: string): string => `---\nid: ${ID}\nkind: feature\nstate: ${state}\n---\n\n# ${ID}\n`;
+/** git in `repo` with the author and committer clocks at `iso`; a non-zero exit fails the row only when `check`. */
+const dated = (repo: string, iso: string, args: string[], check = true): string => {
+  const r = spawnSync("git", args, { cwd: repo, env: { ...SETUP_ENV, GIT_AUTHOR_DATE: iso, GIT_COMMITTER_DATE: iso }, encoding: "utf8", timeout: 60_000 });
+  if (check) assert.equal(r.status, 0, `fixture git ${args.join(" ")}: ${r.stderr}${r.stdout}`);
+  return (r.stdout ?? "").trim();
+};
+const fileAt = (repo: string, iso: string, state: string, message: string): string => {
+  write(join(repo, REC), recordAt(state));
+  dated(repo, iso, ["add", "-A"]);
+  dated(repo, iso, ["commit", "-q", "-m", message]);
+  return dated(repo, iso, ["rev-parse", "HEAD"]);
+};
+/** The D-289 shape: master files the record greenlit at T_FILED; a branch cut from the base before the filing adds the
+ *  record (as `building` at T_READY, or, with `carry`, first as `greenlit` at T_CARRY and then `building`); a `--no-ff`
+ *  merge into master keeps the branch's bytes. An unmerged branch also writes `state: greenlit` at T_SIDE, earlier than
+ *  the filing, and is never master's. With `carry`, the fixture asserts that the search without `--full-history` lists the
+ *  carry commit first (the W-784 wrong-time shape). Returns the repository and the filing commit. */
+const hiddenGreenlight = (tag: string, carry: boolean): { repo: string; filed: string } => {
+  const repo = scratchHome(tag);
+  dated(repo, T0, ["init", "-q", "-b", "master"]);
+  write(join(repo, "README.md"), "fixture\n");
+  dated(repo, T0, ["add", "-A"]);
+  dated(repo, T0, ["commit", "-q", "-m", "base"]);
+  dated(repo, T0, ["branch", "opus/W-901"]);
+  dated(repo, T0, ["checkout", "-q", "-b", "side"]);
+  fileAt(repo, T_SIDE, "greenlit", "an unmerged branch writes the record");
+  dated(repo, T0, ["checkout", "-q", "master"]);
+  const filed = fileAt(repo, T_FILED, "greenlit", `file ${ID}`);
+  dated(repo, T0, ["checkout", "-q", "opus/W-901"]);
+  const carried = carry ? fileAt(repo, T_CARRY, "greenlit", `carry ${REC} from master (rebase finish)`) : undefined;
+  fileAt(repo, T_READY, "building", `${ID} ready`);
+  dated(repo, T0, ["checkout", "-q", "master"]);
+  dated(repo, T_MERGE, ["merge", "--no-ff", "--no-commit", "opus/W-901"], false);
+  dated(repo, T_MERGE, ["checkout", "opus/W-901", "--", REC]);
+  dated(repo, T_MERGE, ["commit", "-q", "--no-edit", "-m", `merge: ${ID} (D-289)`]);
+  assert.equal(dated(repo, T_MERGE, ["rev-list", "--count", "--merges", "master"]), "1", `${tag}: master's tip is the merge`);
+  assert.equal(dated(repo, T_MERGE, ["show", `master:${REC}`]), recordAt("building").trim(), `${tag}: the merge keeps the branch's bytes`);
+  assert.doesNotMatch(dated(repo, T_MERGE, ["log", "--format=%H", "master", "--", REC]), new RegExp(filed), `${tag}: git's default walk of the record's history drops the filing commit`);
+  if (carried !== undefined)
+    assert.equal(dated(repo, T_MERGE, ["log", "--reverse", "--format=%H", "-G^state: .?greenlit.?$", "master", "--", REC]).split("\n")[0], carried, `${tag}: master's search without --full-history lists the carry commit first`);
+  return { repo, filed };
+};
+
+test("W-794-b1 behaviour 1: the greenlight is the oldest master commit that wrote state: greenlit into the record, merge parents included: a merge that kept a branch's bytes hides no filing", () => {
+  const read = (repo: string): string | undefined => greenlitAt(repo, "studio", ID)?.toISOString();
+  const filedIso = new Date(T_FILED).toISOString();
+  // the plain shape: master files the record greenlit and readies it later, no merge: the filing, as before
+  const plain = scratchHome("w794-plain");
+  dated(plain, T0, ["init", "-q", "-b", "master"]);
+  fileAt(plain, T_FILED, "greenlit", `file ${ID}`);
+  fileAt(plain, T_READY, "building", `${ID} ready`);
+  assert.equal(read(plain), filedIso, "a record filed greenlit and readied on master's line: the filing commit's time");
+  // the route's shape (W-779, W-774): the branch adds the record as building; today no greenlight is seen at all
+  const hidden = hiddenGreenlight("w794-hidden", false);
+  assert.equal(read(hidden.repo), filedIso, "a greenlight on master's side of a merge that kept the branch's bytes is found: the filing commit's time");
+  // the carry shape (W-784): the branch carries the record greenlit later; today the carry's time is read, a wrong lead
+  const carried = hiddenGreenlight("w794-carry", true);
+  assert.equal(read(carried.repo), filedIso, "a later carry commit on the branch does not mask the earlier filing: the filing commit's time, not the carry's");
+  assert.notEqual(read(carried.repo), new Date(T_CARRY).toISOString(), "and never the carry's time");
 });

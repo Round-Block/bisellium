@@ -1,0 +1,18 @@
+# opus: W-794
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a257ce-1efc-7e33-8dd9-34fe62fa55b6
+# outcome: passed
+# at: 2026-12-08T22:43:10.951Z
+# tree: tree:792a8d7064d9063d56c1959fd4d60c4ca405d18d
+# brief: briefs/W-794.md blob:2b625095201afc9f324064bb2bcceebb76fcfa3a
+# ticket: {"opus":"W-794","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":"studio","head":"669d9dee3c70f71a40519fcfa97430b9cf05b735","brief":"2b625095201afc9f324064bb2bcceebb76fcfa3a","at":"2026-12-08T22:42:55.772Z"}
+
+## Findings
+No findings
+
+## Verdict
+W-794 meets the signed behavior and scope; the red, regression row, source range, and light-gate evidence are consistent and valid.
+VERDICT: PASS
