@@ -255,3 +255,9 @@ row("W-700-b6 the real officina has the switch on and the lex owns every lesson 
   for (const p of ["workflow", "process", "ci"]) assert.match(clause("ops-lead"), new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${p}(?![\\p{L}\\p{M}\\p{N}])`, "u"), `ops-lead owns the ${p} classes`);
 });
 
+// W-786 (studio/briefs/W-786.md; D-289 am.5 kill_when): the real officina's WIP cap is back at 4 after the D-289 series. A raise is
+// the Patron's config (D-087 G): that cap-change opus owns this row and moves it, with a fresh red at the old value (meet 2414 Q2).
+test("W-786-b1 the real officina's WIP cap is 4", () => {
+  const manifest = parse(readFileSync(join(REPO_ROOT, "studio", "bisellium.yml"), "utf8")) as { wip_limit?: unknown };
+  assert.equal(manifest.wip_limit, 4, "the real officina's WIP cap is 4: studio/bisellium.yml sets wip_limit to 4");
+});
