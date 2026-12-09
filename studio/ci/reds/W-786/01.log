@@ -1,0 +1,42 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-786-b1\s --import tsx packages/cli/src/w700.test.ts
+# exit: 1
+# at: 2026-12-09T10:55:22.543Z
+# sella: ops-lead
+# tree: tree:d40056936289e03760964c592b5f61f31bab6b45
+# ticket: {"opus":"W-786","step":"reds","action":"red","round":1,"actor":"producer","studio":"studio","head":"65dcc4be0e19e5a3c6e0d235e92494c3413c822e","brief":"2a084b5edd7f08a3347bf24bc90fac612894b16c","at":"2026-12-09T10:55:22.382Z"}
+
+TAP version 13
+# Subtest: W-786-b1 the real officina's WIP cap is 4
+not ok 1 - W-786-b1 the real officina's WIP cap is 4
+  ---
+  duration_ms: 38.915612
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-786/packages/cli/src/w700.test.ts:19:2408'
+  failureType: 'testCodeFailure'
+  error: |-
+    the real officina's WIP cap is 4: studio/bisellium.yml sets wip_limit to 4
+    
+    5 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 5
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-786/packages/cli/src/w700.test.ts:262:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 345.427764

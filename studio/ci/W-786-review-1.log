@@ -1,0 +1,19 @@
+# opus: W-786
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a25aff-da2e-7923-93f3-0e48286ccabd
+# outcome: passed
+# at: 2026-12-09T13:36:52.659Z
+# tree: tree:d40056936289e03760964c592b5f61f31bab6b45
+# brief: briefs/W-786.md blob:2a084b5edd7f08a3347bf24bc90fac612894b16c
+# ticket: {"opus":"W-786","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":"studio","head":"b3feb7ff42aca8aa2a7caa5abb196b79d78061dd","brief":"2a084b5edd7f08a3347bf24bc90fac612894b16c","at":"2026-12-09T13:36:40.810Z"}
+
+## Findings
+1. advisory — studio/opera/W-786.md:23-24 `traditio.stage` remains `building`, while `traditio.next` still orders light gates and a post-review full CI although both gates are complete and the record is in review; this leaves a stale route for later readers. [severity: S4] — check: none: validate `traditio.next` against the current lifecycle step [class: flow×route-from-stale-traditio]
+
+## Verdict
+The config restore, regression row, genuine red, and gate evidence satisfy brief revision 1; the stale handoff route is advisory only.
+
+VERDICT: PASS
