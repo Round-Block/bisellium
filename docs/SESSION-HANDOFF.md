@@ -43,7 +43,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-286/D-287 (11-29): W-750 supersedes W-168 b3; W-739 r2 FAIL.
 - D-288 (11-30): W-751 keeps 10 behaviours, dissent.
 - w751-cap-meet-1937 (11-30): no 3rd W-751 spec round; rows to W-763.
-- D-289 am.16 (12-07): W-792 done; W-794 first (route 2388); W-793 spec/build/Sol/Patron merge; 5 dones; W-786; no master commit till then; wip_limit 5.
+- D-289 am.16 (12-07): seven done; W-786 restore next (Queue 1); wip_limit 4, no-ready hold till it lands.
 - D-290 (12-01): gh stand-in at branch rung, till W-769.
 - GitHub flagged (11-27): no push/land/PR; route D-289.
 - Records UTC; Patron reads SGT.
@@ -74,8 +74,8 @@ Records PR (post-forge): current-state.md updates 569-612.
 
 Patron items: managed-settings gaps; box patching; none for opus B till the forge works.
 
-Next (s236; not branched unless said):
-1. D-289 am.16 (12-07): W-792 (ex-W-787): one ci in a fresh clone of master, done; W-793 (feature, eng, M8/3; greenlit 12-07) Patron merges; 5 dones, W-786 restores wip_limit 4, then W-763, W-751, W-790, W-791.
+Next (s247; not branched unless said):
+1. D-289 am.16 (12-07): seven done (W-770, W-761, W-779, W-774, W-784, W-793, W-794); W-792 (ex-W-787) done; W-786 (restores wip_limit 4) and W-763 specs drafting (E1,E2); W-786 lands via Patron hand-merge (code-owner), then W-763, W-751, W-790, W-791; am.5(d) no-ready hold till W-786 lands.
 1b. W-771 (git identity, D-292 B/P3): rank above W-761; greenlit s186.
 1c. W-781 (bug, ops, M8/2): codex-ro quiet check ignores usage/, seat kit folder; greenlit 12-02.
 1d. W-780 (subtask W-739, M7/2, D-299): cut per-row next spawns in next-review.test.ts; branches after W-774; greenlit 12-02.
@@ -94,4 +94,4 @@ W-636, W-662, W-665, W-681/W-682.
 11-14..16: W-646 W-649 W-650 W-651 W-652 W-653 W-654 W-656 W-657 W-658 W-659 W-663 W-667 W-668 W-670 W-672 W-676 W-677 W-678 W-679 W-680.
 11-17: W-284 W-051 W-683 W-684 W-685 W-686 W-687 W-688 W-689 W-690 W-691 W-692 W-693 W-694 W-695 W-696 W-698.
 11-21: W-709. 11-23: W-716 W-717 W-718 W-721 W-722. 11-24: W-725; lifted (D-275): W-249 W-068. 11-25: W-739 W-740 W-742 W-743. 11-26: W-749 W-724 W-726.
-11-27: W-092 W-148 W-202 W-216 W-285 W-294 W-295 W-321 W-329 W-357 W-359 W-367 W-385 W-387 W-388 W-389 W-397 W-441 W-447 W-475 W-515 W-524 W-634 W-637 W-638 W-639 W-640 W-641 W-642 W-643 W-674 W-701 W-703 W-705 W-706 W-707 W-708 W-710 W-711 W-713 W-715 W-719 W-728 W-729 W-731 W-732 W-733 W-734 W-736 W-737 W-744 W-745 W-746 W-747 W-748 W-752 W-753 W-754 W-755 W-756 W-758. 11-28: W-750 W-761. 11-29: W-762. 11-30: W-763 W-764 W-765 W-766 W-767 W-768 W-769. 12-01: W-770. 12-02: W-777 W-778 W-781. 12-04: W-788. 12-05: W-789. 12-06: W-790 W-791 W-792. 12-07: W-793. 12-08: W-794.
+11-27: W-092 W-148 W-202 W-216 W-285 W-294 W-295 W-321 W-329 W-357 W-359 W-367 W-385 W-387 W-388 W-389 W-397 W-441 W-447 W-475 W-515 W-524 W-634 W-637 W-638 W-639 W-640 W-641 W-642 W-643 W-674 W-701 W-703 W-705 W-706 W-707 W-708 W-710 W-711 W-713 W-715 W-719 W-728 W-729 W-731 W-732 W-733 W-734 W-736 W-737 W-744 W-745 W-746 W-747 W-748 W-752 W-753 W-754 W-755 W-756 W-758. 11-28: W-750. 11-29: W-762. 11-30: W-763 W-764 W-765 W-766 W-767 W-768 W-769. 12-02: W-777 W-778 W-781. 12-04: W-788. 12-05: W-789. 12-06: W-790 W-791.
