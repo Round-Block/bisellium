@@ -5,6 +5,7 @@
  * OS temp directory; none reads studio/, the host HOME or ~/.codex. A probe file pauses at most 2.5 s, the slow checker 3 s. Select one
  * behaviour with --test-name-pattern='^W-604-b<k>\s'. W-774 adds one row on the shared row's ceiling (D-295), which reads
  * packages/commands/src/presign-gate.ts: --test-name-pattern='^W-774-b3\s'.
+ * W-797 adds one row on the shared row's light-gate file caps (W-779's LIGHT_FILE_MS): --test-name-pattern='^W-797-b1\s'.
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -216,4 +217,26 @@ test("W-774-b3 behaviour 3: the shared row's ceiling is 75 minutes, a 19-file fa
   assert.equal(end, KILL_WHEN, "the ceiling's doc names when the stopgap ends");
   const perFile = docAbove("PER_FILE_MS");
   assert.equal(perFile.slice(perFile.indexOf(" kill_when: ") + 1), KILL_WHEN, "the per-file time's doc carries the same kill_when");
+});
+
+// W-797 (leads' meet 2462; studio/briefs/W-797.md): a shared row's timeout reads W-779's light-gate per-file cap table
+// (LIGHT_FILE_MS, D-299 A): each file it names counts max(PER_FILE_MS, the file's cap), the sum at least the row timeout and
+// at most SHARED_MAX_MS (D-295, unchanged). The 5-file command is W-795's pre-sign gate row, killed at 1200.0 s
+// (W-795-spec-2454/draft/gate.log). The 3-file command is W-797's own first pre-sign gate row, killed at 720.1 s
+// (W-797-spec-2465/draft/attempt3/gate.log); next-branch.test.ts runs 758 s alone (kit 2466) and the light-gate table gives
+// it 1200 s (leads' meet 2467). Select with --test-name-pattern='^W-797-b1\s'.
+const REVIEW = "packages/cli/src/next-review.test.ts";
+const ROW_795 = `node --test --test-concurrency=20 --test-reporter=tap --import tsx ${REVIEW} packages/cli/src/next-spec.test.ts packages/cli/src/w430.test.ts packages/cli/src/w495.test.ts packages/cli/src/w558.test.ts`;
+const ROW_797 = "node --test --test-concurrency=20 --test-reporter=tap --import tsx packages/cli/src/next-branch.test.ts packages/cli/src/w610.test.ts packages/cli/src/w699.test.ts";
+const NO_TABLE_FILE = ROW_795.replace(REVIEW, "packages/cli/src/next-ladder.test.ts");
+const FAMILY_19_REVIEW = FAMILY_19.replace("src/f0.test.ts", REVIEW);
+
+test("W-797-b1 behaviour 1: a shared row naming a light-gate table file gets that file's cap in its sum", () => {
+  assert.equal(sharedTimeoutMs(ROW_795, ROW_TIMEOUT_MS, PER_FILE_MS), 2_760_000, "the 5-file row naming next-review.test.ts gets 4 x 240 s + 1800 s");
+  assert.equal(sharedTimeoutMs(ROW_797, ROW_TIMEOUT_MS, PER_FILE_MS), 1_680_000, "the 3-file row naming next-branch.test.ts gets 1200 s + 2 x 240 s");
+  assert.equal(sharedTimeoutMs(ROW_795, ROW_TIMEOUT_MS, PER_FILE_MS, () => undefined), 1_200_000, "with no table entry the same row gets files x 240 s");
+  assert.equal(sharedTimeoutMs(ROW_795, ROW_TIMEOUT_MS, PER_FILE_MS, (f) => (f === REVIEW ? 100_000 : undefined)), 1_200_000, "a cap under the per-file time counts the per-file time");
+  assert.equal(sharedTimeoutMs(FAMILY_19_REVIEW, ROW_TIMEOUT_MS, PER_FILE_MS), SHARED_MAX_MS, "the 19-file family naming next-review.test.ts still runs under the 75-minute ceiling");
+  assert.equal(sharedTimeoutMs(NO_TABLE_FILE, ROW_TIMEOUT_MS, PER_FILE_MS), 1_200_000, "a 5-file row naming no table file is unchanged at files x 240 s");
+  assert.equal(sharedTimeoutMs(`node --test ${REVIEW} src/a.test.mjs`, SHARED_MAX_MS * 2, PER_FILE_MS), SHARED_MAX_MS, "a row timeout past the ceiling is still clamped to it");
 });

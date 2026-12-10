@@ -82,7 +82,7 @@ const blockAfter = (lines: string[], c: string): string[] => {
 
 row("W-779-b1 the light-gate caps: the default, the next-review entry, the ceiling", async () => {
   const lg = await lightGates();
-  assert.deepEqual(lg["LIGHT_FILE_MS"], { [REVIEW]: 1_800_000 }, "the table is exactly the next-review entry at 1800 s");
+  assert.deepEqual(lg["LIGHT_FILE_MS"], { [REVIEW]: 1_800_000, "packages/cli/src/next-branch.test.ts": 1_200_000 }, "the table is exactly the next-review entry at 1800 s and the next-branch entry at 1200 s (W-797)");
   assert.equal(lg["LIGHT_GATE_TIMEOUT_MS"], 600_000, "the default stays 600 s");
   assert.equal(lg["LIGHT_MAX_MS"], 1_800_000, "the ceiling is 1800 s");
   assert.ok(Object.isFrozen(lg["LIGHT_FILE_MS"]), "the table is frozen");
