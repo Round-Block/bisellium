@@ -78,9 +78,10 @@ Next (s247; not branched unless said):
 1. D-289 am.16 (12-07): seven done (W-770, W-761, W-779, W-774, W-784, W-793, W-794); W-792 (ex-W-787) done; W-786 (restores wip_limit 4) and W-763 specs drafting (E1,E2); W-786 lands via Patron hand-merge (code-owner), then W-763, W-751, W-790, W-791; am.5(d) no-ready hold till W-786 lands.
 1b. W-771 (git identity, D-292 B/P3): rank above W-761; greenlit s186.
 1c. W-781 (bug, ops, M8/2): codex-ro quiet check ignores usage/, seat kit folder; greenlit 12-02.
-1d. W-780 (subtask W-739, M7/2, D-299): cut per-row next spawns in next-review.test.ts; branches after W-774; greenlit 12-02.
-1e. W-783 (task, qa, M7/2, D-076 D): fixes W-779 r1's 2 recurrent S1 classes via spec-review prompt + check rule; qa-lead, high; greenlit 12-03.
-1f. W-785 (task, eng, M7/2, D-076 D): sign-time diff-count check, cause fix spec×stale-citation-residue; meet 2152; greenlit 12-03.
+1d. W-795 (bug, M8/3, D-289 am.18): next.ts cause fix before W-751; W-763 parked on it.
+1e. W-780 (subtask W-739, M7/2, D-299): cut per-row next spawns in next-review.test.ts; branches after W-774; greenlit 12-02.
+1f. W-783 (task, qa, M7/2, D-076 D): fixes W-779 r1's 2 recurrent S1 classes via spec-review prompt + check rule; qa-lead, high; greenlit 12-03.
+1g. W-785 (task, eng, M7/2, D-076 D): sign-time diff-count check, cause fix spec×stale-citation-residue; meet 2152; greenlit 12-03.
 5. W-776 (bug, M8/2, D-294 c): gate timeout kill reaches only direct child; process-group kill (index.ts:173-176); ops-lead; below W-761, above W-772; greenlit s188.
 5b. W-772 (process opus, D-292 C): branch-base refusal, next-cap hold, kit generation, path-ratio reporting; below W-761, above W-773; greenlit s186.
 6. W-773 (light lane, D-292 A/P1): reduced gates for tests-only/lockfile-only opera; rank last; greenlit s186.
