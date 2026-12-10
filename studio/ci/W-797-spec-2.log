@@ -1,0 +1,18 @@
+# opus: W-797
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a26081-ca68-7c90-ad96-259685e1b2a7
+# outcome: passed
+# at: 2026-12-10T15:19:55.020Z
+# tree: tree:d40056936289e03760964c592b5f61f31bab6b45
+# brief: briefs/W-797.md blob:49f2092f86e527a76aaa076f2e1953395f693bee
+# ticket: {"opus":"W-797","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"00100fa5d760650f074f97653ce8d2e32dcefcd1","brief":"49f2092f86e527a76aaa076f2e1953395f693bee","at":"2026-12-10T15:19:43.353Z"}
+
+## Findings
+1. advisory — brief:58 [severity: S3] The changed `sharedTimeoutMs` reader lacks domains and rejectors for `rowTimeoutMs`, `perFileMs`, and injected `capOf(file)` results. I ran `node --import tsx -e '...sharedTimeoutMs(...,()=>NaN)...'`; the 1,248-case finite grid printed `below the old rule 0 above the ceiling 0`, but the odd-value probe printed `nan: "NaN"`, `nanPerFile: "NaN"`, and `nanRow: "NaN"`, disproving the stated fail-closed and ceiling guarantees for unlikely non-finite inputs. Replace brief:58 with: `Each numeric input read by sharedTimeoutMs has this domain: rowTimeoutMs and perFileMs are finite numbers, and capOf(file) returns undefined or a finite number; sharedTimeoutMs throws before arithmetic when any supplied number is non-finite. For valid values, an undefined or smaller cap counts perFileMs, the result is floored by rowTimeoutMs and capped by SHARED_MAX_MS, and a run past that timeout fails.` Every site is: `GateOptions.rowTimeoutMs/perFileMs` → `runGate` at presign-gate.ts:473/510 → `sharedTimeoutMs` at :67-68; `LIGHT_FILE_MS` → `fileCapMs` at light-gates.ts:33 → the default cap reader; and direct calls at w604.test.ts:153-155, 213, 235-241, including injected readers at :237-238. [class: spec×input-domain-missing-or-unenforceable] — check: packages/cli/src/w604.test.ts: assert that non-finite row, per-file, and cap values are refused
+
+## Verdict
+The brief is feasible and its evidence is truthful; the non-finite-input gap is advisory because it requires an unlikely programmatic input and does not affect the finite production constants.
+VERDICT: PASS

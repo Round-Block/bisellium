@@ -23,6 +23,7 @@ import { availableParallelism, homedir, tmpdir } from "node:os";
 import { isAbsolute, join, posix } from "node:path";
 import { pathToFileURL } from "node:url";
 import { instant } from "@bisellium/schema";
+import { fileCapMs } from "./light-gates.js";
 import { loadSeries, readPrototype } from "./prototype-line.js";
 
 export type RowKind = "check" | "typecheck" | "test" | "reads";
@@ -56,8 +57,15 @@ export const PER_FILE_MS = 240_000;
  *  GATE_TIMEOUT_MS to 90; this ceiling stays), a stopgap over the next family's measured 41-44 minutes. kill_when: W-739
  *  meets its <20 min suite bar on the box, or W-756 gives per-host values. */
 export const SHARED_MAX_MS = 75 * 60_000;
-export const sharedTimeoutMs = (command: string, rowTimeoutMs: number, perFileMs: number): number =>
-  Math.min(SHARED_MAX_MS, Math.max(rowTimeoutMs, testFiles(command).length * perFileMs));
+/**
+ * W-797 (leads' meet 2462): the shared row's timeout sums, per test file its command names, the larger of `perFileMs` and the
+ * file's light-gate cap (`capOf`, by default W-779's LIGHT_FILE_MS table through fileCapMs, D-299 A), so a row naming a
+ * file the light gate already gives longer is never shorter than that file's own cap; the sum is at least the row timeout
+ * and at most SHARED_MAX_MS. A file the table does not list counts `perFileMs`, as before; the allowance goes when the
+ * table entry goes (W-780).
+ */
+export const sharedTimeoutMs = (command: string, rowTimeoutMs: number, perFileMs: number, capOf: (file: string) => number | undefined = fileCapMs): number =>
+  Math.min(SHARED_MAX_MS, Math.max(rowTimeoutMs, testFiles(command).reduce((sum, file) => sum + Math.max(perFileMs, capOf(file) ?? 0), 0)));
 const GIT_TIMEOUT_MS = 120_000;
 const READER_TIMEOUT_MS = 120_000;
 const TEST_FILE = /\.test\.(?:ts|mts|mjs)$/;

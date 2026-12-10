@@ -1,0 +1,44 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-797-b1\s --import tsx packages/cli/src/w604.test.ts
+# exit: 1
+# at: 2026-12-10T16:13:53.533Z
+# sella: engineering-architect
+# tree: tree:f74ebee779ac752e6e1dc430ccafd5e9cca35fff
+# ticket: {"opus":"W-797","step":"reds","action":"red","round":1,"actor":"producer","studio":"studio","head":"e0b57537ca58581da09cd6e54783646d6c42d41b","brief":"49f2092f86e527a76aaa076f2e1953395f693bee","at":"2026-12-10T16:13:53.419Z"}
+
+TAP version 13
+# Subtest: W-797-b1 behaviour 1: a shared row naming a light-gate table file gets that file's cap in its sum
+not ok 1 - W-797-b1 behaviour 1: a shared row naming a light-gate table file gets that file's cap in its sum
+  ---
+  duration_ms: 6.575021
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-797/packages/cli/src/w604.test.ts:2:7808'
+  failureType: 'testCodeFailure'
+  error: |-
+    the 5-file row naming next-review.test.ts gets 4 x 240 s + 1800 s
+    + actual - expected
+    
+    + 1200000
+    - 2760000
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2760000
+  actual: 1200000
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-797/packages/cli/src/w604.test.ts:235:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 243.48734

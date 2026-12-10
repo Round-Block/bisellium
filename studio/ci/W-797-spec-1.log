@@ -1,0 +1,31 @@
+# opus: W-797
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-10T14:22:52.255Z
+# tree: tree:d40056936289e03760964c592b5f61f31bab6b45
+# brief: briefs/W-797.md blob:49f2092f86e527a76aaa076f2e1953395f693bee
+# contract: intent:4cf3c8c0d92d7037 behaviours:23b2bf6200993849 domain:644f7f157c674f08 interfaces:13207a3666afdbba limits:03d158a9882d2123 files:cb8a61d7ebe89f72 other:c15e74c5fd1bf681
+# ticket: {"opus":"W-797","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"00100fa5d760650f074f97653ce8d2e32dcefcd1","brief":"49f2092f86e527a76aaa076f2e1953395f693bee","at":"2026-12-10T14:22:46.867Z"}
+
+Brief: /home/runner/.bisellium-evidence/W-797-spec-2465/draft/W-797.md (redraft, kit 2468; kit 2465's unsigned draft kept as attempt3/W-797.md) sha256:e1a398a220479f779114d20a29bc9b842b7355182a35d707d6de638ec9206df8
+Prototype: /home/runner/.bisellium-evidence/W-797-spec-2465/draft/prototype.mbox (sha256 ed0e27ccc0f5c3dc3db3daaeaa7e5b401758069f58c19acb7f7a1aaa746de213, git format-patch of 00100fa5..spec/W-797, two commits) for /home/runner/.bisellium-evidence/W-797-spec-2465/draft/clone, branch spec/W-797, head 3ec738cb, tree fa0e6ef6
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-797-spec-2465/draft/ unless absolute
+Gate log: /home/runner/.bisellium-evidence/W-797-spec-2465/draft/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-797-spec-2465/draft/promise-ledger.md
+
+## Findings
+
+1. advisory — **leads' meet 2467 carried out.** Kit 2465's gate failed its 3-file shared row (next-branch, w610, w699) at 720.1 s; next-branch.test.ts runs 758 s alone (kit 2466). LIGHT_FILE_MS gains next-branch.test.ts at 1 200 000 ms (engineering-lead's value; ops-lead's 1 140 000 considered, Intent says why), row W-797-b1 gains the exact 3-file assertion (1 680 000), folded into behaviour 1; the first series is tag spec/W-797-attempt1 (092efaf6) and its outputs attempt3/ — check: /home/runner/.bisellium-evidence/w797-nextbranch-meet-2467/collated.md, attempt3/gate.log, scripts/g1.py, scripts/t1.py, build.out
+2. advisory — **the red and the green, fresh.** W-797-b1 fails on the row commit 66491474 by ERR_ASSERTION, 1200000 against 2760000, its first failure the declared assertion; green at 3ec738cb; w604.test.ts whole 10 of 10 and w779.test.ts 7 of 7 at the tip; every output "# dirty: 0" — check: reds.log, reds/red-b1-t1.out, reds/green-b1-g1.out, admission.out
+3. advisory — **one flipped row, W-779-b1** (w779.test.ts:85), which pinned the table to exactly the next-review entry: changed in the row commit, red there (reds/w779b1-t1.out), green at the tip (reds/w779b1-g1.out); the hand census finds no other row naming next-branch.test.ts or pinning its 600 s default. Codex's fixture-census.sh was not run (never from a signing session) — check: hand-census.out, scripts/hand-census.sh
+4. advisory — **the ledger and its kills.** K1-K9 each fail W-797-b1 by ERR_ASSERTION at a named pin (K9 drops the next-branch entry: fails at the 3-file pin), K0 passes; verdict's own promiseLedgerProblems, dry: 0 problems — check: kills.log, kills/, promise-ledger.md, ledger-check.out
+5. advisory — **brief checks at the tip.** Admission 0 problems; declared reds 0 problems; owned-files 0 meetings, and no open opus branch's brief names next-branch.test.ts; overlaps by text W-602, W-624, W-756 (presign-gate.ts), W-632, W-791 (light-gates.ts); no code-owner path; typecheck, eslint (4 pre-existing warnings, light-gates.ts:13, untouched), prettier exit 0; check 0 blocking at base and tip, one new advisory process.tdd at HEAD (the feat commit); recount by eye — check: declared-reds-check.out, owned-files.out, overlaps.out, reads.out, proofs.log, check-tip.out, check-base.out, recount.out, recount-brief.out
+6. advisory — **the pre-sign gate passed on its one run.** Base 00100fa5, series ed0e27cc, tree fa0e6ef6, the clone attached on spec/W-797 at 3ec738cb, clean before and after: 10 rows, all exit 0, 12.1 minutes; the 3-file row ran 638.3 s under its 1680 s timeout (rows.out). It ran under the old 720 s too this time, so its first kill at 720.1 s was at the edge, not far past it — check: gate.log, gate.run.out, rows.out, scripts/gate.sh
+7. advisory — **stated limits, not guarantees (D-076 E).** testFiles, isShared, runShared, runGate's call, fileCapMs's body, testCommand and lightGateCap are reused unchanged; the 1200 s cap rests on one measurement alone; no opus yet owns deleting the next-branch entry (meet 2467 item 2); w779.test.ts's header comment is left as is; the full suite and ci --opus W-797 are owed by the build — check: brief Limits, brief Promise next-branch-cap
+
+## Verdict
+
+passed — signed by the engineering architect (`claude-opus-5-5`, D-150 C), kit 2468: W-797 sizes a shared pre-sign row by the per-file sum of max(PER_FILE_MS, the file's light-gate cap) and adds next-branch.test.ts to LIGHT_FILE_MS at 1200 s (meets 2462 and 2467); one behaviour, red genuine at 66491474, green at 3ec738cb, W-779-b1 flipped; pre-sign gate 10 of 10 on one run (12.1 minutes).
