@@ -20,15 +20,17 @@ import { trustedSource } from "./verdict.js";
 const GIT_TIMEOUT_MS = 30_000;
 /** One light-gate command's default ceiling (every manifest command and every test file `LIGHT_FILE_MS` does not list); a timeout is exit 124. */
 export const LIGHT_GATE_TIMEOUT_MS = 600_000;
-/** W-779 (D-299 A): the ceiling no per-file cap passes (= presign-gate's SHARED_MAX_MS); a file past it is split or sped up, not capped higher. */
+/** W-779 (D-299 A): the ceiling no per-file cap passes, 30 minutes (presign-gate's shared-row ceiling SHARED_MAX_MS is another, 75 minutes, D-295); a file past it is split or sped up, not capped higher. */
 export const LIGHT_MAX_MS = 1_800_000;
 /**
  * W-779 (D-299 A): the test files whose light-gate command runs under a longer cap, by exact repo-relative path (a Files
  * owned path slot). next-review.test.ts: 1.5 x 1185.8 s measured alone (kit 2056), rounded up; W-780 deletes the entry.
+ * next-branch.test.ts (W-797, leads' meet 2467): 1.5 x 758 s measured alone at master 00100fa5 (kit 2466), rounded up to
+ * 1200 s; presign-gate's shared rows read this table too (sharedTimeoutMs).
  */
-export const LIGHT_FILE_MS: Readonly<Record<string, number>> = Object.freeze({ "packages/cli/src/next-review.test.ts": 1_800_000 });
-/** W-779: a test file's table cap, held to the ceiling; undefined for a file the table does not list (an own key only). */
-const fileCapMs = (path: string): number | undefined => (Object.hasOwn(LIGHT_FILE_MS, path) ? Math.min(LIGHT_FILE_MS[path] ?? LIGHT_GATE_TIMEOUT_MS, LIGHT_MAX_MS) : undefined);
+export const LIGHT_FILE_MS: Readonly<Record<string, number>> = Object.freeze({ "packages/cli/src/next-review.test.ts": 1_800_000, "packages/cli/src/next-branch.test.ts": 1_200_000 });
+/** W-779: a test file's table cap, held to the ceiling; undefined for a file the table does not list (an own key only). W-797: presign-gate's sharedTimeoutMs reads it too. */
+export const fileCapMs = (path: string): number | undefined => (Object.hasOwn(LIGHT_FILE_MS, path) ? Math.min(LIGHT_FILE_MS[path] ?? LIGHT_GATE_TIMEOUT_MS, LIGHT_MAX_MS) : undefined);
 /** A brief's test file as its light-gate command; W-779 (D-299 A): a table file's cap is bound into the command as ` #timeout=<s>s`, a shell comment, so line 2's digest binds it and a default command is as before. */
 const testCommand = (path: string): string => {
   const cap = fileCapMs(path);
