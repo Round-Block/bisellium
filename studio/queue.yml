@@ -50,6 +50,8 @@ queues:
       - { opus: W-797, says: "Presign shared row honours per-file light caps: sharedTimeoutMs reads LIGHT_FILE_MS (W-779); lets W-795 sign; meet 2462; engineering-lead; bug M8/3; XS; s259" }
     # s258 D-289 am.18 (routes 2450, 2452; both leads rule (d)): W-795 ranked directly before W-751; W-763 parked at build named (fix) until it lands; ...kill_when: W-795 landed
       - { opus: W-795, says: "next.ts redo: record-only blockers answered by a builder record commit get a re-review, not a fix; fix check waits for the builder handoff; unparks W-763; ops-lead; bug M8/3; routes 2450, 2452; s258" }
+    # s267 D-289 am.23 (meet 2502, 3/3): W-804 (citation-form class closer, W-795 remainder) ranked directly after W-795, ahead of W-798; branches after W-795 merges
+      - { opus: W-804, says: "Token with a line cites a path: closes the extensionless <token>:<line> citation class (D-061 §4 remainder); meet 2502; engineering-lead; subtask M8/3; s267" }
     # s261 D-289 am.21 (meet 2467 item 2, 2/2; qa-lead absent): W-798 (light cap table covers every slow test file) ranked directly after W-795, ahead of W-751
       - { opus: W-798, says: "Light cap table: every test file over 160 s alone enters LIGHT_FILE_MS at 1.5x; loud before a gate when one has no entry; cause fix behind W-797; meet 2467; engineering-lead; task M8/2; s261" }
     # s264 D-289 am.22 (meet 2484, 3/3): W-520 moved directly after W-798, ahead of W-751; signs and builds first, W-751 rebases onto it (reverses am.21 (b)'s build order); five subtask opera filed from the same meet
@@ -72,6 +74,8 @@ queues:
       - { opus: W-803, says: "Done perform and daily sweep call compact; W-520 wiring; after every next.ts holder; meet 2484; ops-lead; subtask M7/1; s264" }
     # s225 W-791 (Patron s224: file it with the leads' review; meet 2282, 4 seats): ranked directly after W-790; no ready before W-786 (D-289 am.6)
       - { opus: W-791, says: "Long performs print progress lines: stderr start/heartbeat/end for fix check, review turns, light gates, merge poll; on by default, no flag; extends W-313; engineering-lead; feature M8/2; s225" }
+    # s267 D-289 am.23 (meet 2502, 3/3): W-805 (ladder-runner chain-kill enforcement) ranked directly after W-791, ahead of W-622
+      - { opus: W-805, says: "Live review chain survives its runner: kit generator/selftest and hook guard refuse a runner's stop of a live chain; meet 2502; ops-lead; task M8/2; s267" }
       - { opus: W-622, says: "Opus checkouts as local clones, not worktrees: sandbox locks every .git/worktrees entry (CC 2.1.332); D-298; E1 directly after W-779 (Patron s196); presign gate at W-779's merge; s191" }
     # s215 W-788 (route 2210 item 4, meet 2216 P1; producer flow call): ops guard sync, ranked directly after W-781; a second-lane ops opus, no ready before W-786 (D-289 am.6)
       - { opus: W-788, says: "Guard sync reads the box Patron clone: agent clone takes a source-carrying master without the Patron ff after each hand merge; route 2210 item 4, meet 2216 P1; ops-lead; task M8/2; s215" }
