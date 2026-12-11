@@ -2704,6 +2704,26 @@ test("W-795-b2 behaviour 2: after a fix round's clean fix check, the gates wait 
   expectStep(suite, "build", "named", "the builder's handoff after the fix commit orders the suite");
   assert.equal(suite.kv.get("actor"), "producer", ran("the builder's handoff after the fix commit: the producer runs the suite", suite));
   assert.equal(suite.kv.get("fix-check"), `no open path at this tree (.bisellium/reviews/${OPUS}/fix-1/census.md)`, ran("the builder's handoff after the fix commit: the clean check is named", suite));
+
+  // review r1 #1: stale gates (a red committed after them) must not skip the hold: the gates order is still the builder's handoff first
+  const s = world("w795-b2-stale", "reds", { automated: true });
+  handoffAt(s, "wt", T.handoffFresh);
+  writeGates(s);
+  addReview(s, "failed", 1, T.review1);
+  builderHandoffAt(s, "2026-10-02T09:15:00.000Z");
+  advanceSource(s, true, false);
+  fixChecked(s);
+  writeGates(s);
+  keepRed(s, "fix1-b1.log");
+  commit(s.wt, `studio(${OPUS}): a red after the gates`);
+  const stale = next(s, [OPUS, ...BUDGET]);
+  assert.equal(stale.first, `next: ${OPUS} build held`, ran("a pre-fix builder handoff, gates at this tree and a newer red hold the gates", stale));
+  assert.equal(stale.kv.get("why"), FIX_HANDOFF_HELD(`builder.${OPUS}`), ran("a pre-fix builder handoff, gates at this tree and a newer red: why", stale));
+  // the builder's handoff after the red passes the hold: W-699's stale gates order stands
+  builderHandoffAt(s, "2026-10-02T09:45:00.000Z");
+  const reordered = next(s, [OPUS, ...BUDGET]);
+  expectStep(reordered, "build", "named", "the builder's handoff after the red: the stale gates order");
+  assert.equal(reordered.kv.has("stale"), true, ran("the builder's handoff after the red: the stale reason is named", reordered));
 });
 
 // W-795 (lex production.md:154, :210): the fix round's order keeps the builder's handoff after its fix commits
