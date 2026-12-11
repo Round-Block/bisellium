@@ -1557,6 +1557,15 @@ function deriveLadder(f: Facts): Derived {
         [["stale", fresh.stale]],
         `from .worktrees/${id}: a ladder-runner runs bisellium run --sella producer --no-worktree --studio ${f.studioRel} -- npm run -s bisellium -- ci --opus ${id} --studio ${f.studioRel} --repo . (the full gates again, after the newest red; in the background); then it commits the record and its gate logs (chore(studio): ${id} gates)`,
       );
+    // W-795 (lex production.md:154, :210): after a clean fix check the gates wait for the builder's handoff written after
+    // the fix round's newest source commit (git ancestry, never a commit's clock): `handedOverSince`
+    if (!admitted && lightError?.failed === undefined && !redo && fixRound !== undefined && fixCheck !== undefined) {
+      const since = handedOverSince(f, b, read.rounds.find((r) => r.n === fixRound));
+      if (typeof since !== "boolean") return hold("build", since.why);
+      const sella = builderSella(f.manifest, id);
+      if (!since)
+        return hold("build", `the fix check of review round ${fixRound} lists no open path in Files owned at this tree, and no handoff of ${sella} is recorded after its newest source commit (lex production.md:154, :210); run: bisellium handoff --opus ${id} --sella ${sella} --next "<what moves next>" --studio ${join(".worktrees", id, f.studioRel)}, commit ${recordRel(id)} on opus/${id}, then rerun`);
+    }
     // W-326: with every red the replay's and no required fix standing, the light gates need no builder: the producer runs them
     if (!admitted && lightError?.failed === undefined && !redo && (fixCheck !== undefined || (fixes.length === 0 && replayed(f, bs, n))))
       return lightOrder(
@@ -2342,6 +2351,44 @@ function fixedOutside(f: Facts, round: BuildReviewRound | undefined): number | {
       const paths = c.split("\0").slice(1).map((p) => p.replace(/^\n/, "")).filter((p) => p !== "");
       return !recordOnly(paths, f.studioRel) || paths.includes(manifestRel(f.studioRel));
     }).length;
+}
+/**
+ * W-795 (lex production.md:154, :210): whether the builder's handoff was written after the fix round's newest source
+ * commit: the branch record's traditio is the builder's, at or after the newest red or review log (`builderHandover`),
+ * and, when a commit on opus/<id>'s first-parent line after the one that last changed `round`'s log, merges aside, is empty
+ * or changes a path that is not an officina record (`recordOnly`) or the manifest (W-328's reading), the record that the
+ * newest such commit holds carries no traditio or one at another time, so a commit after it wrote this one. Every read
+ * fails closed: an unread round, a log not committed on the branch, a git read that fails or a record there that does not
+ * parse is a hold's why.
+ */
+function handedOverSince(f: Facts, b: Dict, round: BuildReviewRound | undefined): boolean | { why: string } {
+  if (builderHandover(f, b) === undefined) return false;
+  const unjudged = "so the builder's handoff after the fix commits cannot be judged (W-795)";
+  if (round === undefined) return { why: `the failed review round's log cannot be read, ${unjudged}` };
+  const since = logCommit(f, round, unjudged);
+  if (typeof since !== "string") return since;
+  const rel = officinaRel(f.studioRel, recordRel(f.id));
+  const log = git(f.repo, ["log", "--first-parent", "--no-merges", "--name-only", "-z", "--format=%x01%H", `${since}..refs/heads/opus/${f.id}`]);
+  if (log.status !== 0 || log.error !== undefined) return { why: `git cannot list the commits on opus/${f.id} after ${round.log}, ${unjudged}` };
+  const source = log.stdout
+    .split("\x01")
+    .slice(1)
+    .map((c) => c.split("\0"))
+    .find(([, ...paths]) => {
+      const named = paths.map((p) => p.replace(/^\n/, "")).filter((p) => p !== "");
+      return !recordOnly(named, f.studioRel) || named.includes(manifestRel(f.studioRel));
+    })?.[0]
+    ?.trim();
+  if (source === undefined) return true;
+  const blob = git(f.repo, ["cat-file", "blob", `${source}:${rel}`]);
+  if (blob.status !== 0 || blob.error !== undefined) return { why: `git cannot read ${rel} at ${source.slice(0, 12)} on opus/${f.id}, ${unjudged}` };
+  let then: unknown;
+  try {
+    then = parseFrontMatter<unknown>(blob.stdout, rel).data;
+  } catch {
+    return { why: `${rel} at ${source.slice(0, 12)} on opus/${f.id} does not parse, ${unjudged}` };
+  }
+  return handoverAt(isDict(then) ? then["traditio"] : undefined) !== handoverAt(b["traditio"]);
 }
 /** W-328 (D-086 B), W-428: the commit on opus/<id> that last changed `round`'s log, or why not, each why ending `uncounted`. */
 function logCommit(f: Facts, round: BuildReviewRound, uncounted: string): string | { why: string } {

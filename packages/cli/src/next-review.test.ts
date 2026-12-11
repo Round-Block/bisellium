@@ -1272,6 +1272,9 @@ test("W-309-b1 behaviour 1: after a failed round's fix commits next orders the f
   fixChecked(g, ["source.txt:1 — open — x"]);
   buildFix(next(g, [OPUS, ...BUDGET]), "gates: an open path is the builder's");
   fixChecked(g);
+  // W-795: the builder's handoff after the fix commit comes before the suite
+  verb(g.wt, ["handoff", "--opus", OPUS, "--sella", `builder.${OPUS}`, "--next", "fix round handoff", "--studio", g.wtStudio, "--now", "2026-10-02T09:30:00.000Z"]);
+  commit(g.wt, `studio(${OPUS}): builder handoff after the fix commit`);
   const suite = next(g, [OPUS, ...BUDGET]);
   expectStep(suite, "build", "named", "gates: a clean check orders the suite");
   assert.equal(suite.kv.get("actor"), "producer", ran("gates: the producer runs the suite", suite));
@@ -1537,6 +1540,9 @@ test("W-328-b2 behaviour 2: a fix check's open path outside the brief's Files ow
   writeGates(g);
   addReview(g, "failed", 1, T.review1);
   advanceSource(g, true, false);
+  // W-795: the builder's handoff after the fix commit comes before the suite
+  verb(g.wt, ["handoff", "--opus", OPUS, "--sella", `builder.${OPUS}`, "--next", "fix round handoff", "--studio", g.wtStudio, "--now", "2026-10-02T09:30:00.000Z"]);
+  commit(g.wt, `studio(${OPUS}): builder handoff after the fix commit`);
   const census = `.bisellium/reviews/${OPUS}/fix-1/census.md`;
   // W-360's three open paths, none owned: the producer's suite order, each path an evidence line
   fixChecked(g, W360_OPEN);
