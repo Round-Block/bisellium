@@ -7,7 +7,7 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-792, E2: W-774, UI0: W-721 }
+    lanes: { E1: W-763, E2: W-795, UI0: W-721 }
     # s222 D-289 am.9 (meet 2261, Patron s222): W-763 then W-751 ranked directly after W-786, ahead of W-622 and W-761's retake; no new hand patch; kill_when: W-751 landed
     # s219 producer's call (flow): E1 takes W-787 (spec signed, Sol spec r4 PASS; `next` held it at branch: no free lane, meet 2239 P7). W-784 is built, review-passed and merged with the D-289 series (a9781715); it waits only on its done record, which W-787's merge reader writes, so it loses nothing. W-622 still takes E1 once W-787 and W-786 land (Patron s196)
     # s209 producer's call (flow): E1 takes W-784 (spec signed, Sol spec r2 PASS; `next` held it at branch: no free lane). W-779 is built and review-passed and waits only on the series landing as one sha (D-289 am.2), so it loses nothing; it stays branched. W-622 still takes E1 once the series lands (Patron s196)
@@ -35,19 +35,7 @@ queues:
     # s212 W-772 fold, route 2192: probe prints the certified tree before and after a planned config commit and the next order each gets
     # s212 retro 2026-12-03 folded×w389: W-389 re-ranked from deferred to directly below W-772 (producer's ranking call)
     # s202 D-289 am.2 (meets 1984, 2117; Patron s201): one series, one sha: master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784; W-784 first in next, branches on the rebased W-774; one ci --opus on its tree counts for all five
-    # s242 route 2388 (engineering lead, cause: code): W-794 ranked first: the dones of W-779, W-774 and W-784 hold on it (the greenlight search misses filings hidden by the D-289 hand merge); lands by the Patron's hand merge; producer flow call; kill_when: W-794 landed
-      - { opus: W-794, says: "Greenlight search (next.ts greenlitAt) sees a filing hidden by a hand merge: --full-history, fixture red; unblocks the dones of W-779, W-774, W-784; engineering-lead; bug M8/3; route 2388; s242" }
-    # s235 D-289 am.15 (route 2350, meet 2351 5/5, Patron s235): W-793 ranked first, ahead of W-786; one-time exception to am.6's ready order; lands by the Patron's hand merge; kill_when: W-793 landed
-      - { opus: W-793, says: "Later certified hand merge covers plain commit (handTree); check rule on a direct master source commit in an open hand-merge chain; closes the five D-289 dones; engineering-lead; feature M8/3; s235" }
-      - { opus: W-784, says: "Lockfile bump clears minimatch advisory GHSA-hqmv-qgp3-jx75 (high): npm audit fails every ci; top of the D-289 am.2 series, on W-774; engineering-lead; bug M8/3; meet 2117; s202" }
-      - { opus: W-779, says: "Light-gate cap per file: next-review.test.ts 1800 s in light-gates.ts; unblocks W-774's light gates; feature M8/3; D-299, meet 2057; s193" }
-    # s214 W-787 (route 2210 R2) ranked ahead of W-786: the five D-289 layers cannot be closed until it lands, and W-786 waits for the fifth done; producer flow call
-      - { opus: W-792, says: "Split of W-787 (D-289 am.12; routes 2297, 2301): hand merge reader restaged at f74f8013 with one limit (holder W-769); closes the five D-289 layers; M8/3; s227" }
-    # s213 W-786 (D-289 am.5 restore) ranked directly after W-779: the am.5 hold bars any ready on master before it, so it precedes W-622; the Patron's s196 order is otherwise unchanged
-      - { opus: W-786, says: "Restore wip_limit to 4 after the D-289 series' fifth done (D-289 am.5 kill_when); one config commit; ends the no-ready hold; Patron merges; ops-lead; task M8/2; meet 2191; s213" }
       - { opus: W-763, says: "Prep for W-751: process.test.ts stub helpers; w751-cap-meet-1937; engineering-lead; feature M8/1; s174" }
-    # s259 D-289 am.20 (meet 2462, 2/2; qa-lead absent): W-797 (presign shared row honours per-file light caps) ranked directly before W-795, which signs only after it lands
-      - { opus: W-797, says: "Presign shared row honours per-file light caps: sharedTimeoutMs reads LIGHT_FILE_MS (W-779); lets W-795 sign; meet 2462; engineering-lead; bug M8/3; XS; s259" }
     # s258 D-289 am.18 (routes 2450, 2452; both leads rule (d)): W-795 ranked directly before W-751; W-763 parked at build named (fix) until it lands; ...kill_when: W-795 landed
       - { opus: W-795, says: "next.ts redo: record-only blockers answered by a builder record commit get a re-review, not a fix; fix check waits for the builder handoff; unparks W-763; ops-lead; bug M8/3; routes 2450, 2452; s258" }
     # s267 D-289 am.23 (meet 2502, 3/3): W-804 (citation-form class closer, W-795 remainder) ranked directly after W-795, ahead of W-798; branches after W-795 merges
@@ -83,11 +71,8 @@ queues:
       - { opus: W-789, says: "Test row pins the hand-merge switch values (D-289, W-769) on the real studio, in a file listed in test:record; meet 2253; engineering-lead; task M8/2; s221" }
       - { opus: W-777, says: "Opus clones slice 2: scratch trees + worktree-list readers (incl. branchRecords.ts:264); owns clone push fix; W-769 waits on it; W-622 subtask, D-298 am.1-2; E2 after W-622, ahead of W-770" }
       - { opus: W-778, says: "Opus clones slice 3: boot probe, npm cache, unsandboxed-git guard, bridge scripts retire; ops; W-622 subtask, D-298 am.1 (route 2048); after W-622; s192" }
-      - { opus: W-770, says: "Clear cross-spawn advisory GHSA-ghv9-86vm-4v8m (critical, dev via eslint): npm audit fails every ci; D-044 mandatory; lands first (D-289 am.1, meet 1973); E2; s182" }
       - { opus: W-771, says: "Repo-local producer git identity: agent-workspace.sh writes bisellium-producer id, verify --inside fails loud without it, stop hard-coding personal id; D-292 B (P3); first in D-292 E order; s186" }
-      - { opus: W-774, says: "Codex stub (next-review.test.ts) stalls ~35min under full suite; failed W-761 ci x2 on 45m cap; route 2012; blocks W-761; bug M8/3; s187; D-294: carries 75m cap, lands with W-761" }
       - { opus: W-785, says: "Sign-time diff count check: cause fix for spec×stale-citation-residue (D-076 D high); numstat recompute at signing, beside W-445's code; class owner design-lead; task M7/2; meet 2152; s206" }
-      - { opus: W-761, says: "Tests own their PATH so npm test starts on the box; blocks W-724 build r2 and W-739's D-282 bar; sentinel-box-meet-1799; s162; waits on W-774; lands with W-774 (D-294)" }
       - { opus: W-776, says: "Gate timeout kill reaches only the direct child: process-group kill (index.ts:173-176); containment, not the pass blocker; D-294 (c), meet 2028; ops-lead; bug M8/2; s188" }
       - { opus: W-772, says: "Branch refuses non-origin/master base, next holds at D-061 §4 cap and on a base failing ci (fold: meet 2117 Q5), next --perform gens kits, tick path-based source; D-292 C; after W-761; s186" }
       - { opus: W-389, says: "the reds replay unfolds a folded commit Subject: the replayed commit keeps the prototype's Subject byte for byte (F4, 2026-10-23); re-ranked s212 (retro 12-03, 4th opus refused)" }
@@ -110,7 +95,6 @@ queues:
       - { opus: W-724, says: "Remote box host settings (slots, launch hours, timer, host field); Patron 11-26: laptop-off, top priority with W-726 for Part 4; E1 now; spec draft 1 unsigned; s149" }
       - { opus: W-752, says: "Guard counts a finished background run as live (W-494 stale-state defect; hit 3 times in s151 and again in s152); blocks background runs on every lane; ops-lead owns; s152" }
       - { opus: W-721, says: "UI build reviews go to the design reviewer; own lane UI0 at #1 (codex-usage-meet-1494 P1, D-277); built by Codex Terra on trial (P2); unblocks UI1 W-709, UI2 W-667; s133" }
-      - { opus: W-741, says: "next orders the fix, not review r(n+1), after an approved re-spec; reds ticket for an un-cited changed behaviour (w726-cligap-meet-1505); blocks W-726; E2 next; s134" }
       - { opus: W-749, says: "a signed re-spec orders the fix check again: check.json keeps the brief pin, a pinless check reads stale (w743-recheck-route-1670 item 2); Patron greenlit 11-26; blocks W-743; s148" }
       - { opus: W-743, says: "guard judges what a fix dispatch carries: fail closed with no opus, read the named brief, stale/mismatched route refused (orch-bounds-meet-1577 C, 3/3); blocks W-742 fix; s139" }
       - { opus: W-742, says: "fix-round red accepts the first assertion failure in the declared row when next names required fixes (w726-redpin-meet-1548; Patron: no exception); blocks W-726; E2 next; s137" }
@@ -126,11 +110,9 @@ queues:
       - { opus: W-249, says: "Lighter test scaffolding: test:suite to a node --test glob, lint-rule containment/mutant suites, TMPDIR cleanup; lifted by D-275; starts after Fri 11-27, top of process work; s126" }
       - { opus: W-068, says: "Task dependencies: an opus records what it depends on; next refuses to start it while unmet, check flags unknown ids/cycles; lifted by D-275; starts after Fri 11-27, top of process work; s126" }
       - { opus: W-736, says: "Spec signature refuses a brief whose headings next cannot read; one shared heading reader; check rule (route w721-sections-route-1413 3; blocked W-721); after Fri 11-27; s128" }
-      - { opus: W-712, says: "unchanged ui opus carries its Patron UI ruling forward at pr and done (D-256); process slot after W-697, ahead of W-701 (w712-slot-meet-1121 3/3); engineering; filed s80" }
       - { opus: W-718, says: "Unreviewed lane manifests never hold another opus's review: next.ts reviewedAtTip skips a lane with no review log; unblocks W-709 (w704-route3-1123 B, D-234 filing rule); s104" }
       - { opus: W-716, says: "Passkey proof for console answers: a WebAuthn assertion per reviewed Send-all batch, second receipt form beside W-666's; code-owned verifier; before W-667 signs (D-259 item 5); v1 S4; + D-267 item 4" }
       - { opus: W-720, says: "qa-lead's master row plain Sol + qa spec reviewer ui-spec-reviewer, two bisellium.yml lines (D-269 s109); lands before W-704's rebase; s109" }
-      - { opus: W-704, says: "All seats cleanup in one opus (D-261): ui-lead->design-lead on astra (D-260), W-714's routing + magister check, s70-s71 aliases, code-owned->patron-owned; after W-712" }
       - { opus: W-725, says: "eng-lead/eng-architect aliases back to permanent: true, two bisellium.yml lines (route w704-route5j-1124 item 4); after W-704 merges; s115" }
       - { opus: W-722, says: "Every collegium gets lead/architect/reviewer seats, reviewer model != signer, check rule (D-269 s109); after W-721; + production reviewer seat (L-340); s109" }
       - { opus: W-731, says: "Verdict refuses a spec-review --sella that is neither signer nor the collegium's spec reviewer; cut from W-730 sign r1 (route 1354 item 3; L-351); after W-730; s125" }
@@ -145,10 +127,7 @@ queues:
       - { opus: W-715, says: "Dispatch takes model and harness from the seat row plus routes, not code constants; D-066 C and D-150 C become roster check rules; a gate change needs a decision (D-264); after W-704" }
       - { opus: W-703, says: "W-546 follow-up (collated Q4): the fix-dispatch guard also reads the automated gate logs and bisellium ci runs, so a fix after a failed ci or runner gate needs a route; after W-546; ops; filed s72" }
       - { opus: W-710, says: "a rule turned blocking is checked on the tree merged with master before PR; next names the step (w700-restamp-meet-1121 item D); ops; after W-701; filed s75g" }
-      - { opus: W-576, says: "M4's exit browser test: the whole Patron's desk walk from the console; qa-lead owns (leads' meet m4-path-meet-1111, item 3); product, not M4 path (D-193)…; v1 S8, rank 0, lane E1 (D-239)" }
       - { opus: W-555, says: "FIRST end-state, no schema (D-212, D-213 item 2): one occupancy fn in queue.ts; next skips, check flags done/halted; advisory lanes; absorbs W-636 (D-240); v1 S2, rank 2 (D-234) + D-267 items 1,5", folded: [W-478], next_ts: true }
-      - { opus: W-673, says: "Certificate excludes come from ci-scope's one record-path list, so a handoff-only PR voids no verify; cause fix, design×indirection-duplicates-source-of-truth…; v1 S5, rank 4 (D-234)" }
-      - { opus: W-666, says: "Patron answers carry a signed receipt (key outside agent reads); guard refuses unsigned, forged, replayed or agent-authored writes…; v1 S4, rank 5 (D-234)" }
       - { opus: W-301, says: "console writes via auto-merge PR; E2's first opus (e2-open-meet-1113); held by file overlap with W-503 (w025.css), resumes after; signed r5 kept (w301-hold-meet-1114); v1 S3, rank 6 (D-234)" }
       - { opus: W-074, says: "approve into the queue and decline from the Board drawer, with W-289's refusal and a halt route (D-186); v1 S3, rank 8 (D-234)" }
       - { opus: W-668, says: "Boot reader consumes each Patron answer once (verified receipt or forge-authored reply); Patron-only steps refuse without one; D-211's order, after W-666/W-667; v1 S4, rank 10 (D-234)" }
