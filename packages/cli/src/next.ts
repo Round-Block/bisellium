@@ -2645,7 +2645,7 @@ function dispatch(f: Facts, step: "spec" | "reds" | "build" | "review", why: str
   } else if (step === "build") {
     role = "builder";
     sella = builder;
-    command = `dispatch ${sella} (phase ${o.phase === "fix" ? "fix" : "2"}) through the host seam: bisellium run --sella builder --opus ${id} --studio ${studioRel} -- <builder command…>${o.phase === "fix" ? "; the fix round stops after its fix commits, with no handoff and no ci --opus: next orders the fix check first (D-086 D)" : ""}`;
+    command = `dispatch ${sella} (phase ${o.phase === "fix" ? "fix" : "2"}) through the host seam: bisellium run --sella builder --opus ${id} --studio ${studioRel} -- <builder command…>${o.phase === "fix" ? "; the fix round ends with its fix commits and the builder's handoff after them (lex production.md:154, :210), with no ci --opus: next orders the fix check first (D-086 D)" : ""}`;
   } else {
     // W-704 (D-266 S9): no review order names a built-in qa-lead
     if ("error" in qa) return { step, status: "held", actor: "producer", why: qa.error, extra: [] };

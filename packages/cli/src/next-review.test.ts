@@ -1216,7 +1216,8 @@ test("W-309-b1 behaviour 1: after a failed round's fix commits next orders the f
   const w = w167("w309-b1", [F]);
   const fix = n167(w);
   buildFix(fix, "failed at the current tree: build, phase fix");
-  assert.match(fix.kv.get("command") ?? "", /; the fix round stops after its fix commits, with no handoff and no ci --opus: next orders the fix check first \(D-086 D\)$/, ran("the fix order stops before the suite", fix));
+  // one-sided: the row pins the fix order's closing clause, the text W-795 rewords; the dispatch head before it (the builder seat, the opus and the builder command) is unchanged code this row does not read
+  assert.match(fix.kv.get("command") ?? "", /; the fix round ends with its fix commits and the builder's handoff after them \(lex production\.md:154, :210\), with no ci --opus: next orders the fix check first \(D-086 D\)$/, ran("the fix order stops before the suite", fix));
   // a fix commit and no check: the fix check is the review rung's perform
   advanceSource(w, true, false);
   const tree = sourceTree(w.wt);
