@@ -2669,3 +2669,32 @@ test("W-795-b1 behaviour 1: a failed round whose blockers cite only the opus rec
   // two separators: the cut is the last, so a file named between them is read (a quoted separator is not honoured)
   other("w795-b1-two-cuts", [`blocking — ${RECORD_REL}:27 handoff missing at brief:1 [severity: S1]; the text quotes \`x — check: y\` and next.ts — check: none: fixture`], "two separators, a file name between them: build, phase fix");
 });
+
+// W-795 (lex production.md:154, :210; routes w763-br2-route-2450 item 4): after a clean fix check, the gates wait for the
+// builder's handoff written after the fix round's newest source commit (git ancestry); a hold names the handoff.
+const FIX_HANDOFF_HELD = (sella: string): string =>
+  `the fix check of review round 1 lists no open path in Files owned at this tree, and no handoff of ${sella} is recorded after its newest source commit (lex production.md:154, :210); run: bisellium handoff --opus ${OPUS} --sella ${sella} --next "<what moves next>" --studio .worktrees/${OPUS}/studio, commit opera/${OPUS}.md on opus/${OPUS}, then rerun`;
+
+test("W-795-b2 behaviour 2: after a fix round's clean fix check, the gates wait for the builder's handoff written after the newest source commit; an earlier or another seat's handoff holds", { timeout: 1_800_000 }, () => {
+  const g = world("w795-b2", "reds", { automated: true });
+  handoffAt(g, "wt", T.handoffFresh);
+  writeGates(g);
+  addReview(g, "failed", 1, T.review1);
+  // a builder handoff after the round's log but before the fix commit, then the fix commit and its clean check
+  builderHandoffAt(g, "2026-10-02T09:15:00.000Z");
+  advanceSource(g, true, false);
+  fixChecked(g);
+  const held = next(g, [OPUS, ...BUDGET]);
+  assert.equal(held.first, `next: ${OPUS} build held`, ran("a builder handoff written before the fix commit holds the gates", held));
+  assert.equal(held.kv.get("why"), FIX_HANDOFF_HELD(`builder.${OPUS}`), ran("a builder handoff written before the fix commit: why", held));
+  // another seat's handoff after the fix commit holds too
+  handoffAt(g, "wt", "2026-10-02T09:30:00.000Z");
+  const other = next(g, [OPUS, ...BUDGET]);
+  assert.equal(other.first, `next: ${OPUS} build held`, ran("the producer's handoff after the fix commit holds the gates", other));
+  // the builder's handoff after the fix commit: the producer's suite at this tree, as before
+  builderHandoffAt(g, "2026-10-02T09:45:00.000Z");
+  const suite = next(g, [OPUS, ...BUDGET]);
+  expectStep(suite, "build", "named", "the builder's handoff after the fix commit orders the suite");
+  assert.equal(suite.kv.get("actor"), "producer", ran("the builder's handoff after the fix commit: the producer runs the suite", suite));
+  assert.equal(suite.kv.get("fix-check"), `no open path at this tree (.bisellium/reviews/${OPUS}/fix-1/census.md)`, ran("the builder's handoff after the fix commit: the clean check is named", suite));
+});
