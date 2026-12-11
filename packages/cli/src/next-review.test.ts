@@ -2704,3 +2704,12 @@ test("W-795-b2 behaviour 2: after a fix round's clean fix check, the gates wait 
   assert.equal(suite.kv.get("actor"), "producer", ran("the builder's handoff after the fix commit: the producer runs the suite", suite));
   assert.equal(suite.kv.get("fix-check"), `no open path at this tree (.bisellium/reviews/${OPUS}/fix-1/census.md)`, ran("the builder's handoff after the fix commit: the clean check is named", suite));
 });
+
+// W-795 (lex production.md:154, :210): the fix round's order keeps the builder's handoff after its fix commits
+test("W-795-b3 behaviour 3: a fix round's order ends with its fix commits and the builder's handoff after them, with no ci --opus, and never says no handoff", { timeout: 1_800_000 }, () => {
+  const o = n167(w167("w795-b3", [F]));
+  buildFix(o, "failed at the current tree: build, phase fix");
+  const command = o.kv.get("command") ?? "";
+  assert.equal(command.endsWith("; the fix round ends with its fix commits and the builder's handoff after them (lex production.md:154, :210), with no ci --opus: next orders the fix check first (D-086 D)"), true, ran("the fix order names the builder's handoff after the fix commits", o));
+  assert.equal(command.includes("no handoff"), false, ran("the fix order never says no handoff", o));
+});
