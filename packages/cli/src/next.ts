@@ -1551,12 +1551,6 @@ function deriveLadder(f: Facts): Derived {
       if ("error" in cmds) return hold("build", cmds.error);
       return { ...named("build", "producer", fresh.stale ?? lightError?.error ?? "the light gates are not passed at the current source tree", `from .worktrees/${id}: a ladder-runner runs bisellium next ${id} --perform --expect build (the light gates at this tree, logged and committed alone, chore(studio): ${id} light gates); a failing light gate is a builder's`, [["light-gates", cmds.join(" ; ")], ...extra]), act: "light-gates" };
     };
-    // W-699: gate evidence older than the newest red is run again at this tree by the producer, never a builder's order
-    if (!admitted && fresh.stale !== undefined && !redo)
-      return lightOrder(
-        [["stale", fresh.stale]],
-        `from .worktrees/${id}: a ladder-runner runs bisellium run --sella producer --no-worktree --studio ${f.studioRel} -- npm run -s bisellium -- ci --opus ${id} --studio ${f.studioRel} --repo . (the full gates again, after the newest red; in the background); then it commits the record and its gate logs (chore(studio): ${id} gates)`,
-      );
     // W-795 (lex production.md:154, :210): after a clean fix check the gates wait for the builder's handoff written after
     // the fix round's newest source commit (git ancestry, never a commit's clock): `handedOverSince`
     if (!admitted && lightError?.failed === undefined && !redo && fixRound !== undefined && fixCheck !== undefined) {
@@ -1566,6 +1560,12 @@ function deriveLadder(f: Facts): Derived {
       if (!since)
         return hold("build", `the fix check of review round ${fixRound} lists no open path in Files owned at this tree, and no handoff of ${sella} is recorded after its newest source commit (lex production.md:154, :210); run: bisellium handoff --opus ${id} --sella ${sella} --next "<what moves next>" --studio ${join(".worktrees", id, f.studioRel)}, commit ${recordRel(id)} on opus/${id}, then rerun`);
     }
+    // W-699: gate evidence older than the newest red is run again at this tree by the producer, never a builder's order
+    if (!admitted && fresh.stale !== undefined && !redo)
+      return lightOrder(
+        [["stale", fresh.stale]],
+        `from .worktrees/${id}: a ladder-runner runs bisellium run --sella producer --no-worktree --studio ${f.studioRel} -- npm run -s bisellium -- ci --opus ${id} --studio ${f.studioRel} --repo . (the full gates again, after the newest red; in the background); then it commits the record and its gate logs (chore(studio): ${id} gates)`,
+      );
     // W-326: with every red the replay's and no required fix standing, the light gates need no builder: the producer runs them
     if (!admitted && lightError?.failed === undefined && !redo && (fixCheck !== undefined || (fixes.length === 0 && replayed(f, bs, n))))
       return lightOrder(
