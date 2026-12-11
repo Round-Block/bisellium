@@ -1,0 +1,66 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-795-b1\s --import tsx packages/cli/src/next-review.test.ts
+# exit: 1
+# at: 2026-12-11T13:54:31.581Z
+# sella: engineering-builder.W-795
+# tree: tree:825c479fac5a5df30fad82713e7a2218a9386e72
+# ticket: {"opus":"W-795","step":"reds","action":"red","round":1,"actor":"builder","studio":"studio","head":"9e6c8681d67ade902ee6d6b478609671688ffcf0","brief":"7125d1135c8f1f3a0259e3d44c6536d99d982354","at":"2026-12-11T13:54:21.619Z"}
+
+TAP version 13
+# Subtest: W-795-b1 behaviour 1: a failed round whose blockers cite only the opus record, then the builder's record commit after its log, orders the re-review at the same tree with its ticket; any other blocker keeps the builder's fix
+not ok 1 - W-795-b1 behaviour 1: a failed round whose blockers cite only the opus record, then the builder's record commit after its log, orders the re-review at the same tree with its ticket; any other blocker keeps the builder's fix
+  ---
+  duration_ms: 8854.193021
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-795/packages/cli/src/next-review.test.ts:156:1818'
+  failureType: 'testCodeFailure'
+  error: |-
+    the builder's record answer orders review, never a builder fix
+    --- exit 0
+    --- stdout
+    next: W-900 build named
+    actor: builder
+    why: review round 1 failed at this tree
+    head: opus/W-900 d9b9ae969968
+    role: builder
+    sella: builder.W-900
+    boot: bisellium context --sella builder.W-900 --studio studio
+    budget_tokens: 100000
+    phase: fix
+    boundary: ci/W-900-review-1.log finding 1 is a class: fix it with one check at the input boundary named by the brief's Input domain, which every path reads, not a patch at the cited site (L-069)
+    inputs: briefs/W-900.md, ci/W-900-review-1.log, opera/W-900.md#traditio
+    command: dispatch builder.W-900 (phase fix) through the host seam: bisellium run --sella builder --opus W-900 --studio studio -- <builder command…>; the fix round stops after its fix commits, with no handoff and no ci --opus: next orders the fix check first (D-086 D)
+    health: no step recorded
+    meanwhile: agent wait on a dispatched session (builder, architect or ui-lead): records: file and land records from main: bisellium land <paths> --title <title> --sella producer --studio studio; no edit to the opus's Files owned or its worktree
+    meanwhile-locks: writer none · stash none · heavy unavailable · ahead none
+    ticket: none
+    
+    --- stderr
+    
+    + actual - expected
+    
+    + 'next: W-900 build named'
+    - 'next: W-900 review named'
+                   ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'next: W-900 review named'
+  actual: 'next: W-900 build named'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-795/packages/cli/src/next-review.test.ts:2623:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9313.151847
