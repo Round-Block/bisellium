@@ -1,0 +1,28 @@
+# opus: W-795
+# phase: spec
+# round: 5
+# sella: engineering-architect
+# outcome: passed
+# at: 2026-12-11T09:23:16.383Z
+# tree: tree:4bd6b26b0e124e869713d1e9e392e1c8960738c5
+# brief: briefs/W-795.md blob:7125d1135c8f1f3a0259e3d44c6536d99d982354
+# contract: intent:2709081207e2fb78 behaviours:efb6bd2d012a7530 domain:fd59ff206833bb83 interfaces:8ef33e750140563b limits:8a21c7d54163b17e files:5ab7fec57e97f1ff other:38659ded0a4e20a1
+# ticket: {"opus":"W-795","step":"spec","action":"verdict-spec","round":5,"actor":"architect","studio":"studio","head":"17d1dddfbc4427cd4e0e595aafa567000702c740","brief":"7125d1135c8f1f3a0259e3d44c6536d99d982354","at":"2026-12-11T09:23:07.710Z"}
+
+Brief: /home/runner/.bisellium-evidence/W-795-spec-2454/draft/W-795.md (revision 3, stage 6, kit 2507: a text-only cut of revision 2 as signed in round 3, kept as attempt6/W-795.2499.md; this kit's diff brief-2507.diff) sha256:fbab70df0b6eb882dc37c944ff32bb37358741c4a328beeb8f09609f68256748
+Prototype: /home/runner/.bisellium-evidence/W-795-spec-2454/draft/prototype.mbox sha256:b6eb5df1d5a343ed3c48995d13538369c81fb37cc33f6aefdc250679569b4f3a (git format-patch of 8ae0efaa..spec/W-795, six commits, one test and one feat per behaviour; unchanged since round 3) for /home/runner/.bisellium-evidence/W-795-spec-2454/draft/clone, branch spec/W-795, head 7bed1832, tree 58f3e1db
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-795-spec-2454/draft/ unless absolute
+Gate log: /home/runner/.bisellium-evidence/W-795-spec-2454/draft/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-795-spec-2454/draft/promise-ledger.md
+
+## Findings
+
+1. advisory — **the spec review round 4's S1 (ci/W-795-spec-4.log #1, brief:59, [design: changes]) is answered by a cut, not a revision of the rule (D-061 §4; the leads' meet 2502 item 2, 3-0: no third review and no third revision).** A token with a line but no dot or slash (`Dockerfile:12`, `LICENSE:1`, `CODEOWNERS:1`) is not read as a path by this opus, so such a citation beside the record orders a re-review at the same tree, never a pass and never the builder's fix: one wasted review round per such citation while it is open. The remainder opus W-804 "Token with a line cites a path" (greenlit, ranked directly after W-795) closes the class, every `<token>:<line>` before the check clause but `brief:<line>`, with the reviewer's red world and probes. Disposition of ci/W-795-spec-4.log #1: remainder W-804 — check: brief:27, brief:38, brief:48, brief:59, brief:127, brief:137, /home/runner/agents/bisellium/studio/opera/W-804.md
+2. advisory — **the cut, text only.** brief-2507.diff (scripts/edit-2507.py, each replacement asserted once): Status (revision 3, stage 6, kit 2507), :10 (where revision 2 is kept), :27 Intent 1's token rule, :38 Promise record-answer (the promise the reviewer found unguaranteed, "any other failed round at this tree keeps the builder's fix order", cut to a security blocker, no path-like token, or a non-record path-like token before the check clause; the extensionless limit stated, not pinned), :48 Limits, :51 what kit 2507 did not run, :55 the Input domain's preamble, :59 row 1's token forms, :127 a new Out of scope bullet, :137 Settled question 7, :141 the Patron's plain-words line cut to match. 143 -> 145 lines; no line above 127 moved — check: brief-2507.diff, scripts/edit-2507.py
+3. advisory — **no source, test or prototype byte changed; the gate was not rerun.** The clone is on spec/W-795 at 7bed1832, tree 58f3e1db, clean; prototype.mbox sha256 b6eb5df1 as round 3. The gate (12 of 12, 22.7 minutes), the reds, the kills K1-K20, the probes and next-review.test.ts's 1228.1 s are round 3's evidence, unchanged and not rerun (D-076 E: reused, a stated limit, not a new guarantee) — check: gate.log, reds.log, kills.log, probes.out, time-next-review.log
+4. advisory — **fresh proofs on the cut brief (stage 5's outs in attempt6/, scripts/archive-2507.sh).** Six bare headings, 6 of 6 by the ladder's test; admission 0 problems; declared reds 0 problems; the ledger regenerated (28 entries over 23 brief lines, 75 code cites; the record-answer and Input domain row 1 entries cut to match and the W-804 limit named) and its check, the verdict's own promiseLedgerProblems, 0 problems; the cite recount 23 judged, 0 wrong, the extensionless examples judged as data (scripts/recount-brief.py now also reads backticked extensionless `<Name>:<line>`); the officina check PASS, 0 blocking — check: headings.out, admission.out, declared-reds-check.out, promise-ledger.md, ledger-check.out, recount-brief.out, check.out, check-after-copy.out, scripts/proofs-2507.sh, scripts/edit-2507-scripts.py
+5. advisory — **stated limits, not guarantees (D-076 E).** The reused readers and W-797's sizing unchanged, not promised; the check-clause limit, the over-rejects and now the extensionless limit stated (W-804); npm test, ci --opus and the next-* family are owed by the build — check: brief:46-51
+
+## Verdict
+
+passed — signed by the engineering architect (`claude-opus-5-5`, D-150 C), kit 2507, round 5: W-795 revision 3, a text-only cut after the spec review round 4's S1 under D-061 §4 (no third review); the extensionless `<token>:<line>` class is the remainder opus W-804; round 3's gate, reds and kills stand unchanged, not rerun.
