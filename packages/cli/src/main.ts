@@ -121,7 +121,7 @@ async function main(argv: string[]): Promise<number> {
   if (cmd === "emit") return runEmit(rest).exitCode;
   if (cmd === "petitio") return runPetitio(rest).exitCode;
   if (cmd === "ready") return runReady(rest).exitCode;
-  if (cmd === "halt") return runHalt(rest).exitCode;
+  if (cmd === "halt") return runHalt(rest, { queueRelease: planRelease }).exitCode;
   if (cmd === "lift") return runLift(rest, { queueRefusal: liftQueueRefusal }).exitCode;
   if (cmd === "conclude") return runConclude(rest).exitCode;
   if (cmd === "waive") return runWaive(rest).exitCode;

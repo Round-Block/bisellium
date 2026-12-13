@@ -97,6 +97,21 @@ export function planRelease(studio: string, opus: string, to: ReleaseTo): Releas
     edits.push({ at: r[0], end: r[1], text: "~" });
     said.push(`${opus}: ${QUEUE_FILE}: lane ${lane} of queue ${ranked.id} set to ~`);
   }
+  if (to === "halted") {
+    if (lines.body.includes("\n")) return refused("a multi-line entry is not moved to halted:");
+    const halted = doc.get("halted", true);
+    if (halted === undefined) edits.push({ at: text.length, end: text.length, text: `${text.endsWith("\n") || text === "" ? "" : "\n"}halted:\n  - ${lines.body}\n` });
+    else if (isSeq(halted) && halted.flow !== true && halted.items.length > 0) {
+      const last = halted.items[halted.items.length - 1];
+      const at = isMap(last) ? entryLines(text, last) : { why: "the last halted entry is not a mapping" };
+      if ("why" in at) return refused(`halted: ${at.why}`);
+      edits.push({ at: at.end, end: at.end, text: `${at.end === text.length && !text.endsWith("\n") ? "\n" : ""}${at.prefix}${lines.body}\n` });
+    } else if (isSeq(halted) && halted.flow === true && halted.items.length === 0 && halted.range !== undefined && halted.range !== null) {
+      let at = halted.range[0];
+      while (at > 0 && text[at - 1] === " ") at--;
+      edits.push({ at, end: halted.range[1], text: `\n  - ${lines.body}` });
+    } else return refused("halted: is not a block list, an empty [] or absent");
+  }
   let out = text;
   for (const e of [...edits].sort((a, b) => b.at - a.at)) out = out.slice(0, e.at) + e.text + out.slice(e.end);
   const judged = judgeQueue(studio, out);

@@ -1307,7 +1307,12 @@ export async function runRed(args: string[], opts: WriteOptions = {}): Promise<W
 const HALT_USAGE =
   "usage: bisellium halt <opus> --reason <text> --resume-when <text> --decision <id> [--sella <id>] [--studio <dir>] [--now <iso>]";
 
-export function runHalt(args: string[], opts: WriteOptions = {}): WriteResult {
+export interface RunHaltOptions extends WriteOptions {
+  /** W-806: the queue's release writer (halt moves the ranked line to halted: and clears the lane). */
+  queueRelease?: QueueRelease;
+}
+
+export function runHalt(args: string[], opts: RunHaltOptions = {}): WriteResult {
   const parsed = parseFlags(args, { valued: ["--reason", "--resume-when", "--decision", "--sella", "--studio", "--now"] });
   if ("error" in parsed) {
     console.error(`${parsed.error}\n${HALT_USAGE}`);
@@ -1396,6 +1401,13 @@ export function runHalt(args: string[], opts: WriteOptions = {}): WriteResult {
   }
   const sella = haltSellaResult;
 
+  // W-806: the queue's release is planned before any write; a queue.yml it cannot edit refuses the halt
+  const release = opts.queueRelease?.(root, opusId, "halted");
+  if (release?.kind === "refused") {
+    console.error(`${opusId}: halt refused: ${release.why}`);
+    return { exitCode: 1 };
+  }
+
   editOpusFrontMatter(opusPath, (doc) => {
     doc.setIn(["state"], "halted");
     doc.setIn(["halted_at"], now.toISOString());
@@ -1413,6 +1425,7 @@ export function runHalt(args: string[], opts: WriteOptions = {}): WriteResult {
   });
 
   console.log(`${opusId}: state=halted by=${decisionId}`);
+  if (!writeRelease(opusId, "halt", release)) return { exitCode: 1 };
   return { exitCode: 0 };
 }
 
