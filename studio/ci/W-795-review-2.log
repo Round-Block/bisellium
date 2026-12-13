@@ -1,0 +1,22 @@
+# opus: W-795
+# phase: build
+# round: 2
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a265fd-0c05-74c0-a0d1-355a92a8854f
+# outcome: passed
+# at: 2026-12-13T02:59:44.895Z
+# tree: tree:8dcc29e963679ad9c5297659d21cf82c1e79751c
+# brief: briefs/W-795.md blob:7125d1135c8f1f3a0259e3d44c6536d99d982354
+# ticket: {"opus":"W-795","step":"review","action":"verdict-build","round":2,"actor":"censor","studio":"studio","head":"4431fdcf5ed44be3bbaf2380c6f07b6be7952510","brief":"7125d1135c8f1f3a0259e3d44c6536d99d982354","at":"2026-12-13T02:59:24.298Z"}
+
+## Findings
+No findings
+
+## Earlier findings
+- ci/W-795-review-1.log #1: closed — packages/cli/src/next.ts:1556 now evaluates the handoff hold before the W-699 stale-gate return at line 1564; packages/cli/src/next-review.test.ts:2708 pins the shadowing world red on b41a475d and green on 49af127e, while preserving the stale-gate order after a post-red builder handoff.
+
+## Verdict
+The round-1 blocker is closed, the regression world is causal, and the fix-round and light-gate evidence pass.
+
+VERDICT: PASS
