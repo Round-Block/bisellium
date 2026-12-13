@@ -24,12 +24,13 @@ import { admissionLimit, readBriefLimit } from "@bisellium/commands/brief-admiss
 import { briefAdmissionProblems } from "@bisellium/commands/lifecycle.js";
 import { sourceTreeHash, hookReceiptStatuses, HOOK_DEAD_RECENT_RECEIPTS } from "@bisellium/shim";
 import { owedRetros } from "./retro.js";
-import { checkPipeExit, checkProcess, checkSessionHandoff, LESSON_FIX_KEY, readLessonFixFrom } from "./rules/process.js";
+import { checkPipeExit, checkProcess, checkSessionHandoff, citesRepoPath, LESSON_FIX_KEY, readLessonFixFrom, repoStudio } from "./rules/process.js";
 import { checkLex } from "./rules/lex.js";
 import { checkInstructions } from "./rules/instructions.js";
 import { checkDocs } from "./rules/docs.js";
 import { checkMilestones } from "./rules/milestones.js";
 import { checkQueue } from "./rules/queue.js";
+import { readQueue } from "./queue.js";
 import { checkReceipts } from "./rules/receipts.js";
 import { checkEvidence } from "./rules/evidence.js";
 import { checkPaths } from "./rules/paths.js";
@@ -981,6 +982,15 @@ export function checkStudio(root: string, now: Date = new Date(), opts: CheckOpt
     } catch { /* unreadable dir: nothing to report beyond what listMd found */ }
   }
 
+  // ---- --repo's valid domain (W-555: repo.studio) -----------------------------
+  // a Git repository holding the officina, as lesson.evidence's tracked half and queue.lanes read it; judged once, and
+  // only when one of them has input (leads' meet 3135): a queue.yml that is not absent, or a lesson citing a non-URL path.
+  // A refusal is one block, before any rule module runs, and checkQueue (queue.lanes) gets no --repo. lesson.evidence's
+  // tracked half reads the same judge (rules/process.ts). Every other --repo reader keeps it as a source repository.
+  const readsRepo = (): boolean => readQueue(root).kind !== "absent" || citesRepoPath(root);
+  const repoAt = opts.repo === undefined || !readsRepo() ? undefined : repoStudio(root, opts.repo);
+  if (repoAt !== undefined && "why" in repoAt) add("repo.studio", "block", "--repo", `--repo ${opts.repo} is not a Git repository holding this officina: ${repoAt.why}; lesson.evidence's tracked half and queue.lanes are not judged (pass the repository the officina is in)`);
+
   // ---- rule modules (Seam S2) -----------------------------------------------
   const ruleOpts: RuleOpts = { now, repo: opts.repo, manifest: m };
   findings.push(...checkProcess(root, ruleOpts));
@@ -992,7 +1002,7 @@ export function checkStudio(root: string, now: Date = new Date(), opts: CheckOpt
   findings.push(...checkDesign(root, ruleOpts));
   findings.push(...checkTests(root, ruleOpts));
   findings.push(...checkMilestones(root, ruleOpts));
-  findings.push(...checkQueue(root, ruleOpts));
+  findings.push(...checkQueue(root, repoAt !== undefined && "why" in repoAt ? { ...ruleOpts, repo: undefined } : ruleOpts));
   findings.push(...checkReceipts(root, ruleOpts));
   findings.push(...checkSessionHandoff(root, ruleOpts));
   findings.push(...checkPipeExit(root, ruleOpts));

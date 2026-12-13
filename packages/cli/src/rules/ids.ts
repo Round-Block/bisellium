@@ -163,6 +163,7 @@ export const RULE_IDS: ReadonlySet<string> = new Set([
   "queue.shape",
   "receipt.shape",
   "records.unlanded",
+  "repo.studio",
   "retro.daily.missing",
   "research.report",
   "retro.daily.proposals",
