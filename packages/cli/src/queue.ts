@@ -200,8 +200,8 @@ export function liftQueueRefusal(studio: string, opus: string): string | undefin
 
 /** The states an idle lane may take an entry in: the ones `next --all` lists (greenlit up to review). */
 const TAKEABLE = new Set(["greenlit", "building", "verifying", "review"]);
-/** A lane whose opus is in one of these holds nothing: the lane is idle. */
-const RELEASED = new Set(["done", "halted"]);
+/** A lane whose opus is in one of these holds nothing: the lane is idle. W-806: `queue.released` refuses one ranked or in a lane. */
+export const RELEASED: ReadonlySet<string> = new Set(["done", "halted"]);
 
 /** W-512: one lane as the queue reads it: the opus it holds (busy), or the entry it takes (idle), and each entry passed over. */
 interface LaneTake {

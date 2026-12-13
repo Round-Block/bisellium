@@ -646,6 +646,7 @@ const PINNED_B: PinnedB[] = [
     disposition: "derived",
     why: "--cascade passes Number() + Number.isFinite in runRetro (:565-567); a finite number carries no separator",
   },
+  { key: "packages/cli/src/rules/queue.ts:stateOf#1", disposition: "guarded", why: "W-806: opera/<id>.md for an id readQueue passed (isId: ID_RE, no ..), read only through readContainedRegularFile under opera/" },
   {
     key: "packages/cli/src/tick.ts:writeDailyActum#1",
     disposition: "bypass",

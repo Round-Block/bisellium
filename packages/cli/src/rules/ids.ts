@@ -159,6 +159,7 @@ export const RULE_IDS: ReadonlySet<string> = new Set([
   "process.prompt_templates",
   "process.review_tier",
   "process.tdd",
+  "queue.released",
   "queue.shape",
   "receipt.shape",
   "records.unlanded",
