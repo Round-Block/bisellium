@@ -91,3 +91,105 @@ test("W-806-b1 the real studio: queue.released is a registered rule id and check
   const real = checkStudio(join(REPO, "studio"), new Date(), { repo: REPO });
   assert.deepEqual(real.findings.filter((f) => f.rule === "queue.released"), [], "the real studio's queue.yml ranks and lanes only live opera");
 });
+
+// ---- W-806-b2 ---------------------------------------------------------------------------------------------------------
+const B2_QUEUE = [
+  "queues:",
+  "  engineering:",
+  "    lanes: { E1: W-900, E2: ~ }",
+  "    next:",
+  "    # s1: W-900 first (this comment line is kept in place)",
+  '      - { opus: W-900, says: "the opus made done", folded: [W-902] } # its own line goes with it',
+  '      - { opus: W-901, says: "the next ranked" }',
+  "halted: []",
+  "",
+].join("\n");
+const B2_AFTER = [
+  "queues:",
+  "  engineering:",
+  "    lanes: { E1: ~, E2: ~ }",
+  "    next:",
+  "    # s1: W-900 first (this comment line is kept in place)",
+  '      - { opus: W-901, says: "the next ranked" }',
+  "halted: []",
+  "",
+].join("\n");
+const recordOf = (id: string, state: string): string => recordText({ id, state, probationes: {} });
+const lane = (studio: string, state: (o: string) => string | undefined): string[] => {
+  const q = readQueue(studio);
+  assert.equal(q.kind, "ok", `queue.yml reads in ${studio}`);
+  return q.kind === "ok" ? laneLines(q.file, state) : [];
+};
+
+test("W-806-b2 a done perform removes the opus's ranked line and clears its lane in its own commit, and check passes that commit", { timeout: 1_800_000 }, () => {
+  const w = world("w806-b2", "cleanup");
+  scenario(w, { list: mergedList(w) });
+  ensureMaster(w);
+  put(w.studio, "opera/W-901.md", recordOf("W-901", "backlog"));
+  put(w.studio, "opera/W-902.md", recordOf("W-902", "backlog"));
+  put(w.studio, "queue.yml", B2_QUEUE);
+  commit(w.repo, "chore(studio): rank W-900 and W-901");
+  git(w.repo, ["push", "-q", "origin", "master"]);
+  const done = next(w, [OPUS, "--perform", "--expect", "done"]);
+  expectStep(done, "done", "performed", "the done perform commits");
+  const chore = `refs/heads/chore/done-${OPUS}`;
+  const paths = git(w.repo, ["diff-tree", "--no-commit-id", "--name-only", "-r", git(w.repo, ["rev-parse", chore])]).split("\n").sort();
+  assert.deepEqual(paths, [`studio/opera/${OPUS}.md`, "studio/queue.yml"], "the done commit holds the record and queue.yml");
+  assert.equal(git(w.repo, ["show", `${chore}:studio/queue.yml`]) + "\n", B2_AFTER, "the ranked line (its folded list and its own-line comment) is gone, the lane is ~, every other byte kept");
+  // check judges the done commit's tree: no queue finding; with the line left behind (the base's done), the rule refuses it
+  const tree = join(w.root, "done-tree");
+  git(w.repo, ["worktree", "add", "-q", "--detach", tree, chore]);
+  assert.deepEqual(queueFindings(join(tree, "studio"), tree), [], "check passes the done commit: no queue.released, no queue.shape");
+  writeFileSync(join(tree, "studio", "queue.yml"), B2_QUEUE);
+  assert.deepEqual(
+    queueFindings(join(tree, "studio"), tree).map((f) => f.message),
+    ["queue engineering next #1 ranks W-900, which is done: remove its line (done and halt do this)", "lane E1 of queue engineering holds W-900, which is done: set the lane to ~"],
+    "the same tree with the line left behind is refused: the rule is on in this world",
+  );
+  // the lane is offered at the next read, to the same opus it was offered before the clear (laneTakes reads a done lane as idle)
+  const state = (o: string): string | undefined => (o === OPUS ? "done" : "greenlit");
+  assert.equal(lane(join(tree, "studio"), state)[0], `lane: engineering E1 · idle (${OPUS} done) · takes W-901 (#2) · skipped ${OPUS} (#1): done`, "before the clear: E1 idle, takes W-901");
+  writeFileSync(join(tree, "studio", "queue.yml"), B2_AFTER);
+  assert.equal(lane(join(tree, "studio"), state)[0], "lane: engineering E1 · idle · takes W-901 (#1)", "after the clear: E1 idle, takes the same W-901");
+
+  // an opus no queue ranks: the done commit holds the record alone, queue.yml byte for byte
+  const u = world("w806-b2-unranked", "cleanup");
+  scenario(u, { list: mergedList(u) });
+  ensureMaster(u);
+  put(u.studio, "opera/W-901.md", recordOf("W-901", "backlog"));
+  const unranked = "queues:\n  engineering:\n    lanes: { E1: W-901 }\n    next:\n      - { opus: W-901, says: \"not the opus made done\" }\n";
+  put(u.studio, "queue.yml", unranked);
+  commit(u.repo, "chore(studio): rank W-901 only");
+  git(u.repo, ["push", "-q", "origin", "master"]);
+  expectStep(next(u, [OPUS, "--perform", "--expect", "done"]), "done", "performed", "an unranked opus's done perform commits");
+  const uPaths = git(u.repo, ["diff-tree", "--no-commit-id", "--name-only", "-r", git(u.repo, ["rev-parse", chore])]).split("\n");
+  assert.deepEqual(uPaths, [`studio/opera/${OPUS}.md`], "an unranked opus's done commit holds the record alone");
+  assert.equal(readFileSync(join(u.studio, "queue.yml"), "utf8"), unranked, "queue.yml is unchanged");
+
+  // a queue.yml already dirty before the done never rides its commit: the perform refuses, as before W-806
+  const d = world("w806-b2-dirty", "cleanup");
+  scenario(d, { list: mergedList(d) });
+  ensureMaster(d);
+  put(d.studio, "opera/W-901.md", recordOf("W-901", "backlog"));
+  put(d.studio, "opera/W-902.md", recordOf("W-902", "backlog"));
+  put(d.studio, "queue.yml", B2_QUEUE);
+  commit(d.repo, "chore(studio): rank W-900 and W-901");
+  git(d.repo, ["push", "-q", "origin", "master"]);
+  writeFileSync(join(d.studio, "queue.yml"), B2_QUEUE.replace("the next ranked", "a clerk's unlanded edit"));
+  const dirty = next(d, [OPUS, "--perform", "--expect", "done"]);
+  assert.notEqual(dirty.first, `next: ${OPUS} done performed`, ran("a dirty queue.yml holds the done perform", dirty));
+  assert.equal(git(d.repo, ["show", `master:studio/opera/${OPUS}.md`]).includes('state: "done"'), false, "nothing was committed");
+});
+
+test("W-806-b2 a held queue.yml refuses the done before any write", { timeout: 1_800_000 }, () => {
+  const w = world("w806-b5", "cleanup");
+  scenario(w, { list: mergedList(w) });
+  ensureMaster(w);
+  put(w.studio, "queue.yml", "queues:\n  engineering:\n    lanes: { E1: W-900 }\n    next:\n      - { opus: W-900, says: \"ranked\" }\ncut: 3\n");
+  commit(w.repo, "chore(studio): a held queue");
+  const before = readFileSync(join(w.studio, "opera", `${OPUS}.md`), "utf8");
+  const d = cli(w, ["done", OPUS, "--sella", "producer", "--studio", w.studio, "--now", T.done], w.repo);
+  assert.equal(d.status, 1, ran("a held queue.yml refuses done", d));
+  assert.match(d.err, new RegExp(`^${OPUS}: done refused: queue\\.yml is malformed: .+$`, "m"), "the refusal names the held queue");
+  assert.equal(readFileSync(join(w.studio, "opera", `${OPUS}.md`), "utf8"), before, "the record is unchanged");
+});
