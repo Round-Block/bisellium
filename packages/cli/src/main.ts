@@ -27,6 +27,7 @@ import { runProbe } from "./probe.js";
 import { handMergeRefusal } from "./hand-merge.js";
 import { runReady, runDone, runReview, runRed, runHalt, runLift, runConclude, runWaive, runAmend } from "./lifecycle.js";
 import { liftQueueRefusal } from "./queue.js";
+import { planRelease } from "./queue-release.js";
 import { runVerdict } from "./verdict.js";
 import { runServe } from "./serve.js";
 import { leaveSession, sessionRefusal } from "./guard.js";
@@ -125,7 +126,7 @@ async function main(argv: string[]): Promise<number> {
   if (cmd === "conclude") return runConclude(rest).exitCode;
   if (cmd === "waive") return runWaive(rest).exitCode;
   if (cmd === "amend") return runAmend(rest).exitCode;
-  if (cmd === "done") return runDone(rest, { mergeRefusal: handMergeRefusal }).exitCode;
+  if (cmd === "done") return runDone(rest, { mergeRefusal: handMergeRefusal, queueRelease: planRelease }).exitCode;
   if (cmd === "review") return runReview(rest).exitCode;
   if (cmd === "verdict") return runVerdict(rest).exitCode;
   if (cmd === "red") return (await runRed(rest)).exitCode;

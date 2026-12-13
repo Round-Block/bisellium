@@ -45,6 +45,7 @@ import { ensureRealDirectory, existingRealDirectory, requireRealDirectory } from
 import { createOpusBranch } from "./branch.js";
 import { milestonesLine } from "./exits.js";
 import { laneLines, QUEUE_FILE, readQueue, startOrder, type LaneHeld, type StartOrder } from "./queue.js";
+import { planRelease } from "./queue-release.js";
 import { aheadIn, meanwhileLines, readLocks, waitOf, type Owed } from "./meanwhile.js";
 import { STEPS, checkCollection, loadMarker, loadOpusRecord, parseOpusRecord, walkReal, walkStudio, type Marker, type Step } from "./inputs.js";
 import { ID_RE } from "./check.js";
@@ -4207,7 +4208,7 @@ function performDone(f: Facts, d: Derived): StepResult {
     const stuck = rollback(repo, chore, base, staged, drop);
     return heldResult(stuck === undefined ? reason : `${reason}; ${stuck}`);
   };
-  const cap = capture(() => runDone([id, "--sella", "producer", "--studio", f.studioAbs], { mergeRefusal: handMergeRefusal }));
+  const cap = capture(() => runDone([id, "--sella", "producer", "--studio", f.studioAbs], { mergeRefusal: handMergeRefusal, queueRelease: planRelease }));
   if (cap.exit !== 0) {
     const text = [...cap.err, ...cap.out].map(one).filter(Boolean);
     const r = unwind(text[0] ?? `done exited ${cap.exit}`);
@@ -4215,8 +4216,10 @@ function performDone(f: Facts, d: Derived): StepResult {
   }
   const changes = trackedChanges(repo);
   const changed = typeof changes === "string" ? [] : changes.flatMap(touched).filter((p) => p !== entry);
-  if (typeof changes === "string" || changed.some((p) => !rides(p))) {
-    const r = unwind(`done changed tracked paths other than ${only}, the handoff and the dossier pages; nothing committed, ${chore} left for inspection`, [], false);
+  // W-806: queue.yml rides as done's own release (it was clean before: dirtyHold refused it above)
+  const queue = `${f.studioRel}/${QUEUE_FILE}`;
+  if (typeof changes === "string" || changed.some((p) => !rides(p) && p !== queue)) {
+    const r = unwind(`done changed tracked paths other than ${only}, ${queue}, the handoff and the dossier pages; nothing committed, ${chore} left for inspection`, [], false);
     return { ok: false, lines: [...r.lines, ...changed.map((p) => `changed: ${p}`)] };
   }
   // verify's certificates are new files: exactly the evidence each automated gate recorded, validated again on the record to be committed

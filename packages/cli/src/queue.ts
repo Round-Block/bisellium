@@ -104,6 +104,12 @@ function entries(v: unknown, where: string, problems: string[]): QueueEntry[] {
  * entry, and every opus named has a record.
  */
 export function readQueue(studio: string, base?: string): QueueRead {
+  const read = readQueueText(studio, base);
+  return read.kind === "ok" ? { kind: "ok", file: read.file } : read;
+}
+
+/** W-806: `readQueue` with the bytes it judged, so a writer splices the very text the reader passed. */
+export function readQueueText(studio: string, base?: string): { kind: "absent" } | { kind: "held"; why: string; problems: string[] } | { kind: "ok"; file: QueueFile; text: string } {
   // W-558 (r1 fix): the studio and its components below any checkout `base` are real directories (the one walk, `walkStudio`)
   const below = walkStudio(studio, base);
   if (below.kind === "absent") return { kind: "absent" };
@@ -112,12 +118,18 @@ export function readQueue(studio: string, base?: string): QueueRead {
   const read = readInput(QUEUE_FILE, () => readContainedRegularFile(studio, QUEUE_FILE, ""), (bytes) => bytes);
   if (read.kind === "absent") return { kind: "absent" };
   if (read.kind === "error") return { kind: "held", why: read.why, problems: [read.why] };
-  const file = { bytes: read.value };
+  const text = read.value.toString("utf8");
+  const judged = judgeQueue(studio, text);
+  return judged.kind === "ok" ? { ...judged, text } : judged;
+}
+
+/** W-806: the judgement `readQueue` passes on a queue.yml's text (everything after the read), for the officina at `studio`. */
+export function judgeQueue(studio: string, text: string): QueueRead {
   const problems: string[] = [];
   const held = (): QueueRead => ({ kind: "held", why: `${QUEUE_FILE} is malformed: ${problems.join("; ")}`, problems });
   let doc: unknown;
   try {
-    doc = parseYaml(file.bytes.toString("utf8"));
+    doc = parseYaml(text);
   } catch (e) {
     problems.push(`it does not parse: ${(e as Error).message.split("\n")[0]}`);
     return held();

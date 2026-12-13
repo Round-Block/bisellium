@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { readFront } from "@bisellium/adapter-native";
 import { mergeRefusal } from "./integrate.js";
 import { runDone } from "./lifecycle.js";
+import { planRelease } from "./queue-release.js";
 
 interface CloseResult {
   ok: boolean;
@@ -38,7 +39,7 @@ export function executeClose(studio: string, opusId: string): CloseResult {
   const validation = closeChecks(studio, opusId);
   if (!validation.ok) return validation;
 
-  const doneResult = runDone([opusId, "--studio", studio], { mergeRefusal });
+  const doneResult = runDone([opusId, "--studio", studio], { mergeRefusal, queueRelease: planRelease });
   if (doneResult.exitCode !== 0) return { ok: false, error: `done failed (exit ${doneResult.exitCode})` };
 
   return { ok: true };
