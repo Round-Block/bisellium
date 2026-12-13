@@ -7,7 +7,7 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-763, E2: W-795, UI0: W-721 }
+    lanes: { E1: W-763, E2: ~, UI0: W-721 }
     # s222 D-289 am.9 (meet 2261, Patron s222): W-763 then W-751 ranked directly after W-786, ahead of W-622 and W-761's retake; no new hand patch; kill_when: W-751 landed
     # s219 producer's call (flow): E1 takes W-787 (spec signed, Sol spec r4 PASS; `next` held it at branch: no free lane, meet 2239 P7). W-784 is built, review-passed and merged with the D-289 series (a9781715); it waits only on its done record, which W-787's merge reader writes, so it loses nothing. W-622 still takes E1 once W-787 and W-786 land (Patron s196)
     # s209 producer's call (flow): E1 takes W-784 (spec signed, Sol spec r2 PASS; `next` held it at branch: no free lane). W-779 is built and review-passed and waits only on the series landing as one sha (D-289 am.2), so it loses nothing; it stays branched. W-622 still takes E1 once the series lands (Patron s196)
@@ -36,8 +36,6 @@ queues:
     # s212 retro 2026-12-03 folded×w389: W-389 re-ranked from deferred to directly below W-772 (producer's ranking call)
     # s202 D-289 am.2 (meets 1984, 2117; Patron s201): one series, one sha: master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784; W-784 first in next, branches on the rebased W-774; one ci --opus on its tree counts for all five
       - { opus: W-763, says: "Prep for W-751: process.test.ts stub helpers; w751-cap-meet-1937; engineering-lead; feature M8/1; s174" }
-    # s258 D-289 am.18 (routes 2450, 2452; both leads rule (d)): W-795 ranked directly before W-751; W-763 parked at build named (fix) until it lands; ...kill_when: W-795 landed
-      - { opus: W-795, says: "next.ts redo: record-only blockers answered by a builder record commit get a re-review, not a fix; fix check waits for the builder handoff; unparks W-763; ops-lead; bug M8/3; routes 2450, 2452; s258" }
     # s267 D-289 am.23 (meet 2502, 3/3): W-804 (citation-form class closer, W-795 remainder) ranked directly after W-795, ahead of W-798; branches after W-795 merges
       - { opus: W-804, says: "Token with a line cites a path: closes the extensionless <token>:<line> citation class (D-061 §4 remainder); meet 2502; engineering-lead; subtask M8/3; s267" }
     # s270 D-289 am.24 (meet 2515 part 1, 2/2): W-806 (check refuses a done or halted opus ranked) ranked directly after W-804, ahead of W-798
