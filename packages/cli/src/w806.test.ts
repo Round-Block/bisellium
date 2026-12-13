@@ -193,3 +193,92 @@ test("W-806-b2 a held queue.yml refuses the done before any write", { timeout: 1
   assert.match(d.err, new RegExp(`^${OPUS}: done refused: queue\\.yml is malformed: .+$`, "m"), "the refusal names the held queue");
   assert.equal(readFileSync(join(w.studio, "opera", `${OPUS}.md`), "utf8"), before, "the record is unchanged");
 });
+
+// ---- W-806-b3 ---------------------------------------------------------------------------------------------------------
+const B3_QUEUE = [
+  "queues:",
+  "  # a comment above the queue, kept",
+  "  engineering:",
+  "    lanes: { E1: W-002, E2: W-006 }",
+  "    next:",
+  "      # W-002's note: kept in place, above the entry after it",
+  '      - { opus: W-002, says: "building", folded: [W-007] } # same-line note moves with it',
+  '      - { opus: W-006, says: "greenlit" }',
+  "halted:",
+  '  - { opus: W-003, says: "an earlier halt" }',
+  "cut: []",
+  "",
+].join("\n");
+const halt = (studio: string, id: string): { status: number | null; out: string; err: string } => {
+  mkdirSync(join(studio, "decisions"), { recursive: true });
+  writeFileSync(join(studio, "decisions", "D-900.md"), "# D-900\n\nDecision fixture.\n");
+  return bis(studio, ["halt", id, "--reason", "r", "--resume-when", "never", "--decision", "D-900", "--sella", "eng-lead", "--studio", studio, "--now", NOW.toISOString()]);
+};
+
+test("W-806-b3 a halt moves the opus's ranked line to the end of halted: and clears its lane, and check passes", () => {
+  const s = sample("b3");
+  writeFileSync(join(s, "queue.yml"), B3_QUEUE);
+  const r = halt(s, "W-002");
+  assert.equal(r.status, 0, `halt exits 0: ${r.err}`);
+  assert.equal(
+    readFileSync(join(s, "queue.yml"), "utf8"),
+    [
+      "queues:",
+      "  # a comment above the queue, kept",
+      "  engineering:",
+      "    lanes: { E1: ~, E2: W-006 }",
+      "    next:",
+      "      # W-002's note: kept in place, above the entry after it",
+      '      - { opus: W-006, says: "greenlit" }',
+      "halted:",
+      '  - { opus: W-003, says: "an earlier halt" }',
+      '  - { opus: W-002, says: "building", folded: [W-007] } # same-line note moves with it',
+      "cut: []",
+      "",
+    ].join("\n"),
+    "the line, its folded list and its same-line comment move last under halted:, at halted:'s indent; the lane is ~; every comment line stays",
+  );
+  assert.match(r.out, /^W-002: queue\.yml: moved from queue engineering next #1 to the end of halted:$/m, "halt names the move");
+  assert.match(r.out, /^W-002: queue\.yml: lane E1 of queue engineering set to ~$/m, "halt names the lane");
+  assert.deepEqual(queueFindings(s), [], "check passes the halted studio: no queue.released, no queue.shape");
+
+  // halted: [] becomes a block list holding the line; no halted: key gains one at the end of the file
+  const empty = sample("b3-empty");
+  writeFileSync(join(empty, "queue.yml"), B3_QUEUE.replace('halted:\n  - { opus: W-003, says: "an earlier halt" }\n', "halted: []\n"));
+  assert.equal(halt(empty, "W-006").status, 0, "halt over halted: [] exits 0");
+  const w006Out = B3_QUEUE.replace("E2: W-006", "E2: ~").replace('      - { opus: W-006, says: "greenlit" }\n', "");
+  assert.equal(
+    readFileSync(join(empty, "queue.yml"), "utf8"),
+    w006Out.replace('halted:\n  - { opus: W-003, says: "an earlier halt" }\n', 'halted:\n  - { opus: W-006, says: "greenlit" }\n'),
+    "halted: [] becomes a block list of the one line",
+  );
+  assert.deepEqual(queueFindings(empty), [], "check passes");
+  const none = sample("b3-none");
+  writeFileSync(join(none, "queue.yml"), B3_QUEUE.replace('halted:\n  - { opus: W-003, says: "an earlier halt" }\n', ""));
+  assert.equal(halt(none, "W-006").status, 0, "halt with no halted: key exits 0");
+  assert.equal(
+    readFileSync(join(none, "queue.yml"), "utf8"),
+    w006Out.replace('halted:\n  - { opus: W-003, says: "an earlier halt" }\n', "") + 'halted:\n  - { opus: W-006, says: "greenlit" }\n',
+    "a halted: key is added at the end of the file",
+  );
+  assert.deepEqual(queueFindings(none), [], "check passes");
+});
+
+test("W-806-b3 a queue.yml the release cannot edit refuses the halt before any write", () => {
+  const s = sample("b5-held");
+  const heldQueue = B3_QUEUE.replace("cut: []", "cut: 3");
+  writeFileSync(join(s, "queue.yml"), heldQueue);
+  const record = readFileSync(join(s, "opera", "W-002.md"), "utf8");
+  const r = halt(s, "W-002");
+  assert.equal(r.status, 1, `a held queue.yml refuses the halt: ${r.out}${r.err}`);
+  assert.match(r.err, /^W-002: halt refused: queue\.yml is malformed: .+$/m, "the refusal names the held queue");
+  assert.equal(readFileSync(join(s, "opera", "W-002.md"), "utf8"), record, "the record is unchanged");
+  assert.equal(readFileSync(join(s, "queue.yml"), "utf8"), heldQueue, "queue.yml is unchanged");
+  const flow = sample("b5-flow");
+  const flowQueue = 'queues:\n  engineering:\n    lanes: { E1: W-002 }\n    next: [ { opus: W-002, says: "a flow list" } ]\n';
+  writeFileSync(join(flow, "queue.yml"), flowQueue);
+  const f = halt(flow, "W-002");
+  assert.equal(f.status, 1, "a flow next list refuses the halt");
+  assert.match(f.err, /^W-002: halt refused: queue\.yml cannot be edited for W-002: queue engineering next is not a block list; edit it by hand$/m, "the refusal names the form");
+  assert.equal(readFileSync(join(flow, "queue.yml"), "utf8"), flowQueue, "queue.yml is unchanged");
+});
