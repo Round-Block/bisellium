@@ -282,3 +282,98 @@ test("W-806-b3 a queue.yml the release cannot edit refuses the halt before any w
   assert.match(f.err, /^W-002: halt refused: queue\.yml cannot be edited for W-002: queue engineering next is not a block list; edit it by hand$/m, "the refusal names the form");
   assert.equal(readFileSync(join(flow, "queue.yml"), "utf8"), flowQueue, "queue.yml is unchanged");
 });
+
+// ---- W-806-b4 ---------------------------------------------------------------------------------------------------------
+const LESSON = (evidence: string[]): string => `---\nid: L-001\nat: 2026-10-02T00:00:00Z\nclass: tests×fixture\naddressed_by: "prose: fixture"\nevidence:\n${evidence.map((e) => `  - ${e}`).join("\n")}\n---\nA fixture lesson.\n`;
+
+// Sol spec round 2, finding 1: --repo's valid domain is a Git repository holding the officina; anything else is one
+// repo.studio block before lesson.evidence's tracked half runs, so a wrong --repo never passes an untracked citation.
+const outOfDomain = (studio: string, repo: string): string[] =>
+  checkStudio(studio, NOW, { repo }).findings.filter((f) => f.rule === "repo.studio" || f.rule === "lesson.evidence").map((f) => `${f.rule} ${f.level}`);
+/** A git repository holding a sample-studio copy whose one lesson cites a file on disk that git does not track. */
+function untrackedCitation(tag: string): string {
+  const repo = mkdtempSync(join(tmpdir(), `w806-b4-${tag}-`));
+  dirs.push(repo);
+  cpSync(SAMPLE, join(repo, "studio"), { recursive: true });
+  put(join(repo, "studio"), "lessons/L-001.md", LESSON(["ci/W-001-untracked.log"]));
+  git(repo, ["init", "-q", "-b", "master"]);
+  commit(repo, "fixture");
+  put(join(repo, "studio"), "ci/W-001-untracked.log", "on disk, never added\n");
+  return join(repo, "studio");
+}
+
+test("W-806-b4 lesson.evidence refuses a cited path git does not track, judged against the repository's index", () => {
+  const repo = mkdtempSync(join(tmpdir(), "w806-b4-"));
+  dirs.push(repo);
+  cpSync(SAMPLE, join(repo, "studio"), { recursive: true });
+  const studio = join(repo, "studio");
+  put(studio, "ci/W-001-tracked.log", "tracked\n");
+  put(studio, "lessons/L-001.md", LESSON(["ci/W-001-tracked.log", "ci/W-001-untracked.log", "https://example.invalid/x"]));
+  git(repo, ["init", "-q", "-b", "master"]);
+  commit(repo, "fixture");
+  put(studio, "ci/W-001-untracked.log", "on disk, never added\n");
+  const evidence = (o: { repo?: string } = { repo }): string[] => checkStudio(studio, NOW, o).findings.filter((f) => f.rule === "lesson.evidence").map((f) => `${f.level} ${f.where} ${f.message}`);
+  assert.deepEqual(
+    evidence(),
+    ['block lessons/L-001.md evidence "ci/W-001-untracked.log" is not a file git tracks (studio/ci/W-001-untracked.log, git ls-files): a lesson cites only committed evidence; stage the cited file before check'],
+    "the untracked cited file is refused though it is on disk, its finding telling a kit to stage it before check; the tracked one and the external URL pass",
+  );
+  git(repo, ["add", "--", "studio/ci/W-001-untracked.log"]);
+  assert.deepEqual(evidence(), [], "staged (in the index) is tracked");
+  git(repo, ["rm", "-q", "--cached", "--", "studio/ci/W-001-untracked.log"]);
+  assert.equal(evidence().length, 1, "unstaged again: refused again");
+  assert.deepEqual(evidence({}), [], "no --repo: the committed-tree half is inert (a stated limit)");
+  const bare = mkdtempSync(join(tmpdir(), "w806-b4-nogit-"));
+  dirs.push(bare);
+  cpSync(studio, join(bare, "studio"), { recursive: true });
+  assert.deepEqual(outOfDomain(join(bare, "studio"), bare), ["repo.studio block"], "a --repo git cannot read as the officina's repository: one repo.studio block, no lesson.evidence finding (fail closed)");
+  writeFileSync(join(repo, ".git", "index"), "not an index\n");
+  const unjudged = checkStudio(studio, NOW, { repo }).findings.filter((f) => f.rule === "lesson.evidence");
+  assert.equal(unjudged.length, 2, "git ls-files failing in a repository the guard admits (its index unreadable) refuses each cited repo path (fail closed)");
+  assert.ok(unjudged.every((f) => f.level === "block" && f.message.includes("cannot be judged against the committed tree: git ls-files failed")), JSON.stringify(unjudged));
+});
+
+test("W-806-b4 another valid Git repository as --repo: one repo.studio block, no lesson.evidence finding", () => {
+  const other = mkdtempSync(join(tmpdir(), "w806-b4-other-"));
+  dirs.push(other);
+  put(other, "README.md", "another repository\n");
+  git(other, ["init", "-q", "-b", "master"]);
+  commit(other, "another repository");
+  const urlOnly = mkdtempSync(join(tmpdir(), "w806-b4-url-"));
+  dirs.push(urlOnly);
+  cpSync(SAMPLE, join(urlOnly, "studio"), { recursive: true });
+  put(join(urlOnly, "studio"), "lessons/L-001.md", LESSON(["https://example.invalid/x"]));
+  assert.deepEqual(
+    { citing: outOfDomain(untrackedCitation("wrong"), other), noCitation: outOfDomain(join(urlOnly, "studio"), other) },
+    { citing: ["repo.studio block"], noCitation: [] },
+    "another valid Git repository that does not hold the officina: one repo.studio block, no lesson.evidence finding; another valid repository, no lesson citing a repo path: no repo.studio",
+  );
+});
+
+test("W-806-b4 the officina in a repository nested under --repo: one repo.studio block, no lesson.evidence finding", () => {
+  const outer = mkdtempSync(join(tmpdir(), "w806-b4-outer-"));
+  dirs.push(outer);
+  put(outer, "README.md", "the outer repository\n");
+  git(outer, ["init", "-q", "-b", "master"]);
+  commit(outer, "the outer repository");
+  const inner = join(outer, "inner");
+  cpSync(SAMPLE, join(inner, "studio"), { recursive: true });
+  put(join(inner, "studio"), "lessons/L-001.md", LESSON(["ci/W-001-untracked.log"]));
+  git(inner, ["init", "-q", "-b", "master"]);
+  commit(inner, "the nested repository");
+  put(join(inner, "studio"), "ci/W-001-untracked.log", "on disk, never added\n");
+  assert.deepEqual(outOfDomain(join(inner, "studio"), outer), ["repo.studio block"], "an officina in a repository nested under --repo: one repo.studio block, no lesson.evidence finding");
+});
+
+test("W-806-b4 a --repo that is not a Git repository: one repo.studio block, no lesson.evidence finding", () => {
+  const plain = mkdtempSync(join(tmpdir(), "w806-b4-plain-"));
+  dirs.push(plain);
+  assert.deepEqual(outOfDomain(untrackedCitation("plain"), plain), ["repo.studio block"], "a directory that is not a Git repository: one repo.studio block, no lesson.evidence finding");
+});
+
+test("W-806-b4 a --repo path that does not exist: one repo.studio block, no lesson.evidence finding", () => {
+  const parent = mkdtempSync(join(tmpdir(), "w806-b4-gone-"));
+  dirs.push(parent);
+  const gone = join(parent, "no-such-directory");
+  assert.deepEqual(outOfDomain(untrackedCitation("gone"), gone), ["repo.studio block"], "a --repo path that does not exist: one repo.studio block, no lesson.evidence finding");
+});
