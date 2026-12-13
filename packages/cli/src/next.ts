@@ -1501,7 +1501,13 @@ function deriveLadder(f: Facts): Derived {
     const lightCited = failedNow && outside === 0 && failedRound !== undefined && evidenceOnly(failedRound) && lightOn && citesOnlyLight(failedRound, lightLogRel(id, cur));
     const relit = lightCited && evidenceFix === 0 ? lightPassedSince(f, failedRound!, cur) : false;
     if (typeof relit !== "boolean") return hold("build", relit.why);
-    const redo = failedNow && outside === 0 && evidenceFix === 0 && !relit;
+    // W-795 (routes w763-br2-route-2450, -2452): a failed round whose standing blockers each cite only this opus's record,
+    // none a security blocker, is answered by a commit after its log that changes that record, once the builder's handoff
+    // is recorded after the log (`builderHandover`): such an answer orders the re-review at this tree, never a builder fix
+    const recordFix = failedNow && outside === 0 && evidenceFix === 0 && !relit && failedRound !== undefined && recordCitedOnly(failedRound, recordForms(f.studioRel, id)) ? fixedRecord(f, failedRound) : 0;
+    if (typeof recordFix !== "number") return hold("build", recordFix.why);
+    const answered = recordFix > 0 && builderHandover(f, b) !== undefined;
+    const redo = failedNow && outside === 0 && evidenceFix === 0 && !relit && !answered;
     // W-309 (D-072 C, D-086 D): after a failed round's fix commits, its fix check at this tree comes before the suite and the
     // re-review: none recorded at this tree is the review rung's fix-check perform; an open path goes back to the builder
     const fixRound = gate !== undefined && gate.status === "failed" && gate.tree !== cur ? gate.round : undefined;
@@ -1545,6 +1551,15 @@ function deriveLadder(f: Facts): Derived {
       if ("error" in cmds) return hold("build", cmds.error);
       return { ...named("build", "producer", fresh.stale ?? lightError?.error ?? "the light gates are not passed at the current source tree", `from .worktrees/${id}: a ladder-runner runs bisellium next ${id} --perform --expect build (the light gates at this tree, logged and committed alone, chore(studio): ${id} light gates); a failing light gate is a builder's`, [["light-gates", cmds.join(" ; ")], ...extra]), act: "light-gates" };
     };
+    // W-795 (lex production.md:154, :210): after a clean fix check the gates wait for the builder's handoff written after
+    // the fix round's newest source commit (git ancestry, never a commit's clock): `handedOverSince`
+    if (!admitted && lightError?.failed === undefined && !redo && fixRound !== undefined && fixCheck !== undefined) {
+      const since = handedOverSince(f, b, read.rounds.find((r) => r.n === fixRound));
+      if (typeof since !== "boolean") return hold("build", since.why);
+      const sella = builderSella(f.manifest, id);
+      if (!since)
+        return hold("build", `the fix check of review round ${fixRound} lists no open path in Files owned at this tree, and no handoff of ${sella} is recorded after its newest source commit (lex production.md:154, :210); run: bisellium handoff --opus ${id} --sella ${sella} --next "<what moves next>" --studio ${join(".worktrees", id, f.studioRel)}, commit ${recordRel(id)} on opus/${id}, then rerun`);
+    }
     // W-699: gate evidence older than the newest red is run again at this tree by the producer, never a builder's order
     if (!admitted && fresh.stale !== undefined && !redo)
       return lightOrder(
@@ -1615,7 +1630,7 @@ function deriveLadder(f: Facts): Derived {
       const qa = reviewCensor(f.manifest);
       if ("error" in qa) return hold("review", qa.error);
       const session = reviewSession(f.branch, id, "review", qa.censor, f.manifest);
-      return dispatch(f, "review", uiBranch.length > 0 ? uiBranch.join("; ") : gate === undefined ? "no review gate is recorded" : failedNow ? (outside > 0 ? `review round ${gate.round} failed at this tree and brief; ${outside} commit(s) after its log are empty or change the officina's manifest or a path that is not an officina record (D-086 B, W-491)` : relit ? `review round ${gate.round} failed at this tree and brief on evidence findings citing only ${lightLogRel(id, cur)}; the light gates ran again after its log and pass at this tree (W-735)` : `review round ${gate.round} failed at this tree and brief on evidence findings only; ${evidenceFix} commit(s) after its log add or change a path under ci/reds/${id}/ (W-428)`) : gate.tree === cur ? `review round ${gate.round} ${gate.status} against an older brief` : gate.status === "passed" ? `review round ${gate.round} passed an older tree` : `review round ${gate.round} ${gate.status} at an older tree`, {
+      return dispatch(f, "review", uiBranch.length > 0 ? uiBranch.join("; ") : gate === undefined ? "no review gate is recorded" : failedNow ? (outside > 0 ? `review round ${gate.round} failed at this tree and brief; ${outside} commit(s) after its log are empty or change the officina's manifest or a path that is not an officina record (D-086 B, W-491)` : relit ? `review round ${gate.round} failed at this tree and brief on evidence findings citing only ${lightLogRel(id, cur)}; the light gates ran again after its log and pass at this tree (W-735)` : answered ? `review round ${gate.round} failed at this tree and brief on findings citing only ${officinaRel(f.studioRel, recordRel(id))}; ${recordFix} commit(s) after its log change it, and the builder's handoff is recorded after the log (W-795)` : `review round ${gate.round} failed at this tree and brief on evidence findings only; ${evidenceFix} commit(s) after its log add or change a path under ci/reds/${id}/ (W-428)`) : gate.tree === cur ? `review round ${gate.round} ${gate.status} against an older brief` : gate.status === "passed" ? `review round ${gate.round} passed an older tree` : `review round ${gate.round} ${gate.status} at an older tree`, {
         phase: "review",
         round: Math.max(0, ...rounds.map((r) => r.n)) + 1,
         resume: rounds.length > 0,
@@ -2337,6 +2352,44 @@ function fixedOutside(f: Facts, round: BuildReviewRound | undefined): number | {
       return !recordOnly(paths, f.studioRel) || paths.includes(manifestRel(f.studioRel));
     }).length;
 }
+/**
+ * W-795 (lex production.md:154, :210): whether the builder's handoff was written after the fix round's newest source
+ * commit: the branch record's traditio is the builder's, at or after the newest red or review log (`builderHandover`),
+ * and, when a commit on opus/<id>'s first-parent line after the one that last changed `round`'s log, merges aside, is empty
+ * or changes a path that is not an officina record (`recordOnly`) or the manifest (W-328's reading), the record that the
+ * newest such commit holds carries no traditio or one at another time, so a commit after it wrote this one. Every read
+ * fails closed: an unread round, a log not committed on the branch, a git read that fails or a record there that does not
+ * parse is a hold's why.
+ */
+function handedOverSince(f: Facts, b: Dict, round: BuildReviewRound | undefined): boolean | { why: string } {
+  if (builderHandover(f, b) === undefined) return false;
+  const unjudged = "so the builder's handoff after the fix commits cannot be judged (W-795)";
+  if (round === undefined) return { why: `the failed review round's log cannot be read, ${unjudged}` };
+  const since = logCommit(f, round, unjudged);
+  if (typeof since !== "string") return since;
+  const rel = officinaRel(f.studioRel, recordRel(f.id));
+  const log = git(f.repo, ["log", "--first-parent", "--no-merges", "--name-only", "-z", "--format=%x01%H", `${since}..refs/heads/opus/${f.id}`]);
+  if (log.status !== 0 || log.error !== undefined) return { why: `git cannot list the commits on opus/${f.id} after ${round.log}, ${unjudged}` };
+  const source = log.stdout
+    .split("\x01")
+    .slice(1)
+    .map((c) => c.split("\0"))
+    .find(([, ...paths]) => {
+      const named = paths.map((p) => p.replace(/^\n/, "")).filter((p) => p !== "");
+      return !recordOnly(named, f.studioRel) || named.includes(manifestRel(f.studioRel));
+    })?.[0]
+    ?.trim();
+  if (source === undefined) return true;
+  const blob = git(f.repo, ["cat-file", "blob", `${source}:${rel}`]);
+  if (blob.status !== 0 || blob.error !== undefined) return { why: `git cannot read ${rel} at ${source.slice(0, 12)} on opus/${f.id}, ${unjudged}` };
+  let then: unknown;
+  try {
+    then = parseFrontMatter<unknown>(blob.stdout, rel).data;
+  } catch {
+    return { why: `${rel} at ${source.slice(0, 12)} on opus/${f.id} does not parse, ${unjudged}` };
+  }
+  return handoverAt(isDict(then) ? then["traditio"] : undefined) !== handoverAt(b["traditio"]);
+}
 /** W-328 (D-086 B), W-428: the commit on opus/<id> that last changed `round`'s log, or why not, each why ending `uncounted`. */
 function logCommit(f: Facts, round: BuildReviewRound, uncounted: string): string | { why: string } {
   const at = git(f.repo, ["log", "-1", "--format=%H", `refs/heads/opus/${f.id}`, "--", join(f.studioRel, round.log)]);
@@ -2402,6 +2455,66 @@ function lightPassedSince(f: Facts, round: BuildReviewRound, cur: string): boole
   const after = git(f.repo, ["merge-base", "--is-ancestor", since, oid]);
   if (after.error !== undefined || (after.status !== 0 && after.status !== 1)) return { why: `git cannot order ${lightLogRel(f.id, cur)} and ${round.log} on opus/${f.id}, ${uncounted}` };
   return after.status === 0;
+}
+/** W-795 (route 2498): the separator a finding line puts before its check clause, `<defect…> — check: <rule id | test path | none: …>` (build-review.md:27). */
+const CHECK_CLAUSE = " — check: ";
+/** W-795 (spec review round 2, route 2493): a finding's tokens, split on every character that cannot be in a name. */
+const FINDING_TOKEN = /[\p{L}\p{M}\p{N}_.\/\\~-]+/gu;
+/**
+ * W-795 (route 2498): the part of a finding's text read for the sites it cites, the text before the last `CHECK_CLAUSE`.
+ * The check clause names the prevention, a rule id or a test path, never the defect's site (build-review.md:27), so it is
+ * not read. With no such separator (another spelling: ` - check:`, `(check: …)`, an en dash) the whole text is read; with
+ * two, the text between them is; backticks are not honoured. Each choice reads more text: the fail-closed direction.
+ */
+function citedPart(text: string): string {
+  const cut = text.lastIndexOf(CHECK_CLAUSE);
+  return cut < 0 ? text : text.slice(0, cut);
+}
+/**
+ * W-795 (route 2493): the path-like tokens of a finding's cited part (`citedPart`, `FINDING_TOKEN`, trailing dots stripped):
+ * a token holding `/` or `\`, starting with `~` or `.`, or holding a dot with a name character on each side (`next.ts`,
+ * `package.json`, `e.g`, `1201.0`, a URL's host). A `:line`, `:a-b` or `#anchor` suffix is outside the token. Fails
+ * closed: anything dotted counts as a path.
+ */
+function findingPaths(text: string): string[] {
+  return [...citedPart(text).matchAll(FINDING_TOKEN)].map((m) => m[0].replace(/\.+$/u, "")).filter((t) => t !== "" && (/[\/\\]/u.test(t) || /^[~.]/u.test(t) || /[\p{L}\p{M}\p{N}_-]\.[\p{L}\p{M}\p{N}_-]/u.test(t)));
+}
+/**
+ * W-795 (meet 2458): the forms a finding may cite this opus's record in: the repository path `<studio>/opera/<id>.md`,
+ * the studio-relative `opera/<id>.md` and `./opera/<id>.md`. A `:line`, `:a-b` or `#anchor` suffix is never part of the
+ * token (`findingPaths`). Any other spelling (`./<studio>/…`, an absolute path, another case) is no match.
+ */
+function recordForms(studioRel: string, id: string): string[] {
+  const rel = recordRel(id);
+  return [officinaRel(studioRel, rel), rel, `./${rel}`];
+}
+/**
+ * W-795 (routes w763-br2-route-2450, -2452): every standing blocker of the failed round cites only this opus's record, in
+ * one of `records` (`recordForms`): it does not open `blocking (security)` (D-044), read from its whole text, and every
+ * path-like token before its check clause (`findingPaths`) is one of `records`, at least one. A blocker citing any other
+ * path there, a mixed one, a security one or one citing no path is not, so its round goes back to the builder as before.
+ */
+function recordCitedOnly(round: BuildReviewRound, records: readonly string[]): boolean {
+  return (
+    round.blockers.length > 0 &&
+    round.blockers.every((b) => {
+      const paths = findingPaths(b.text);
+      return !/^\**blocking \(security\)/i.test(b.text) && paths.length > 0 && paths.every((p) => records.includes(p));
+    })
+  );
+}
+/**
+ * W-795: how many commits on opus/<id>'s first-parent line after the one that last changed `round`'s log, merges aside,
+ * change this opus's record; what else a commit changes is not read here (W-328's `fixedOutside` counted it first).
+ * Every read fails closed: a git read that fails is a hold's why, never a count.
+ */
+function fixedRecord(f: Facts, round: BuildReviewRound): number | { why: string } {
+  const uncounted = "so the record commits after it cannot be counted (W-795)";
+  const since = logCommit(f, round, uncounted);
+  if (typeof since !== "string") return since;
+  const log = git(f.repo, ["log", "--first-parent", "--no-merges", "--format=%H", `${since}..refs/heads/opus/${f.id}`, "--", literal(officinaRel(f.studioRel, recordRel(f.id)))]);
+  if (log.status !== 0 || log.error !== undefined) return { why: `git cannot list the record commits on opus/${f.id} after ${round.log}, ${uncounted}` };
+  return log.stdout.split("\n").filter((l) => l !== "").length;
 }
 /**
  * W-735 (route w730-lightgate-route-1411 item 3a): the failed light log at `cur`, as committed on opus/<id>, runs again at
@@ -2532,7 +2645,7 @@ function dispatch(f: Facts, step: "spec" | "reds" | "build" | "review", why: str
   } else if (step === "build") {
     role = "builder";
     sella = builder;
-    command = `dispatch ${sella} (phase ${o.phase === "fix" ? "fix" : "2"}) through the host seam: bisellium run --sella builder --opus ${id} --studio ${studioRel} -- <builder command…>${o.phase === "fix" ? "; the fix round stops after its fix commits, with no handoff and no ci --opus: next orders the fix check first (D-086 D)" : ""}`;
+    command = `dispatch ${sella} (phase ${o.phase === "fix" ? "fix" : "2"}) through the host seam: bisellium run --sella builder --opus ${id} --studio ${studioRel} -- <builder command…>${o.phase === "fix" ? "; the fix round ends with its fix commits and the builder's handoff after them (lex production.md:154, :210), with no ci --opus: next orders the fix check first (D-086 D)" : ""}`;
   } else {
     // W-704 (D-266 S9): no review order names a built-in qa-lead
     if ("error" in qa) return { step, status: "held", actor: "producer", why: qa.error, extra: [] };

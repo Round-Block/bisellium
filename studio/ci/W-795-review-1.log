@@ -1,0 +1,19 @@
+# opus: W-795
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a265fd-0c05-74c0-a0d1-355a92a8854f
+# outcome: failed
+# at: 2026-12-11T16:53:19.518Z
+# tree: tree:ff109fc41356017b52e39eb337b16b8fb883d6ef
+# brief: briefs/W-795.md blob:7125d1135c8f1f3a0259e3d44c6536d99d982354
+# ticket: {"opus":"W-795","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":"studio","head":"4814dae0d2ef6e486ea0104b648876f9b3ad3ae9","brief":"7125d1135c8f1f3a0259e3d44c6536d99d982354","at":"2026-12-11T16:52:56.121Z"}
+
+## Findings
+1. blocking — packages/cli/src/next.ts:1555 [severity: S1] [design: keeps] The W-699 stale-gate return precedes the W-795 hold at line 1562, so after a clean fix check, a pre-fix builder handoff, current-tree gates, and a newer red, `next` orders the producer’s gates instead of holding for `bisellium handoff`, contrary to brief:40. In this recurring class, `runHandoff` writes `studio/opera/<id>.md#traditio` at packages/commands/src/writes.ts:445, `runRed` writes `studio/ci/reds/<id>/` at packages/commands/src/lifecycle.ts:1003, `builderHandover` and `handedOverSince` read the handoff at packages/cli/src/next.ts:1823 and :2364, and `freshGates` reads the red ordering at :1844 before the line-1555 short circuit. [class: workflow×stale-traditio-after-red] — check: packages/cli/src/next-review.test.ts
+
+## Verdict
+The stale-gate branch bypasses a promised fix-round handoff hold on an in-domain ordering.
+
+VERDICT: FAIL

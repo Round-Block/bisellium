@@ -1,0 +1,18 @@
+# opus: W-795
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a26336-60c8-7e02-8291-f30c4cbac255
+# outcome: failed
+# at: 2026-12-11T03:59:15.918Z
+# tree: tree:4bd6b26b0e124e869713d1e9e392e1c8960738c5
+# brief: briefs/W-795.md blob:29011f7c8e5664eb53c19d6161230315aa1aba7e
+# ticket: {"opus":"W-795","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"18c0b355121fb07971c27bc1a56b475d0ddf774d","brief":"29011f7c8e5664eb53c19d6161230315aa1aba7e","at":"2026-12-11T03:59:03.627Z"}
+
+## Findings
+1. blocking — brief:58 [severity: S1] [design: changes] `FINDING_PATH` fails open for a plausible reviewer citation: the prescribed probe printed `"studio/opera/W-900.md:27 and next.ts" -> ["studio/opera/W-900.md"] qualifies true`, so `bisellium next` can order re-review and skip a real builder fix; W-795-b1 still printed `ok 1`, so no existing test catches it. The complete site is verdict’s writer → `parseVerdictLog`/`parseBuildReviewLog` → `BuildReviewRound.blockers` → the sole changed `recordCitedOnly`/`FINDING_PATH` reader in `deriveLadder`; replace brief:58 with “A blocker qualifies only when every path-like citation—including a bare dotted filename such as `next.ts`—is recognized and equals one of the three own-record forms; any unrecognized, mixed, security, or non-record citation keeps the builder’s fix, pinned by W-795-b1 with the record plus bare `next.ts`.” [class: spec×input-domain-missing-or-unenforceable] — check: packages/cli/src/next-review.test.ts — add a W-795-b1 world whose blocker cites `studio/opera/W-900.md:27 and next.ts` and require `build named`, phase `fix`
+
+## Verdict
+The signed brief has one design-changing S1 input-boundary blocker and requires revision and another spec review before build.
+VERDICT: FAIL

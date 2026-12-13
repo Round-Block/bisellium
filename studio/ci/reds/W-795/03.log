@@ -1,0 +1,61 @@
+# behaviour: 3
+# command: node --test-reporter=tap --test-name-pattern=^W-795-b3\s --import tsx packages/cli/src/next-review.test.ts
+# exit: 1
+# at: 2026-12-11T13:57:07.787Z
+# sella: engineering-builder.W-795
+# tree: tree:1e9cceaa42ba39e5072326a75ae267c95d5a140c
+# ticket: {"opus":"W-795","step":"reds","action":"red","round":3,"actor":"builder","studio":"studio","head":"ff03c626d9a973fd861e5a0c6d1451e0ccd134dc","brief":"7125d1135c8f1f3a0259e3d44c6536d99d982354","at":"2026-12-11T13:57:00.439Z"}
+
+TAP version 13
+# Subtest: W-795-b3 behaviour 3: a fix round's order ends with its fix commits and the builder's handoff after them, with no ci --opus, and never says no handoff
+not ok 1 - W-795-b3 behaviour 3: a fix round's order ends with its fix commits and the builder's handoff after them, with no ci --opus, and never says no handoff
+  ---
+  duration_ms: 4876.320396
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-795/packages/cli/src/next-review.test.ts:156:7759'
+  failureType: 'testCodeFailure'
+  error: |-
+    the fix order names the builder's handoff after the fix commits
+    --- exit 0
+    --- stdout
+    next: W-900 build named
+    actor: builder
+    why: review round 1 failed at this tree
+    head: opus/W-900 017440315480
+    role: builder
+    sella: builder.W-900
+    boot: bisellium context --sella builder.W-900 --studio studio
+    budget_tokens: 100000
+    phase: fix
+    inputs: briefs/W-900.md, ci/W-900-review-1.log, opera/W-900.md#traditio
+    command: dispatch builder.W-900 (phase fix) through the host seam: bisellium run --sella builder --opus W-900 --studio studio -- <builder command…>; the fix round stops after its fix commits, with no handoff and no ci --opus: next orders the fix check first (D-086 D)
+    health: no step recorded
+    meanwhile: agent wait on a dispatched session (builder, architect or ui-lead): records: file and land records from main: bisellium land <paths> --title <title> --sella producer --studio studio; no edit to the opus's Files owned or its worktree
+    meanwhile-locks: writer none · stash none · heavy unavailable · ahead none
+    
+    --- stderr
+    
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-795/packages/cli/src/next-review.test.ts:2713:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4913.501727

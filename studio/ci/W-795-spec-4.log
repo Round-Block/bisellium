@@ -1,0 +1,21 @@
+# opus: W-795
+# phase: spec
+# round: 4
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a26336-60c8-7e02-8291-f30c4cbac255
+# outcome: failed
+# at: 2026-12-11T09:08:14.184Z
+# tree: tree:4bd6b26b0e124e869713d1e9e392e1c8960738c5
+# brief: briefs/W-795.md blob:d72416dbfdeb9d23c6b48413390aa49df0532a32
+# ticket: {"opus":"W-795","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"8ae0efaaa31fab2fabfe553c686cc1398d91f027","brief":"d72416dbfdeb9d23c6b48413390aa49df0532a32","at":"2026-12-11T09:08:02.476Z"}
+
+## Findings
+1. blocking — brief:59 [severity: S1] [design: changes] Reached through the earlier finding’s class: `findingPaths` ignores extensionless basename citations before the check clause, so a reviewer can cite a real source as `Dockerfile:12`, `LICENSE:1`, or `CODEOWNERS:1` and `bisellium next` orders re-review instead of the required builder fix. `git ls-files` printed `.devcontainer/Dockerfile`, `.github/CODEOWNERS`, and `LICENSE`; my `recordCitedOnly` probes printed `qualifies true` for all three record-plus-basename findings while slash-qualified forms printed `false`, and the recorded 30 probes report zero disagreements because none covers this form. The complete finding-text path is verdict’s writer → `parseVerdictLog`/`parseBuildReviewLog` → `BuildReviewRound.blockers` → `CHECK_CLAUSE`/`citedPart` → `FINDING_TOKEN`/`findingPaths` → `recordForms`/`recordCitedOnly` → `recordFix`; replace brief:59’s token rule with “A token followed by `:<line>` is path-like even without a dot or slash, except the explicitly recognized non-file `brief:<line>` citation; every other unrecognized file citation keeps the builder’s fix.” [class: spec×input-domain-missing-or-unenforceable] — check: packages/cli/src/next-review.test.ts — add a W-795-b1 world citing the record plus `Dockerfile:12` before the check clause and require `build named`, phase `fix`
+
+## Earlier findings
+- ci/W-795-spec-2.log #1: closed — brief:59 now recognizes bare dotted `next.ts` before the check clause; W-795-b1 fails at x5 018d98b2 on “the record and a bare file name” and passes at x6 504a264a and tip 7bed1832
+
+## Verdict
+Revision 2 closes the original blocker but leaves a sibling design-changing S1 fail-open boundary for extensionless source filenames.
+VERDICT: FAIL

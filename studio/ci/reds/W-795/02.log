@@ -1,0 +1,59 @@
+# behaviour: 2
+# command: node --test-reporter=tap --test-name-pattern=^W-795-b2\s --import tsx packages/cli/src/next-review.test.ts
+# exit: 1
+# at: 2026-12-11T13:55:17.667Z
+# sella: engineering-builder.W-795
+# tree: tree:38b2ea54431391a803b7eab1444f9c30661dc5b5
+# ticket: {"opus":"W-795","step":"reds","action":"red","round":2,"actor":"builder","studio":"studio","head":"4dda7f5868204e0bd140c2646ea0706746a96fc7","brief":"7125d1135c8f1f3a0259e3d44c6536d99d982354","at":"2026-12-11T13:55:10.941Z"}
+
+TAP version 13
+# Subtest: W-795-b2 behaviour 2: after a fix round's clean fix check, the gates wait for the builder's handoff written after the newest source commit; an earlier or another seat's handoff holds
+not ok 1 - W-795-b2 behaviour 2: after a fix round's clean fix check, the gates wait for the builder's handoff written after the newest source commit; an earlier or another seat's handoff holds
+  ---
+  duration_ms: 6348.435691
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-795/packages/cli/src/next-review.test.ts:156:6315'
+  failureType: 'testCodeFailure'
+  error: |-
+    a builder handoff written before the fix commit holds the gates
+    --- exit 0
+    --- stdout
+    next: W-900 build named
+    actor: producer
+    why: W-900: tests is not passed at the current source tree tree:16813a7e0aaf; run bisellium ci --opus W-900 in the worktree and commit the record and its gate logs
+    head: opus/W-900 3bcc6191cf2b
+    fix-check: no open path at this tree (.bisellium/reviews/W-900/fix-1/census.md)
+    command: from .worktrees/W-900: bisellium handoff --opus W-900 --sella producer --next "ready for review" --studio studio, committed (studio only); then bisellium ci --opus W-900 --studio studio --repo . (the one full suite, in the background); then commit the record and its gate logs (chore(studio): W-900 gates). A ci --opus that exits non-zero is a builder's: dispatch builder (phase 2) through the host seam: bisellium run --sella builder --opus W-900 --studio studio -- <builder command…>
+    health: no step recorded
+    meanwhile: suite wait on ci --opus, the one full suite, in the opus worktree: records: file and land records from main: bisellium land <paths> --title <title> --sella producer --studio studio; no edit in the opus worktree or to its Files owned
+    meanwhile-locks: writer none · stash none · heavy unavailable · ahead none
+    
+    --- stderr
+    
+    + actual - expected
+    
+    + 'next: W-900 build named'
+    - 'next: W-900 build held'
+                         ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'next: W-900 build held'
+  actual: 'next: W-900 build named'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-795/packages/cli/src/next-review.test.ts:2688:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6396.420685

@@ -1216,7 +1216,8 @@ test("W-309-b1 behaviour 1: after a failed round's fix commits next orders the f
   const w = w167("w309-b1", [F]);
   const fix = n167(w);
   buildFix(fix, "failed at the current tree: build, phase fix");
-  assert.match(fix.kv.get("command") ?? "", /; the fix round stops after its fix commits, with no handoff and no ci --opus: next orders the fix check first \(D-086 D\)$/, ran("the fix order stops before the suite", fix));
+  // one-sided: the row pins the fix order's closing clause, the text W-795 rewords; the dispatch head before it (the builder seat, the opus and the builder command) is unchanged code this row does not read
+  assert.match(fix.kv.get("command") ?? "", /; the fix round ends with its fix commits and the builder's handoff after them \(lex production\.md:154, :210\), with no ci --opus: next orders the fix check first \(D-086 D\)$/, ran("the fix order stops before the suite", fix));
   // a fix commit and no check: the fix check is the review rung's perform
   advanceSource(w, true, false);
   const tree = sourceTree(w.wt);
@@ -1272,6 +1273,9 @@ test("W-309-b1 behaviour 1: after a failed round's fix commits next orders the f
   fixChecked(g, ["source.txt:1 — open — x"]);
   buildFix(next(g, [OPUS, ...BUDGET]), "gates: an open path is the builder's");
   fixChecked(g);
+  // W-795: the builder's handoff after the fix commit comes before the suite
+  verb(g.wt, ["handoff", "--opus", OPUS, "--sella", `builder.${OPUS}`, "--next", "fix round handoff", "--studio", g.wtStudio, "--now", "2026-10-02T09:30:00.000Z"]);
+  commit(g.wt, `studio(${OPUS}): builder handoff after the fix commit`);
   const suite = next(g, [OPUS, ...BUDGET]);
   expectStep(suite, "build", "named", "gates: a clean check orders the suite");
   assert.equal(suite.kv.get("actor"), "producer", ran("gates: the producer runs the suite", suite));
@@ -1537,6 +1541,9 @@ test("W-328-b2 behaviour 2: a fix check's open path outside the brief's Files ow
   writeGates(g);
   addReview(g, "failed", 1, T.review1);
   advanceSource(g, true, false);
+  // W-795: the builder's handoff after the fix commit comes before the suite
+  verb(g.wt, ["handoff", "--opus", OPUS, "--sella", `builder.${OPUS}`, "--next", "fix round handoff", "--studio", g.wtStudio, "--now", "2026-10-02T09:30:00.000Z"]);
+  commit(g.wt, `studio(${OPUS}): builder handoff after the fix commit`);
   const census = `.bisellium/reviews/${OPUS}/fix-1/census.md`;
   // W-360's three open paths, none owned: the producer's suite order, each path an evidence line
   fixChecked(g, W360_OPEN);
@@ -2584,3 +2591,146 @@ function censusLine(dir: string, cls: string): string {
   writeFileSync(out, text);
   return `\nClass census: ${cls} ${script} -> ${out} sha256:${createHash("sha256").update(text).digest("hex")}\n`;
 }
+
+// ---------------------------------------------------------------------------
+// W-795 (routes w763-br2-route-2450, -2452): a failed round whose blockers cite only the opus's own record is answered by a
+// commit of that record after its log once the builder's handoff follows the log: the re-review at the same tree, round
+// n+1, with its ticket, never a builder fix. Any other blocker keeps the builder's fix round.
+// ---------------------------------------------------------------------------
+const RECORD_REL = `studio/opera/${OPUS}.md`;
+/** W-763 round 2's finding, its opus renamed: the site is the record, `brief:1` a bare word (W-763 cites brief:75), `traditio.stale` no path. */
+const recordBlocker = (site = `${RECORD_REL}:27`, lead = "blocking"): string =>
+  `${lead} — ${site} [severity: S1] [design: keeps] The only \`traditio\` is the production-lead's pre-fix instruction, before the builder's red and fix commits; no builder completion handoff exists for the build required by brief:1. [class: workflow×stale-traditio-after-red] — check: traditio.stale must require a builder handoff newer than the latest source commit before light gates`;
+const RECORD_ANSWER = (k: number): string => `review round 1 failed at this tree and brief on findings citing only ${RECORD_REL}; ${k} commit(s) after its log change it, and the builder's handoff is recorded after the log (W-795)`;
+/** The builder's handoff, recorded through the verb at `at` and committed alone. */
+function builderHandoffAt(w: World, at: string): void {
+  verb(w.wt, ["handoff", "--opus", OPUS, "--sella", `builder.${OPUS}`, "--next", "fix round handoff, recorded after the round's log", "--studio", w.wtStudio, "--now", at]);
+  commit(w.wt, `studio(${OPUS}): builder handoff ${at}`);
+}
+const lastOut = (o: Out): string => o.out.trimEnd().split("\n").at(-1) ?? "";
+/** W-763's round-2 blocker (opus/W-763 studio/ci/W-763-review-2.log finding 1, 608a652b), verbatim but its opus id. */
+const W763_BLOCKER = "blocking — studio/opera/W-900.md:27 [severity: S1] [design: keeps] The only `traditio` is the production-lead’s pre-fix instruction committed at 316e89c2, before the builder’s red and fix commits; no builder completion handoff exists for the Sonnet build required by brief:75. The route and builder brief both require that post-build handoff, so the light gates advanced with required evidence missing and a stale `next` value still describing unfinished work. [class: workflow×stale-traditio-after-red] — check: traditio.stale must require a builder handoff newer than the latest source commit before light gates";
+
+test("W-795-b1 behaviour 1: a failed round whose blockers cite only the opus record, then the builder's record commit after its log, orders the re-review at the same tree with its ticket; any other blocker keeps the builder's fix", { timeout: 1_800_000 }, () => {
+  // W-763's case, in a ticketed studio: round 1 fails at this tree on one blocker citing only the record
+  const w = world("w795-b1", "build");
+  ticketed(w);
+  reviewNamed(n167(w), 1, "fixture: review round 1 is named");
+  verb(w.wt, ["verdict", OPUS, "--round", "1", "--sella", "qa-lead", "--outcome", "failed", "--from", writeTranscript(w, "review-1.md", found(recordBlocker())), "--studio", w.wtStudio, "--now", rt(1)]);
+  n167(w);
+  verb(w.wt, ["review", OPUS, "--fail", "--evidence", `ci/${OPUS}-review-1.log`, "--round", "1", "--sella", "qa-lead", "--studio", w.wtStudio, "--now", rt(1)]);
+  commit(w.wt, `studio(${OPUS}): review round 1 failed`);
+  const tree = sourceTree(w.wt);
+  // a record commit by another seat (the producer's handoff after the log) answers nothing: the builder's fix
+  handoffAt(w, "wt", T.handoffFresh);
+  buildFix(n167(w), "the producer's record commit after the log: build, phase fix");
+  // the builder's handoff after the log, committed alone: the re-review at the same tree, round 2, with its ticket
+  builderHandoffAt(w, "2026-10-02T09:30:00.000Z");
+  const o = n167(w);
+  assert.equal(o.first, `next: ${OPUS} review named`, ran("the builder's record answer orders review, never a builder fix", o));
+  assert.equal(o.kv.get("round"), "2", ran("the builder's record answer: round 2", o));
+  assert.equal(o.kv.get("why"), RECORD_ANSWER(2), ran("the builder's record answer: why", o));
+  assert.equal(lastOut(o), "ticket: verdict-build round 2", ran("the builder's record answer: the verdict ticket of round 2", o));
+  assert.equal(o.kv.has("fix-check"), false, ran("the builder's record answer: no fix check (the source tree is unchanged)", o));
+  assert.equal(sourceTree(w.wt), tree, "fixture: the source tree is the failed round's");
+
+  // any other blocker, with the same builder handoff after the log: the builder's fix, as before
+  const other = (tag: string, lines: string[], row: string): void => {
+    const v = w167(tag, [found(...lines)]);
+    builderHandoffAt(v, "2026-10-02T09:30:00.000Z");
+    buildFix(n167(v), row);
+  };
+  other("w795-b1-source", [recordBlocker("source.txt:1")], "a blocker citing a source path, then the builder's record commit: build, phase fix");
+  other("w795-b1-mixed", [recordBlocker().replace(" — check: ", " See also source.txt:2. — check: ")], "a blocker citing the record and a source path: build, phase fix");
+  other("w795-b1-two", [recordBlocker(), plain("a source defect at source.txt:1")], "two blockers, one citing only the record and one a source path: build, phase fix");
+  other("w795-b1-security", [recordBlocker(`${RECORD_REL}:27`, "blocking (security)")], "a security blocker citing only the record: build, phase fix");
+  other("w795-b1-another", [recordBlocker("studio/opera/W-901.md:3")], "a blocker citing another opus's record: build, phase fix");
+  other("w795-b1-none", [plain()], "a blocker citing no path, only a bare-word cite: build, phase fix");
+
+  // the own record cited studio-relative (meet 2458): `opera/<id>.md` with an anchor, as the review packet's inputs line
+  // hands it to the reviewer, and `./opera/<id>.md` with a line range; the same answer as the repository-relative form
+  const rel = w167("w795-b1-relative", [found(recordBlocker(`opera/${OPUS}.md#traditio`), recordBlocker(`./opera/${OPUS}.md:28-33`))]);
+  builderHandoffAt(rel, "2026-10-02T09:30:00.000Z");
+  const r = n167(rel);
+  assert.equal(r.first, `next: ${OPUS} review named`, ran("the record cited studio-relative, with an anchor or a line range: review named", r));
+  assert.equal(r.kv.get("round"), "2", ran("the record cited studio-relative: round 2", r));
+
+  // spec review round 2 (S1) and routes 2493, 2498: only the text before the last " — check: " is read (the check clause
+  // names the prevention, build-review.md:27), and in it every path-like token must be the record: a bare file name counts
+  other("w795-b1-bare", [recordBlocker(`${RECORD_REL}:27 and next.ts`)], "the record and a bare file name before the check clause: build, phase fix");
+  // W-763's real round-2 blocker, verbatim but its opus id: its check clause names the rule `traditio.stale`, not a site
+  // (its `brief:75` must be a line of the world's brief, or the verdict records the blocker as advisory: a 60-behaviour
+  // fixture brief has one; w167's world, with w167's rounds and handover)
+  const review = (tag: string, line: string, row: string, behaviours?: number): void => {
+    const v = world(tag, "build", behaviours === undefined ? {} : { behaviours });
+    record167(v, [found(line)]);
+    handoffAt(v, "wt", T.handoffFresh);
+    builderHandoffAt(v, "2026-10-02T09:30:00.000Z");
+    const o = n167(v);
+    assert.equal(o.first, `next: ${OPUS} review named`, ran(`${row}: review named`, o));
+    assert.equal(o.kv.get("round"), "2", ran(`${row}: round 2`, o));
+  };
+  review("w795-b1-w763", W763_BLOCKER, "W-763's real round-2 blocker, verbatim but its opus id", 60);
+  // the stated limit: a source file named only in the check clause is not read, so the round is reviewed again (never passed)
+  review("w795-b1-limit", `blocking — ${RECORD_REL}:27 handoff missing at brief:1 [severity: S1] — check: next.ts must refuse X`, "a source file named only in the check clause, the stated limit");
+  // two separators: the cut is the last, so a file named between them is read (a quoted separator is not honoured)
+  other("w795-b1-two-cuts", [`blocking — ${RECORD_REL}:27 handoff missing at brief:1 [severity: S1]; the text quotes \`x — check: y\` and next.ts — check: none: fixture`], "two separators, a file name between them: build, phase fix");
+});
+
+// W-795 (lex production.md:154, :210; routes w763-br2-route-2450 item 4): after a clean fix check, the gates wait for the
+// builder's handoff written after the fix round's newest source commit (git ancestry); a hold names the handoff.
+const FIX_HANDOFF_HELD = (sella: string): string =>
+  `the fix check of review round 1 lists no open path in Files owned at this tree, and no handoff of ${sella} is recorded after its newest source commit (lex production.md:154, :210); run: bisellium handoff --opus ${OPUS} --sella ${sella} --next "<what moves next>" --studio .worktrees/${OPUS}/studio, commit opera/${OPUS}.md on opus/${OPUS}, then rerun`;
+
+test("W-795-b2 behaviour 2: after a fix round's clean fix check, the gates wait for the builder's handoff written after the newest source commit; an earlier or another seat's handoff holds", { timeout: 1_800_000 }, () => {
+  const g = world("w795-b2", "reds", { automated: true });
+  handoffAt(g, "wt", T.handoffFresh);
+  writeGates(g);
+  addReview(g, "failed", 1, T.review1);
+  // a builder handoff after the round's log but before the fix commit, then the fix commit and its clean check
+  builderHandoffAt(g, "2026-10-02T09:15:00.000Z");
+  advanceSource(g, true, false);
+  fixChecked(g);
+  const held = next(g, [OPUS, ...BUDGET]);
+  assert.equal(held.first, `next: ${OPUS} build held`, ran("a builder handoff written before the fix commit holds the gates", held));
+  assert.equal(held.kv.get("why"), FIX_HANDOFF_HELD(`builder.${OPUS}`), ran("a builder handoff written before the fix commit: why", held));
+  // another seat's handoff after the fix commit holds too
+  handoffAt(g, "wt", "2026-10-02T09:30:00.000Z");
+  const other = next(g, [OPUS, ...BUDGET]);
+  assert.equal(other.first, `next: ${OPUS} build held`, ran("the producer's handoff after the fix commit holds the gates", other));
+  // the builder's handoff after the fix commit: the producer's suite at this tree, as before
+  builderHandoffAt(g, "2026-10-02T09:45:00.000Z");
+  const suite = next(g, [OPUS, ...BUDGET]);
+  expectStep(suite, "build", "named", "the builder's handoff after the fix commit orders the suite");
+  assert.equal(suite.kv.get("actor"), "producer", ran("the builder's handoff after the fix commit: the producer runs the suite", suite));
+  assert.equal(suite.kv.get("fix-check"), `no open path at this tree (.bisellium/reviews/${OPUS}/fix-1/census.md)`, ran("the builder's handoff after the fix commit: the clean check is named", suite));
+
+  // review r1 #1: stale gates (a red committed after them) must not skip the hold: the gates order is still the builder's handoff first
+  const s = world("w795-b2-stale", "reds", { automated: true });
+  handoffAt(s, "wt", T.handoffFresh);
+  writeGates(s);
+  addReview(s, "failed", 1, T.review1);
+  builderHandoffAt(s, "2026-10-02T09:15:00.000Z");
+  advanceSource(s, true, false);
+  fixChecked(s);
+  writeGates(s);
+  keepRed(s, "fix1-b1.log");
+  commit(s.wt, `studio(${OPUS}): a red after the gates`);
+  const stale = next(s, [OPUS, ...BUDGET]);
+  assert.equal(stale.first, `next: ${OPUS} build held`, ran("a pre-fix builder handoff, gates at this tree and a newer red hold the gates", stale));
+  assert.equal(stale.kv.get("why"), FIX_HANDOFF_HELD(`builder.${OPUS}`), ran("a pre-fix builder handoff, gates at this tree and a newer red: why", stale));
+  // the builder's handoff after the red passes the hold: W-699's stale gates order stands
+  builderHandoffAt(s, "2026-10-02T09:45:00.000Z");
+  const reordered = next(s, [OPUS, ...BUDGET]);
+  expectStep(reordered, "build", "named", "the builder's handoff after the red: the stale gates order");
+  assert.equal(reordered.kv.has("stale"), true, ran("the builder's handoff after the red: the stale reason is named", reordered));
+});
+
+// W-795 (lex production.md:154, :210): the fix round's order keeps the builder's handoff after its fix commits
+test("W-795-b3 behaviour 3: a fix round's order ends with its fix commits and the builder's handoff after them, with no ci --opus, and never says no handoff", { timeout: 1_800_000 }, () => {
+  const o = n167(w167("w795-b3", [F]));
+  buildFix(o, "failed at the current tree: build, phase fix");
+  const command = o.kv.get("command") ?? "";
+  assert.equal(command.endsWith("; the fix round ends with its fix commits and the builder's handoff after them (lex production.md:154, :210), with no ci --opus: next orders the fix check first (D-086 D)"), true, ran("the fix order names the builder's handoff after the fix commits", o));
+  assert.equal(command.includes("no handoff"), false, ran("the fix order never says no handoff", o));
+});
