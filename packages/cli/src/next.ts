@@ -2478,7 +2478,9 @@ const BRIEF_CITE = "brief";
  * `package.json`, `e.g`, `1201.0`, a URL's host). A `:line`, `:a-b` or `#anchor` suffix is outside the token. W-804
  * (meet 2502 item 2): a token its match leaves followed at once by `:` and an ASCII digit cites a line of a file
  * (`Dockerfile:12`, `LICENSE:1`, also `12:30` or `Brief:1`), but exactly `brief` (`BRIEF_CITE`). Fails closed: anything
- * dotted, and any other token with a line, counts as a path.
+ * dotted, and any other token with a line, counts as a path. A token with a line is judged on its raw match: it is a path
+ * even when stripping its dots empties it (`.:1`, `..:1`, `...:12`: its raw match is the path), and `brief` is compared
+ * unstripped (`brief.:1` is a path). A token with no line and only dots (an ellipsis) is no path.
  */
 function findingPaths(text: string): string[] {
   const part = citedPart(text);
@@ -2486,7 +2488,8 @@ function findingPaths(text: string): string[] {
     const t = m[0].replace(/\.+$/u, "");
     const end = m.index + m[0].length;
     const lined = part[end] === ":" && /[0-9]/u.test(part[end + 1] ?? "");
-    return t !== "" && ((lined && t !== BRIEF_CITE) || /[\/\\]/u.test(t) || /^[~.]/u.test(t) || /[\p{L}\p{M}\p{N}_-]\.[\p{L}\p{M}\p{N}_-]/u.test(t)) ? [t] : [];
+    if (lined) return m[0] === BRIEF_CITE ? [] : [t === "" ? m[0] : t];
+    return t !== "" && (/[\/\\]/u.test(t) || /^[~.]/u.test(t) || /[\p{L}\p{M}\p{N}_-]\.[\p{L}\p{M}\p{N}_-]/u.test(t)) ? [t] : [];
   });
 }
 /**
