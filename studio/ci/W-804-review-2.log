@@ -1,0 +1,21 @@
+# opus: W-804
+# phase: build
+# round: 2
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a2700d-5d88-7e90-a7ec-5ccc8f62714a
+# outcome: passed
+# at: 2026-12-14T06:07:48.594Z
+# tree: tree:7e02764ee17a11f7efc993c7b55b85461c3184fc
+# brief: briefs/W-804.md blob:6536849c760e0bbfe8bcb5b8fb6db623dd5bd569
+# ticket: {"opus":"W-804","step":"review","action":"verdict-build","round":2,"actor":"censor","studio":"studio","head":"13026e133f7af7eaac482b86043856e637fe98b6","brief":"6536849c760e0bbfe8bcb5b8fb6db623dd5bd569","at":"2026-12-14T06:07:30.281Z"}
+
+## Findings
+No findings
+
+## Earlier findings
+- ci/W-804-review-1.log #1: closed — packages/cli/src/next.ts:2491 handles lined tokens before the empty normalized-token gate and compares raw `brief`; packages/cli/src/next-review.test.ts:2757-2771 pins all-dot lined tokens, `brief.:1`, and the unlined ellipsis control.
+
+## Verdict
+The fix closes the normalization class, all three mutants are killed, and the final W-804-b1 row passes.
+VERDICT: PASS

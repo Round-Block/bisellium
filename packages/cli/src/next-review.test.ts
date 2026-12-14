@@ -2734,3 +2734,39 @@ test("W-795-b3 behaviour 3: a fix round's order ends with its fix commits and th
   assert.equal(command.endsWith("; the fix round ends with its fix commits and the builder's handoff after them (lex production.md:154, :210), with no ci --opus: next orders the fix check first (D-086 D)"), true, ran("the fix order names the builder's handoff after the fix commits", o));
   assert.equal(command.includes("no handoff"), false, ran("the fix order never says no handoff", o));
 });
+
+// W-804 (leads' meet 2502 item 2; ci/W-795-spec-4.log #1): every `<token>:<line>` before a finding's check clause cites a
+// path, but the recognised non-file `brief:<line>`; an unrecognised one keeps the builder's fix (fails closed).
+/** The builder's handoff after a round failed on the record and `cite` before the check clause: the builder's fix. */
+function lineCiteFix(tag: string, cite: string, row: string): void {
+  const v = w167(tag, [found(recordBlocker(`${RECORD_REL}:27 and ${cite}`))]);
+  builderHandoffAt(v, "2026-10-02T09:30:00.000Z");
+  buildFix(n167(v), row);
+}
+
+test("W-804-b1 behaviour 1: a token with a line before the check clause cites a path, so the record and an extensionless file keep the builder's fix; brief:<line> is no path", { timeout: 1_800_000 }, () => {
+  lineCiteFix("w804-b1-dockerfile", "Dockerfile:12", "the record and Dockerfile:12 before the check clause: build, phase fix");
+  lineCiteFix("w804-b1-license", "LICENSE:1", "the record and LICENSE:1 before the check clause: build, phase fix");
+  lineCiteFix("w804-b1-codeowners", "CODEOWNERS:1", "the record and CODEOWNERS:1 before the check clause: build, phase fix");
+  lineCiteFix("w804-b1-makefile", "Makefile:3", "the record and Makefile:3 before the check clause: build, phase fix");
+  // unrecognised tokens with a line are paths too, the fail-closed side: a time, and `Brief`, which is not `brief`
+  lineCiteFix("w804-b1-time", "a handoff at 12:30", "the record and a time before the check clause: build, phase fix");
+  lineCiteFix("w804-b1-capital", "Brief:1", "the record and Brief:1 before the check clause: build, phase fix");
+  // fix round 1 (Sol build review round 1 #1): a token with a line is judged on its raw match, so an all-dot token with a
+  // line is a path (stripping empties it) and `brief` is compared unstripped; an all-dot token with no line is no path
+  lineCiteFix("w804-b1-dot", ".:1", "the record and .:1 before the check clause: build, phase fix");
+  lineCiteFix("w804-b1-dots2", "..:1", "the record and ..:1 before the check clause: build, phase fix");
+  lineCiteFix("w804-b1-dots3", "...:12", "the record and ...:12 before the check clause: build, phase fix");
+  lineCiteFix("w804-b1-brief-dot", "brief.:1", "the record and brief.:1 before the check clause: build, phase fix");
+  lineCiteFix("w804-b1-dockerfile-dot", "Dockerfile.:12", "the record and Dockerfile.:12 before the check clause: build, phase fix");
+  const alone = w167("w804-b1-dot-alone", [found(recordBlocker(".:1"))]);
+  builderHandoffAt(alone, "2026-10-02T09:30:00.000Z");
+  buildFix(n167(alone), ".:1 alone, no record, before the check clause: build, phase fix");
+  const ellipsis = world("w804-b1-ellipsis", "build");
+  record167(ellipsis, [found(recordBlocker(`${RECORD_REL}:27 and so on ... and more`))]);
+  handoffAt(ellipsis, "wt", T.handoffFresh);
+  builderHandoffAt(ellipsis, "2026-10-02T09:30:00.000Z");
+  const ell = n167(ellipsis);
+  assert.equal(ell.first, `next: ${OPUS} review named`, ran("the record and an ellipsis with no line: review named", ell));
+  assert.equal(ell.kv.get("round"), "2", ran("the record and an ellipsis with no line: round 2", ell));
+});

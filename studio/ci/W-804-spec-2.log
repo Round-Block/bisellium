@@ -1,0 +1,19 @@
+# opus: W-804
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a26f80-901a-7f91-95f3-87834733bf42
+# outcome: passed
+# at: 2026-12-13T13:16:49.129Z
+# tree: tree:8dcc29e963679ad9c5297659d21cf82c1e79751c
+# brief: briefs/W-804.md blob:6536849c760e0bbfe8bcb5b8fb6db623dd5bd569
+# ticket: {"opus":"W-804","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"8ee476b2c7b790f4b2079da42435c9bfe2f25d41","brief":"6536849c760e0bbfe8bcb5b8fb6db623dd5bd569","at":"2026-12-13T13:16:38.803Z"}
+
+## Findings
+1. advisory — brief:33 [severity: S4] The only stale-citation-residue site is this census summary: `sed -n '1,7p' census/token-census.out` printed 4309 logs and 4910 citations—3462 `brief`, 1293 path-like, 82 digits, 6 repository files, and 67 other—not 4301/4891/3451/1285; the signature’s 4309 is correct. Replace brief:33 with: “**Why no other non-file citation is recognised.** At the recorded stage-2 snapshot, the census covered 4309 verdict logs and found 4910 citations: 3462 `brief`, 1293 already path-like, 82 digits-only, 6 extensionless repository-file citations, and 67 other tokens. The verdict grammar recognises only `brief` and a `briefs/<x>.md` path; the two real record-only blockers remain two and neither flips (0 flips).” [class: spec×stale-citation-residue] — check: none: compare every numeric brief claim with its cited output after the final evidence move
+
+## Verdict
+The input boundary is complete and fail-closed as scoped, and every promise is feasible with its stated limits; only the advisory census wording is stale.
+
+VERDICT: PASS

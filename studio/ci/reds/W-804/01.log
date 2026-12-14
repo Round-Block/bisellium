@@ -1,0 +1,68 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-804-b1\s --import tsx packages/cli/src/next-review.test.ts
+# exit: 1
+# at: 2026-12-13T13:36:16.266Z
+# sella: engineering-architect
+# tree: tree:57cc00ecca4df88a1eb2fccf800e838dffa5a604
+# ticket: {"opus":"W-804","step":"reds","action":"red","round":1,"actor":"producer","studio":"studio","head":"9acd42b6ec12aed4bbcc88b195a1d437c448d0ba","brief":"6536849c760e0bbfe8bcb5b8fb6db623dd5bd569","at":"2026-12-13T13:36:16.139Z"}
+
+TAP version 13
+# Subtest: W-804-b1 behaviour 1: a token with a line before the check clause cites a path, so the record and an extensionless file keep the builder's fix; brief:<line> is no path
+not ok 1 - W-804-b1 behaviour 1: a token with a line before the check clause cites a path, so the record and an extensionless file keep the builder's fix; brief:<line> is no path
+  ---
+  duration_ms: 8404.619588
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-804/packages/cli/src/next-review.test.ts:156:9620'
+  failureType: 'testCodeFailure'
+  error: |-
+    the record and Dockerfile:12 before the check clause: build, phase fix
+    --- exit 0
+    --- stdout
+    next: W-900 review named
+    actor: censor
+    why: review round 1 failed at this tree and brief on findings citing only studio/opera/W-900.md; 2 commit(s) after its log change it, and the builder's handoff is recorded after the log (W-795)
+    head: opus/W-900 37d7919b4678
+    role: censor
+    sella: qa-lead
+    boot: bisellium context --sella qa-lead --studio studio
+    budget_tokens: 100000
+    phase: review
+    round: 2
+    inputs: briefs/W-900.md, ci/W-900-review-1.log, ci/reds/W-900/, opera/W-900.md#traditio
+    command: dispatch qa-lead; Packet first: node --import tsx scripts/review-packet.mjs --phase build --opus W-900 --round 2 --sella qa-lead --studio studio --repo . --packets <packet dir>; If the author disputes a finding with evidence, send studio/prompts/rebuttal.md and the author's ## Rebuttal into the same session and record the reviewer's ## Ruling in the same verdict.; record the transcript with: bisellium verdict W-900 --round 2 --sella qa-lead --outcome <passed|failed> --studio studio --session <the session id the reviewer prints>; close out with: bisellium review W-900 --pass|--fail --evidence ci/W-900-review-2.log --round 2 --sella qa-lead --studio studio. Use the word class in a blocker that recurs across sites (L-069).
+    health: no step recorded
+    meanwhile: codex-review wait on a Codex review: records: file and land records from main: bisellium land <paths> --title <title> --sella producer --studio studio; no edit in the opus worktree or to its Files owned
+    meanwhile-locks: writer none · stash none · heavy unavailable · ahead none
+    
+    --- stderr
+    
+    + actual - expected
+    
+    + 'next: W-900 review named'
+    - 'next: W-900 build named'
+                   ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'next: W-900 build named'
+  actual: 'next: W-900 review named'
+  operator: 'strictEqual'
+  stack: |-
+    expectStep (/home/runner/agents/bisellium/.worktrees/W-804/packages/cli/src/next-world.test.ts:813:10)
+    buildFix (/home/runner/agents/bisellium/.worktrees/W-804/packages/cli/src/next-world.test.ts:1060:3)
+    lineCiteFix (/home/runner/agents/bisellium/.worktrees/W-804/packages/cli/src/next-review.test.ts:2744:3)
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-804/packages/cli/src/next-review.test.ts:2748:3)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8909.431747

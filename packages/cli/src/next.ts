@@ -2470,14 +2470,27 @@ function citedPart(text: string): string {
   const cut = text.lastIndexOf(CHECK_CLAUSE);
   return cut < 0 ? text : text.slice(0, cut);
 }
+/** W-804: the one recognised non-file `<token>:<line>` citation, a line of the opus's declared brief (W-126, verdict.ts CITATION). */
+const BRIEF_CITE = "brief";
 /**
  * W-795 (route 2493): the path-like tokens of a finding's cited part (`citedPart`, `FINDING_TOKEN`, trailing dots stripped):
  * a token holding `/` or `\`, starting with `~` or `.`, or holding a dot with a name character on each side (`next.ts`,
- * `package.json`, `e.g`, `1201.0`, a URL's host). A `:line`, `:a-b` or `#anchor` suffix is outside the token. Fails
- * closed: anything dotted counts as a path.
+ * `package.json`, `e.g`, `1201.0`, a URL's host). A `:line`, `:a-b` or `#anchor` suffix is outside the token. W-804
+ * (meet 2502 item 2): a token its match leaves followed at once by `:` and an ASCII digit cites a line of a file
+ * (`Dockerfile:12`, `LICENSE:1`, also `12:30` or `Brief:1`), but exactly `brief` (`BRIEF_CITE`). Fails closed: anything
+ * dotted, and any other token with a line, counts as a path. A token with a line is judged on its raw match: it is a path
+ * even when stripping its dots empties it (`.:1`, `..:1`, `...:12`: its raw match is the path), and `brief` is compared
+ * unstripped (`brief.:1` is a path). A token with no line and only dots (an ellipsis) is no path.
  */
 function findingPaths(text: string): string[] {
-  return [...citedPart(text).matchAll(FINDING_TOKEN)].map((m) => m[0].replace(/\.+$/u, "")).filter((t) => t !== "" && (/[\/\\]/u.test(t) || /^[~.]/u.test(t) || /[\p{L}\p{M}\p{N}_-]\.[\p{L}\p{M}\p{N}_-]/u.test(t)));
+  const part = citedPart(text);
+  return [...part.matchAll(FINDING_TOKEN)].flatMap((m) => {
+    const t = m[0].replace(/\.+$/u, "");
+    const end = m.index + m[0].length;
+    const lined = part[end] === ":" && /[0-9]/u.test(part[end + 1] ?? "");
+    if (lined) return m[0] === BRIEF_CITE ? [] : [t === "" ? m[0] : t];
+    return t !== "" && (/[\/\\]/u.test(t) || /^[~.]/u.test(t) || /[\p{L}\p{M}\p{N}_-]\.[\p{L}\p{M}\p{N}_-]/u.test(t)) ? [t] : [];
+  });
 }
 /**
  * W-795 (meet 2458): the forms a finding may cite this opus's record in: the repository path `<studio>/opera/<id>.md`,

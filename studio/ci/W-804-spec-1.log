@@ -1,0 +1,31 @@
+# opus: W-804
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-13T12:05:27.987Z
+# tree: tree:8dcc29e963679ad9c5297659d21cf82c1e79751c
+# brief: briefs/W-804.md blob:6536849c760e0bbfe8bcb5b8fb6db623dd5bd569
+# contract: intent:3a170c6fac353476 behaviours:022d7617fbae7fd5 domain:d4e0708214479c95 interfaces:0dd2f19146b455ca limits:241eb647e8d2efc6 files:5ab7fec57e97f1ff other:06f204d403c8893a
+# ticket: {"opus":"W-804","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"8ee476b2c7b790f4b2079da42435c9bfe2f25d41","brief":"6536849c760e0bbfe8bcb5b8fb6db623dd5bd569","at":"2026-12-13T12:05:20.382Z"}
+
+Brief: /home/runner/.bisellium-evidence/W-804-spec-2513/draft/W-804.md (revision 1, stage 2, kit 2540: kit 2513's dry draft, rebuilt on master 8ee476b2 after W-795 merged, with the leads' meet 2515 carried out; the brief before the move is kept as attempt0/W-804.S-2540.md, before kit 2540's edits as attempt0/W-804.pre-2540.md, its diff brief-2540.diff) sha256:1e3ab0d1333940976d483f81015b5caff51ee27d5b4ccc99480023ff68e12ab9
+Prototype: /home/runner/.bisellium-evidence/W-804-spec-2513/draft/prototype.mbox sha256:f87db135d2652c92b0916cba98e3d16fac68ddccbb88bb32fd076e15de0ac18f (git format-patch of 8ee476b2..spec/W-804, two commits, test then feat) for /home/runner/.bisellium-evidence/W-804-spec-2513/draft/clone, branch spec/W-804, head e9ff38e0, tree 11e66523
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-804-spec-2513/draft/ unless absolute; every output was produced in /home/runner/.bisellium-scratch/w804-stage2-2540 and moved here once, after the gate; stage 1's kit is under stage1/, not cited
+Gate log: /home/runner/.bisellium-evidence/W-804-spec-2513/draft/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-804-spec-2513/draft/promise-ledger.md
+
+## Findings
+
+1. advisory — **rebuilt on master, same hunks.** W-795 merged as 4b28c8c2; master 8ee476b2 adds records only above it (base.out: no path under packages, apps, adapters or scripts differs). The series was rebuilt by the kept scripts: 957198fd `test(W-804): row b1, red`, e9ff38e0 `feat(W-804): behaviour 1`, the same added and removed lines as stage 1's on 7bed1832; next.ts's cited lines are unchanged, the test rows sit 20 lines lower (W-795's fix rounds) — check: build.out, base.out, recount.out, recount-brief.out, series-check.out
+2. advisory — **reds and pins rerun at the new commits.** W-804-b1 fails at 957198fd by ERR_ASSERTION at the declared "the record and Dockerfile:12 before the check clause: build, phase fix" (review named against build named) and passes at the tip in 49.5 s; W-795-b1, the regression pin, passes at the base and the tip; typecheck, eslint and prettier pass at the tip — check: reds/red-b1-t1.out, reds/green-b1-g1.out, reds/pin-w795-b1-base.out, reds/pin-w795-b1-tip.out, reds.log
+3. advisory — **probes, kills and censuses rerun.** 69 probes through the built reader, 0 disagreements, each of five mutants changing at least one; K1-K5 each fail their row by ERR_ASSERTION, controls K0 and K6 pass; the token census over 4309 logs finds 0 of the 2 real record-only blockers flip; flipped rows: none — check: probes.out, kills.log, census/token-census.out, census-class/input-domain.out, hand-census.out
+4. advisory — **the leads' meet 2515 carried out (Settled questions).** Q1: the strict rule kept, no digits-only exemption. Q2 (2-1 against the fold, design-lead deferring to the scope owner): the signer rules no fold, since the record's words scope `findingPaths` only; `citesOnlyLight` stays a stated limit with the lesson owed and W-783's census named. Q3: fresh scratch, moved once — check: brief:109, brief:110, brief:111, brief:44
+5. advisory — **next-review.test.ts and the gate.** The whole file passes 52 of 52 in 1254.4 s at the tip, under the 1800 s cap and under 1500 s; the pre-sign gate passes 12 of 12 rows in 23.4 minutes on the attached, clean clone — check: time-next-review.log, gate.log, gate.run.out
+6. advisory — **stated limits, not guarantees (D-076 E).** The reused W-795 readers, the verdict's CITATION grammar, the forms not read as a line, the over-rejects and the sibling readers are named, not promised; the full suite is owed by the build's ci --opus — check: brief:41, brief:42, brief:43, brief:44, brief:45, brief:46
+7. advisory — **overlaps.** W-806 (next.ts at performDone and its imports, its stage 1 draft held) and W-807 (neither file) share no hunk; the other next.ts holders are merge-time text overlaps; no code-owner path is touched — check: overlaps.out, owned-files.out, reads.out
+
+## Verdict
+
+passed — signed by the engineering architect (`claude-opus-5-5`, D-150 C), kit 2540, round 1: W-804 revision 1 rebuilt on master 8ee476b2 after W-795 merged, every proof rerun, the leads' meet 2515 carried out, the pre-sign gate passed.
