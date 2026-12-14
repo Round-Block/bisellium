@@ -41,7 +41,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-285 (11-28/29): CI on box, bar ~40min. No laptop: evidence lost.
 - D-288 (11-30): W-751 keeps 10 behaviours, dissent.
 - w751-cap-meet-1937 (11-30): no 3rd W-751 spec round; rows to W-763.
-- D-289 am.25: order in Next; W-520 (slices W-799-W-803) before W-751; W-805 after W-791.
+- D-289 am.26: per Next item 1.
 6. Kept models: architect brief ~/.bisellium-evidence/architect-dispatch-model.md; builder brief `studio/prompts/builder-brief.md` (model: builder-brief-model.md); spec review `studio/prompts/spec-review.md` via spec-review-d076/rn-run.sh <ID> (no packet: W-241-specreview/r8/run.sh); checkpoint checkpoint-w608.py (row 236); daily retro kit dr-lane/run.sh (refuses, see Owed); usage usage/usage-reading.sh <label>; done rung dones-w795-2536 (Patron prune between parts, till W-622).
 7. Use `npm run -s bisellium --` (PATH's `bisellium` stale). `next` cleanup names a sandbox-held empty folder but still deletes branches (W-227); never hand-delete. After a stray `cd` into `.worktrees/`, start a new process, not `/clear`. Agent clone ff after a hand merge: Patron's `!` (W-788 removes it).
 
@@ -67,14 +67,14 @@ Sol reviews: interim host /opt/bisellium-interim (D-270 s154); verdicts provisio
 
 Patron items: unanswered: qa-lead audit ownership (1269), lex production.md:123 repo-local identity (1275); managed-settings gaps; box patching; sitting 2560 collated.md "Patron-only" (laptop role, worker/restic settings, no-compaction order; none blocks).
 
-Owed filings: kit never run (1242, 1249c): W-381 kill-rule fix, `next` proves read-only holds before first write (L-434, L-439), W-466 gate summary (L-443), W-580 re-rank after W-763, W-771 record line; D-289 amendment "Subject in body" (1243); identity fix (w786-identity-route-2432); hermeticity (1155, 1162); census kept-script refusal+sweep (1147, 1154); merge-kit "as patron, no `!`" (1348); daily retro waits W-807; W-518 slices 2-3 (`new --kind subtask --parent W-518`, sized per 2559 q3); the body-amend gap (2442: no verb amends a description; producer's to place).
+Owed filings: kit never run (1242, 1249c): W-381 kill-rule fix, `next` proves read-only holds before first write (L-434, L-439), W-466 gate summary (L-443), W-580 re-rank after W-763, W-771 record line; D-289 amendment "Subject in body" (1243); identity fix (w786-identity-route-2432); hermeticity (1155, 1162); census kept-script refusal+sweep (1147, 1154); merge-kit "as patron, no `!`" (1348); daily retro waits W-807; the body-amend gap (2442: no verb amends a description; producer's to place).
 
 Owed meets: none (sitting 2560). Lessons unfiled: 1253 1255 1259 1266 1287 1299 1331 1332 1338 1350 1354 1358 1365.
 
 Owed work: W-783 parts (routes 2493, 2498, 2500; meet 2502 item 3); code audit audit-2431 36/251 (1267-1271, 1314); W-798 measuring kit + spec (1324, 1337); W-780 spec; W-751 scope amend, stage 1 rev 10 w751-draft-2439 (1294, 1320, 1328); W-739/W-756 stage 2 (1181-1186); D-192 watch W-520 branch (1368).
 
-Next (s280; not branched unless said):
-1. D-289 am.25: twelve done (last W-804; W-792 ex-W-787); order W-763 (round 3; class hold = `next` defect, W-808), W-781 amended, W-518, W-806, W-807, W-808, W-810, W-788, W-812, W-798, W-809, W-811, W-520, W-751, W-780, W-799, W-802, W-801, W-800, W-796, W-790, W-803, W-791, W-805.
+Next (s283; not branched unless said):
+1. D-289 am.26: order W-763 (round 3; `next`-defect W-808), W-781, W-518, W-788, W-806, W-807, W-808, W-810, W-812, W-813, W-798, W-809, W-811, W-520, W-751, W-780, W-799, W-802, W-801, W-800, W-796, W-790, W-803, W-791, W-805, W-814; 12 done (last W-804; W-792 ex-W-787). W-518 slice 1, W-806, W-807 signed + Sol-reviewed, wait branch (D-290); W-781 stage 2 waits W-751's tip.
 2. Also greenlit; rank and scope in queue.yml: W-771, W-783, W-785, W-776, W-772, W-773, W-775, W-777, W-778, W-782.
 Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
 W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-500 W-506 W-510 W-511 W-513 W-514 W-516 W-518 W-519 W-529 W-534 W-535 W-536 W-537 W-540 W-544 W-545 W-548 W-549 W-551 W-553 W-554 W-555 W-556 W-557 W-559 W-560 W-561 W-564 W-565 W-567 W-569 W-570 W-574 W-575 W-577 W-578 W-579 W-580 W-581 W-584 W-585 W-587 W-588 W-590 W-593 W-594 W-595 W-596 W-597 W-598 W-599 W-600 W-602 W-605 W-606 W-607 W-609 W-611 W-612 W-613 W-615 W-644.
@@ -84,4 +84,4 @@ W-636, W-662, W-665, W-681/W-682.
 11-21: W-709. 11-23: W-716 W-717 W-718 W-721 W-722. 11-24: W-725; lifted (D-275): W-249 W-068. 11-25: W-739 W-740 W-742 W-743. 11-26: W-749 W-724 W-726.
 11-27: W-092 W-148 W-202 W-216 W-285 W-294 W-295 W-321 W-329 W-357 W-359 W-367 W-385 W-387 W-388 W-389 W-397 W-441 W-447 W-475 W-515 W-524 W-634 W-637 W-638 W-639 W-640 W-641 W-642 W-643 W-674 W-701 W-703 W-705 W-706 W-707 W-708 W-710 W-711 W-713 W-715 W-719 W-728 W-729 W-731 W-732 W-733 W-734 W-736 W-737 W-744 W-745 W-746 W-747 W-748 W-752 W-753 W-754 W-755 W-756 W-758. 11-28: W-750. 11-29: W-762. 11-30: W-763 W-764 W-765 W-766 W-767 W-768 W-769.
 12-02: W-777 W-778 W-781. 12-04: W-788. 12-05: W-789. 12-06: W-790 W-791. 12-10: W-795 W-796 W-797 W-798. 12-11: W-799 W-800 W-801 W-802 W-803 W-804 W-805 W-806 W-807.
-12-14: W-808 W-809 W-810 W-811 W-812.
+12-14: W-808 W-809 W-810 W-811 W-812 W-813 W-814.
