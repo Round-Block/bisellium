@@ -2763,7 +2763,7 @@ test("W-804-b1 behaviour 1: a token with a line before the check clause cites a 
   builderHandoffAt(alone, "2026-10-02T09:30:00.000Z");
   buildFix(n167(alone), ".:1 alone, no record, before the check clause: build, phase fix");
   const ellipsis = world("w804-b1-ellipsis", "build");
-  record167(ellipsis, [found(recordBlocker(`${RECORD_REL}:27 and so on...`))]);
+  record167(ellipsis, [found(recordBlocker(`${RECORD_REL}:27 and so on ... and more`))]);
   handoffAt(ellipsis, "wt", T.handoffFresh);
   builderHandoffAt(ellipsis, "2026-10-02T09:30:00.000Z");
   const ell = n167(ellipsis);
