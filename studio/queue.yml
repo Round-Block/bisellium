@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-763, E2: ~, UI0: W-721 }
+    lanes: { E1: W-763, E2: W-518, UI0: W-721 }
+    # s283 producer's call (flow; meet 2556 item 4): E2 takes W-518 slice 1 (spec signed, Sol spec r2 PASS; `next` held it at branch: no lane took it, the gh line hid that, W-810). W-781 (#2) cannot branch before W-751's tip, so it loses nothing and takes the next free lane
     # s222 D-289 am.9 (meet 2261, Patron s222): W-763 then W-751 ranked directly after W-786, ahead of W-622 and W-761's retake; no new hand patch; kill_when: W-751 landed
     # s219 producer's call (flow): E1 takes W-787 (spec signed, Sol spec r4 PASS; `next` held it at branch: no free lane, meet 2239 P7). W-784 is built, review-passed and merged with the D-289 series (a9781715); it waits only on its done record, which W-787's merge reader writes, so it loses nothing. W-622 still takes E1 once W-787 and W-786 land (Patron s196)
     # s209 producer's call (flow): E1 takes W-784 (spec signed, Sol spec r2 PASS; `next` held it at branch: no free lane). W-779 is built and review-passed and waits only on the series landing as one sha (D-289 am.2), so it loses nothing; it stays branched. W-622 still takes E1 once the series lands (Patron s196)
