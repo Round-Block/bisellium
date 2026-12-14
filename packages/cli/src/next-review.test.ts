@@ -2752,4 +2752,21 @@ test("W-804-b1 behaviour 1: a token with a line before the check clause cites a 
   // unrecognised tokens with a line are paths too, the fail-closed side: a time, and `Brief`, which is not `brief`
   lineCiteFix("w804-b1-time", "a handoff at 12:30", "the record and a time before the check clause: build, phase fix");
   lineCiteFix("w804-b1-capital", "Brief:1", "the record and Brief:1 before the check clause: build, phase fix");
+  // fix round 1 (Sol build review round 1 #1): a token with a line is judged on its raw match, so an all-dot token with a
+  // line is a path (stripping empties it) and `brief` is compared unstripped; an all-dot token with no line is no path
+  lineCiteFix("w804-b1-dot", ".:1", "the record and .:1 before the check clause: build, phase fix");
+  lineCiteFix("w804-b1-dots2", "..:1", "the record and ..:1 before the check clause: build, phase fix");
+  lineCiteFix("w804-b1-dots3", "...:12", "the record and ...:12 before the check clause: build, phase fix");
+  lineCiteFix("w804-b1-brief-dot", "brief.:1", "the record and brief.:1 before the check clause: build, phase fix");
+  lineCiteFix("w804-b1-dockerfile-dot", "Dockerfile.:12", "the record and Dockerfile.:12 before the check clause: build, phase fix");
+  const alone = w167("w804-b1-dot-alone", [found(recordBlocker(".:1"))]);
+  builderHandoffAt(alone, "2026-10-02T09:30:00.000Z");
+  buildFix(n167(alone), ".:1 alone, no record, before the check clause: build, phase fix");
+  const ellipsis = world("w804-b1-ellipsis", "build");
+  record167(ellipsis, [found(recordBlocker(`${RECORD_REL}:27 and so on...`))]);
+  handoffAt(ellipsis, "wt", T.handoffFresh);
+  builderHandoffAt(ellipsis, "2026-10-02T09:30:00.000Z");
+  const ell = n167(ellipsis);
+  assert.equal(ell.first, `next: ${OPUS} review named`, ran("the record and an ellipsis with no line: review named", ell));
+  assert.equal(ell.kv.get("round"), "2", ran("the record and an ellipsis with no line: round 2", ell));
 });
