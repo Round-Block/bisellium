@@ -36,20 +36,32 @@ queues:
     # s212 retro 2026-12-03 folded×w389: W-389 re-ranked from deferred to directly below W-772 (producer's ranking call)
     # s202 D-289 am.2 (meets 1984, 2117; Patron s201): one series, one sha: master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784; W-784 first in next, branches on the rebased W-774; one ci --opus on its tree counts for all five
       - { opus: W-763, says: "Prep for W-751: process.test.ts stub helpers; w751-cap-meet-1937; engineering-lead; feature M8/1; s174" }
-    # s267 D-289 am.23 (meet 2502, 3/3): W-804 (citation-form class closer, W-795 remainder) ranked directly after W-795, ahead of W-798; branches after W-795 merges
-      - { opus: W-804, says: "Token with a line cites a path: closes the extensionless <token>:<line> citation class (D-061 §4 remainder); meet 2502; engineering-lead; subtask M8/3; s267" }
-    # s270 D-289 am.24 (meet 2515 part 1, 2/2): W-806 (check refuses a done or halted opus ranked) ranked directly after W-804, ahead of W-798
-      - { opus: W-806, says: "queue.released: refuses a done/halted opus ranked or lane-naming one, plus lesson.evidence on committed tree; done-perform half in scope, owner/staging 1-1 till qa-lead p2; meet 2515; task M8/2; s270" }
+    # s280 D-289 am.25 (meet 2559 A1/A2/A4, 3/3; am.17 lifted): W-781 amended moved up directly after W-763, ahead of W-518, W-806, W-807; stacks on W-751's tip, installs to the interim host before W-751 merges
+      - { opus: W-781, says: "codex-ro voids only changed/deleted pre-existing files, never new ones (other rounds' evidence, kit scripts, .git/hooks,config); ENOENT lstat-first; ops-lead; meet 2559 A1/A2" }
+    # s280 D-289 am.25 (meet 2556 items 1-4,7, tie to engineering-lead on item 4; producer's call s280: fold W-625+W-758, no halt): W-518 (carrier) moved from deferred directly after W-781, ahead of W-806, W-807
+      - { opus: W-518, says: "Carrier of W-625,W-758: slice1 = context limit as one bisellium.yml value, check row pins it on real studio, next.ts untouched; slices 2-3 owed; ops-lead; meet 2556", folded: [W-625, W-758] }
+    # s270 D-289 am.24 (meet 2515 part 1, 2/2): W-806 (check refuses a done or halted opus ranked) ranked directly after W-518, ahead of W-807
+      - { opus: W-806, says: "queue.released: refuses a done/halted or lane-naming opus ranked, plus lesson.evidence on committed tree; engineering-lead; meet 2515 part 2; meet 2541 items 3,7,8" }
     # s270 D-289 am.24 (meet 2515 part 1, 2/2): W-807 (series certificate head reads as passed) ranked directly after W-806, unblocks the daily retro
-      - { opus: W-807, says: "recordSeries writes exit code on line 3, readGateStatus accepts the legacy head; unblocks daily retro; route 2415; meet 2515 item 8; engineering-lead; task M8/2; s270" }
-    # s261 D-289 am.21 (meet 2467 item 2, 2/2; qa-lead absent): W-798 (light cap table covers every slow test file) ranked directly after W-795, ahead of W-751
+      - { opus: W-807, says: "recordSeries writes exit code on line 3, readGateStatus accepts the legacy head; one retro span 12-04..12-10; route 2415; engineering-lead; meet 2515 item 8" }
+    # s280 D-289 am.25 (meet 2541 items 1-2; cause 3/3, vehicle a tie to engineering-lead): W-808 (new) ranked directly after W-807
+      - { opus: W-808, says: "Class hold releases when a done cause-fix opus names the class; detector only counts logs after the failing round; meet 2541 items 1-2; engineering-lead" }
+    # s280 D-289 am.25 (meet 2559 B1, 3/3; vehicle/high a tie to ops-lead): W-810 (new) ranked directly after W-808
+      - { opus: W-810, says: "next names local holds (queue, retro) before the gh hold: next.ts:1380-1393 order; branches after W-804; meet 2559 B1; engineering-lead; bug M8/2; high; s280", next_ts: true }
+    # s280 D-289 am.25 (meet 2541 item 9, 2553 item 9): W-788 moved up from directly after W-622 to directly after W-810, ahead of W-812 and W-798
+      - { opus: W-788, says: "Guard sync: agent clone takes master without Patron's ff after each hand merge; fixes 'PATRON_DIR not top of git checkout' via safe.directory; ops-lead; route 2210 item 4" }
+    # s280 D-289 am.25 (meet 2434 item 7, sitting 2560 Q9): W-812 (new) ranked directly after W-788
+      - { opus: W-812, says: "Check refuses a Patron hand step without an Until W-<n> remover; meet 2434 item 7 (sitting 2560 Q9); after W-788; ops-lead; task M8/2; s280" }
+    # s261 D-289 am.21 (meet 2467 item 2, 2/2; qa-lead absent): W-798 (light cap table covers every slow test file) ranked directly after W-812, ahead of W-809
       - { opus: W-798, says: "Light cap table: every test file over 160 s alone enters LIGHT_FILE_MS at 1.5x; loud before a gate when one has no entry; cause fix behind W-797; meet 2467; engineering-lead; task M8/2; s261" }
-    # s264 D-289 am.22 (meet 2484, 3/3): W-520 moved directly after W-798, ahead of W-751; signs and builds first, W-751 rebases onto it (reverses am.21 (b)'s build order); five subtask opera filed from the same meet
+    # s280 D-289 am.25 (meet 2553 items 1-7): W-809 (new) ranked directly after W-798
+      - { opus: W-809, says: "Laptop worker, advisory heavy jobs by sha: pull loop, forced-command rsync key, box reruns before any record, nothing waits on it; slice 1 scripts + selftest; meet 2553; ops-lead; task M8/2; s280" }
+    # s280 D-289 am.25 (meet 2559 A3, 3/3 on a new opus; producer's call: no seat ranked it, placed at the end of the ruled block): W-811 (new) ranked directly after W-809
+      - { opus: W-811, says: "Codex seat write-blocked, OS-enforced: probe Landlock/bwrap first, else bisellium-seat user via a pinned root script; deletes the snapshot check + L-444; meet 2559 A3; ops-lead" }
+    # s264 D-289 am.22 (meet 2484, 3/3): W-520 moved directly after W-811, ahead of W-751; signs and builds first, W-751 rebases onto it (reverses am.21 (b)'s build order); five subtask opera filed from the same meet
       - { opus: W-520, says: "Evidence storage, post-done kit compaction: slice 1 only, clear test + bisellium compact, node_modules; signs/builds before W-751; takes over W-380; meet 2484; ops-lead; M7/1; s264", folded: [W-380] }
-      - { opus: W-751, says: "codex-ro: read-only Codex seat via an integrity receipt (kit 1703); unblocks every Sol round on the box; engineering-lead; s151; fold (meet 2108, D-270 s200): fix check records on the box" }
-    # s255 D-289 am.17 (meet 2442, 6/6; Patron s254: "Conduct a meet first then move it up if majority agrees"): W-781 ranked directly after W-751, ahead of W-790 (displaces am.10 (e)'s "right after W-751"), W-791 and W-622 (the Patron's s196 order otherwise unchanged); it branches only after W-751 merges (its code is on W-751's branch); W-788 keeps its place, now directly after W-622
-      - { opus: W-781, says: "codex-ro quiet check ignores usage/ and the seat's own kit folder: Codex seats run during a live session; code on W-751's branch, builds on its tip; ops-lead; bug M8/2; s194" }
-    # s259 D-289 am.20 (meet 2462 item 2): W-780 moved up, directly after W-781 and ahead of W-796 (W-796 adds rows to next-review.test.ts); it branches after W-751 and W-781 merge
+      - { opus: W-751, says: "codex-ro: read-only Codex seat via a receipt (kit 1703); unblocks every Sol round on box; fold: fix-check perform runs from a runner; engineering-lead; meet 2541 item 10" }
+    # s259 D-289 am.20 (meet 2462 item 2): W-780 ranked directly after W-751 and ahead of W-796 (W-796 adds rows to next-review.test.ts); it branches after W-751 and W-781 merge
       - { opus: W-780, says: "Spawn-cut: in-process runNext in next-review.test.ts, then drop W-779's table entry; W-739 subtask, M7/2; branches after W-774 merges; D-299, meet 2057; s193" }
     # s264 D-289 am.22 (meet 2484, 3/3): W-799, W-802, W-801, W-800 (W-520 slices 2, 5, 4, 3) ranked directly after W-780, ahead of W-796; producer's sequencing call on a split meet (s264)
       - { opus: W-799, says: "Daily evidence sweep and tick size report; W-520 slice 2; no size trigger; meet 2484; ops-lead; subtask M7/1; s264" }
@@ -67,9 +79,7 @@ queues:
     # s267 D-289 am.23 (meet 2502, 3/3): W-805 (ladder-runner chain-kill enforcement) ranked directly after W-791, ahead of W-622
       - { opus: W-805, says: "Live review chain survives its runner: kit generator/selftest and hook guard refuse a runner's stop of a live chain; meet 2502; ops-lead; task M8/2; s267" }
       - { opus: W-622, says: "Opus checkouts as local clones, not worktrees: sandbox locks every .git/worktrees entry (CC 2.1.332); D-298; E1 directly after W-779 (Patron s196); presign gate at W-779's merge; s191" }
-    # s215 W-788 (route 2210 item 4, meet 2216 P1; producer flow call): ops guard sync, ranked directly after W-781; a second-lane ops opus, no ready before W-786 (D-289 am.6)
-      - { opus: W-788, says: "Guard sync reads the box Patron clone: agent clone takes a source-carrying master without the Patron ff after each hand merge; route 2210 item 4, meet 2216 P1; ops-lead; task M8/2; s215" }
-    # s221 W-789 (meet 2253, Patron ruling s221; producer flow call): holder of W-787 revision 5's exact-value Limit, ranked directly after W-788; no ready before W-786 (D-289 am.6) nor before W-774, W-779 and W-784 close (package.json)
+    # s221 W-789 (meet 2253, Patron ruling s221; producer flow call): holder of W-787 revision 5's exact-value Limit, ranked directly after W-788 (now above, see s280 D-289 am.25); no ready before W-786 (D-289 am.6) nor before W-774, W-779 and W-784 close (package.json)
       - { opus: W-789, says: "Test row pins the hand-merge switch values (D-289, W-769) on the real studio, in a file listed in test:record; meet 2253; engineering-lead; task M8/2; s221" }
       - { opus: W-777, says: "Opus clones slice 2: scratch trees + worktree-list readers (incl. branchRecords.ts:264); owns clone push fix; W-769 waits on it; W-622 subtask, D-298 am.1-2; E2 after W-622, ahead of W-770" }
       - { opus: W-778, says: "Opus clones slice 3: boot probe, npm cache, unsandboxed-git guard, bridge scripts retire; ops; W-622 subtask, D-298 am.1 (route 2048); after W-622; s192" }
@@ -92,10 +102,11 @@ queues:
       - { opus: W-759, says: "Record .git internals (config, hooks, index) in codex-ro's record; follow-on D of W-751; engineering-lead owns; s158; held per D-284 until W-751 merges (meet 1954 item 3: one-unmerged-parent cap)" }
       - { opus: W-760, says: "Probe whether codex-ro recreates volatile files under another type/mode; follow-on A of W-751; after W-759; engineering-lead owns; s158; held till W-751 merges (D-284; meet 1954)" }
       - { opus: W-729, says: "spec/sign gates and the architect brief model never order a full suite (production.md:210), plus a check rule refusing such a brief; Patron asked s116; moved up after W-739 (D-282); s117" }
-      - { opus: W-758, says: "Context wind-down 250k: CONTEXT_WIND_DOWN, w508 rows, lex §7 (D-283, Patron 11-27); small; s155" }
+    # s280 D-289 am.25 (meet 2556 items 1-4; producer's call): W-758 folded into W-518 (line 42), its own line removed
       - { opus: W-762, says: "Stop hook shows the Patron a loud line when the main-thread turn ends idle with dispatchable work (Patron s168: never end a turn idle); small; s168" }
       - { opus: W-724, says: "Remote box host settings (slots, launch hours, timer, host field); Patron 11-26: laptop-off, top priority with W-726 for Part 4; E1 now; spec draft 1 unsigned; s149" }
-      - { opus: W-752, says: "Guard counts a finished background run as live (W-494 stale-state defect; hit 3 times in s151 and again in s152); blocks background runs on every lane; ops-lead owns; s152" }
+    # s280 D-289 am.25 (meet 2559 C1): red source named, no rank change
+      - { opus: W-752, says: "Guard misreads a finished background run as live: a backgrounded call with no transcript end voids the next background run; blocks every lane; ops-lead; meet 2559 C1" }
       - { opus: W-721, says: "UI build reviews go to the design reviewer; own lane UI0 at #1 (codex-usage-meet-1494 P1, D-277); built by Codex Terra on trial (P2); unblocks UI1 W-709, UI2 W-667; s133" }
       - { opus: W-749, says: "a signed re-spec orders the fix check again: check.json keeps the brief pin, a pinless check reads stale (w743-recheck-route-1670 item 2); Patron greenlit 11-26; blocks W-743; s148" }
       - { opus: W-743, says: "guard judges what a fix dispatch carries: fail closed with no opus, read the named brief, stale/mismatched route refused (orch-bounds-meet-1577 C, 3/3); blocks W-742 fix; s139" }
@@ -106,7 +117,8 @@ queues:
       - { opus: W-755, says: "box-notify v2: tiers, dedupe, quiet hours, digest (item C; after W-753); ops-lead owns; s152" }
       - { opus: W-737, says: "verdict --check judges a spec log against its own brief; check refuses a new signature over an unrecorded round (w735-record-meet-1435 C; L-352); after W-726; s130" }
       - { opus: W-740, says: "Check pins each .claude/agents model line to an allowed value, fails loud if missing (codex-usage-meet-1494 P3, D-277); rides the Haiku hand PR; ops-lead owns; s133" }
-      - { opus: W-732, says: "Remote box off-box backup: restic keep-daily 7 of the live subset, retention rule, hash-checked restore run, dry-run total Thu (D-270 item 6; queue-fri-meet-1378 B1); ops-lead owns; E2; s126" }
+    # s280 D-289 am.25 (meet 2553 item 8): retention widened, no rank change
+      - { opus: W-732, says: "Remote box off-box backup: restic keep 7 daily/8 weekly/12 monthly + status file + check row; hash-checked restore run; before W-800/W-801 delete; ops-lead; meet 2553 item 8" }
       - { opus: W-769, says: "Forge mirrors (GitHub/Codeberg read-only), a restore drill and a cutover canary before the interim route retires; after W-732, W-754; ops-lead owns; 3 points; waits on W-777 (D-298 am.2)" }
       - { opus: W-733, says: "Check row reads claude auth status and pushes before the login expires, fails loud if unreadable (D-270 item 3; queue-fri-meet-1378 B2); engineering-lead owns; E2; fallback manual step Fri; s126" }
       - { opus: W-249, says: "Lighter test scaffolding: test:suite to a node --test glob, lint-rule containment/mutant suites, TMPDIR cleanup; lifted by D-275; starts after Fri 11-27, top of process work; s126" }
@@ -128,14 +140,16 @@ queues:
       - { opus: W-715, says: "Dispatch takes model and harness from the seat row plus routes, not code constants; D-066 C and D-150 C become roster check rules; a gate change needs a decision (D-264); after W-704" }
       - { opus: W-703, says: "W-546 follow-up (collated Q4): the fix-dispatch guard also reads the automated gate logs and bisellium ci runs, so a fix after a failed ci or runner gate needs a route; after W-546; ops; filed s72" }
       - { opus: W-710, says: "a rule turned blocking is checked on the tree merged with master before PR; next names the step (w700-restamp-meet-1121 item D); ops; after W-701; filed s75g" }
-      - { opus: W-555, says: "FIRST end-state, no schema (D-212, D-213 item 2): one occupancy fn in queue.ts; next skips, see W-806 (meet 2515); advisory lanes; absorbs W-636 (D-240); v1 S2, rank 2 (D-234) + D-267 items 1,5", folded: [W-478], next_ts: true }
+    # s280 D-289 am.25 (meet 2541 item 6): spec revised onto queue.released after W-806 is done
+      - { opus: W-555, says: "FIRST end-state, no schema (D-212, D-213 item 2): one occupancy fn in queue.ts; next skips, see W-806; advisory lanes; absorbs W-636; meet 2541 item 6", folded: [W-478], next_ts: true }
       - { opus: W-301, says: "console writes via auto-merge PR; E2's first opus (e2-open-meet-1113); held by file overlap with W-503 (w025.css), resumes after; signed r5 kept (w301-hold-meet-1114); v1 S3, rank 6 (D-234)" }
       - { opus: W-074, says: "approve into the queue and decline from the Board drawer, with W-289's refusal and a halt route (D-186); v1 S3, rank 8 (D-234)" }
       - { opus: W-668, says: "Boot reader consumes each Patron answer once (verified receipt or forge-authored reply); Patron-only steps refuse without one; D-211's order, after W-666/W-667; v1 S4, rank 10 (D-234)" }
       - { opus: W-157, says: "decide: the Patron records a ruling (D-181); v1 S4, rank 12 (D-234)" }
       - { opus: W-308, says: "opus timeline; E1 (next.ts) (D-192); v1 S6, rank 14 (D-234)", next_ts: true }
       - { opus: W-051, says: "branch and merge respect the repo's default branch, never a hardcoded master; v1 S9, rank 18 (D-234)" }
-      - { opus: W-705, says: "ops: context-stop guard ships first, file-set with W-706 (D-252 ruling item 2); after W-546 (file overlap, both edit guard.ts)" }
+    # s280 D-289 am.25 (meet 2556 items 1-2): stays its own small opus, no fold into W-518
+      - { opus: W-705, says: "ops: context-stop guard ships first, file-set with W-706; after W-546; floor reads W-518 slice 1's context-limit key, never a second number; meet 2556 items 1-2" }
       - { opus: W-706, says: "ops: memory-write guard ships file-set with W-705 (D-252 ruling item 2); after W-705 and W-546 (file overlap, both edit guard.ts)" }
       - { opus: W-631, says: "ladder steps run exactly what next prints; prompt templates require the fields verdict and next refuse without (D-206, stepback-meet-1113) [absorbs W-614]; reactivated D-267 item 9" }
       - { opus: W-676, says: "greenlight --auto applies D-216 (Patron-approved 11-16): non-ui eng/ops/production opus <=3 points auto-greenlights; ranked into E1 right after W-726 (Patron s116); s117" }
@@ -242,7 +256,7 @@ deferred:
   - { opus: W-513, says: "settings verbs: rank, seat models, lane count (D-181); deferred by End state v1 (D-234)" }
   - { opus: W-514, says: "next enforces the UI revision cap (D-182); ordered, not process (D-193); deferred by End state v1 (D-234)" }
   - { opus: W-516, says: "Files owned check covers docs/SESSION-HANDOFF.md (D-182); ordered, not process (D-193); deferred by End state v1 (D-234)" }
-  - { opus: W-518, says: "start the handoff refresh earlier, enforced; process.handoff needs a fresh reviewer record naming the handoff digest…; deferred by End state v1 (D-234)" }
+  # s280 D-289 am.25: W-518 moved out of deferred into engineering next (carrier, see line 42)
   - { opus: W-519, says: "run affected tests before the full gate; exempt from the freeze (D-183); deferred by End state v1 (D-234)" }
   - { opus: W-521, says: "check flags git differing from the queue runner's; exempt from the freeze (D-185); deferred by End state v1 (D-234)" }
   - { opus: W-522, says: "refuse process.exit after bulk output in fixtures; exempt from the freeze (D-185); deferred by End state v1 (D-234)" }
@@ -302,7 +316,7 @@ deferred:
   - { opus: W-621, says: "every hold names a release path the held work does not depend on; retro --daily reports an unparseable log, not refuse; right after W-610 (D-198); deferred by End state v1 (D-234)" }
   - { opus: W-623, says: "a probatio named light gets its own log; W-610 spec review r10's split remainder (D-061 item 4); right after W-624; deferred by End state v1 (D-234)" }
   - { opus: W-624, says: "pre-sign gate runs check on a named branch: an old-base opus's signature is refused (W-503 blocked); right after W-595…; deferred by End state v1 (D-234)" }
-  - { opus: W-625, says: "boot context caps and current-state shape: one cap table, SessionStart warning, context --max-tokens…; deferred by End state v1 (D-234)" }
+  # s280 D-289 am.25 (meet 2556 items 1-4; producer's call): W-625 folded into W-518 (line 42), its own line removed
   - { opus: W-626, says: "prune merged records, handoff and verify worktrees; never an open PR, unmerged or locked one; process, after W-624 (boot-context-meet-1113); deferred by End state v1 (D-234)" }
   - { opus: W-627, says: "after a failed-to-run review round, the perform opens a fresh reviewer session instead of resuming; process (W-610 r3 deadlock); deferred by End state v1 (D-234)" }
   - { opus: W-628, says: "lex 9 manual review path names scripts that exist; check row: every script a lex names exists; process; deferred by End state v1 (D-234)" }
