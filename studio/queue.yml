@@ -44,7 +44,7 @@ queues:
     # s283 D-289 am.26 (meet 2570 B1): slice 1 signed and Sol-reviewed (ci/W-518-spec-1.log, ci/W-518-spec-2.log); slices 2-3 filed as W-813, W-814
       - { opus: W-518, says: "Carrier of W-625,W-758: slice1 = context limit as one bisellium.yml value, check row pins it on real studio, next.ts untouched, signed + Sol-reviewed; slices W-813, W-814; ops-lead; meet 2556", folded: [W-625, W-758] }
     # s283 D-289 am.26 (meet 2570 C1(b)): W-788 widened to "the hooks' install follows master" and moved up directly after W-518, ahead of W-806..W-810 (was directly after W-810)
-      - { opus: W-788, says: "hooks' install follows master: kept install script into scripts/, verify --inside REV row (loud), PATRON_DIR = bare /srv/bisellium.git, CLAUDE.md Hooks line; ops-lead; meet 2570 B3, C1(b)." }
+      - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
     # s270 D-289 am.24 (meet 2515 part 1, 2/2): W-806 (check refuses a done or halted opus ranked) ranked directly after W-518, now after W-788 (s283 D-289 am.26), ahead of W-807
       - { opus: W-806, says: "queue.released: refuses a done/halted or lane-naming opus ranked, plus lesson.evidence on committed tree; engineering-lead; meet 2515 part 2; meet 2541 items 3,7,8" }
     # s270 D-289 am.24 (meet 2515 part 1, 2/2): W-807 (series certificate head reads as passed) ranked directly after W-806, unblocks the daily retro
@@ -54,7 +54,7 @@ queues:
     # s280 D-289 am.25 (meet 2559 B1, 3/3; vehicle/high a tie to ops-lead): W-810 (new) ranked directly after W-808
       - { opus: W-810, says: "next names local holds (queue, retro) before the gh hold: next.ts:1380-1393 order; branches after W-804; meet 2559 B1; engineering-lead; bug M8/2; high; s280", next_ts: true }
     # s280 D-289 am.25 (meet 2434 item 7, sitting 2560 Q9): W-812 (new) ranked directly after W-810 (W-788 moved away, s283 D-289 am.26)
-      - { opus: W-812, says: "Check refuses a Patron hand step without an Until W-<n> remover; meet 2434 item 7 (sitting 2560 Q9); after W-788; ops-lead; task M8/2; s280" }
+      - { opus: W-812, says: "Check refuses a Patron hand step with no Until W-<n> remover, unless Standing + the D-300 anchor-decision allowlist, 'once per box'; after W-810; ops-lead; task M8/2; s280" }
     # s283 D-289 am.26 (meet 2570 B1; producer's flow call): W-813 (new, W-518 slice 2) ranked directly after W-812, ahead of W-798
       - { opus: W-813, says: "Resume packet verb, read at session start; W-518 slice 2; meet 2570 B1; ops-lead; subtask M3/2; s283" }
     # s261 D-289 am.21 (meet 2467 item 2, 2/2; qa-lead absent): W-798 (light cap table covers every slow test file) ranked directly after W-813 (s283 D-289 am.26), ahead of W-809
@@ -87,6 +87,9 @@ queues:
       - { opus: W-805, says: "Live review chain survives its runner: kit generator/selftest and hook guard refuse a runner's stop of a live chain; meet 2502; ops-lead; task M8/2; s267" }
     # s283 D-289 am.26 (meet 2570 B1; producer's flow call): W-814 (new, W-518 slice 3) ranked directly after W-805; branches after W-813 is done and after every next.ts holder has merged
       - { opus: W-814, says: "Retire handoff refresh and state update lines; W-518 slice 3; branches after W-813 is done and after every next.ts holder has merged; meet 2570 B1; ops-lead; subtask M3/2; s283" }
+    # s287 route 2584 item 5 (W-518 review 1, adopted), filed by kit 2590 (s288): W-815, W-816 (new, ops) ranked directly after W-814, ahead of W-622
+      - { opus: W-815, says: "Check survives a cyclic bisellium manifest value: check.ts:224 JSON.stringify(m['bisellium']) crashes on a cyclic alias; route 2584 item 5; after W-814; ops-lead; bug M8/2; s287" }
+      - { opus: W-816, says: "Check rule refuses a module-scope file read in packages/*/src non-test modules, read on first use instead; route w518-ci-route-2593 item 6; after W-815; ops-lead; task M8/2; s288" }
       - { opus: W-622, says: "Opus checkouts as local clones, not worktrees: sandbox locks every .git/worktrees entry (CC 2.1.332); D-298; E1 directly after W-779 (Patron s196); presign gate at W-779's merge; s191" }
     # s221 W-789 (meet 2253, Patron ruling s221; producer flow call): holder of W-787 revision 5's exact-value Limit, ranked directly after W-788 (now above, see s280 D-289 am.25); no ready before W-786 (D-289 am.6) nor before W-774, W-779 and W-784 close (package.json)
       - { opus: W-789, says: "Test row pins the hand-merge switch values (D-289, W-769) on the real studio, in a file listed in test:record; meet 2253; engineering-lead; task M8/2; s221" }
