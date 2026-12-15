@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-763, E2: W-518, UI0: W-721 }
+    lanes: { E1: W-763, E2: W-817, UI0: W-721 }
+    # s295 producer's call (flow): E2 takes W-817 (#1; spec signed, Sol spec r2 PASS; `next` through the gh stand-in held it at branch: no free lane, the gh line hid that, W-810). W-518 is built and branched and waits on W-817's merge and the install update (route 2609 item 10), so it loses nothing and stays branched; it retakes E2 when W-817 merges
     # s283 producer's call (flow; meet 2556 item 4): E2 takes W-518 slice 1 (spec signed, Sol spec r2 PASS; `next` held it at branch: no lane took it, the gh line hid that, W-810). W-781 (#2) cannot branch before W-751's tip, so it loses nothing and takes the next free lane
     # s222 D-289 am.9 (meet 2261, Patron s222): W-763 then W-751 ranked directly after W-786, ahead of W-622 and W-761's retake; no new hand patch; kill_when: W-751 landed
     # s219 producer's call (flow): E1 takes W-787 (spec signed, Sol spec r4 PASS; `next` held it at branch: no free lane, meet 2239 P7). W-784 is built, review-passed and merged with the D-289 series (a9781715); it waits only on its done record, which W-787's merge reader writes, so it loses nothing. W-622 still takes E1 once W-787 and W-786 land (Patron s196)
@@ -170,6 +171,8 @@ queues:
       - { opus: W-631, says: "ladder steps run exactly what next prints; prompt templates require the fields verdict and next refuse without (D-206, stepback-meet-1113) [absorbs W-614]; reactivated D-267 item 9" }
       - { opus: W-676, says: "greenlight --auto applies D-216 (Patron-approved 11-16): non-ui eng/ops/production opus <=3 points auto-greenlights; ranked into E1 right after W-726 (Patron s116); s117" }
       - { opus: W-728, says: "ops: host lock refuses a second full-suite run (npm test, ci --opus, verify, host mint), naming the holder (D-233; s116 two suites at once flaked W-309-b2); Patron asked; s117" }
+    # s295 (route w817-route-addendum-2615 item 1, ops-lead; producer's flow call: not blocking, ranked last)
+      - { opus: W-818, says: "Perform refuses a workspace package that resolves outside the worktree, by name; L-258, L-329; route 2615 item 1; ops-lead; task M8/2; s295" }
   research:
     lanes: { R1: ~ }
     next: []
