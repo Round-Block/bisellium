@@ -29,6 +29,10 @@ queues:
     # s212 D-289 am.5 HOLD (meet 2191, Patron s211): no ready on master (no new building/verifying record) until the restore opus lands wip_limit back to 4; kill_when: the D-289 series landed, five done records in, restore merged
     # s215 D-289 am.6 (meet 2216, Patron s214): the am.5 hold is lifted for W-792's single ready only (s227, D-289 am.12); wip_limit stays 5; no other ready on master before W-786; kill_when: W-786 landed
     next:
+    # s292 D-289 am.27 (ops-lead route w518-lightgate-route-2609 items 7,
+    # 9, 10; producer's sequencing, production.md §2): W-817 ranked FIRST,
+    # ahead of W-763 — it blocks W-518 (lane E2)
+      - { opus: W-817, says: "Light gates run every test file with --import tsx; W-518 waits on its merge and the install update; route 2609 items 7-11; ops-lead; bug M8/2; s291" }
     # s212 meets 2181, 2191 + retro s209: W-772 gains the stacked-series folds (own opera record carried, spec-time probe, series counts once, wip probe)
     # s212 W-772 fold, meet 2181: before a stacked layer's first rung its own studio/opera/<id>.md must be in its branch tree, the stacking step carries master's blob as one separate commit chore(<id>): carry studio/opera/<id>.md from master <sha> or refuses, a test pins a layer filed after its lower layer's base
     # s212 W-772 fold, retro s209 (class stacked×spec-probe): the architect kit probes a stacked top layer at spec time (dry laneOverlap; git cat-file -e <lower tip>:studio/opera/<id>.md; whether the planned checkout is usable)
