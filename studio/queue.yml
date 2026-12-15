@@ -54,7 +54,7 @@ queues:
     # s270 D-289 am.24 (meet 2515 part 1, 2/2): W-807 (series certificate head reads as passed) ranked directly after W-806, unblocks the daily retro
       - { opus: W-807, says: "recordSeries writes exit code on line 3, readGateStatus accepts the legacy head; one retro span 12-04..12-10; route 2415; engineering-lead; meet 2515 item 8" }
     # s280 D-289 am.25 (meet 2541 items 1-2; cause 3/3, vehicle a tie to engineering-lead): W-808 (new) ranked directly after W-807
-      - { opus: W-808, says: "Class hold releases when a done cause-fix opus names the class; detector only counts logs after the failing round; meet 2541 items 1-2; engineering-lead" }
+      - { opus: W-808, says: "Class hold releases when a done cause-fix opus names the class; detector only counts logs older than the failing round; meet 2541 items 1-2; engineering-lead" }
     # s280 D-289 am.25 (meet 2559 B1, 3/3; vehicle/high a tie to ops-lead): W-810 (new) ranked directly after W-808
       - { opus: W-810, says: "next names local holds (queue, retro) before the gh hold: next.ts:1380-1393 order; branches after W-804; meet 2559 B1; engineering-lead; bug M8/2; high; s280", next_ts: true }
     # s280 D-289 am.25 (meet 2434 item 7, sitting 2560 Q9): W-812 (new) ranked directly after W-810 (W-788 moved away, s283 D-289 am.26)
