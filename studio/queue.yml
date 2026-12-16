@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-763, E2: W-817, UI0: W-721 }
+    lanes: { E1: W-819, E2: W-817, UI0: W-721 }
+    # s300 producer's call (flow): E1 takes W-819 (#1; spec signed, Sol spec r2 PASS; `next` through the gh stand-in held it at branch: no free lane, W-810). W-763 is branched, review-passed and waits on W-819's merge to rebase (route 2639 item 2), so it loses nothing and stays branched; it retakes E1 when W-819 merges
     # s295 producer's call (flow): E2 takes W-817 (#1; spec signed, Sol spec r2 PASS; `next` through the gh stand-in held it at branch: no free lane, the gh line hid that, W-810). W-518 is built and branched and waits on W-817's merge and the install update (route 2609 item 10), so it loses nothing and stays branched; it retakes E2 when W-817 merges
     # s296 route 2627 item 3: W-518 halted on its branch (D-192) so W-817 can branch; lifts after W-817's merge and the cron pull
     # s283 producer's call (flow; meet 2556 item 4): E2 takes W-518 slice 1 (spec signed, Sol spec r2 PASS; `next` held it at branch: no lane took it, the gh line hid that, W-810). W-781 (#2) cannot branch before W-751's tip, so it loses nothing and takes the next free lane
