@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-763, E2: W-817, UI0: W-721 }
+    lanes: { E1: W-763, E2: W-751, UI0: W-721 }
+    # s306 meet 2677 + Patron ruling (D-270 s306, D-289 am.31): E2 takes W-751 in place of W-817, which stays parked behind the forge block (unchanged slot, still blocks W-518's lane once it lands)
     # s305 producer's call (flow): W-819 done (cbdc4290); E1 takes W-763 (next engineering opus in D-289 am.29's order; branched, review-passed, waited only on W-819's merge)
     # s300 producer's call (flow): E1 takes W-819 (#1; spec signed, Sol spec r2 PASS; `next` through the gh stand-in held it at branch: no free lane, W-810). W-763 is branched, review-passed and waits on W-819's merge to rebase (route 2639 item 2), so it loses nothing and stays branched; it retakes E1 when W-819 merges
     # s295 producer's call (flow): E2 takes W-817 (#1; spec signed, Sol spec r2 PASS; `next` through the gh stand-in held it at branch: no free lane, the gh line hid that, W-810). W-518 is built and branched and waits on W-817's merge and the install update (route 2609 item 10), so it loses nothing and stays branched; it retakes E2 when W-817 merges
@@ -51,7 +52,9 @@ queues:
     # s202 D-289 am.2 (meets 1984, 2117; Patron s201): one series, one sha: master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784; W-784 first in next, branches on the rebased W-774; one ci --opus on its tree counts for all five
       - { opus: W-763, says: "Prep for W-751: process.test.ts stub helpers; w751-cap-meet-1937; engineering-lead; feature M8/1; s174" }
       # s305 Patron order (s304 "We also need to solve the quiet time nonsense"): W-820 ranked directly after W-763, ahead of W-773; every Codex seat and review waits on the whole-tree quiet rule until it lands
-      - { opus: W-820, says: "Codex seats read a frozen, hashed snapshot of the files their prompt names; the whole-evidence-tree quiet wait and walk retire (L-444, L-453); relation W-781; Patron s304; s305" }
+      # s306 meets 2677+2679 + Patron ruling (D-270 s306, D-289 am.31): W-820 folded into W-751 (not retired as an opus; awaiting a retire/fold verb), its own line removed; W-751 (retitled "Read-only seats for any provider, probed per run") moved up here, directly after W-763 and ahead of W-773; W-821 (retitled "seat: bisellium-owned Landlock backend for any provider", Patron ruling 1) ranked directly after W-751; W-781 is to-be-retired, awaiting a retire verb, its line left in place below
+      - { opus: W-751, says: "seats: read-only seat for any provider (kit 1703); unblocks Sol rounds; fold: fix-check from a runner; fold: `..` --out fix, red first; engineering-lead; meet 2541 item 10" }
+      - { opus: W-821, says: "seat: bisellium's own Landlock backend for any provider, stacks under every harness; Patron ruling 1, meet 2677/2679; successor to use_legacy_landlock; engineering-lead; D-270 s306" }
       - { opus: W-773, says: "Light lane for tests/lockfile-only opera: diff cap, no src/CI/hooks changes, never stacked, one Sol build review, normal ci; lockfile adds audit+co-sign; D-292 A (P1); last in D-292 E order; s186" }
       - { opus: W-750, says: "forge seam: gh calls behind one forge interface, GitHub backend first, explicit forge: key, fail loud (meet 1679 opus 3); bootstrap item 1 (Patron decision 4); E2; s149" }
       - { opus: W-767, says: "Forgejo backend added behind the forge seam at W-750's forge: key, GitHub backend kept; meet 1954 item 2; engineering-lead owns; 5 points; filed and greenlit s176" }
@@ -64,6 +67,7 @@ queues:
       - { opus: W-817, says: "Light gates run every test file with --import tsx; W-518 waits on its merge and the install update; route 2609 items 7-11; ops-lead; bug M8/2; s291" }
     # s280 D-289 am.25 (meet 2559 A1/A2/A4, 3/3; am.17 lifted): W-781 amended moved up directly after W-763, ahead of W-518, W-806, W-807; stacks on W-751's tip, installs to the interim host before W-751 merges
     # s283 D-289 am.26 (meet 2570 A1-A4): voids narrowed again: changed/deleted pre-existing files void; new files do not, except a new *.integrity.txt receipt and any new name under .git/hooks/ (two exceptions); new kit *.sh files a limit until W-811
+    # s306 meet 2677 + Patron ruling (D-270 s306, D-289 am.31): W-781 retires unbuilt under the end-state design (the per-run probe denies writes directly; no evidence-tree void scan needed); to-be-retired, awaiting a retire verb; line left ranked here until then
       - { opus: W-781, says: "changed/deleted pre-existing files void; new files don't, except a new *.integrity.txt receipt or .git/hooks/ name; kit *.sh a limit till W-811; ops-lead; meets 2559, 2570 A1-A4." }
     # s280 D-289 am.25 (meet 2556 items 1-4,7, tie to engineering-lead on item 4; producer's call s280: fold W-625+W-758, no halt): W-518 (carrier) moved from deferred directly after W-781, ahead of W-806, W-807
     # s283 D-289 am.26 (meet 2570 B1): slice 1 signed and Sol-reviewed (ci/W-518-spec-1.log, ci/W-518-spec-2.log); slices 2-3 filed as W-813, W-814
@@ -93,7 +97,7 @@ queues:
     # s264 D-289 am.22 (meet 2484, 3/3): W-520 moved directly after W-811, ahead of W-751; signs and builds first, W-751 rebases onto it (reverses am.21 (b)'s build order); five subtask opera filed from the same meet
       - { opus: W-520, says: "Evidence storage, post-done kit compaction: slice 1 only, clear test + bisellium compact, node_modules; signs/builds before W-751; takes over W-380; meet 2484; ops-lead; M7/1; s264", folded: [W-380] }
     # s283 D-289 am.26 (meet 2570 A5): fold added, the `..` --out defect is a build-fix row, red first, S2, blocks W-751's merge
-      - { opus: W-751, says: "codex-ro: read-only Codex seat (kit 1703); unblocks Sol rounds; fold: fix-check runs from a runner; fold: `..` --out defect fix row, red first (2570 A5); engineering-lead; meet 2541 item 10" }
+    # s306 meet 2677 + Patron ruling (D-270 s306, D-289 am.31): W-751's own line moved up to directly after W-763, ahead of W-773 (see that block above); nothing else below depends on its old position here
     # s259 D-289 am.20 (meet 2462 item 2): W-780 ranked directly after W-751 and ahead of W-796 (W-796 adds rows to next-review.test.ts); it branches after W-751 and W-781 merge
       - { opus: W-780, says: "Spawn-cut: in-process runNext in next-review.test.ts, then drop W-779's table entry; W-739 subtask, M7/2; branches after W-774 merges; D-299, meet 2057; s193" }
     # s264 D-289 am.22 (meet 2484, 3/3): W-799, W-802, W-801, W-800 (W-520 slices 2, 5, 4, 3) ranked directly after W-780, ahead of W-796; producer's sequencing call on a split meet (s264)
