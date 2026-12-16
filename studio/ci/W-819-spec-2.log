@@ -1,0 +1,19 @@
+# opus: W-819
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a27d7e-6910-71f1-aa52-3caa8b1846a0
+# outcome: passed
+# at: 2026-12-16T06:31:08.904Z
+# tree: tree:7e02764ee17a11f7efc993c7b55b85461c3184fc
+# brief: briefs/W-819.md blob:30b97562edbefd574da3629549ce1140f2640efe
+# ticket: {"opus":"W-819","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"8c10c673a40b79ad36257d5cd62e847967e4c946","brief":"30b97562edbefd574da3629549ce1140f2640efe","at":"2026-12-16T06:31:04.919Z"}
+
+## Findings
+1. advisory — brief:22 [severity: S2] The same overclaim recurs at brief:46: `node "$TMPDIR/probe-lock-shapes.mjs"` printed `vulnerable alias beside fixed root PASS exit=0`, and an offline npm-generated lock represented that alias as `packages["node_modules/old-semver"] = {"name":"semver","version":"7.8.5"}`, which the row’s path matcher ignores. Replace brief:22 with: `- A new offline row, W-819 behaviour 1, in scripts/source-map-js.test.mjs, which already runs in test:suite. The row fails while any locked entry whose key matches (^|/)node_modules/semver$ is in >=7.0.0 <7.8.6; npm aliases under differently named package keys are outside this row. This is the W-236, W-346, W-477, W-770 and W-784 shape. The record names package-lock.json alone; the row is the ladder's need, stated under "Why a test row" below, and the file joins Files owned by route 2644 item 1.` Replace brief:46 with: `Promise row-refuses: row W-819 behaviour 1 fails, offline, by ERR_ASSERTION, when package-lock.json has no packages key matching (^|/)node_modules/semver$, or when any matching entry has a version that is not a plain major.minor.patch or lies in >=7.0.0 <7.8.6; these cases are pinned respectively by "package-lock.json lists semver", "every semver entry is a plain version", and "every semver entry is outside >=7.0.0 <7.8.6" — limit: npm aliases under differently named package keys are not inspected; the row reads the lockfile, not the install, and reads no advisory, so a later advisory on 7.8.6 is the audit gate's to find; a prerelease is refused as not plain, never judged against the range.` [class: spec×promise-unattainable-under-accepted-domain] — check: none: the promise must state the row’s package-key boundary
+
+## Verdict
+The brief is feasible and its declared readers otherwise fail closed; the advisory replacement states the row’s actual alias boundary without blocking the build.
+
+VERDICT: PASS
