@@ -50,6 +50,8 @@ queues:
     # s212 retro 2026-12-03 folded×w389: W-389 re-ranked from deferred to directly below W-772 (producer's ranking call)
     # s202 D-289 am.2 (meets 1984, 2117; Patron s201): one series, one sha: master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784; W-784 first in next, branches on the rebased W-774; one ci --opus on its tree counts for all five
       - { opus: W-763, says: "Prep for W-751: process.test.ts stub helpers; w751-cap-meet-1937; engineering-lead; feature M8/1; s174" }
+      # s305 Patron order (s304 "We also need to solve the quiet time nonsense"): W-820 ranked directly after W-763, ahead of W-773; every Codex seat and review waits on the whole-tree quiet rule until it lands
+      - { opus: W-820, says: "Codex seats read a frozen, hashed snapshot of the files their prompt names; the whole-evidence-tree quiet wait and walk retire (L-444, L-453); relation W-781; Patron s304; s305" }
       - { opus: W-773, says: "Light lane for tests/lockfile-only opera: diff cap, no src/CI/hooks changes, never stacked, one Sol build review, normal ci; lockfile adds audit+co-sign; D-292 A (P1); last in D-292 E order; s186" }
       - { opus: W-750, says: "forge seam: gh calls behind one forge interface, GitHub backend first, explicit forge: key, fail loud (meet 1679 opus 3); bootstrap item 1 (Patron decision 4); E2; s149" }
       - { opus: W-767, says: "Forgejo backend added behind the forge seam at W-750's forge: key, GitHub backend kept; meet 1954 item 2; engineering-lead owns; 5 points; filed and greenlit s176" }
