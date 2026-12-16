@@ -36,10 +36,12 @@ queues:
     # ops-lead agrees; W-770 precedent): W-819 ranked FIRST, ahead of W-817
     # and W-763 — master's audit gate is red, every opus's ci fails on it
       - { opus: W-819, says: "Lockfile-only semver bump clears GHSA-rfgr-cjwv-66j6; master's audit gate is red, every ci fails at it; route 2639; engineering-lead; bug M7/2; s298" }
-    # s292 D-289 am.27 (ops-lead route w518-lightgate-route-2609 items 7,
-    # 9, 10; producer's sequencing, production.md §2): W-817 ranked FIRST,
-    # ahead of W-763 — it blocks W-518 (lane E2)
-      - { opus: W-817, says: "Light gates run every test file with --import tsx; W-518 waits on its merge and the install update; route 2609 items 7-11; ops-lead; bug M8/2; s291" }
+    # s302 D-289 am.29 (D-301, meet 2655, Patron "rule now"): new head of
+    # the order — W-819, W-764 (rescoped), W-763, W-773, W-750, W-767,
+    # W-732, W-754 — then the rest of amendment 28's order; W-817 parks
+    # behind the forge block; W-810 and W-789 drop (not retired, wait for
+    # a retire ruling)
+      - { opus: W-764, says: "Forgejo forge stood up on the box, the eventual home of the interim remote; meet 1954 item 2; ops-lead owns; 3 points; filed and greenlit s176" }
     # s212 meets 2181, 2191 + retro s209: W-772 gains the stacked-series folds (own opera record carried, spec-time probe, series counts once, wip probe)
     # s212 W-772 fold, meet 2181: before a stacked layer's first rung its own studio/opera/<id>.md must be in its branch tree, the stacking step carries master's blob as one separate commit chore(<id>): carry studio/opera/<id>.md from master <sha> or refuses, a test pins a layer filed after its lower layer's base
     # s212 W-772 fold, retro s209 (class stacked×spec-probe): the architect kit probes a stacked top layer at spec time (dry laneOverlap; git cat-file -e <lower tip>:studio/opera/<id>.md; whether the planned checkout is usable)
@@ -48,6 +50,16 @@ queues:
     # s212 retro 2026-12-03 folded×w389: W-389 re-ranked from deferred to directly below W-772 (producer's ranking call)
     # s202 D-289 am.2 (meets 1984, 2117; Patron s201): one series, one sha: master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784; W-784 first in next, branches on the rebased W-774; one ci --opus on its tree counts for all five
       - { opus: W-763, says: "Prep for W-751: process.test.ts stub helpers; w751-cap-meet-1937; engineering-lead; feature M8/1; s174" }
+      - { opus: W-773, says: "Light lane for tests/lockfile-only opera: diff cap, no src/CI/hooks changes, never stacked, one Sol build review, normal ci; lockfile adds audit+co-sign; D-292 A (P1); last in D-292 E order; s186" }
+      - { opus: W-750, says: "forge seam: gh calls behind one forge interface, GitHub backend first, explicit forge: key, fail loud (meet 1679 opus 3); bootstrap item 1 (Patron decision 4); E2; s149" }
+      - { opus: W-767, says: "Forgejo backend added behind the forge seam at W-750's forge: key, GitHub backend kept; meet 1954 item 2; engineering-lead owns; 5 points; filed and greenlit s176" }
+      - { opus: W-732, says: "Remote box off-box backup: restic keep 7 daily/8 weekly/12 monthly + status file + check row; hash-checked restore run; before W-800/W-801 delete; ops-lead; meet 2553 item 8" }
+      - { opus: W-754, says: "Off-box dead-man heartbeat and break-glass drill (item B; the probe waits on the forge; Patron declined healthchecks.io 11-27); ops-lead owns; s152" }
+    # s292 D-289 am.27 (ops-lead route w518-lightgate-route-2609 items 7,
+    # 9, 10; producer's sequencing, production.md §2): W-817 parks here,
+    # behind the forge head block (D-301, D-289 am.29), instead of ahead
+    # of W-763 — it still blocks W-518 (lane E2) once it lands
+      - { opus: W-817, says: "Light gates run every test file with --import tsx; W-518 waits on its merge and the install update; route 2609 items 7-11; ops-lead; bug M8/2; s291" }
     # s280 D-289 am.25 (meet 2559 A1/A2/A4, 3/3; am.17 lifted): W-781 amended moved up directly after W-763, ahead of W-518, W-806, W-807; stacks on W-751's tip, installs to the interim host before W-751 merges
     # s283 D-289 am.26 (meet 2570 A1-A4): voids narrowed again: changed/deleted pre-existing files void; new files do not, except a new *.integrity.txt receipt and any new name under .git/hooks/ (two exceptions); new kit *.sh files a limit until W-811
       - { opus: W-781, says: "changed/deleted pre-existing files void; new files don't, except a new *.integrity.txt receipt or .git/hooks/ name; kit *.sh a limit till W-811; ops-lead; meets 2559, 2570 A1-A4." }
@@ -63,7 +75,8 @@ queues:
     # s280 D-289 am.25 (meet 2541 items 1-2; cause 3/3, vehicle a tie to engineering-lead): W-808 (new) ranked directly after W-807
       - { opus: W-808, says: "Class hold releases when a done cause-fix opus names the class; detector only counts logs older than the failing round; meet 2541 items 1-2; engineering-lead" }
     # s280 D-289 am.25 (meet 2559 B1, 3/3; vehicle/high a tie to ops-lead): W-810 (new) ranked directly after W-808
-      - { opus: W-810, says: "next names local holds (queue, retro) before the gh hold: next.ts:1380-1393 order; branches after W-804; meet 2559 B1; engineering-lead; bug M8/2; high; s280", next_ts: true }
+    # s302 D-289 am.29 (D-301): W-810 drops from the ranked order, moved
+    # below (not retired; it waits for a retire ruling)
     # s280 D-289 am.25 (meet 2434 item 7, sitting 2560 Q9): W-812 (new) ranked directly after W-810 (W-788 moved away, s283 D-289 am.26)
       - { opus: W-812, says: "Check refuses a Patron hand step with no Until W-<n> remover, unless Standing + the D-300 anchor-decision allowlist, 'once per box'; after W-810; ops-lead; task M8/2; s280" }
     # s283 D-289 am.26 (meet 2570 B1; producer's flow call): W-813 (new, W-518 slice 2) ranked directly after W-812, ahead of W-798
@@ -103,7 +116,8 @@ queues:
       - { opus: W-816, says: "Check rule refuses a module-scope file read in packages/*/src non-test modules, read on first use instead; route w518-ci-route-2593 item 6; after W-815; ops-lead; task M8/2; s288" }
       - { opus: W-622, says: "Opus checkouts as local clones, not worktrees: sandbox locks every .git/worktrees entry (CC 2.1.332); D-298; E1 directly after W-779 (Patron s196); presign gate at W-779's merge; s191" }
     # s221 W-789 (meet 2253, Patron ruling s221; producer flow call): holder of W-787 revision 5's exact-value Limit, ranked directly after W-788 (now above, see s280 D-289 am.25); no ready before W-786 (D-289 am.6) nor before W-774, W-779 and W-784 close (package.json)
-      - { opus: W-789, says: "Test row pins the hand-merge switch values (D-289, W-769) on the real studio, in a file listed in test:record; meet 2253; engineering-lead; task M8/2; s221" }
+    # s302 D-289 am.29 (D-301): W-789 drops from the ranked order, moved
+    # below (not retired; it waits for a retire ruling)
       - { opus: W-777, says: "Opus clones slice 2: scratch trees + worktree-list readers (incl. branchRecords.ts:264); owns clone push fix; W-769 waits on it; W-622 subtask, D-298 am.1-2; E2 after W-622, ahead of W-770" }
       - { opus: W-778, says: "Opus clones slice 3: boot probe, npm cache, unsandboxed-git guard, bridge scripts retire; ops; W-622 subtask, D-298 am.1 (route 2048); after W-622; s192" }
       - { opus: W-771, says: "Repo-local producer git identity: agent-workspace.sh writes bisellium-producer id, verify --inside fails loud without it, stop hard-coding personal id; D-292 B (P3); first in D-292 E order; s186" }
@@ -111,15 +125,19 @@ queues:
       - { opus: W-776, says: "Gate timeout kill reaches only the direct child: process-group kill (index.ts:173-176); containment, not the pass blocker; D-294 (c), meet 2028; ops-lead; bug M8/2; s188" }
       - { opus: W-772, says: "Branch refuses non-origin/master base, next holds at D-061 §4 cap and on a base failing ci (fold: meet 2117 Q5), next --perform gens kits, tick path-based source; D-292 C; after W-761; s186" }
       - { opus: W-389, says: "the reds replay unfolds a folded commit Subject: the replayed commit keeps the prototype's Subject byte for byte (F4, 2026-10-23); re-ranked s212 (retro 12-03, 4th opus refused)" }
-      - { opus: W-773, says: "Light lane for tests/lockfile-only opera: diff cap, no src/CI/hooks changes, never stacked, one Sol build review, normal ci; lockfile adds audit+co-sign; D-292 A (P1); last in D-292 E order; s186" }
+    # s302 D-289 am.29 (D-301): W-773 moved up into the ranked head block
       - { opus: W-775, says: "New opus auto-greenlights at filing unless held, enforcing D-186 item 1 as amended by D-293 in code (meet 2011 item 3c, 5-0); feature M8/2; below W-773, above W-739; s187" }
+    # s302 D-289 am.29 (D-301): W-810 and W-789 moved here, dropped from
+    # the ranked order (not retired as opera; both wait for a retire
+    # ruling, since Forgejo supersedes the /srv route both exist for)
+      - { opus: W-810, says: "next names local holds (queue, retro) before the gh hold: next.ts:1380-1393 order; branches after W-804; meet 2559 B1; engineering-lead; bug M8/2; high; s280", next_ts: true }
+      - { opus: W-789, says: "Test row pins the hand-merge switch values (D-289, W-769) on the real studio, in a file listed in test:record; meet 2253; engineering-lead; task M8/2; s221" }
     # s233 route 2337 fold into W-739 (owner engineering-lead, class ci): light-gates.ts:23 LIGHT_MAX_MS's doc comment (= presign-gate's SHARED_MAX_MS) has been false since W-774 (1 800 000 vs 4 500 000), fix the comment; meet 2333 Q7's fold carried too: per-file duration_ms kept beyond the 200-line tail (index.ts:59), near-cap hold
       - { opus: W-739, says: "D-282 slice 1: measure the next-family gate (time -v) then compile cache (tsx cache dir + NODE_COMPILE_CACHE); bar: suite <20 min on the box; ahead of W-724/W-726 (Patron 11-27); ops-lead" }
       - { opus: W-756, says: "Pre-sign gate ceiling sized per host (bisellium.yml, fail loud, cores cap, check row pins D-280's switch); right after W-751, ahead of W-724/W-726; W-739 next (D-282); engineering-lead owns; s152" }
-      - { opus: W-750, says: "forge seam: gh calls behind one forge interface, GitHub backend first, explicit forge: key, fail loud (meet 1679 opus 3); bootstrap item 1 (Patron decision 4); E2; s149" }
-      - { opus: W-764, says: "Forgejo forge stood up on the box, the eventual home of the interim remote; meet 1954 item 2; ops-lead owns; 3 points; filed and greenlit s176" }
+    # s302 D-289 am.29 (D-301): W-750, W-764 and W-767 moved up into the
+    # ranked head block
       - { opus: W-765, says: "CI runner isolated under its own user, off the Patron's; meet 1954 item 2; ops-lead owns; 3 points; filed and greenlit s176" }
-      - { opus: W-767, says: "Forgejo backend added behind the forge seam at W-750's forge: key, GitHub backend kept; meet 1954 item 2; engineering-lead owns; 5 points; filed and greenlit s176" }
       - { opus: W-766, says: "CI parity: the hosted workflow steps run the same on Forgejo Actions as on GitHub Actions; meet 1954 item 2; ops-lead owns; 3 points; filed and greenlit s176" }
       - { opus: W-768, says: "Certify queue reads Forgejo with the certificate committed into git, no GitHub Actions artifact host to rely on; meet 1954 item 2; engineering-lead owns; 8 points; filed and greenlit s176" }
     # s283 D-289 am.26 (meet 2570 A4, 2/3; qa-lead wanted the fold at W-781's merge): W-759 folded into W-811 (line 60), its own line removed
@@ -135,13 +153,13 @@ queues:
       - { opus: W-743, says: "guard judges what a fix dispatch carries: fail closed with no opus, read the named brief, stale/mismatched route refused (orch-bounds-meet-1577 C, 3/3); blocks W-742 fix; s139" }
       - { opus: W-742, says: "fix-round red accepts the first assertion failure in the declared row when next names required fixes (w726-redpin-meet-1548; Patron: no exception); blocks W-726; E2 next; s137" }
       - { opus: W-726, says: "agent-workspace.sh two-user layout (patron + runner) for the box (D-270 amendment); builder findings A-H; architect spec; Patron 11-26: top priority with W-724; s115; meet 1954: update 660 fold" }
-      - { opus: W-754, says: "Off-box dead-man heartbeat and break-glass drill (item B; the probe waits on the forge; Patron declined healthchecks.io 11-27); ops-lead owns; s152" }
+    # s302 D-289 am.29 (D-301): W-754 moved up into the ranked head block
       - { opus: W-753, says: "box-watch: utilisation sampler, guard probe, session watchdog (item A; after W-724); ops-lead owns; s152" }
       - { opus: W-755, says: "box-notify v2: tiers, dedupe, quiet hours, digest (item C; after W-753); ops-lead owns; s152" }
       - { opus: W-737, says: "verdict --check judges a spec log against its own brief; check refuses a new signature over an unrecorded round (w735-record-meet-1435 C; L-352); after W-726; s130" }
       - { opus: W-740, says: "Check pins each .claude/agents model line to an allowed value, fails loud if missing (codex-usage-meet-1494 P3, D-277); rides the Haiku hand PR; ops-lead owns; s133" }
     # s280 D-289 am.25 (meet 2553 item 8): retention widened, no rank change
-      - { opus: W-732, says: "Remote box off-box backup: restic keep 7 daily/8 weekly/12 monthly + status file + check row; hash-checked restore run; before W-800/W-801 delete; ops-lead; meet 2553 item 8" }
+    # s302 D-289 am.29 (D-301): W-732 moved up into the ranked head block
       - { opus: W-769, says: "Forge mirrors (GitHub/Codeberg read-only), a restore drill and a cutover canary before the interim route retires; after W-732, W-754; ops-lead owns; 3 points; waits on W-777 (D-298 am.2)" }
       - { opus: W-733, says: "Check row reads claude auth status and pushes before the login expires, fails loud if unreadable (D-270 item 3; queue-fri-meet-1378 B2); engineering-lead owns; E2; fallback manual step Fri; s126" }
       - { opus: W-249, says: "Lighter test scaffolding: test:suite to a node --test glob, lint-rule containment/mutant suites, TMPDIR cleanup; lifted by D-275; starts after Fri 11-27, top of process work; s126" }
