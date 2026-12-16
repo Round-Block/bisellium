@@ -64,18 +64,19 @@ Lanes: `next --all`. Progress: ~/.bisellium-evidence/current-state.md; older: cu
 
 Sol reviews: interim host /opt/bisellium-interim (D-270 s154); verdicts provisional till land.
 
-Patron items: unanswered: qa-lead audit ownership (1269); production.md:123 repo-local identity (1275); managed-settings gaps; Forgejo root install (D-301); sitting 2560 "Patron-only" (laptop, worker/restic, no compaction; none blocks); D-281 "written as patron" (meet 2585: default D-300, not blocking till W-788 stage2); W-518 lift ruling (1574).
+Patron items: unanswered: qa-lead audit ownership (1269); production.md:123 repo-local identity (1275); managed-settings gaps; sitting 2560 "Patron-only" (laptop, worker/restic, no compaction; none blocks); D-281 "written as patron" (meet 2585: default D-300, not blocking till W-788 stage2); W-518 lift ruling (1574).
 
-Owed filings: W-381 kill-rule fix (kit never run); next: read-only holds pre-write (L-434/439); W-466 gate summary (L-443); W-580 re-rank after W-763; W-771 record; D-289 "Subject in body"; identity fix w786-identity-route-2432; hermeticity + census refusal/sweep; retro waits W-807; body-amend gap 2442 (no verb amends a description; W-819: Files owned beyond record, route 2644-1); ci-scope 2597; admit L-465; W-813 brief: L-469.
+Owed filings: W-381 kill-rule fix (kit never run); next: read-only holds pre-write (L-434/439); W-466 gate summary (L-443); W-580 re-rank after W-763; W-771 record; D-289 "Subject in body"; identity fix w786-identity-route-2432; hermeticity + census refusal/sweep; retro waits W-807; body-amend gap 2442 (no verb amends a description; W-819: Files owned beyond record, route 2644-1); ci-scope 2597; admit L-465; W-813 brief: L-469; retro overdue since 12-15.
 Also owed (D-301, meet 2655F): check row (an opus in a decision's order/kill_when must be ranked); production.md §2 clause (producer can't omit/demote a Patron-ruled order without a meet, needs signer); W-754 rescope off GitHub; ops opus for unattended security updates, if forgejo-install.sh lacks it.
 
 Owed meets: none.
 
 Owed work: W-783 parts (routes 2493/2498/2500, meet 2502-3); code audit audit-2431 36/251; W-798 kit+spec; W-780 spec; W-751 scope amend stage1 rev10 w751-draft-2439; W-739/W-756 stage2.
 
-Next (s302; not branched unless said):
+Next (s304; not branched unless said):
 1. D-289 am.29 (D-301, meet 2655, Patron "rule now"): order head: box patch + reboot (Patron, root; DONE 12-16), W-819, W-764 (rescoped), W-763 (first PR through Forgejo), W-773, W-750, W-767, W-732/W-754, then am.28's rest: W-781 W-518 W-788 W-806 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-520 W-751 W-780 W-799 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816; W-818 last; W-817 parks behind the forge block; W-810/W-789 dropped (await a retire ruling); W-787 done as W-792.
-   Steps (s303): W-819 r1 recorded (16d8361c): `next` via gh stand-in, ONE ci --opus W-819 in a clone, Patron's /srv hand merge (last); Patron forgejo-install.sh + verify-runner.sh; meet 2655 qa-lead Sol seat as a check (kit into evidence, quiet window); W-763 first PR via Forgejo.
+   D-289 am.30 (2665, s304): GitHub = Forgejo mirror + CI switch (auto|box). Steps (s304): W-819 DONE (cbdc4290; not on Forgejo yet); Forgejo installed, verify-runner 34/0/1 gap, drill PASS (kit 2656).
+   Next: qa-lead forge-qa-seat-2664 (collate once run-qa.exit exists); file 2 opera per 2665 (switch; timing), after W-763; then W-763 first PR via Forgejo.
 2. Also greenlit (queue.yml): W-771, W-785, W-776, W-772, W-773, W-775, W-777, W-778. Unranked: W-782, W-783.
 Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
 W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-500 W-506 W-510 W-511 W-513 W-514 W-516 W-518 W-519 W-529 W-534 W-535 W-536 W-537 W-540 W-544 W-545 W-548 W-549 W-551 W-553 W-554 W-555 W-556 W-557 W-559 W-560 W-561 W-564 W-565 W-567 W-569 W-570 W-574 W-575 W-577 W-578 W-579 W-580 W-581 W-584 W-585 W-587 W-588 W-590 W-593 W-594 W-595 W-596 W-597 W-598 W-599 W-600 W-602 W-605 W-606 W-607 W-609 W-611 W-612 W-613 W-615 W-644.

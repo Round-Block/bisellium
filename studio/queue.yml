@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-819, E2: W-817, UI0: W-721 }
+    lanes: { E1: W-763, E2: W-817, UI0: W-721 }
+    # s305 producer's call (flow): W-819 done (cbdc4290); E1 takes W-763 (next engineering opus in D-289 am.29's order; branched, review-passed, waited only on W-819's merge)
     # s300 producer's call (flow): E1 takes W-819 (#1; spec signed, Sol spec r2 PASS; `next` through the gh stand-in held it at branch: no free lane, W-810). W-763 is branched, review-passed and waits on W-819's merge to rebase (route 2639 item 2), so it loses nothing and stays branched; it retakes E1 when W-819 merges
     # s295 producer's call (flow): E2 takes W-817 (#1; spec signed, Sol spec r2 PASS; `next` through the gh stand-in held it at branch: no free lane, the gh line hid that, W-810). W-518 is built and branched and waits on W-817's merge and the install update (route 2609 item 10), so it loses nothing and stays branched; it retakes E2 when W-817 merges
     # s296 route 2627 item 3: W-518 halted on its branch (D-192) so W-817 can branch; lifts after W-817's merge and the cron pull
@@ -35,7 +36,6 @@ queues:
     # s299 D-289 am.28 (engineering-lead route w763-audit-route-2639 item 1,
     # ops-lead agrees; W-770 precedent): W-819 ranked FIRST, ahead of W-817
     # and W-763 — master's audit gate is red, every opus's ci fails on it
-      - { opus: W-819, says: "Lockfile-only semver bump clears GHSA-rfgr-cjwv-66j6; master's audit gate is red, every ci fails at it; route 2639; engineering-lead; bug M7/2; s298" }
     # s302 D-289 am.29 (D-301, meet 2655, Patron "rule now"): new head of
     # the order — W-819, W-764 (rescoped), W-763, W-773, W-750, W-767,
     # W-732, W-754 — then the rest of amendment 28's order; W-817 parks
