@@ -1,0 +1,30 @@
+# opus: W-819
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-16T05:20:40.154Z
+# tree: tree:7e02764ee17a11f7efc993c7b55b85461c3184fc
+# brief: briefs/W-819.md blob:30b97562edbefd574da3629549ce1140f2640efe
+# contract: intent:a5ee20909bb6e4e9 behaviours:3a0d434ae26ff02d domain:6ee9af65d67b55f8 interfaces:2d3082adf1a93469 limits:ec7ce7131c27fd07 files:3fad1ac42b4450c2 other:ab1543413a2f67aa
+# ticket: {"opus":"W-819","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"8c10c673a40b79ad36257d5cd62e847967e4c946","brief":"30b97562edbefd574da3629549ce1140f2640efe","at":"2026-12-16T05:20:23.824Z"}
+
+Brief: /home/runner/.bisellium-evidence/W-819-spec-2642/draft/W-819.md (revision 1, stage 2, kit 2645: kit 2642's dry draft rebuilt on master 8c10c673, route 2644's rulings carried out; stage 1's brief is attempt1/W-819.draft-2642.md, the brief before the move attempt2/W-819.S-2645.md, the diff brief-2645.diff) sha256:e99e6d427dcce65750f0a432704886169ea37e8a5085443da1a552df523d4f13
+Prototype: /home/runner/.bisellium-evidence/W-819-spec-2642/draft/prototype.mbox sha256:fc90fa8ceb90d5dabf397ede99ee7fb8d61dffbe57f6b6daec06388de6dc822d (git format-patch of 8c10c673..spec/W-819, two commits, test then feat) for /home/runner/.bisellium-evidence/W-819-spec-2642/draft/clone, branch spec/W-819, head 93e79023, tree 727db462
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-819-spec-2642/draft/ unless absolute; every output was produced in /home/runner/.bisellium-scratch/w819-stage2-2645 and moved here once, after the gate; stage 1's kit is under stage1/, cited only for its registry and provenance probes
+Gate log: /home/runner/.bisellium-evidence/W-819-spec-2642/draft/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-819-spec-2642/draft/promise-ledger.md
+
+## Findings
+
+1. advisory — **rebuilt on master, same hunks.** Above stage 1's base 4244137d only the records commit 8c10c673 landed; the diff stat over packages, apps, adapters, scripts, package.json and package-lock.json is empty and the source tree is e8f946fb at both. The kept scripts rebuilt the series on 8c10c673: 1b5e43d6 `test(W-819): row b1, red` and 93e79023 `feat(W-819): behaviour 1`, the same hunks as stage 1, 28 added and 3 removed over two files — check: base.out, setup.out, build.out, recount.out, series-check.out, brief-2645.diff
+2. advisory — **red and green rerun at the new commits.** W-819 behaviour 1 fails at 1b5e43d6 by ERR_ASSERTION at its declared assertion "every semver entry is outside >=7.0.0 <7.8.6", the same in the empty-HOME cell, and passes at 93e79023; each output is headed with the Genuine red's command as verdict reads it. The whole file is 7/0 at the base, 7/1 at the row commit, 8/0 at the head; the seven other rows pass at all three — check: reds/summary.out, reds/red-b1-t1.out, reds/red-b1-t1-cell.out, reds/green-b1-g1.out, reds/row-outcomes.out, admission.out
+3. advisory — **kills and tip readings rerun.** K1-K6 and K9 are killed by ERR_ASSERTION at their pins; K0, K7, K8 pass. At the tip, after a fresh offline install from a scratch cache, npm ls semver shows only 7.8.6, typecheck, lint (0 errors) and format:check exit 0, the audit exits 0 with 0 vulnerabilities, and npm audit signatures exits 0; at the base the audit exits 1 on GHSA-rfgr-cjwv-66j6 alone. The lock diff is 3 in, 3 out; the row file's diff 25 in, 0 out — check: kills.log, probe/tip-probes.summary, probe/tip-ls-check.out, probe/tip-audit.out, probe/signatures.out, probe/audit-before.json, probe/lock-diff.stat, probe/row-diff.stat
+4. advisory — **route 2644 carried out (Settled questions).** Item 1: the test file joins Files owned with the route cited in place of the leads' question, and the ops-lead's row-diff limit is its own Limits line. Item 2: no fallback order anywhere. Item 3: the kept-cache limit cites the route for who, when and its three proofs, and orders nothing; no tip install here used the kept cache. Item 4: the fresh install before the readings is a stated limit, no builder step. Item 5: route 2639 item 4's and route 2644 item 5's stops are the Stops list — check: brief:22, brief:40, brief:53, brief:56, brief:57, brief:71, brief:122, brief:148, brief:159
+5. advisory — **stated limits, not guarantees (D-076 E).** The audit step, CI_STEPS, defaultInstallDeps, the seven other rows, installed-inventory.mjs, test:suite, the light gates, the replay and the red verb are named, not promised; the audit promise is unpinned (live registry). The full suite, both officina checks and ci --opus are owed by the build — check: brief:52, brief:48, brief:113
+6. advisory — **overlaps, the gate and the kit copy.** No brief, branch or draft owns package-lock.json or source-map-js.test.mjs; W-763 and W-817 rebase onto this opus. The pre-sign gate passes 3 of 3 rows in 1.0 minute on the attached, clean clone after an offline install from the scratch cache. On a kit copy, next's admission validator and the declared-reds check pass with 0 problems before the gate and after the move, and verdict --check passes on this signature — check: overlaps.out, branch-diffs.out, gate.log, gate.run.out, kit-pre-gate.log, kit-post-move.log
+
+## Verdict
+
+passed — signed in the engineering-architect seat by the engineering architect (`claude-opus-5-5`), kit 2645, round 1: W-819 revision 1 rebuilt on master 8c10c673, route 2644's rulings carried out, every proof rerun, the pre-sign gate passed.

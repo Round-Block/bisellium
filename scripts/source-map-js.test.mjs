@@ -5,6 +5,7 @@
  * W-477 behaviour 1, the same way: no minimatch below 11.0.1 (GHSA-g3hv-75wg-m249), and the root override.
  * W-770 behaviour 1, the same way: no cross-spawn in >=7.0.0 <7.1.0 (GHSA-ghv9-86vm-4v8m).
  * W-784 behaviour 1, the same way: no minimatch in >=7.4.0 <=11.0.7 (GHSA-hqmv-qgp3-jx75 and two more).
+ * W-819 behaviour 1, the same way: no semver in >=7.0.0 <7.8.6 (GHSA-rfgr-cjwv-66j6).
  * Reads the lockfile and package.json; W-477-b1 fix 1 and 2 also read the installed node_modules
  * (scripts/installed-inventory.mjs) and temp fixtures: no network, no npm. The general gate is
  * `npm run -s audit`; this is the replayable evidence for the fix.
@@ -277,6 +278,30 @@ test("W-784 behaviour 1: package-lock.json carries no minimatch in >=7.4.0 <=11.
     assert.ok(
       compareParts(parts, MINIMATCH_HIGH_FROM) < 0 || compareParts(parts, MINIMATCH_HIGH_TO) > 0,
       `every minimatch entry is outside >=7.4.0 <=11.0.7: ${path} is ${version}`,
+    );
+  }
+});
+
+// W-819 behaviour 1: semver >=7.0.0 <7.8.6 carries GHSA-rfgr-cjwv-66j6 (moderate, ReDoS in range parsing). It is a dev
+// dependency through typescript-eslint 8.70.0 (@typescript-eslint/typescript-estree asks `^7.7.3`), which admits 7.8.6,
+// so the lock alone moves; no override. 7.8.6 is the first version outside the range.
+const SEMVER_REDOS_FROM = [7, 0, 0];
+const SEMVER_REDOS_FIXED = [7, 8, 6];
+
+test("W-819 behaviour 1: package-lock.json carries no semver in >=7.0.0 <7.8.6", () => {
+  const found = Object.entries(lock.packages ?? {}).filter(([path]) => /(^|\/)node_modules\/semver$/.test(path));
+  assert.ok(found.length > 0, "package-lock.json lists semver");
+  for (const [path, entry] of found) {
+    const version = entry?.version;
+    // Exactly major.minor.patch, digits only; anything else (a range, a prerelease, empty, missing) fails.
+    assert.ok(
+      typeof version === "string" && /^\d+\.\d+\.\d+$/.test(version),
+      `every semver entry is a plain version: ${path} has ${JSON.stringify(version)}`,
+    );
+    const parts = version.split(".").map(Number);
+    assert.ok(
+      compareParts(parts, SEMVER_REDOS_FROM) < 0 || compareParts(parts, SEMVER_REDOS_FIXED) >= 0,
+      `every semver entry is outside >=7.0.0 <7.8.6: ${path} is ${version}`,
     );
   }
 });
