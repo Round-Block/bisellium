@@ -216,6 +216,10 @@ queues:
       - { opus: W-826, says: "Hook-sync remainder W-788 leaves out: /opt install follows master, guard PATRON_DIR, agit/cfg git pin, setup forge form, launch verify, CLAUDE.md lines, gh login row; ops-lead; task M8/2; s314" }
       - { opus: W-827, says: "Check rule: a script command carrying a token names its program by a pinned absolute path; plus the spec-draft.md negative-control line; route w788-specr2-route-2700 item 5; ops-lead; task M8/1; s314" }
       - { opus: W-828, says: "prototype-replay.ts:23 reads zero-padded [PATCH 01/20] subjects and names finding-pair patches; hit by W-751, W-788, W-764; engineering-lead; bug M7/1; s314" }
+    # s315 filings: ranked last by the producer (flow); a move up goes to a leads' meet
+      - { opus: W-830, says: "Forgejo kit README reboot step has no remover; cause fix or drop with receipt; W-764 spec r1 finding 6; after W-764; ops-lead; task M8/1; s315" }
+      - { opus: W-831, says: "Boot digest under a budget: handoff's boot section + newest update only, update size cap, greenlit lists out; switch + check row; W-825; ops-lead; task M3/2; s315" }
+      - { opus: W-829, says: "next compares only qa-lead between branch/master; add qa-reviewer-engineering's row, red on a change; meet 2710 item 2; engineering-lead; bug M8/1; s315" }
   research:
     lanes: { R1: ~ }
     next: []
