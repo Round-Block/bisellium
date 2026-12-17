@@ -42,7 +42,9 @@ queues:
     # W-732, W-754 — then the rest of amendment 28's order; W-817 parks
     # behind the forge block; W-810 and W-789 drop (not retired, wait for
     # a retire ruling)
-      - { opus: W-764, says: "Forgejo forge stood up on the box, the eventual home of the interim remote; meet 1954 item 2; ops-lead owns; 3 points; filed and greenlit s176" }
+    # s310 producer's call (flow; meet w764-scope-meet-2688, D-289 am.32): order becomes W-788, W-763, W-764 (W-788 moved up from directly after W-518); E1 holds W-788; W-763 stays branched and holds (no Sol round 5, no ci) until W-788 merges, then it retakes E1; W-764 drops to third, scope narrowed by the same amendment
+      - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
+      - { opus: W-763, says: "Prep for W-751: process.test.ts stub helpers; w751-cap-meet-1937; engineering-lead; feature M8/1; s174" }
     # s212 meets 2181, 2191 + retro s209: W-772 gains the stacked-series folds (own opera record carried, spec-time probe, series counts once, wip probe)
     # s212 W-772 fold, meet 2181: before a stacked layer's first rung its own studio/opera/<id>.md must be in its branch tree, the stacking step carries master's blob as one separate commit chore(<id>): carry studio/opera/<id>.md from master <sha> or refuses, a test pins a layer filed after its lower layer's base
     # s212 W-772 fold, retro s209 (class stacked×spec-probe): the architect kit probes a stacked top layer at spec time (dry laneOverlap; git cat-file -e <lower tip>:studio/opera/<id>.md; whether the planned checkout is usable)
@@ -50,11 +52,14 @@ queues:
     # s212 W-772 fold, route 2192: probe prints the certified tree before and after a planned config commit and the next order each gets
     # s212 retro 2026-12-03 folded×w389: W-389 re-ranked from deferred to directly below W-772 (producer's ranking call)
     # s202 D-289 am.2 (meets 1984, 2117; Patron s201): one series, one sha: master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784; W-784 first in next, branches on the rebased W-774; one ci --opus on its tree counts for all five
-      - { opus: W-763, says: "Prep for W-751: process.test.ts stub helpers; w751-cap-meet-1937; engineering-lead; feature M8/1; s174" }
+      - { opus: W-764, says: "Forgejo forge stood up on the box, the eventual home of the interim remote; meet 1954 item 2; ops-lead owns; 3 points; filed and greenlit s176" }
       # s305 Patron order (s304 "We also need to solve the quiet time nonsense"): W-820 ranked directly after W-763, ahead of W-773; every Codex seat and review waits on the whole-tree quiet rule until it lands
       # s306 meets 2677+2679 + Patron ruling (D-270 s306, D-289 am.31): W-820 folded into W-751 (not retired as an opus; awaiting a retire/fold verb), its own line removed; W-751 (retitled "Read-only seats for any provider, probed per run") moved up here, directly after W-763 and ahead of W-773; W-821 (retitled "seat: bisellium-owned Landlock backend for any provider", Patron ruling 1) ranked directly after W-751; W-781 is to-be-retired, awaiting a retire verb, its line left in place below
     # s308 producer's call (flow; D-270 s306 items 6-7, producer's s306 slice call): W-822 (W-751's follow-on) ranked directly after W-751, ahead of W-821
       - { opus: W-751, says: "seats: read-only seat for any provider (kit 1703); unblocks Sol rounds; fold: fix-check from a runner; fold: `..` --out fix, red first; engineering-lead; meet 2541 item 10" }
+    # s311 D-289 am.30 (Patron s304, meet 2665) + am.33 (meet gh-unflag-meet-2693): W-823, W-824 ranked directly after W-751, ahead of W-822 (producer's flow call s311)
+      - { opus: W-823, says: "CI backend switch with GitHub push mirror: ci.backend auto|box, probe+failover, status bridge to the Forgejo PR, runner push narrowed to opus/*+ci/*; D-289 am.30 (a)-(d); ops-lead; feature M8/2; s311" }
+      - { opus: W-824, says: "ci records each test file's duration in its log from either backend; feeds sharding and W-739; D-289 am.30 (e); ops-lead; task M8/2; s311" }
       - { opus: W-822, says: "seat follow-on: verdicts need a same-run probe PASS receipt; guard refuses raw seat launches; check rows; nightly probe; callers onto bisellium seat; engineering-lead; M8/1; s308" }
       - { opus: W-821, says: "seat: bisellium's own Landlock backend for any provider, stacks under every harness; Patron ruling 1, meet 2677/2679; successor to use_legacy_landlock; engineering-lead; D-270 s306" }
       - { opus: W-773, says: "Light lane for tests/lockfile-only opera: diff cap, no src/CI/hooks changes, never stacked, one Sol build review, normal ci; lockfile adds audit+co-sign; D-292 A (P1); last in D-292 E order; s186" }
@@ -74,8 +79,9 @@ queues:
     # s280 D-289 am.25 (meet 2556 items 1-4,7, tie to engineering-lead on item 4; producer's call s280: fold W-625+W-758, no halt): W-518 (carrier) moved from deferred directly after W-781, ahead of W-806, W-807
     # s283 D-289 am.26 (meet 2570 B1): slice 1 signed and Sol-reviewed (ci/W-518-spec-1.log, ci/W-518-spec-2.log); slices 2-3 filed as W-813, W-814
       - { opus: W-518, says: "Carrier of W-625,W-758: slice1 = context limit as one bisellium.yml value, check row pins it on real studio, next.ts untouched, signed + Sol-reviewed; slices W-813, W-814; ops-lead; meet 2556", folded: [W-625, W-758] }
+    # s311 Patron order (context wind-down 300k, D-283 amendment 2): W-825 ranked directly after W-518
+      - { opus: W-825, says: "Context wind-down at 300k tokens: raises context.wind_down from W-518's 250000 to 300000, pinning rows, lex production.md §7 + §12 row; D-283 amendment 2; ops-lead; task M3/1; s311" }
     # s283 D-289 am.26 (meet 2570 C1(b)): W-788 widened to "the hooks' install follows master" and moved up directly after W-518, ahead of W-806..W-810 (was directly after W-810)
-      - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
     # s270 D-289 am.24 (meet 2515 part 1, 2/2): W-806 (check refuses a done or halted opus ranked) ranked directly after W-518, now after W-788 (s283 D-289 am.26), ahead of W-807
       - { opus: W-806, says: "queue.released: refuses a done/halted or lane-naming opus ranked, plus lesson.evidence on committed tree; engineering-lead; meet 2515 part 2; meet 2541 items 3,7,8" }
     # s270 D-289 am.24 (meet 2515 part 1, 2/2): W-807 (series certificate head reads as passed) ranked directly after W-806, unblocks the daily retro
