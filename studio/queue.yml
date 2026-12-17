@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-763, E2: W-751, UI0: W-721 }
+    lanes: { E1: W-788, E2: W-751, UI0: W-721 }
+    # s314 producer's call (flow; D-289 am.32, as s300 for W-819): E1 takes W-788 (spec signed r3 by ops-lead, Sol spec r4 PASS). W-763 is branched and holds for W-788's merge (no Sol round 5, no ci), so it loses nothing; it retakes E1 when W-788 merges
     # s306 meet 2677 + Patron ruling (D-270 s306, D-289 am.31): E2 takes W-751 in place of W-817, which stays parked behind the forge block (unchanged slot, still blocks W-518's lane once it lands)
     # s305 producer's call (flow): W-819 done (cbdc4290); E1 takes W-763 (next engineering opus in D-289 am.29's order; branched, review-passed, waited only on W-819's merge)
     # s300 producer's call (flow): E1 takes W-819 (#1; spec signed, Sol spec r2 PASS; `next` through the gh stand-in held it at branch: no free lane, W-810). W-763 is branched, review-passed and waits on W-819's merge to rebase (route 2639 item 2), so it loses nothing and stays branched; it retakes E1 when W-819 merges
@@ -211,6 +212,10 @@ queues:
       - { opus: W-728, says: "ops: host lock refuses a second full-suite run (npm test, ci --opus, verify, host mint), naming the holder (D-233; s116 two suites at once flaked W-309-b2); Patron asked; s117" }
     # s295 (route w817-route-addendum-2615 item 1, ops-lead; producer's flow call: not blocking, ranked last)
       - { opus: W-818, says: "Perform refuses a workspace package that resolves outside the worktree, by name; L-258, L-329; route 2615 item 1; ops-lead; task M8/2; s295" }
+    # s314 filings (kit file-s314-2708): ranked last by the producer (flow); a move up goes to a leads' meet
+      - { opus: W-826, says: "Hook-sync remainder W-788 leaves out: /opt install follows master, guard PATRON_DIR, agit/cfg git pin, setup forge form, launch verify, CLAUDE.md lines, gh login row; ops-lead; task M8/2; s314" }
+      - { opus: W-827, says: "Check rule: a script command carrying a token names its program by a pinned absolute path; plus the spec-draft.md negative-control line; route w788-specr2-route-2700 item 5; ops-lead; task M8/1; s314" }
+      - { opus: W-828, says: "prototype-replay.ts:23 reads zero-padded [PATCH 01/20] subjects and names finding-pair patches; hit by W-751, W-788, W-764; engineering-lead; bug M7/1; s314" }
   research:
     lanes: { R1: ~ }
     next: []
