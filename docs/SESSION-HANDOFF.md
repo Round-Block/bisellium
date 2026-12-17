@@ -72,12 +72,12 @@ Also owed (D-301, 2655F): check row (order/kill_when ranked); production.md §2 
 Also owed (Patron s305, "...through the cli"): meet-seat verbs (raw claude -p), Forgejo commit (kit scripts), queue rank; W-781/W-820 retire-verb owed; later: W-371 workspace-write, claude -p seat verb (meet 2677 C).
 Also owed (s310, w764-scope-meet-2688): ops-lead seat prompt (route w751-specr2-route-2684 #5); Forgejo upgrade-path opus (meet 2688); W-764/W-788 bodies stale vs am.32 (gap 2442); tip-comparison (meet 2693 #6).
 
-Owed meets: W-751 bisellium.yml-on-master hold + Sol r4 advisory wording (update 1705).
+Owed meets: W-751 meet 2710: qa-lead seat + collation (update 1712).
 
 Owed work: W-783 (routes 2493/2498/2500, meet 2502-3); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
 Next (s314; not branched unless said):
-0. W-788: spec signed r3, Sol r4 PASSED, E1 its lane: next = branch rung through the gh stand-in (Patron's run-branch.sh), then builder with git am (W-828). W-764: ops-lead sign r1 dispatched s314, then Sol spec review. W-751 built, HELD at review: leads' meet owed. Filed s314: W-826, W-827, W-828; L-490..L-492. Open list: current-state.md update 1707.
+0. W-788: branch NAMED (W-751 halted on its branch, D-192, till W-788 merges): Patron's run-branch.sh W-788, then builder with git am (W-828). W-764: spec signed r1 (ops-lead): next Sol spec review. W-751 meet 2710 split (eng-lead: rule opus; ops-lead: config PR); qa-lead seat void twice, rerun owed. Open list: current-state.md update 1712.
 1. D-289 am.32 (meet w764-scope-meet-2688, s310) head: box patch+reboot (done), W-819, W-788, W-763, W-764, W-773, W-750, W-767, W-732, W-754; then am.28 rest: W-781 W-518 W-825 W-806 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-520 W-751 W-823 W-824 W-822 W-780 W-799 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828; W-817 parked (forge block); W-810/W-789 dropped, retire owed; W-787 done as W-792.
 2. Also greenlit (queue.yml): W-771, W-785, W-776, W-772, W-773, W-775, W-777, W-778. Unranked: W-782, W-783.
 Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
