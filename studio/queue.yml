@@ -45,6 +45,8 @@ queues:
     # a retire ruling)
     # s310 producer's call (flow; meet w764-scope-meet-2688, D-289 am.32): order becomes W-788, W-763, W-764 (W-788 moved up from directly after W-518); E1 holds W-788; W-763 stays branched and holds (no Sol round 5, no ci) until W-788 merges, then it retakes E1; W-764 drops to third, scope narrowed by the same amendment
       - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
+    # s315 meet w788-review-hold-meet-2724 (3/3): W-832 ranked directly after W-788, ahead of W-829
+      - { opus: W-832, says: "Review drift check reads only its own opus; engineering-lead; bug M8; s315" }
       - { opus: W-763, says: "Prep for W-751: process.test.ts stub helpers; w751-cap-meet-1937; engineering-lead; feature M8/1; s174" }
     # s212 meets 2181, 2191 + retro s209: W-772 gains the stacked-series folds (own opera record carried, spec-time probe, series counts once, wip probe)
     # s212 W-772 fold, meet 2181: before a stacked layer's first rung its own studio/opera/<id>.md must be in its branch tree, the stacking step carries master's blob as one separate commit chore(<id>): carry studio/opera/<id>.md from master <sha> or refuses, a test pins a layer filed after its lower layer's base
