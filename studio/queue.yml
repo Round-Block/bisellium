@@ -56,6 +56,14 @@ queues:
     # s212 retro 2026-12-03 folded×w389: W-389 re-ranked from deferred to directly below W-772 (producer's ranking call)
     # s202 D-289 am.2 (meets 1984, 2117; Patron s201): one series, one sha: master <- W-770 <- W-761 <- W-779 <- W-774 <- W-784; W-784 first in next, branches on the rebased W-774; one ci --opus on its tree counts for all five
       - { opus: W-764, says: "Forgejo forge stood up on the box, the eventual home of the interim remote; meet 1954 item 2; ops-lead owns; 3 points; filed and greenlit s176" }
+    # s316 meet order-verbs-meet-2733 (3/3): W-825 moved up, lands before
+    # W-518 (master-first; W-518's later rebase is a recorded fix round,
+    # never a conflict resolved on an old pass); ranked directly after
+    # W-788's block (W-788 -> W-832 -> W-763 -> W-764), taking lane E2 now
+    # while W-751 stays parked (meet 2724) and E1 keeps its chain; W-831
+    # ranked directly after W-825, spec drafted
+      - { opus: W-825, says: "Context wind-down 300k constant, lex §7/§12; lands before W-518, which rebases as a fix round; D-283 am.2; ops-lead; task M3/1; s316" }
+      - { opus: W-831, says: "Boot digest under a budget: handoff's boot section + newest update only, update size cap, greenlit lists out; switch + check row; W-825; ops-lead; task M3/2; s315" }
       # s305 Patron order (s304 "We also need to solve the quiet time nonsense"): W-820 ranked directly after W-763, ahead of W-773; every Codex seat and review waits on the whole-tree quiet rule until it lands
       # s306 meets 2677+2679 + Patron ruling (D-270 s306, D-289 am.31): W-820 folded into W-751 (not retired as an opus; awaiting a retire/fold verb), its own line removed; W-751 (retitled "Read-only seats for any provider, probed per run") moved up here, directly after W-763 and ahead of W-773; W-821 (retitled "seat: bisellium-owned Landlock backend for any provider", Patron ruling 1) ranked directly after W-751; W-781 is to-be-retired, awaiting a retire verb, its line left in place below
     # s308 producer's call (flow; D-270 s306 items 6-7, producer's s306 slice call): W-822 (W-751's follow-on) ranked directly after W-751, ahead of W-821
@@ -83,7 +91,7 @@ queues:
     # s283 D-289 am.26 (meet 2570 B1): slice 1 signed and Sol-reviewed (ci/W-518-spec-1.log, ci/W-518-spec-2.log); slices 2-3 filed as W-813, W-814
       - { opus: W-518, says: "Carrier of W-625,W-758: slice1 = context limit as one bisellium.yml value, check row pins it on real studio, next.ts untouched, signed + Sol-reviewed; slices W-813, W-814; ops-lead; meet 2556", folded: [W-625, W-758] }
     # s311 Patron order (context wind-down 300k, D-283 amendment 2): W-825 ranked directly after W-518
-      - { opus: W-825, says: "Context wind-down at 300k tokens: raises context.wind_down from W-518's 250000 to 300000, pinning rows, lex production.md §7 + §12 row; D-283 amendment 2; ops-lead; task M3/1; s311" }
+    # s316 meet order-verbs-meet-2733 (3/3): W-825 moved up to directly after W-788's block (W-788 -> W-832 -> W-763 -> W-764); see that block above
     # s283 D-289 am.26 (meet 2570 C1(b)): W-788 widened to "the hooks' install follows master" and moved up directly after W-518, ahead of W-806..W-810 (was directly after W-810)
     # s270 D-289 am.24 (meet 2515 part 1, 2/2): W-806 (check refuses a done or halted opus ranked) ranked directly after W-518, now after W-788 (s283 D-289 am.26), ahead of W-807
       - { opus: W-806, says: "queue.released: refuses a done/halted or lane-naming opus ranked, plus lesson.evidence on committed tree; engineering-lead; meet 2515 part 2; meet 2541 items 3,7,8" }
@@ -220,7 +228,7 @@ queues:
       - { opus: W-828, says: "prototype-replay.ts:23 reads zero-padded [PATCH 01/20] subjects and names finding-pair patches; hit by W-751, W-788, W-764; engineering-lead; bug M7/1; s314" }
     # s315 filings: ranked last by the producer (flow); a move up goes to a leads' meet
       - { opus: W-830, says: "Forgejo kit README reboot step has no remover; cause fix or drop with receipt; W-764 spec r1 finding 6; after W-764; ops-lead; task M8/1; s315" }
-      - { opus: W-831, says: "Boot digest under a budget: handoff's boot section + newest update only, update size cap, greenlit lists out; switch + check row; W-825; ops-lead; task M3/2; s315" }
+    # s316 meet order-verbs-meet-2733 (3/3): W-831 moved up to directly after W-825 (W-788's block); see that block above
       - { opus: W-829, says: "next compares only qa-lead between branch/master; add qa-reviewer-engineering's row, red on a change; meet 2710 item 2; engineering-lead; bug M8/1; s315" }
   research:
     lanes: { R1: ~ }
