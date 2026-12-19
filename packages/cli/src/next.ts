@@ -537,7 +537,36 @@ function atCeiling(read: { n: number; rel: string; text: string | undefined }[],
   if (signer === undefined || theirs === undefined) return held(`the signature a Sol spec review read, ${signer?.rel ?? "(none found)"}, carries no # contract: header`);
   const moved = CEILING_GUARDED.filter((k) => digestsOf(mine).get(k) !== digestsOf(theirs).get(k));
   if (moved.length === 0) return { gate, ok: true, why: `${anchor.rel} stands without a Sol spec review: ${at}; its guarded contract digests equal ${signer.rel}'s` };
+  const ruling = ceiling.ruled(`Ceiling ruling: ${id} stands at ${mine}`);
+  if (ruling !== undefined) return { gate, ok: true, why: `${anchor.rel} stands without a Sol spec review: ${at}; its contract move from ${signer.rel} is ruled by decisions/${ruling}.md` };
   return held(`it moved ${moved.join(", ")} from ${signer.rel}, the newest signature a Sol spec review read`);
+}
+
+/**
+ * W-834 slice 1 (behaviour 4): the decision that discharges a ceiling hold, or undefined. Read from master's committed tree
+ * (`f.trunk`): a `decisions/D-<n>.md` whose front matter parses, whose `id` is its file name, whose `by` is the production
+ * magister (sella_aliases read), and whose body holds `line` as a whole line. The line names the opus and the anchor's whole
+ * contract, so the same decision never discharges another opus or a later, different move. The first such file in name order.
+ */
+function ceilingRuling(f: Facts, line: string): string | undefined {
+  const magister = factsProduction(f);
+  const src = f.trunk;
+  if ("error" in magister || src === undefined) return undefined;
+  for (const name of src.list("decisions").sort()) {
+    const m = /^(D-[0-9]+)\.md$/.exec(name);
+    const text = m === null ? undefined : src.read(`decisions/${name}`);
+    if (m === null || text === undefined) continue;
+    let doc: { data: unknown; body: string };
+    try {
+      doc = parseFrontMatter<unknown>(text, `decisions/${name}`);
+    } catch {
+      continue;
+    }
+    const by = isDict(doc.data) ? str(doc.data["by"]) : undefined;
+    if (!isDict(doc.data) || doc.data["id"] !== m[1] || by === undefined || !sameSella(f.manifest, by, magister.id)) continue;
+    if (doc.body.split("\n").some((l) => (l.endsWith("\r") ? l.slice(0, -1) : l) === line)) return m[1];
+  }
+  return undefined;
 }
 
 function reviewedSpec(src: Src | undefined, id: string, reviewer: SpecReviewer, admit: (brief: string) => string[], ui: boolean, roster: SeatRoster, delta: boolean, ceiling: Ceiling | undefined): SpecEvidence {
@@ -1343,7 +1372,7 @@ function ladderStep(f: Facts, notes: [string, string][]): Derived {
   const delta = readDeltaReview(f.manifest).on;
   // W-834 slice 1 (D-302 ruling 3): the main checkout's switch, as delta's; missing or malformed is no ceiling (check blocks)
   const limit = readReviewCeiling(f.manifest).ceiling;
-  const ceiling = limit === undefined ? undefined : { limit, ruled: (): string | undefined => undefined };
+  const ceiling = limit === undefined ? undefined : { limit, ruled: (line: string) => ceilingRuling(f, line) };
   // W-206: once opus/<id> exists the branch owns the spec (D-021): it is judged there, and every order names its worktree
   // ponytail: only with a reviewer; without one signedSpec pins no brief, so an amendment never un-passes the spec (today's rung)
   const onOpus = f.tip !== undefined && reviewer !== undefined;
