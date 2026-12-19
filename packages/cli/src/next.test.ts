@@ -952,3 +952,36 @@ test("W-834-b3 behaviour 3: at the ceiling a moved guarded digest, or a missing 
   writeFileSync(log3, readFileSync(log3, "utf8").replace(/^# contract: .*\n/m, ""));
   specHeld(specNext(unread), "a reviewed signature with no contract header holds", /and the signature a Sol spec review read, ci\/W-900-spec-3\.log, carries no # contract: header: a leads' meet/);
 });
+
+test("W-834-b4 behaviour 4: a decision of the production magister landed on master, holding the exact ceiling-ruling line, discharges the hold for that contract only", { timeout: 1_800_000 }, () => {
+  const w = atCeiling("w834-b4", "2", (x) => briefEdit(x, "## Intent\n\nFixture.", "## Intent\n\nFixture.\n\n- a named limit sentence."));
+  const line = `Ceiling ruling: W-900 stands at ${contractIn(w, 5)}`;
+  const decision = (by: string, body: string): string => `---\nid: "D-901"\ntitle: "Fixture ceiling ruling"\nat: 2026-10-02T03:00:00Z\nprovenance: stated\nby: ${by}\nkill_when: "fixture"\n---\n\nA leads' meet chose the named limit.\n\n${body}\n`;
+  const land = (): void => {
+    git(w.repo, ["add", "--", "studio/decisions/D-901.md"]);
+    git(w.repo, ["commit", "-q", "-m", "docs(decisions): D-901", "--", "studio/decisions/D-901.md"]);
+  };
+  // not yet landed: a decision only on disk in the main checkout holds
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", line));
+  specHeld(specNext(w), "a decision not committed on master does not discharge");
+  // landed, by another seat: holds
+  put(w.repo, "studio/decisions/D-901.md", decision("qa-lead", line));
+  land();
+  specHeld(specNext(w), "a decision by a seat other than the production magister does not discharge");
+  // landed, by the production magister, naming another contract (signature 3's): holds
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", `Ceiling ruling: W-900 stands at ${contractIn(w, 3)}`));
+  land();
+  specHeld(specNext(w), "a decision naming another contract does not discharge");
+  // landed, by the production magister, the exact line: the signature stands, and the ceiling line names the decision
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", line));
+  land();
+  const o = specNext(w);
+  stands(o, "the exact line, landed by the production magister, discharges the hold");
+  assert.equal(o.kv.get("ceiling"), `${STOOD}; its contract move from ci/W-900-spec-3.log is ruled by decisions/D-901.md`, ran("the ceiling line names the ruling", o));
+  // the same decision never discharges a later, different move: signature 6 moves intent again and holds
+  briefEdit(w, "- a named limit sentence.", "- a named limit sentence, and another.");
+  sign(w, 6);
+  const again = specNext(w);
+  expectStep(again, "spec", "held", "a later different move holds again");
+  assert.equal(again.kv.get("why"), heldWhy("it moved intent from ci/W-900-spec-3.log, the newest signature a Sol spec review read").replace("ci/W-900-spec-5.log", "ci/W-900-spec-6.log"), ran("the later move is held", again));
+});
