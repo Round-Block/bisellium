@@ -915,3 +915,40 @@ test("W-834-b2 behaviour 2: at the ceiling, counted over every valid Sol spec re
   reviewerOrder(ui, 6, "a kind: ui opus with two valid spec reviews and a new signature takes today's road, not ceiling");
   assert.equal(ui.kv.has("ceiling"), false, ran("a kind: ui opus prints no ceiling line", ui));
 });
+
+test("W-834-b3 behaviour 3: at the ceiling a moved guarded digest, or a missing contract header, holds for a leads' meet", { timeout: 1_800_000 }, () => {
+  // the intent digest moves (W-788's limit bullet under ## Promises): held, naming the move and the line that discharges it
+  const intent = atCeiling("w834-b3-intent", "2", (x) => briefEdit(x, "## Intent\n\nFixture.", "## Intent\n\nFixture.\n\n- a named limit sentence."));
+  const o = specNext(intent);
+  specHeld(o, "a moved intent digest at the ceiling holds");
+  assert.equal(o.kv.get("why"), heldWhy("it moved intent from ci/W-900-spec-3.log, the newest signature a Sol spec review read"), ran("the hold names the move and the meet", o));
+  assert.equal(o.kv.get("ceiling-ruling"), `Ceiling ruling: W-900 stands at ${contractIn(intent, 5)}`, ran("the hold prints the exact line that discharges it", o));
+
+  // every other guarded digest holds too
+  const guarded: [string, (x: World) => void, string][] = [
+    ["behaviours", (x) => briefEdit(x, "1. **Fixture behaviour 1.**", "1. **Fixture behaviour 1, edited.**"), "a moved behaviours digest at the ceiling holds"],
+    ["domain", (x) => briefEdit(x, "## Interfaces\n\nNone.\n", "## Interfaces\n\nNone.\n\n### Input domain\n\nA new row.\n"), "a moved domain digest at the ceiling holds"],
+    ["interfaces", (x) => briefEdit(x, "## Interfaces\n\nNone.", "## Interfaces\n\nOne new flag."), "a moved interfaces digest at the ceiling holds"],
+    ["files", (x) => briefEdit(x, "- `source.txt`\n", "- `source.txt`\n- `README.md`\n"), "a moved files digest at the ceiling holds"],
+  ];
+  for (const [key, change, row] of guarded) {
+    const w = atCeiling(`w834-b3-${key}`, "2", change);
+    const held = specNext(w);
+    specHeld(held, row);
+    assert.equal(held.kv.get("why"), heldWhy(`it moved ${key} from ci/W-900-spec-3.log, the newest signature a Sol spec review read`), ran(`${key}: the hold names it`, held));
+  }
+
+  // the unguarded digests: a section outside the named ones (other) moves and the signature stands
+  const other = atCeiling("w834-b3-other", "2", (x) => briefEdit(x, "## Defaults for the Patron", "## Notes\n\nA note.\n\n## Defaults for the Patron"));
+  stands(specNext(other), "an other-only move at the ceiling stands");
+
+  // a missing contract header, on the new signature or on the reviewed one, holds
+  const unheaded = atCeiling("w834-b3-unheaded", "2", (x) => limits(x, 5));
+  const log5 = join(unheaded.repo, specLog(5));
+  writeFileSync(log5, readFileSync(log5, "utf8").replace(/^# contract: .*\n/m, ""));
+  specHeld(specNext(unheaded), "a signature with no contract header at the ceiling holds", /and ci\/W-900-spec-5\.log carries no # contract: header of the current brief: a leads' meet/);
+  const unread = atCeiling("w834-b3-unread", "2", (x) => limits(x, 5));
+  const log3 = join(unread.repo, specLog(3));
+  writeFileSync(log3, readFileSync(log3, "utf8").replace(/^# contract: .*\n/m, ""));
+  specHeld(specNext(unread), "a reviewed signature with no contract header holds", /and the signature a Sol spec review read, ci\/W-900-spec-3\.log, carries no # contract: header: a leads' meet/);
+});
