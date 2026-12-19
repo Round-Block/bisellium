@@ -172,7 +172,10 @@ names each step and writes the step ticket the next record write consumes
    The signer is dispatched with `studio/prompts/spec-draft.md` filled. Before signing, it runs Codex's test check,
    `~/.bisellium-evidence/codex-passes/fixture-census.sh <id>`, and names in
    the brief every existing test row or fixture it lists as flipped (W-162's
-   and W-293's builders stopped on unnamed ones).
+   and W-293's builders stopped on unnamed ones). An Input domain cell names the input, its refusal and its pin; a
+   mechanism goes in only where it is the contract (a pinned binary path), and the reviewer judges attainability from
+   the measure or prototype the cell cites (meet 2784 item 4). Retired by W-840, which holds item 4 (W-834 carries
+   meet 2784 items 2, 3 and 5 only); interim by ruling until it lands.
 2. **Spec review (D-046, W-162):** `next` orders the configured pair's reviewer: Codex `gpt-5.6-sol`
    (`qa-reviewer-engineering`) for engineering, Claude Opus 5.5 (`qa-reviewer-design`) for `kind: ui` (D-091 A), with
    `studio/prompts/spec-review.md` filled per round; record with the sella, model and session `next` names.
@@ -183,7 +186,7 @@ names each step and writes the step ticket the next record write consumes
    `verdict` refuses for its shape (an `## Earlier findings` line without `- `, or
    one naming a blocker that does not stand) is reissued by the same session,
    never edited by hand.
-   Any brief edit needs a new signature. The signature log pins one digest per contract section (Promise/Intent,
+   Any brief edit needs a new signature (on a built opus, see step 4). The signature log pins one digest per contract section (Promise/Intent,
    Behaviours, Input domain, Interfaces, Limits/Defaults, the Files owned path set, and every other section but
    Acceptance, Out of scope, the title and Status lines), computed by the writer and recomputed by `next`, never
    claimed. When every digest equals the signature a passed or design-keeping review read, or Files owned is
@@ -196,9 +199,25 @@ names each step and writes the step ticket the next record write consumes
    defect blocks (D-076 A): an S1 (a plausible mistake in this studio's or the
    fixture's configuration that the code mishandles and no test catches), a
    security gap, or missing or false evidence; wording findings (S2, S4) are
-   advisories with replacement text the builder adopts, S3 is noted. A second
-   spec review runs only after a design-changing S1 (D-076 B); two reviews are
-   the ceiling (D-061 §4). A blocker carries `[design: changes|keeps]`; one that only implements or tests an already-specified
+   advisories with replacement text the builder adopts, S3 is noted. A blocker whose trigger is a constructed fault
+   (an injected wrapper, a hand-crafted form; not a config this repo, the fixture or `setup` writes, a tool version on
+   this host, or an ordinary operator action) is an advisory or a named limit, unless it is a security gap or false
+   evidence (D-302 ruling 2, narrowing D-076 A); it does not reach build rounds, so D-084 is not narrowed (meet 2802
+   C9 (ii)), and it binds every opus in flight now (D-303 ruling 2). Enforced by W-834's trigger-tag slice (W-835:
+   `verdict`'s finding grammar, the review prompts, its switch and a real-studio row); interim by ruling until it
+   lands (the interim rules after step 7). A second
+   spec review runs only after a design-changing S1 (D-076 B). Two Sol spec reviews per opus are the ceiling,
+   counted across every revision, passed or failed: a revision does not restart the count (D-302 ruling 3, amending
+   D-061 §4); a `kind: ui` opus's spec reviews are not counted and stay under D-061 §4's existing cap (D-303 ruling 1).
+   At the ceiling no further Sol spec review runs, whatever the delta rule above asks. A signature past it that moves
+   a guarded digest (`intent`, `behaviours`, `domain`, `interfaces`, `files`; `limits` and `other` may move) goes to a
+   leads' meet that chooses a named limit, a split or a park (meet 2784 item 5, meet 2802 A1). The meet's choice
+   discharges the hold only as a decision on master that a dispatched clerk writes `by: production-lead` from the
+   meet's collation (the opus, the moved digest, the choice and the vote), its line copied verbatim from the
+   `ceiling-ruling:` line the installed `next` prints, and only after the signature exists: a line written ahead of
+   it is backfilled evidence (meet 2802 A2). Enforced by W-834 slice 1 (`spec: { review_ceiling: 2 }`),
+   interim by ruling until it lands: `next` today counts only failed reviews since the newest passed review or split
+   signature (docs/ADOPTION.md, the spec ladder), so the producer counts the opus's Sol spec review logs. A blocker carries `[design: changes|keeps]`; one that only implements or tests an already-specified
    invalid-value refusal of a config value, with no change to promise, interface, behaviour, input domain or Files
    owned, keeps the design: a required build fix with a test row; a changed runtime reader must still reject, and a
    wrong classification stays `changes` (D-245 item 2). A failed round whose blockers
@@ -224,6 +243,12 @@ names each step and writes the step ticket the next record write consumes
    D-072); an open path goes back to the builder, not to review. It is
    advisory input, not a verdict; W-274 moves it into the review perform.
    No round cap (D-053). A fix round stops before its `ci --opus` until the fix check lists no open path (D-086 D). Only a real defect blocks a build round too (D-084, as D-076 A for spec): wrong behaviour on an input inside the brief's stated domain, a security gap, or missing or false evidence; wrong behaviour on a form the brief's limits exclude or do not list is an advisory the architect may add as a limit or a ruled case.
+   On an opus with a recorded build review the brief reopens only when its Promise, Interfaces or Files owned change
+   (a named limit under `## Promises` is one); a `[design: keeps]` finding goes to the builder as a required fix with
+   a test row and an Acceptance row under `Review round <n>, answered`, outside the contract digests, and no Sol spec
+   round (meet 2784 item 3). Enforced by W-834's no-reopen slice (W-836; `next` discharges the class-loop hold by a recorded
+   answer or a builder fix round); interim by ruling until it lands. Until then `next`'s class-loop hold (D-085 A, C)
+   still names an architect signature as its discharge, and the Acceptance row still needs that signature.
 5. **Merge:** refresh `handoff` (the `bisellium handoff` verb, the record's
    traditio; `next` does not ask for it before `pr`, so do it); record the pass; `pr`; `merge`; `cleanup`.
    With the merge queue live (W-168; `pr` prints `mode: merge-queue`), `pr`
@@ -260,6 +285,23 @@ names each step and writes the step ticket the next record write consumes
    `verdict` and `next` enforce it; until then the qa-lead checks a failing
    verdict's classes with `~/.bisellium-evidence/lesson-census/census.py`.
    After done, `npm run -s bisellium -- tick --studio studio`.
+
+**Review routing (D-302).** Every failing Sol verdict, spec or build, carries `## Closed list` for every class it
+would block on (meet 2784 item 5); enforced by W-834's closed-list slice (W-838; `verdict` refuses one without it),
+interim by ruling until it lands. A leads' meet is forced at 6 active hours per opus and chooses a named limit, a
+split or a park (D-302 ruling 4, meet 2784 item 5); enforced by W-834's active-hours slice (W-837), whose spec fixes
+the measure of an active hour. Ruling 4 waits for that measure (meet 2802 C9 (v)), except that a meet held on the
+hours before then names in its question the measure the producer read (C9 (vi)).
+Ruling 2 (step 2) is in effect now for every opus in flight (D-303 ruling 2) and so are these interim rules (D-302);
+§11's D-150 B defers neither. Each holds until the row named retires it (meet 2784 item 7):
+- a route names no mechanism: retired by W-840 (with meet 2784 item 4; W-834 does not carry it);
+- a meet adds only what closes the blocking finding, no sibling sweeps and no extra sentences: retired by W-840;
+- every meet on a finding asks the plausibility question first: retired by W-834's trigger-tag slice (W-835);
+- every Sol prompt asks for the trigger and a closed list for every class: retired by W-834's trigger-tag (W-835) and
+  closed-list (W-838) slices; the orchestrator adds the ask to the spec-review copy it fills, and the build-review
+  and later-round prompts, filled by `next` and `scripts/review-packet.mjs`, do not carry it until those slices
+  land: a stated gap (meet 2802 C9 (iv));
+- keeps findings on a built opus go to the builder with an Acceptance row: retired by W-834's no-reopen slice (W-836).
 
 `.claude/` changes wait for the Patron only at merge: code-owner review of the PR (D-165).
 
@@ -379,3 +421,4 @@ cannot run, for required fixes and for fix rounds. UI layouts at spec: `gpt-6-as
 | 2026-11-19 | §7 session hygiene: hand off at 200k, held by `next` and named by the prompt hook; §9 step 2: the contract-digest delta rule, its `spec.delta_review` switch, and the keeps definition of a config-value refusal (D-245 items 2, 3, 5; W-699) | Patron (D-245) |
 | 2026-11-21 | §9 steps 3-4: lint and `format:check` join the light gates; in `mode: merge-queue` a passed review of an opus that is not `kind: ui` goes to `pr` on them and certify is the one full suite; an unreadable merge mode holds; a queue failure stops with its certify log kept when it can be downloaded and validated, otherwise `log: unavailable (<why>)` (W-697; D-232 item 1, ci-local-run-meet-1117) | Patron |
 | 2026-11-22 | Seat ids are `{collegium}-{role}` (W-704): the magister is `production-lead`; the design architect signs UI specs; old ids read through `sella_aliases` | Patron (D-261, D-262) |
+| 2026-12-19 | §9 steps 1, 2 and 4 and Review routing: a constructed-fault blocker is an advisory or a named limit (narrows D-076 A); two Sol spec reviews per opus across all revisions (amends D-061 §4); a leads' meet at 6 active hours; no brief reopening for a built opus; closed lists; no mechanism in Input domain cells; meet 2784 item 7's interim rules, each retired by W-834's child opera (W-835..W-838) or W-840 | Patron (D-302, D-303); leads (meet 2784, meet w834-slice1-meet-2802, D-189); Patron at merge |
