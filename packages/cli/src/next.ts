@@ -231,7 +231,7 @@ interface SpecReviewer {
   design: string;
 }
 /** Where the ordered architect/reviewer sequence of a source stands (only with a reviewer configured). */
-type SpecGate = { kind: "signature" } | { kind: "review"; signature: string; brief: string } | { kind: "failed"; review: string; failed: string[] } | { kind: "ready"; review: string } | { kind: "keeps"; review: string; fixes: string[] } | { kind: "split"; failed: string[] } | { kind: "ceiling"; count: number; ceiling: number } | { kind: "invalid" };
+type SpecGate = { kind: "signature" } | { kind: "review"; signature: string; brief: string } | { kind: "failed"; review: string; failed: string[] } | { kind: "ready"; review: string } | { kind: "keeps"; review: string; fixes: string[] } | { kind: "split"; failed: string[] } | { kind: "ceiling"; count: number; ceiling: number } | { kind: "ceiling-meet"; line: string } | { kind: "invalid" };
 interface SpecEvidence {
   ok: boolean;
   why: string;
@@ -527,10 +527,17 @@ function atCeiling(read: { n: number; rel: string; text: string | undefined }[],
   const signer = read.filter((s) => s.n < newest.n && s.text !== undefined).reverse().find((s) => !("error" in readSpecSignature(s.text!, id, s.n, reviewer.design, pin, s.rel, roster)));
   const mine = contractOf(anchor.text ?? "", id, anchor.rel);
   const theirs = signer === undefined ? undefined : contractOf(signer.text!, id, signer.rel);
-  if (mine === undefined || mine !== contractHeader(brief) || signer === undefined || theirs === undefined) return undefined;
+  // the line a decision holds to discharge the hold (behaviour 4): this opus and the anchor's whole contract, so no other move
+  const held = (problem: string): { gate: SpecGate; why: string; ok: boolean } => ({
+    gate: { kind: "ceiling-meet", line: `Ceiling ruling: ${id} stands at ${contractHeader(brief)}` },
+    ok: false,
+    why: `${anchor.rel} is at the Sol spec ceiling, ${at}, and ${problem}: a leads' meet chooses a named limit, a split or a park (meet 2784 item 5); a named limit or a split is discharged by a decision of the production magister, landed on master, holding the ceiling-ruling line`,
+  });
+  if (mine === undefined || mine !== contractHeader(brief)) return held(`${anchor.rel} carries no # contract: header of the current brief`);
+  if (signer === undefined || theirs === undefined) return held(`the signature a Sol spec review read, ${signer?.rel ?? "(none found)"}, carries no # contract: header`);
   const moved = CEILING_GUARDED.filter((k) => digestsOf(mine).get(k) !== digestsOf(theirs).get(k));
   if (moved.length === 0) return { gate, ok: true, why: `${anchor.rel} stands without a Sol spec review: ${at}; its guarded contract digests equal ${signer.rel}'s` };
-  return undefined;
+  return held(`it moved ${moved.join(", ")} from ${signer.rel}, the newest signature a Sol spec review read`);
 }
 
 function reviewedSpec(src: Src | undefined, id: string, reviewer: SpecReviewer, admit: (brief: string) => string[], ui: boolean, roster: SeatRoster, delta: boolean, ceiling: Ceiling | undefined): SpecEvidence {
@@ -2147,6 +2154,8 @@ function specOrder(f: Facts, reviewer: SpecReviewer, ev: SpecEvidence, maxRound:
     });
   }
   if (ev.gate?.kind === "invalid") return { step: "spec", status: "held", actor: "producer", why: ev.why, extra: [] };
+  // W-834 slice 1: a moved guarded contract at the Sol spec ceiling waits for a leads' meet; the line is what discharges it
+  if (ev.gate?.kind === "ceiling-meet") return { step: "spec", status: "held", actor: "producer", why: ev.why, extra: [["ceiling-ruling", ev.gate.line]] };
   if (ev.gate?.kind === "review") {
     // W-196: a signed brief that fails admission goes back to the architect, never to the reviewer.
     const limit = readBriefLimit(f.manifest.brief_behaviour_limit);
