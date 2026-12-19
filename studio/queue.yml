@@ -45,6 +45,8 @@ queues:
     # a retire ruling)
     # s310 producer's call (flow; meet w764-scope-meet-2688, D-289 am.32): order becomes W-788, W-763, W-764 (W-788 moved up from directly after W-518); E1 holds W-788; W-763 stays branched and holds (no Sol round 5, no ci) until W-788 merges, then it retakes E1; W-764 drops to third, scope narrowed by the same amendment
       - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
+    # s322 meet w788-classloop-meet-2764 (4/4): W-833 ranked directly after W-788, ahead of W-832 and W-763
+      - { opus: W-833, says: "Fix check runs through codex-ro for runners; ops-lead; task M8/2; s322" }
     # s315 meet w788-review-hold-meet-2724 (3/3): W-832 ranked directly after W-788, ahead of W-829
       - { opus: W-832, says: "Review drift check reads only its own opus; engineering-lead; bug M8; s315" }
       - { opus: W-763, says: "Prep for W-751: process.test.ts stub helpers; w751-cap-meet-1937; engineering-lead; feature M8/1; s174" }
