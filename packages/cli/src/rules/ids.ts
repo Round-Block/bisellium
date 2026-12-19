@@ -170,6 +170,7 @@ export const RULE_IDS: ReadonlySet<string> = new Set([
   "sella.name",
   "sella.stale",
   "spec.delta_review",
+  "spec.review_ceiling",
   "state.building.spec",
   "state.done.probationes",
   "state.review.agent",
