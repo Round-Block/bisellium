@@ -1,0 +1,67 @@
+# behaviour: 2
+# command: node --test-reporter=tap --test-name-pattern=^W-834-b2\s --import tsx packages/cli/src/next.test.ts
+# exit: 1
+# at: 2026-12-20T02:14:40.149Z
+# sella: ops-lead
+# tree: tree:39f1a32ae569fb405966779284f1042d5f515c78
+# ticket: {"opus":"W-834","step":"reds","action":"red","round":2,"actor":"producer","studio":"studio","head":"7189f89ad078ea905cfbb0e39a60d66ddad98bf6","brief":"0a0f2401eb3a29f91d0b177c230f94db6e30e901","at":"2026-12-20T02:14:40.032Z"}
+
+TAP version 13
+# Subtest: W-834-b2 behaviour 2: at the ceiling, counted over every valid Sol spec review across revisions, a new signature with its guarded contract unmoved stands without a review
+not ok 1 - W-834-b2 behaviour 2: at the ceiling, counted over every valid Sol spec review across revisions, a new signature with its guarded contract unmoved stands without a review
+  ---
+  duration_ms: 5632.907008
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-834/packages/cli/src/next.test.ts:15:1226'
+  failureType: 'testCodeFailure'
+  error: |-
+    signature 5 at the ceiling stands without a review
+    --- exit 0
+    --- stdout
+    next: W-900 spec named
+    actor: spec-reviewer
+    why: ci/W-900-spec-5.log is signed and awaits the spec review
+    role: spec-reviewer
+    sella: spec-reviewer
+    boot: bisellium context --sella spec-reviewer --studio studio
+    budget_tokens: 100000
+    phase: spec
+    round: 6
+    model: gpt-5.6-sol
+    inputs: briefs/W-900.md, ci/W-900-spec-5.log
+    command: dispatch spec-reviewer (gpt-5.6-sol) to review the signed spec once, on two questions only (D-046): 1. does its Input domain name every record the opus reads, with one rejecting function that fails closed? 2. can every promise be guaranteed, or does it state its limit? Record findings under ## Findings, each ending "check: …", or write "No findings". Packet first: node --import tsx scripts/review-packet.mjs --phase spec --opus W-900 --round 6 --sella spec-reviewer --studio studio --repo . --packets <packet dir> If the author disputes a finding with evidence, send studio/prompts/rebuttal.md and the author's ## Rebuttal into the same session and record the reviewer's ## Ruling in the same verdict. Record with: bisellium verdict W-900 --round 6 --sella spec-reviewer --model gpt-5.6-sol --outcome <passed|failed> --phase spec --from <file> --studio studio --session <the session id the reviewer prints>
+    health: no step recorded
+    meanwhile: codex-review wait on a Codex review: records: file and land records from main: bisellium land <paths> --title <title> --sella producer --studio studio; no edit in the opus worktree or to its Files owned
+    meanwhile-locks: writer none · stash none · heavy 0 of 3 · ahead none
+    
+    --- stderr
+    
+    + actual - expected
+    
+    + 'next: W-900 spec named'
+    - 'next: W-900 branch named'
+                   ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'next: W-900 branch named'
+  actual: 'next: W-900 spec named'
+  operator: 'strictEqual'
+  stack: |-
+    expectStep (/home/runner/agents/bisellium/.worktrees/W-834/packages/cli/src/next-world.test.ts:813:10)
+    stands (/home/runner/agents/bisellium/.worktrees/W-834/packages/cli/src/next.test.ts:866:3)
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-834/packages/cli/src/next.test.ts:874:3)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5808.008039
