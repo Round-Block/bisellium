@@ -1035,4 +1035,5 @@ test("W-834-b4 behaviour 4: a decision of the production magister landed on mast
     assert.equal(out.kv.get("ceiling"), `${STOOD}; its contract move from ci/W-900-spec-3.log is ruled by decisions/D-902.md`, ran(`${row}: the ceiling line names the ruling`, out));
   };
   discharges("w834-b4-unheaded", 5, "a signature with no contract header", /and ci\/W-900-spec-5\.log carries no # contract: header of the current brief: a leads' meet/);
+  discharges("w834-b4-unread", 3, "a reviewed signature with no contract header", /and the signature a Sol spec review read, ci\/W-900-spec-3\.log, carries no # contract: header: a leads' meet/);
 });
