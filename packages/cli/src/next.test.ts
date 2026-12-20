@@ -972,6 +972,23 @@ test("W-834-b4 behaviour 4: a decision of the production magister landed on mast
   put(w.repo, "studio/decisions/D-901.md", decision("producer", `Ceiling ruling: W-900 stands at ${contractIn(w, 3)}`));
   land();
   specHeld(specNext(w), "a decision naming another contract does not discharge");
+  // landed, by the production magister, the line inexact: every nonexact line preserves the hold (spec review finding 1)
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", `${line}   `));
+  land();
+  specHeld(specNext(w), "a final ruling line with trailing spaces stays held");
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", `${line}   \n\nA closing sentence.`));
+  land();
+  specHeld(specNext(w), "a ruling line with trailing spaces that is not the last line stays held");
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", `   ${line}`));
+  land();
+  specHeld(specNext(w), "a ruling line with leading spaces stays held");
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", `${line}\t`));
+  land();
+  specHeld(specNext(w), "a ruling line with a trailing tab stays held");
+  // landed, by the production magister, the exact line with CRLF line ends: discharges (one CR before the LF is allowed)
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", line).replace(/\n/g, "\r\n"));
+  land();
+  stands(specNext(w), "the exact line with CRLF line ends discharges the hold");
   // landed, by the production magister, the exact line: the signature stands, and the ceiling line names the decision
   put(w.repo, "studio/decisions/D-901.md", decision("producer", line));
   land();
