@@ -556,7 +556,7 @@ function ceilingRuling(f: Facts, line: string): string | undefined {
     const m = /^(D-[0-9]+)\.md$/.exec(name);
     const text = m === null ? undefined : src.read(`decisions/${name}`);
     if (m === null || text === undefined) continue;
-    let doc: { data: unknown; body: string };
+    let doc: { data: unknown; body: string; raw: string };
     try {
       doc = parseFrontMatter<unknown>(text, `decisions/${name}`);
     } catch {
