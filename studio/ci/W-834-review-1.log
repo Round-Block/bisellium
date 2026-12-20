@@ -1,0 +1,22 @@
+# opus: W-834
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a29178-a8d1-7ec3-b58c-876b376bfdc5
+# outcome: failed
+# at: 2026-12-20T03:27:55.121Z
+# tree: tree:d8ef88ef957d69b9c015f9ca7f4c5035c0f016c5
+# brief: briefs/W-834.md blob:0a0f2401eb3a29f91d0b177c230f94db6e30e901
+# ticket: {"opus":"W-834","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":"studio","head":"30a2fa08fe3eb8b09adcbdedced0312de50b2f17","brief":"0a0f2401eb3a29f91d0b177c230f94db6e30e901","at":"2026-12-20T03:27:46.140Z"}
+
+## Findings
+1. blocking — packages/cli/src/next.ts:536 [severity: S1] [design: keeps] [trigger: ordinary operator action: the clerk lands the exact ruling line printed for an opus whose valid reviewed signature predates contract headers] The missing-current-header and missing-reviewed-header branches at lines 536–537 return before the only `ceiling.ruled` read at line 540, although `specOrder` emits a `ceiling-ruling:` release for both and brief:53 and brief:55 promise that the landed line discharges the held signature. This recurring class spans both early-return sites, the unreachable `ceilingRuling` reader over master’s decision files, and the `specOrder` writer at line 2189; the exact decision therefore cannot release either missing-header hold. [class: mechanism×hold-names-release-it-never-reads] — check: packages/cli/src/next.test.ts: W-834-b4 must land the printed exact decision after each b3 missing-header hold and prove the signature stands
+
+## Closed list
+mechanism×hold-names-release-it-never-reads
+
+## Verdict
+The raw-body fix closes the required exact-line finding, but the promised decision discharge remains unreachable for both missing-header holds.
+
+VERDICT: FAIL
