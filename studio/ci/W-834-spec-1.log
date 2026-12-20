@@ -1,0 +1,32 @@
+# opus: W-834
+# phase: spec
+# round: 1
+# sella: ops-lead
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-20T00:11:49.648Z
+# tree: tree:254395f80865314911019dd00804d1d57991857d
+# brief: briefs/W-834.md blob:0a0f2401eb3a29f91d0b177c230f94db6e30e901
+# contract: intent:748bcb89c8eb1dab behaviours:ddc8ac9223fddf09 domain:5c8780841c96822a interfaces:51cf90cfd4ee1de0 limits:fb6eb5d0fb4fc776 files:f6049ed6e3965e5f other:9a0e52047d6c8d4b
+# ticket: {"opus":"W-834","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"b7aae5eb800681a1db4744047f74ffee27d772bf","brief":"0a0f2401eb3a29f91d0b177c230f94db6e30e901","at":"2026-12-20T00:11:35.864Z"}
+
+Brief: /home/runner/.bisellium-evidence/W-834-spec-2796/draft/W-834.md (revision 2, stage 2, kit 2811: stage 1's revision 2 (kits 2796 and 2806) rebuilt on master b7aae5eb; the brief before is attempt0/W-834.draft-2796-r2.md, the brief before the move attempt1/W-834.S-2811.md, the diffs brief-2811.diff and brief-2811b.diff, the scripts scripts/edit-2811.py and scripts/edit-2811b.py) sha256:a1c5c5cde7ba08b1c28afc6d6ba83e422e125a6d5c660b44d71fb610dca78752
+Prototype: /home/runner/.bisellium-evidence/W-834-spec-2796/draft/prototype.mbox sha256:a81b92f0a3e374735a25537ac97451ccef60b2fcbc23f6e276609c2b58f3db95 (git format-patch of b7aae5eb..spec/W-834, eight commits, test then feat per behaviour) for /home/runner/.bisellium-evidence/W-834-spec-2796/draft/clone, branch spec/W-834, head 9197fb79, tree 293153e4
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-834-spec-2796/draft/ unless absolute; every output was produced in /home/runner/.bisellium-scratch/w834-stage2-2811 and moved here once, after the gate; stage 1's kit is under stage1/, not cited
+Gate log: /home/runner/.bisellium-evidence/W-834-spec-2796/draft/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-834-spec-2796/draft/promise-ledger.md
+
+## Findings
+
+1. advisory — **rebuilt on master, same hunks but three comments.** Above stage 1's base 36af4a53 only records commits landed (master b7aae5eb); the diff stat over packages, apps, adapters, scripts, package.json and package-lock.json is empty. The kept scripts rebuilt the eight commits on b7aae5eb, 328 lines added and 12 removed in eight files as at stage 1; the only change is three comments that cited the Patron's ruling by date and now cite D-303 ruling 1 — check: base.out, build.out, series-vs-stage1.diff, scripts/fix-cites-2811.py, series-check.out
+2. advisory — **reds and greens rerun at the new commits.** W-834-b1 to W-834-b4 each fail by ERR_ASSERTION on their row commits and pass on their behaviour commits, on clean trees; next.test.ts passes 18 of 18 whole at the tip in 445.3 s (347.3 s at the base), w610-texts.test.ts 2 of 2 in 11.6 s. The four rows ran once more in the scratch clone after verdict --check on the kit copy refused the quoted `# command:` header; the header now names the argv as the Genuine red does, and the first outputs are in attempt2/ — check: reds.log, reds-rerun.out, attempt2/kit-post-move-verdict-check.refused.out, reds/red-b1-t1.out, reds/red-b4-t4.out, reds/whole-next-tip.out, census/next.test-base.out
+3. advisory — **kills and the live case rerun.** K0 passes all four rows; K1 to K19 are each killed by ERR_ASSERTION. The dry live case prints, at the tip after W-788's round-9 signature, "next: W-788 spec held" with the ceiling-ruling line for intent:d228882a8a196e03; after a stand-in decision D-304 (the copy's next free id, since master now holds the real D-303) it names the producer's commit of the signed spec with the ceiling line, then build for the builder; a later different move holds again — check: kills.log, live-case.out, scripts/live-case.sh, scripts/fix-live-2811.py
+4. advisory — **census unchanged, two rows fail before this opus.** The nine census files give the same result at base and tip. check.test.ts W-089 b1 and b7 (opus.records_unchanged on W-096 in a detached checkout) and w704-texts.test.ts W-704-b4 (the real roster) fail at both base and tip, unchanged and not owned; both files pass in the gate's attached clone — check: hand-census.out, census/check.test-base.out, census/check.test-tip.out, census/w704-texts.test-tip.out, gate.log
+5. advisory — **overlaps rerun.** W-788, W-763, W-751 and W-817 merge clean with the tip. W-787 conflicts in check.ts and rules/ids.ts, as before. W-518 and W-743 now also conflict in studio/leges/production.md, master's lex commit, which this slice does not touch. W-764 joins the signed, unbranched briefs. W-835 to W-839 and W-840 are filed with no brief; their records name none of this slice's files — check: overlaps.out, merge-probe.out, brief:96, brief:97, brief:98
+6. advisory — **the settled items carried.** Section A of meet 2802 and D-303 are cited; studio/bisellium.yml is Patron-owned and the Patron merges this opus; Out of scope names W-835 to W-839 and W-840. This spec's own Sol rounds are at most two, counted by hand — check: brief:9, brief:61, brief:64, brief:87, brief:144
+7. advisory — **the gate, the kit copy and the tip probes.** The pre-sign gate passes 62 of 62 rows in 29.3 minutes on the attached, clean clone. On a kit copy before the gate, next's admission validator and the declared-reds check pass with 0 problems. After the move, admission, declared reds, the ledger check, owned files and the series check pass again; on the kit copy the kit's own next names this spec signature for ops-lead, round 1, and verdict --check passes on this signature. Typecheck, eslint and prettier pass at the tip. The officina check at the tip, with the brief in place, has 0 blocking findings — check: gate.log, gate.run.out, kit-pre-gate.log, proofs-K2.log, kit-post-move.log, kit-post-move-verdict-check.out, typecheck-tip.out, eslint-tip.out, prettier-tip.out, check-tip.json
+8. advisory — **stated limits, not guarantees (D-076 E).** The reused readers and helpers named in Limits are not promised. The full suite and ci --opus W-834 are owed by the build — check: brief:59, brief:65
+
+## Verdict
+
+passed — signed in the ops-lead seat (the spec signer of this ops opus, L-455) by the engineering architect (`claude-opus-5-5`), kit 2811, round 1: W-834 slice 1 revision 2 rebuilt on master b7aae5eb, D-303 cited in the code comments, every proof rerun, the pre-sign gate passed.

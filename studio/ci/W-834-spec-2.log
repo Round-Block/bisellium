@@ -1,0 +1,23 @@
+# opus: W-834
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a290f9-575b-7211-b75c-db7019284f4a
+# outcome: failed
+# at: 2026-12-20T01:19:10.634Z
+# tree: tree:254395f80865314911019dd00804d1d57991857d
+# brief: briefs/W-834.md blob:0a0f2401eb3a29f91d0b177c230f94db6e30e901
+# ticket: {"opus":"W-834","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"b7aae5eb800681a1db4744047f74ffee27d772bf","brief":"0a0f2401eb3a29f91d0b177c230f94db6e30e901","at":"2026-12-20T01:19:03.322Z"}
+
+## Findings
+1. blocking — brief:76 [severity: S1] [design: keeps] [trigger: ordinary operator action: the dispatched clerk leaves Markdown trailing spaces after the final ruling line] The promised exact-line rejection fails open: my `W-834-probe decision shapes` run printed `trailing spaces: discharged; expected held`; `parseFrontMatter` trims the body before `ceilingRuling` compares it, so `next` advances on an out-of-domain decision, and b4 has no trailing-space case. Site census: the new reader is `ceilingRuling` over master’s `studio/decisions/D-*.md`, written by the clerk; the same normalization reaches the reused `patronDecisionProblem` ruling-heading and grant-line readers on `studio/decisions/<id>.md`, outside this opus. Replace brief:76 with: “A decision discharges only when its raw Markdown body after front matter contains a line exactly equal to the ruling text, allowing LF or one CR before LF but no spaces or other characters; every nonexact line preserves the hold.” [class: review×fail-open-on-malformed-records-patched-per-site] — check: packages/cli/src/next.test.ts: W-834-b4 must prove a final ruling line with trailing spaces stays held
+2. advisory — brief:69 [severity: S4] The Input domain does not give the main-checkout manifest’s production-magister resolution its own valid domain and rejector, although the new `ceilingRuling` reads `collegia`, `sellae`, and `sella_aliases`; the code does fail closed through `factsProduction` and `sameSella`. Sites: `ceilingRuling` and the reused `deriveNext` resolution read the same `f.manifest`; the Patron writes that manifest, while the clerk writes the master decision. Replace brief:69 with: “Each record has one valid domain and one rejecting function. Row 4 also includes the main-checkout manifest’s production-magister resolution: `collegia`, `sellae`, and `sella_aliases` must resolve one production magister; `factsProduction` and `sameSella`, through `ceilingRuling`, reject any other form by keeping the hold.” [class: spec×input-without-named-rejector] — check: none: documentation-only input-boundary correction; existing malformed-magister checks are reused
+
+## Closed list
+review×fail-open-on-malformed-records-patched-per-site
+
+## Verdict
+The specification has one design-keeping S1 build fix: preserve raw ruling-line whitespace so an inexact decision cannot discharge the ceiling hold.
+
+VERDICT: FAIL
