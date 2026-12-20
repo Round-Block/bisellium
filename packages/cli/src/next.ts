@@ -533,8 +533,13 @@ function atCeiling(read: { n: number; rel: string; text: string | undefined }[],
     ok: false,
     why: `${anchor.rel} is at the Sol spec ceiling, ${at}, and ${problem}: a leads' meet chooses a named limit, a split or a park (meet 2784 item 5); a named limit or a split is discharged by a decision of the production magister, landed on master, holding the ceiling-ruling line`,
   });
-  if (mine === undefined || mine !== contractHeader(brief)) return held(`${anchor.rel} carries no # contract: header of the current brief`);
-  if (signer === undefined || theirs === undefined) return held(`the signature a Sol spec review read, ${signer?.rel ?? "(none found)"}, carries no # contract: header`);
+  // review round 1 finding 1: the two missing-header holds print the line too, so the landed line discharges them as it does the moved-digest hold
+  const discharged = (): { gate: SpecGate; why: string; ok: boolean } | undefined => {
+    const ruled = ceiling.ruled(`Ceiling ruling: ${id} stands at ${contractHeader(brief)}`);
+    return ruled === undefined ? undefined : { gate, ok: true, why: `${anchor.rel} stands without a Sol spec review: ${at}; its contract move from ${signer?.rel ?? "(none found)"} is ruled by decisions/${ruled}.md` };
+  };
+  if (mine === undefined || mine !== contractHeader(brief)) return discharged() ?? held(`${anchor.rel} carries no # contract: header of the current brief`);
+  if (signer === undefined || theirs === undefined) return discharged() ?? held(`the signature a Sol spec review read, ${signer?.rel ?? "(none found)"}, carries no # contract: header`);
   const moved = CEILING_GUARDED.filter((k) => digestsOf(mine).get(k) !== digestsOf(theirs).get(k));
   if (moved.length === 0) return { gate, ok: true, why: `${anchor.rel} stands without a Sol spec review: ${at}; its guarded contract digests equal ${signer.rel}'s` };
   const ruling = ceiling.ruled(`Ceiling ruling: ${id} stands at ${mine}`);
