@@ -74,8 +74,8 @@ Also owed (s310, w764-scope-meet-2688): ops-lead seat prompt (route w751-specr2-
 
 Owed work: W-783 (routes 2493/2498/2500, meet 2502-3); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
-Next (s327; not branched unless said):
-0. D-303+D-302 lex landed(b7aae5eb). W-834(E2): built, spec-r1 fix in, light gates PASS, head 30a2fa08; next=Sol build review r1 (build kit, model W-788-buildreview-2761), Patron merges. W-841 filed (guard). Owed: file patronDecisionProblem finding. Nothing waits on Patron. W-788:route 2803,signer 2799,builder 2800. W-764 r4 PASSED, held. W-751 PARKED. State: current-state.md 1798+.
+Next (s328; not branched unless said):
+0. D-303+D-302 lex landed(b7aae5eb). W-834(E2): Sol build r1 FAIL (1 S1 keeps; kit 2826), route 2827, fix r1 built (kit 2830), head 0c5ba73c; next=ops-lead signs Acceptance row (no Sol spec), fix check, light gates, Sol build r2 resume 01a29178, Patron merges. L-498 filed. Nothing waits. W-788:route 2803,signer 2799,builder 2800. W-764 r4 PASSED, held. W-751 PARKED. State: current-state.md 1804+.
 1. D-289 am.32 (meet w764-scope-meet-2688, s310) head: box patch+reboot (done), W-819, W-834 slice 1 (meet 2790), W-788, W-835, W-836, W-837, W-838, W-839, W-840, W-833 (meet 2764), W-841, W-763, W-764, W-773, W-750, W-767, W-732, W-754; then am.28 rest: W-781 W-518 W-825 W-806 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-520 W-751 W-823 W-824 W-822 W-780 W-799 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831; W-817 parked (forge block); W-810/W-789 dropped, retire owed; W-787 done as W-792.
 2. Also greenlit (queue.yml): W-771, W-785, W-776, W-772, W-773, W-775, W-777, W-778. Unranked: W-782, W-783.
 Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
