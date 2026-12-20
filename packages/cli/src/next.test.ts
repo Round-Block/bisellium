@@ -1010,7 +1010,7 @@ test("W-834-b4 behaviour 4: a decision of the production magister landed on mast
     const seen = specNext(h);
     specHeld(seen, `${row}: held before any decision`, problem);
     const printed = seen.kv.get("ceiling-ruling");
-    assert.ok(printed !== undefined && printed.startsWith("Ceiling ruling: W-900 stands at "), ran(`${row}: the hold prints the line`, seen));
+    assert.match(printed ?? "", /^Ceiling ruling: W-900 stands at \S+( \S+)*$/, ran(`${row}: the hold prints the line`, seen));
     const decide = (by: string, body: string): void => {
       put(h.repo, "studio/decisions/D-902.md", decision(by, body).replace('"D-901"', '"D-902"'));
     };
