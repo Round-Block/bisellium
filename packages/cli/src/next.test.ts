@@ -1001,4 +1001,38 @@ test("W-834-b4 behaviour 4: a decision of the production magister landed on mast
   const again = specNext(w);
   expectStep(again, "spec", "held", "a later different move holds again");
   assert.equal(again.kv.get("why"), heldWhy("it moved intent from ci/W-900-spec-3.log, the newest signature a Sol spec review read").replace("ci/W-900-spec-5.log", "ci/W-900-spec-6.log"), ran("the later move is held", again));
+
+  // review round 1 finding 1: the two missing-header holds print a ceiling-ruling line too, and the exact landed line discharges them
+  const discharges = (name: string, headerless: number, row: string, problem: RegExp): void => {
+    const h = atCeiling(name, "2", (x) => limits(x, 5));
+    const log = join(h.repo, specLog(headerless));
+    writeFileSync(log, readFileSync(log, "utf8").replace(/^# contract: .*\n/m, ""));
+    const seen = specNext(h);
+    specHeld(seen, `${row}: held before any decision`, problem);
+    const printed = seen.kv.get("ceiling-ruling");
+    assert.ok(printed !== undefined && printed.startsWith("Ceiling ruling: W-900 stands at "), ran(`${row}: the hold prints the line`, seen));
+    const decide = (by: string, body: string): void => {
+      put(h.repo, "studio/decisions/D-902.md", decision(by, body).replace('"D-901"', '"D-902"'));
+    };
+    const landIt = (): void => {
+      git(h.repo, ["add", "--", "studio/decisions/D-902.md"]);
+      git(h.repo, ["commit", "-q", "-m", "docs(decisions): D-902", "--", "studio/decisions/D-902.md"]);
+    };
+    // a decision only on disk: held
+    decide("producer", printed!);
+    specHeld(specNext(h), `${row}: a decision only on disk stays held`, problem);
+    // landed, naming another contract (signature 1's): held
+    const other = contractIn(h, 1);
+    assert.notEqual(`Ceiling ruling: W-900 stands at ${other}`, printed, "signature 1 pins another contract");
+    decide("producer", `Ceiling ruling: W-900 stands at ${other}`);
+    landIt();
+    specHeld(specNext(h), `${row}: a decision naming another contract stays held`, problem);
+    // landed, the exact printed line, by the production magister: stands
+    decide("producer", printed!);
+    landIt();
+    const out = specNext(h);
+    stands(out, `the exact line discharges ${row}`);
+    assert.equal(out.kv.get("ceiling"), `${STOOD}; its contract move from ci/W-900-spec-3.log is ruled by decisions/D-902.md`, ran(`${row}: the ceiling line names the ruling`, out));
+  };
+  discharges("w834-b4-unheaded", 5, "a signature with no contract header", /and ci\/W-900-spec-5\.log carries no # contract: header of the current brief: a leads' meet/);
 });
