@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-788, E2: W-751, UI0: W-721 }
+    lanes: { E1: W-788, E2: W-834, UI0: W-721 }
+    # s326 producer's call (flow; meets 2790, 2802): E2 takes W-834 slice 1 (spec signed by ops-lead, Sol spec round 1 FAIL on one design-keeps blocker the builder fixes; `next` through the gh stand-in held it at branch: no free lane); W-751 stays parked (meet 2724) and returns to E2 when W-834 slice 1 is done
     # s314 producer's call (flow; D-289 am.32, as s300 for W-819): E1 takes W-788 (spec signed r3 by ops-lead, Sol spec r4 PASS). W-763 is branched and holds for W-788's merge (no Sol round 5, no ci), so it loses nothing; it retakes E1 when W-788 merges
     # s306 meet 2677 + Patron ruling (D-270 s306, D-289 am.31): E2 takes W-751 in place of W-817, which stays parked behind the forge block (unchanged slot, still blocks W-518's lane once it lands)
     # s305 producer's call (flow): W-819 done (cbdc4290); E1 takes W-763 (next engineering opus in D-289 am.29's order; branched, review-passed, waited only on W-819's merge)
