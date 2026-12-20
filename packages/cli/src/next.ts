@@ -545,7 +545,7 @@ function atCeiling(read: { n: number; rel: string; text: string | undefined }[],
 /**
  * W-834 slice 1 (behaviour 4): the decision that discharges a ceiling hold, or undefined. Read from master's committed tree
  * (`f.trunk`): a `decisions/D-<n>.md` whose front matter parses, whose `id` is its file name, whose `by` is the production
- * magister (sella_aliases read), and whose body holds `line` as a whole line. The line names the opus and the anchor's whole
+ * magister (sella_aliases read), and whose raw body (untrimmed, LF or one CR before the LF) holds `line` as a whole line. The line names the opus and the anchor's whole
  * contract, so the same decision never discharges another opus or a later, different move. The first such file in name order.
  */
 function ceilingRuling(f: Facts, line: string): string | undefined {
@@ -564,7 +564,9 @@ function ceilingRuling(f: Facts, line: string): string | undefined {
     }
     const by = isDict(doc.data) ? str(doc.data["by"]) : undefined;
     if (!isDict(doc.data) || doc.data["id"] !== m[1] || by === undefined || !sameSella(f.manifest, by, magister.id)) continue;
-    if (doc.body.split("\n").some((l) => (l.endsWith("\r") ? l.slice(0, -1) : l) === line)) return m[1];
+    // the raw body after the front matter: parseFrontMatter's body is trimmed, which would let trailing spaces on the final line pass
+    const rawBody = /^---\r?\n[\s\S]*?\r?\n---\r?\n?([\s\S]*)$/.exec(doc.raw)?.[1] ?? "";
+    if (rawBody.split("\n").some((l) => (l.endsWith("\r") ? l.slice(0, -1) : l) === line)) return m[1];
   }
   return undefined;
 }
