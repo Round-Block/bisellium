@@ -1,0 +1,54 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-834-b1\s --import tsx packages/cli/src/w610-texts.test.ts
+# exit: 1
+# at: 2026-12-20T02:14:34.936Z
+# sella: ops-lead
+# tree: tree:6e2a5c8ba829185d18770a0bf296d828c0ede6d1
+# ticket: {"opus":"W-834","step":"reds","action":"red","round":1,"actor":"producer","studio":"studio","head":"31d274870ae80840991203f2ebbd017a04da6324","brief":"0a0f2401eb3a29f91d0b177c230f94db6e30e901","at":"2026-12-20T02:14:34.826Z"}
+
+TAP version 13
+# Subtest: W-834-b1 behaviour 1: spec.review_ceiling is the switch: a missing or malformed value blocks check; the real studio pins 2
+not ok 1 - W-834-b1 behaviour 1: spec.review_ceiling is the switch: a missing or malformed value blocks check; the real studio pins 2
+  ---
+  duration_ms: 165.895434
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-834/packages/cli/src/w610-texts.test.ts:1:2329'
+  failureType: 'testCodeFailure'
+  error: |-
+    a missing switch blocks
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'block',
+    -     'bisellium.yml#spec.review_ceiling',
+    -     'spec.review_ceiling is missing (a whole number of Sol spec reviews, at least 1): the Sol spec review ceiling (D-302 ruling 3); next reads it as no ceiling'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'block'
+      1: 'bisellium.yml#spec.review_ceiling'
+      2: 'spec.review_ceiling is missing (a whole number of Sol spec reviews, at least 1): the Sol spec review ceiling (D-302 ruling 3); next reads it as no ceiling'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-834/packages/cli/src/w610-texts.test.ts:63:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 305.654261
