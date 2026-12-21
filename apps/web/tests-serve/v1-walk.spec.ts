@@ -11,8 +11,9 @@
  * by the W-067 harness, unchanged. See studio/briefs/W-576.md.
  */
 import { expect, test, type Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { WALK, isPending, type Step } from "../../../packages/core/src/v1-walk.js";
 import { recordOnly } from "../../../scripts/ci-scope.mjs";
@@ -26,6 +27,11 @@ const marked = (step: Step): boolean => !UNMARK && isPending(step);
 const mark = (step: Step): string =>
   step === "S8" ? "pending: S2..S7" : `pending: ${(WALK.find((r) => r.step === step)?.pending ?? []).join(", ")}`;
 const MAIN_TS = join(REPO_ROOT, "packages", "cli", "src", "main.ts");
+/** W-555's S2 sub-step: the queue findings `check --repo` prints over the served studio's opera with its queue (W-555's brief). */
+const S2_QUEUE_FINDINGS = [
+  "queue.released block: queue engineering next #1 ranks W-001, which is done: remove its line (done and halt do this)",
+  "queue.lanes advise: lane E1 of queue engineering names ~, but W-002 (#2) is building and fills it: lanes: is advisory, the occupancy is derived from the opera's states (D-213)",
+];
 
 interface Walk {
   page: Page;
@@ -65,7 +71,24 @@ async function s2({ page, served: s }: Walk): Promise<void> {
     await pend(page.getByRole("heading", { name: "Needs you" }), "W-503: Home's Needs you heading").toBeVisible();
   });
   await test.step("W-555: queue truth: one lane-occupancy function, next skips, check flags", async () => {
-    await pend(page.getByRole("region", { name: "Lanes" }), "W-555: Home's Lanes region (placeholder)").toBeVisible();
+    // The served studio's opera in a git repository of their own (the served copy is left as served): its queue ranks
+    // the done W-001 first and the building W-002 second, and no lane names W-002. The user runs `next --all` and `check`.
+    const repo = mkdtempSync(join(tmpdir(), "v1-walk-s2-queue-"));
+    const studio = join(repo, "studio");
+    cpSync(s.studioDir, studio, { recursive: true });
+    writeFileSync(join(studio, "queue.yml"), 'queues:\n  engineering:\n    lanes: { E1: ~ }\n    next:\n      - { opus: W-001, says: "done, still ranked" }\n      - { opus: W-002, says: "building" }\n');
+    const gitIn = (args: string[]): void => void execFileSync("git", ["-C", repo, "-c", "user.name=v1-walk", "-c", "user.email=v1-walk@bisellium.invalid", ...args]);
+    gitIn(["init", "-q", "-b", "master"]);
+    gitIn(["add", "-A"]);
+    gitIn(["commit", "-q", "-m", "v1 walk S2: the served studio"]);
+    const cli = (args: string[]) => spawnSync(process.execPath, ["--import", "tsx", MAIN_TS, ...args], { cwd: REPO_ROOT, encoding: "utf8" });
+    const lanes = cli(["next", "--all", "--studio", studio, "--repo", repo]);
+    expect(lanes.stdout.split("\n"), "W-555: next --all shows lane E1 held by the building W-002, which lanes: does not name").toContain("lane: engineering E1 · W-002 building (#2) · in flight; lanes: names ~ here");
+    const checked = cli(["check", studio, "--repo", repo, "--json"]);
+    const queue = (JSON.parse(checked.stdout) as { findings: { rule: string; level: string; message: string }[] }).findings.filter((f) => f.rule.startsWith("queue."));
+    expect(queue.map((f) => `${f.rule} ${f.level}: ${f.message}`), "W-555: check refuses the done W-001 still ranked and names the lane the map leaves to W-002").toEqual(S2_QUEUE_FINDINGS);
+    expect(checked.status, "W-555: check exits non-zero on the refused W-001").not.toBe(0);
+    rmSync(repo, { recursive: true, force: true });
   });
 }
 

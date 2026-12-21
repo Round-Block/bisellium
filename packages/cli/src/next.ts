@@ -44,7 +44,7 @@ import { mintDispatchSella, openStudio, parseFlags, safeItemPath } from "@bisell
 import { ensureRealDirectory, existingRealDirectory, requireRealDirectory } from "@bisellium/commands/ids.js";
 import { createOpusBranch } from "./branch.js";
 import { milestonesLine } from "./exits.js";
-import { laneLines, QUEUE_FILE, readQueue, startOrder, type LaneHeld, type StartOrder } from "./queue.js";
+import { branchStates, laneLines, liveState, QUEUE_FILE, readQueue, startOrder, type LaneHeld, type StartOrder } from "./queue.js";
 import { planRelease } from "./queue-release.js";
 import { aheadIn, meanwhileLines, readLocks, waitOf, type Owed } from "./meanwhile.js";
 import { STEPS, checkCollection, loadMarker, loadOpusRecord, parseOpusRecord, walkReal, walkStudio, type Marker, type Step } from "./inputs.js";
@@ -3309,13 +3309,15 @@ function queueOrder(repo: string, studioAbs: string, studioRel: string, id: stri
   const st = git(repo, ["status", "--porcelain", "--untracked-files=all", "--", rel]);
   if (st.error !== undefined || st.status !== 0) return { kind: "refused", why: `the queue order cannot be read: git status ${rel} exited ${st.status ?? "without status"}` };
   if (st.stdout.trim() !== "") return { kind: "refused", why: `${rel} has an edit that is not committed; a start obeys the landed order: land it first` };
-  return startOrder(readQueue(studioAbs, repo), id, (o) => {
+  // W-555: the live state, the opus branch's record before master's (liveState)
+  const main = (o: string): string => {
     const known = states.get(o);
     if (known !== undefined) return known;
     const s = queuedState(studioAbs, o, repo);
     states.set(o, s);
     return s;
-  });
+  };
+  return startOrder(readQueue(studioAbs, repo), id, liveState(main, branchStates(repo, studioRel)));
 }
 
 /**
@@ -4369,10 +4371,12 @@ function runAll(repo: string, studioAbs: string): { exitCode: number } {
     lines.push(`queue: held · why: ${queue.why}`);
   } else if (queue.kind === "ok") {
     const src = fsSrc(studioAbs);
-    lines.push(...laneLines(queue.file, (opus) => {
+    // W-555: occupancy from the live state (liveState: the opus branch's record before the working tree's)
+    const branch = branchStates(repo, relative(realpathSync(repo), realpathSync(studioAbs)).split("\\").join("/"));
+    lines.push(...laneLines(queue.file, liveState((opus) => {
       const s = recordOf(src, opus)?.["state"];
       return typeof s === "string" ? s : undefined;
-    }));
+    }, branch)));
   }
   const milestones = milestonesLine(studioAbs, repo, new Date());
   if (milestones !== undefined) {

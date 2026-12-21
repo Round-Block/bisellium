@@ -40,7 +40,7 @@ export const WALK: readonly WalkRow[] = [
     step: "S2",
     title: "S2: see the work: each lane's in-flight opus, the Needs you count, what is stuck",
     owners: ["W-503", "W-555"],
-    pending: ["W-503", "W-555"],
+    pending: ["W-503"],
   },
   {
     step: "S3",

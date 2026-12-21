@@ -15,14 +15,19 @@
  *   deferred: []
  *
  * Later is every other opus record, as the handoff's Queue said; it is not listed.
+ *
+ * W-555 (D-213 item 2, no schema): lane occupancy is derived from each opus's live state (`liveState`: its opus branch's
+ * record, W-636's queue half): an in-flight entry occupies a lane whether or not `lanes:` names it, and the map is advisory
+ * for it (check's `queue.lanes`); a map value that is not done or halted still holds its lane, as before.
  */
+import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { readContainedRegularFile } from "@bisellium/commands/opus-model.js";
 import { readInput } from "@bisellium/schema";
 import { parse as parseYaml } from "yaml";
 import { ID_RE } from "./check.js";
-import { walkReal, walkStudio } from "./inputs.js";
+import { parseOpusRecord, walkReal, walkStudio } from "./inputs.js";
 
 export const QUEUE_FILE = "queue.yml";
 const TOP_KEYS = ["queues", "halted", "cut", "deferred"] as const;
@@ -215,16 +220,79 @@ const TAKEABLE = new Set(["greenlit", "building", "verifying", "review"]);
 /** A lane whose opus is in one of these holds nothing: the lane is idle. W-806: `queue.released` refuses one ranked or in a lane. */
 export const RELEASED: ReadonlySet<string> = new Set(["done", "halted"]);
 
+/** W-555: the states an opus is in flight in: branched, its build under way. Occupancy is derived from them (D-213 item 2). */
+export const IN_FLIGHT: ReadonlySet<string> = new Set(["building", "verifying", "review"]);
+
+/** W-555 (W-636's queue half): an opus's state on its opus branch: none (no refs/heads/opus/<id>), the state, or why it cannot be read. */
+export type BranchState = { kind: "none" } | { kind: "state"; state: string } | { kind: "error"; why: string };
+
+/**
+ * W-555 (W-636's queue half, D-240 item 2): the state each opus's branch record says (D-021: the ladder, `halt` and `lift`
+ * write the record on refs/heads/opus/<id>), read as W-633's `refRecordState` reads it: one `git for-each-ref` per reader,
+ * then one `git cat-file blob` per opus asked, each kept. The id is an entry `readQueue` admitted (ID_RE, no ".."); it goes
+ * to git as one argv element, never to a shell. Reads only.
+ */
+export function branchStates(repo: string, studioRel: string): (opus: string) => BranchState {
+  const run = (args: string[]) => spawnSync("git", args, { cwd: repo, encoding: "utf8", timeout: 30_000, maxBuffer: 16 * 1024 * 1024 });
+  let refs: Set<string> | string | undefined;
+  const known = new Map<string, BranchState>();
+  return (opus) => {
+    const kept = known.get(opus);
+    if (kept !== undefined) return kept;
+    if (refs === undefined) {
+      const r = run(["for-each-ref", "--format=%(refname)", "refs/heads/opus/"]);
+      refs = r.error !== undefined || r.status !== 0 ? `the opus branches cannot be listed (git for-each-ref exited ${r.status ?? "without status"})` : new Set(r.stdout.split("\n").filter(Boolean));
+    }
+    const ref = `refs/heads/opus/${opus}`;
+    const rel = `opera/${opus}.md`;
+    let out: BranchState;
+    if (typeof refs === "string") out = { kind: "error", why: refs };
+    else if (!refs.has(ref)) out = { kind: "none" };
+    else {
+      const blob = run(["cat-file", "blob", `${ref}:${studioRel === "" ? rel : `${studioRel}/${rel}`}`]);
+      if (blob.error !== undefined || blob.status !== 0) out = { kind: "error", why: `${rel} is not a readable blob on ${ref}` };
+      else
+        try {
+          out = { kind: "state", state: parseOpusRecord(blob.stdout, rel)["state"] as string };
+        } catch (e) {
+          out = { kind: "error", why: `${rel} on ${ref} ${(e as Error).message}` };
+        }
+    }
+    known.set(opus, out);
+    return out;
+  };
+}
+
+/**
+ * W-555: the live state the lanes read. A record done or halted on master stays so (W-806's release reads master); else the
+ * opus branch's committed record when one exists and reads; else master's (`main`, the caller's own reader, which may throw
+ * as today). A branch record that cannot be read leaves master's state here: check's `queue.lanes` names it, and the branch
+ * rung's `laneOverlap` still reads it fail closed (W-633).
+ */
+export function liveState(main: (opus: string) => string | undefined, branch: (opus: string) => BranchState): (opus: string) => string | undefined {
+  return (opus) => {
+    const m = main(opus);
+    if (m !== undefined && RELEASED.has(m)) return m;
+    const b = branch(opus);
+    return b.kind === "state" ? b.state : m;
+  };
+}
+
 /** W-512: one lane as the queue reads it: the opus it holds (busy), or the entry it takes (idle), and each entry passed over. */
-interface LaneTake {
+export interface LaneTake {
   queue: string;
+  /** The lane id, or "over" for an in-flight entry no lane is free for (W-555). */
   lane: string;
-  /** The lane's own opus when it is busy (not done or halted). */
+  /** The lane's own opus when it is busy (not done or halted), or the in-flight entry that fills it (`filled`). */
   busy?: string;
   /** The idle lane's own opus, done or halted, if any. */
   released?: string;
   take?: { opus: string; rank: number };
   skipped: string[];
+  /** W-555: `busy` is an in-flight entry the lanes: map does not name there; the lane's map value, if any, is `named`. */
+  filled?: { rank: number; named?: string };
+  /** W-555: an in-flight entry beyond the queue's free lanes: `inFlight` entries hold `lanes` lanes. */
+  over?: { rank: number; inFlight: number; lanes: number };
 }
 
 /**
@@ -238,14 +306,36 @@ function laneTakes(file: QueueFile, stateOf: (opus: string) => string | undefine
   const nextTs = new Set(file.queues.flatMap((q) => q.next.filter((e) => e.nextTs).map((e) => e.opus)));
   const held = new Map<string, string>();
   let nextTsBy: string | undefined;
-  const hold = (opus: string, why: string, lane: string): void => {
+  const hold = (opus: string, why: string, by: string): void => {
     held.set(opus, why);
-    if (nextTs.has(opus) && nextTsBy === undefined) nextTsBy = `${lane}'s ${opus}`;
+    if (nextTs.has(opus) && nextTsBy === undefined) nextTsBy = by;
   };
   const busy = (opus: string | undefined): opus is string => opus !== undefined && !RELEASED.has(state(opus));
-  for (const q of file.queues) for (const [lane, opus] of q.lanes) if (busy(opus)) hold(opus, `in ${lane}`, lane);
+  for (const q of file.queues) for (const [lane, opus] of q.lanes) if (busy(opus)) hold(opus, `in ${lane}`, `${lane}'s ${opus}`);
+  // W-555 (D-213 item 2): occupancy is derived from state: an in-flight entry no lane names fills its queue's next idle lane
+  // before any take, in rank order; one past the idle lanes is over. A state read that throws is not in flight here (the
+  // walk below reads it strictly when it reaches it, W-512).
+  const flying = new Map<string, { opus: string; rank: number }[]>();
+  for (const q of file.queues) {
+    const list: { opus: string; rank: number }[] = [];
+    for (const [i, e] of q.next.entries()) {
+      if (held.has(e.opus)) continue;
+      let s: string | undefined;
+      try {
+        s = stateOf(e.opus);
+      } catch {
+        continue;
+      }
+      if (s === undefined || !IN_FLIGHT.has(s)) continue;
+      list.push({ opus: e.opus, rank: i + 1 });
+      hold(e.opus, "in flight", `${e.opus} in flight`);
+    }
+    flying.set(q.id, list);
+  }
   const walk = (q: QueueFile["queues"][number], lane: string, opus: string | undefined): LaneTake => {
     if (busy(opus)) return { queue: q.id, lane, busy: opus, skipped: [] };
+    const fill = flying.get(q.id)?.shift();
+    if (fill !== undefined) return { queue: q.id, lane, busy: fill.opus, skipped: [], filled: { rank: fill.rank, ...(opus === undefined ? {} : { named: opus }) } };
     const skipped: string[] = [];
     let take: LaneTake["take"];
     for (const [i, e] of q.next.entries()) {
@@ -256,7 +346,7 @@ function laneTakes(file: QueueFile, stateOf: (opus: string) => string | undefine
         continue;
       }
       take = { opus: e.opus, rank: i + 1 };
-      hold(e.opus, `taken by ${lane}`, lane);
+      hold(e.opus, `taken by ${lane}`, `${lane}'s ${e.opus}`);
       break;
     }
     return { queue: q.id, lane, ...(opus === undefined ? {} : { released: opus }), ...(take === undefined ? {} : { take }), skipped };
@@ -275,7 +365,18 @@ function laneTakes(file: QueueFile, stateOf: (opus: string) => string | undefine
         out.push({ queue: q.id, lane, skipped: [] });
       }
     }
+  // W-555: an in-flight entry no idle lane was left for is over, after every lane
+  for (const q of file.queues) {
+    const left = flying.get(q.id) ?? [];
+    const inFlight = out.filter((t) => t.queue === q.id && t.busy !== undefined).length + left.length;
+    for (const f of left) out.push({ queue: q.id, lane: "over", busy: f.opus, skipped: [], over: { rank: f.rank, inFlight, lanes: q.lanes.length } });
+  }
   return out;
+}
+
+/** W-555: the one derived occupancy, as `laneLines` prints it and check's `queue.lanes` compares it with the map: every lane's take, then each over entry. */
+export function laneOccupancy(file: QueueFile, stateOf: (opus: string) => string | undefined): LaneTake[] {
+  return laneTakes(file, stateOf);
 }
 
 /**
@@ -291,6 +392,8 @@ export function laneLines(file: QueueFile, stateOf: (opus: string) => string | u
   const state = (opus: string): string => stateOf(opus) ?? "no state";
   return laneTakes(file, stateOf).map((t) => {
     const head = `lane: ${t.queue} ${t.lane}`;
+    if (t.over !== undefined) return `${head} · ${t.busy} ${state(t.busy!)} (#${t.over.rank}) · in flight, no lane free: ${t.over.inFlight} busy for ${t.over.lanes} lanes`;
+    if (t.filled !== undefined) return `${head} · ${t.busy} ${state(t.busy!)} (#${t.filled.rank}) · in flight; lanes: names ${t.filled.named ?? "~"} here`;
     if (t.busy !== undefined) return `${head} · ${t.busy} ${state(t.busy)}`;
     const idle = t.released === undefined ? "idle" : `idle (${t.released} ${state(t.released)})`;
     return [head, idle, t.take === undefined ? "nothing to take" : `takes ${t.take.opus} (#${t.take.rank})`, ...(t.skipped.length > 0 ? [`skipped ${t.skipped.join(", ")}`] : [])].join(" · ");
@@ -311,9 +414,10 @@ export interface LanePlan {
  * ahead, never two). `stateOf` may throw: the caller turns that into a refusal, never a skipped entry.
  */
 export function lanePlan(file: QueueFile, stateOf: (opus: string) => string | undefined, until?: string): LanePlan[] {
-  const first = laneTakes(file, stateOf);
+  // W-555: an over entry holds no lane, so it has no place in the start order (laneOverlap still reads its branch)
+  const first = laneTakes(file, stateOf).filter((t) => t.over === undefined);
   const nows = new Set(first.map((t) => t.busy ?? t.take?.opus).filter((o): o is string => o !== undefined));
-  const then = laneTakes(file, (o) => (nows.has(o) ? "done" : stateOf(o)), until);
+  const then = laneTakes(file, (o) => (nows.has(o) ? "done" : stateOf(o)), until).filter((t) => t.over === undefined);
   return first.map((t, i) => {
     const opus = t.busy ?? t.take?.opus;
     const after = then[i]?.take;
@@ -354,7 +458,7 @@ export function startOrder(read: QueueRead, id: string, stateOf: (opus: string) 
   // a lane's own opus or take is judged on the lanes' first pass alone: an entry ranked below it never holds its start
   let plan: LanePlan[];
   try {
-    const takes = laneTakes(read.file, stateOf, id);
+    const takes = laneTakes(read.file, stateOf, id).filter((t) => t.over === undefined);
     const now = takes.find((t) => (t.busy ?? t.take?.opus) === id);
     // every other lane's now, held or taken, in every queue (spec r2 S1: a take branched while its lane is still ~ is that lane's):
     // the branch rung names their lanes when it reads the Files owned of every opus in flight

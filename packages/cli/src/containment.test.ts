@@ -639,6 +639,7 @@ const PINNED_B: PinnedB[] = [
     why: "W-131: the opus id is captured by /^([A-Za-z]+-\\d+)-…/ from a ci/ directory entry and goes only to readContainedRegularFile, which refuses symlinks and escapes before the state read; the deleted ci/<name> is checked by the same helper before unlinkSync",
   },
   { key: "packages/cli/src/prune.ts:opusDone#1", disposition: "guarded", why: "W-489: the id is a /[A-Z]+-\\d+/ token of a worktree's name or branch and goes only to readContainedRegularFile, which refuses symlinks and escapes before the state read" },
+  { key: "packages/cli/src/queue.ts:branchStates#1", disposition: "guarded", why: "W-555: opera/<id>.md and refs/heads/opus/<id> for an id readQueue passed (isId: ID_RE, no ..), handed to git cat-file as one argv element, a blob path inside the ref's tree; never a file system path" },
   { key: "packages/cli/src/retro.ts:draftRetro#1", disposition: "derived", why: "L-### from createNextRecord" },
   { key: "packages/cli/src/retro.ts:draftRetro#2", disposition: "derived", why: "P-### from createNextRecord" },
   {
