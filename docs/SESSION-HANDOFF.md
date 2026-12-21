@@ -2,7 +2,7 @@
 kind: guide
 owner: producer
 tier: reference
-review: 2026-12-19
+review: 2026-12-21
 kill: when every item here is enforced by a lex clause or a check rule
 ---
 
@@ -64,20 +64,20 @@ Lanes: `next --all`. Progress: ~/.bisellium-evidence/current-state.md; older: cu
 
 Sol reviews: interim host /opt/bisellium-interim (D-270 s154) until W-751 (D-270 s306); verdicts provisional till land.
 
-Patron items unanswered: qa-lead audit ownership (1269); production.md:123 identity (1275); managed-settings gaps; sitting 2560 "Patron-only" (laptop, restic, no compaction; none block); D-281 "written as patron" (2585: D-300, ok till W-788 stage2); W-518 lift ruling (1574).
+Patron items unanswered: managed-settings gaps; sitting 2560 "Patron-only" (laptop, restic, no compaction; none block); D-281 "written as patron" (2585: D-300, ok till W-788 stage2).
 
 Owed filings: W-381 kill-rule; read-only pre-write (L-434/439); W-466 gate (L-443); W-580 re-rank post-W-763; W-771; W-813 (L-469); records-commit verb opus (meet 2733, after W-831); W-775 scope extend (meet 2733); W-825 record amend 'Directly after W-518'; Input-domain census opus (ops-lead; 2745 #4); route question's cause-to-seat table.
-Also owed (D-301, 2655F): check row (order/kill_when ranked); production.md §2 (no omit/demote sans meet, +signer); W-754 rescope off GitHub; ops: unattended updates (forgejo-install.sh).
+Also owed (D-301, 2655F): check row (order/kill_when ranked); production.md §2 (no omit/demote sans meet, +signer); W-754 rescope off GitHub; ops: unattended updates (forgejo-install.sh). D-304: production.md:123 agent identity; filing-test check row; halt-lift rule (meet).
 
 Also owed (Patron s305, "...through the cli"): meet-seat verbs (raw claude -p), Forgejo commit (kit scripts), queue rank; W-781/W-820 retire-verb owed.
 Also owed (s310, w764-scope-meet-2688): ops-lead seat prompt (route w751-specr2-route-2684 #5); Forgejo upgrade-path opus (meet 2688); tip-comparison (meet 2693 #6).
 
 Owed work: W-783 (routes 2493/2498/2500, meet 2502-3); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
-Next (s331; not branched unless said):
-0. W-834(E2): Sol build r2 PASSED, recorded (clone 36fb39cc). Full ci FAILED at audit (vite 8.3.4). Route 2843: W-842 stage 1 done (8.4.4, meet 2850; kit vite-spec-2848), sign next; W-843 behind; W-834 holds till W-842 merges, then rebase, gates, ci, Patron merge. W-835 stage 1 unsigned (kit 2841); meet w835-tag-meet-2847 ruled. PATRON RULING s331 (audit 2853, meet 2854): product first; do state 1832-1833 FIRST. State: 1827+.
-1. D-289 am.32 + am.35 (meet w764-scope-meet-2688, s310) head: W-842, W-843, W-834 slice 1 (meet 2790), W-788, W-835, W-836, W-837, W-838, W-839, W-840, W-833 (meet 2764), W-841, W-763, W-764, W-773, W-750, W-767, W-732, W-754; then am.28 rest: W-781 W-518 W-825 W-806 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-520 W-751 W-823 W-824 W-822 W-780 W-799 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831; W-817 parked (forge block); W-810/W-789 dropped, retire owed; W-787 done as W-792.
-2. Also greenlit (queue.yml): W-771, W-785, W-776, W-772, W-773, W-775, W-777, W-778. Unranked: W-782, W-783.
+Next (s332; not branched unless said):
+0. W-834(E2): Sol build r2 PASSED, recorded (clone 36fb39cc). Full ci FAILED at audit (vite 8.3.4). Route 2843: W-842 stage 1 done (8.4.4, meet 2850; kit vite-spec-2848), sign next; W-843 behind; W-834 holds till W-842 merges, then rebase, gates, ci, Patron merge. W-835 stage 1 unsigned (kit 2841); meet w835-tag-meet-2847 ruled. D-304 (Patron, audit 2853, meet 2854): product first, E1=W-555 protected, 83 frozen, filing test + 2-round ceiling by hand, agent identity on commits; records commit, lex lines owed. Do state 1832-1834 steps in order. State: 1827+.
+1. D-304 order (queue.yml): W-842 (E1), W-834 slice 1, W-555 (+W-806), W-788, W-721, W-732. Frozen: W-843 W-835 W-836 W-837 W-838 W-839 W-840 W-833 W-841 W-763 W-764 W-773 W-750 W-767 W-754 W-781 W-825 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-751 W-823 W-824 W-822 W-780 W-799 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831 W-817 W-810 W-789; then W-518 W-520; W-787 done as W-792.
+2. Frozen too: W-771 W-785 W-776 W-772 W-775 W-777 W-778. Unranked: W-782 W-783.
 Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
 W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-500 W-506 W-510 W-511 W-513 W-514 W-516 W-518 W-519 W-529 W-534 W-535 W-536 W-537 W-540 W-544 W-545 W-548 W-549 W-551 W-553 W-554 W-555 W-556 W-557 W-559 W-560 W-561 W-564 W-565 W-567 W-569 W-570 W-574 W-575 W-577 W-578 W-579 W-580 W-581 W-584 W-585 W-587 W-588 W-590 W-593 W-594 W-595 W-596 W-597 W-598 W-599 W-600 W-602 W-605 W-606 W-607 W-609 W-611 W-612 W-613 W-615 W-644.
 W-636, W-662, W-665, W-681/W-682.
