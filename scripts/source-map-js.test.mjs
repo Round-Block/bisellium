@@ -6,6 +6,7 @@
  * W-770 behaviour 1, the same way: no cross-spawn in >=7.0.0 <7.1.0 (GHSA-ghv9-86vm-4v8m).
  * W-784 behaviour 1, the same way: no minimatch in >=7.4.0 <=11.0.7 (GHSA-hqmv-qgp3-jx75 and two more).
  * W-819 behaviour 1, the same way: no semver in >=7.0.0 <7.8.6 (GHSA-rfgr-cjwv-66j6).
+ * W-842 behaviour 1, the same way: no vite in >=8.3.0 <8.3.7 (GHSA-p4f5-76q4-ffq7).
  * Reads the lockfile and package.json; W-477-b1 fix 1 and 2 also read the installed node_modules
  * (scripts/installed-inventory.mjs) and temp fixtures: no network, no npm. The general gate is
  * `npm run -s audit`; this is the replayable evidence for the fix.
@@ -55,6 +56,30 @@ test("W-346-b1 behaviour 1: package-lock.json carries no vite below 8.3.3", () =
     const parts = version.split(".").map(Number);
     const at = parts.findIndex((n, i) => n !== VITE_FLOOR[i]);
     assert.ok(at === -1 || parts[at] > VITE_FLOOR[at], `${path} is ${version}`);
+  }
+});
+
+// W-842 behaviour 1: vite >=8.3.0 <8.3.7 carries GHSA-p4f5-76q4-ffq7 (critical, remote code execution through a dev server
+// exposed with --host). apps/web asks `^8.3.0`; `npm audit fix` without --force moves the lock to 8.4.4, outside the range;
+// no override. 8.3.7 is the first version outside the range on the 8.3 line.
+const VITE_RCE_FROM = [8, 3, 0];
+const VITE_RCE_FIXED = [8, 3, 7];
+
+test("W-842 behaviour 1: package-lock.json carries no vite in >=8.3.0 <8.3.7", () => {
+  const found = Object.entries(lock.packages ?? {}).filter(([path]) => /(^|\/)node_modules\/vite$/.test(path));
+  assert.ok(found.length > 0, "package-lock.json lists a vite entry");
+  for (const [path, entry] of found) {
+    const version = entry?.version;
+    // Exactly major.minor.patch, digits only; anything else (a range, a prerelease, empty, missing) fails.
+    assert.ok(
+      typeof version === "string" && /^\d+\.\d+\.\d+$/.test(version),
+      `every vite entry is a plain version: ${path} has ${JSON.stringify(version)}`,
+    );
+    const parts = version.split(".").map(Number);
+    assert.ok(
+      compareParts(parts, VITE_RCE_FROM) < 0 || compareParts(parts, VITE_RCE_FIXED) >= 0,
+      `every vite entry is outside >=8.3.0 <8.3.7: ${path} is ${version}`,
+    );
   }
 });
 
