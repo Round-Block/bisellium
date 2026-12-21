@@ -44,7 +44,7 @@ queues:
     # W-732, W-754 — then the rest of amendment 28's order; W-817 parks
     # behind the forge block; W-810 and W-789 drop (not retired, wait for
     # a retire ruling)
-    # s331 D-289 am.34 (engineering-lead route w834-ci-route-2843 items 2 and 6, route w763-audit-route-2639 item 5; W-819 and W-770 precedent): W-842 ranked FIRST, ahead of W-834 (master's audit gate is red on vite 8.3.4, every opus's full ci fails on it; W-834 holds until W-842 merges, then rebases); W-843 ranked directly behind W-842
+    # s331 D-289 am.35 (engineering-lead route w834-ci-route-2843 items 2 and 6, route w763-audit-route-2639 item 5; W-819 and W-770 precedent): W-842 ranked FIRST, ahead of W-834 (master's audit gate is red on vite 8.3.4, every opus's full ci fails on it; W-834 holds until W-842 merges, then rebases); W-843 ranked directly behind W-842
       - { opus: W-842, says: "Clear vite advisory GHSA-p4f5-76q4-ffq7: lockfile only, one test row; engineering-lead; task M7/2; s331" }
       - { opus: W-843, says: "Audit probe before full ci, check rule (gap 2442); engineering-lead; task M8/2; s331" }
     # s325 meet w788-nosol-meet-2790 (4/4), D-302: W-834 slice 1 (next honours the Sol spec ceiling) ranked directly ahead of W-788's round-9 signature; its later slices follow W-788, ahead of W-833 and W-763
