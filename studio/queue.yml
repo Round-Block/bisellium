@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-842, E2: W-834, UI0: W-721 }
+    lanes: { E1: W-844, E2: W-834, UI0: W-721 }
+    # s334 producer's call (flow; route w842-ci-route-2869 items 3-4, as s300 for W-819): E1 takes W-844 (test-only fix of the load-sensitive health row, W-124 behaviour 5, that failed W-842's one full ci). W-842 is branched, review round 1 passed, and holds (no ci, no commit) until W-844 merges, then rebases, so it loses nothing; W-555 still takes E1 after W-842 (D-304)
     # s332 D-304 (Patron, audit meet 2854): E1 is the protected product lane for W-555 (W-806 folded in at its re-spec). Producer's call (flow): E1 carries W-842 (lockfile, master's audit gate) until it merges, then W-555 takes it, which cannot branch before W-834 slice 1 merges (next.ts). W-788 leaves E1 and takes E2 when W-834 merges. The 83 non-product opera of the audit window are in deferred:, out of the ranks; live: W-842, W-834 slice 1, W-555, W-788, W-721, W-732
     # s326 producer's call (flow; meets 2790, 2802): E2 takes W-834 slice 1 (spec signed by ops-lead, Sol spec round 1 FAIL on one design-keeps blocker the builder fixes; `next` through the gh stand-in held it at branch: no free lane); W-751 stays parked (meet 2724) and returns to E2 when W-834 slice 1 is done
     # s314 producer's call (flow; D-289 am.32, as s300 for W-819): E1 takes W-788 (spec signed r3 by ops-lead, Sol spec r4 PASS). W-763 is branched and holds for W-788's merge (no Sol round 5, no ci), so it loses nothing; it retakes E1 when W-788 merges
@@ -45,6 +46,8 @@ queues:
     # W-732, W-754 — then the rest of amendment 28's order; W-817 parks
     # behind the forge block; W-810 and W-789 drop (not retired, wait for
     # a retire ruling)
+    # s334 D-289 am.36 (engineering-lead route w842-ci-route-2869 item 3; lex production section 11, a flake is fixed at its cause): W-844 ranked FIRST, ahead of W-842 (W-842's full ci failed on one test row its files do not own; every later full ci runs the same row; W-842 holds until W-844 merges, then rebases; W-834 after it)
+      - { opus: W-844, says: "Health row survives suite load, test only: next-world.test.ts helpers (live child, zombie deadline); engineering-lead; task M8/2; s334" }
     # s331 D-289 am.35 (engineering-lead route w834-ci-route-2843 items 2 and 6, route w763-audit-route-2639 item 5; W-819 and W-770 precedent): W-842 ranked FIRST, ahead of W-834 (master's audit gate is red on vite 8.3.4, every opus's full ci fails on it; W-834 holds until W-842 merges, then rebases); W-843 ranked directly behind W-842
       - { opus: W-842, says: "Clear vite advisory GHSA-p4f5-76q4-ffq7: lockfile only, one test row; engineering-lead; task M7/2; s331" }
     # s325 meet w788-nosol-meet-2790 (4/4), D-302: W-834 slice 1 (next honours the Sol spec ceiling) ranked directly ahead of W-788's round-9 signature; its later slices follow W-788, ahead of W-833 and W-763
