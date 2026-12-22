@@ -845,12 +845,15 @@ export function deadPid(): number {
   const r = spawnSync(process.execPath, ["-e", ""]);
   return r.pid!;
 }
+/** W-845: how long zombiePid waits for its child to exit: next()'s own per-call bound (`timeout: 120_000` in next()). */
+const ZOMBIE_WAIT_MS = 120_000;
 /** A child that has exited but is not reaped: node reaps only when its loop turns, and this never yields. */
 export function zombiePid(): number {
   const child = spawn("true", [], { stdio: "ignore" });
   children.push(child);
   const pid = child.pid!;
-  const deadline = Date.now() + 5000;
+  // W-845: next()'s own per-call bound on the monotonic clock, not a private 5 s on the wall clock
+  const deadline = performance.now() + ZOMBIE_WAIT_MS;
   for (;;) {
     try {
       const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
@@ -858,7 +861,7 @@ export function zombiePid(): number {
     } catch {
       /* not there yet */
     }
-    if (Date.now() > deadline) throw new Error("could not produce a zombie child");
+    if (performance.now() > deadline) throw new Error(`could not produce a zombie child in ${ZOMBIE_WAIT_MS / 1000} s`);
   }
 }
 export interface MarkerOpts {
