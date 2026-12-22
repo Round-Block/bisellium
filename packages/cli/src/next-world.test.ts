@@ -831,8 +831,13 @@ export function tickOf(pid: number): number {
   const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
   return Number(stat.slice(stat.lastIndexOf(")") + 1).trim().split(/\s+/)[19]);
 }
+/**
+ * W-845: a live child with no lifetime of its own: `cat` blocks reading a stdin pipe only this process holds, so it lives
+ * until the children cleanup kills it, or ends on EOF when this process dies. A fixed `sleep 600` could end mid-row
+ * under suite load and read as a zombie.
+ */
 export function liveChild(): number {
-  const child = spawn("sleep", ["600"], { stdio: "ignore" });
+  const child = spawn("cat", [], { stdio: ["pipe", "ignore", "ignore"] });
   children.push(child);
   return child.pid!;
 }
