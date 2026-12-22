@@ -1,0 +1,22 @@
+# opus: W-834
+# phase: spec
+# round: 5
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a290f9-575b-7211-b75c-db7019284f4a
+# outcome: passed
+# at: 2026-12-22T17:56:24.234Z
+# tree: tree:2afbf7ed1afdf5779c342c956d37b419089887cf
+# brief: briefs/W-834.md blob:ffd1af5d25450202712d5ed918eb5ca2d3e23857
+# ticket: {"opus":"W-834","step":"spec","action":"verdict-spec","round":5,"actor":"spec-reviewer","studio":"studio","head":"e442e5331454a0cda55f8192974453e0fbc21efd","brief":"ffd1af5d25450202712d5ed918eb5ca2d3e23857","at":"2026-12-22T17:56:11.008Z"}
+
+## Findings
+1. advisory — packages/cli/src/next.ts:574 [severity: S3] [trigger: constructed fault: a hand-crafted decision ends its ruling with a lone CR and no LF] Reached through round 2’s `review×fail-open-on-malformed-records-patched-per-site` class: my added b4 probe expected the hold but printed `next: W-900 branch named`, because the comparison removes any terminal CR rather than only the CR in CRLF. Site census: changed `ceilingRuling` reads master’s `studio/decisions/D-*.md`; reused `patronDecisionProblem` ruling-heading and grant-line readers reach the same normalization class but remain outside this brief’s domain. Replace next.ts:574 with a comparison that removes CR only as part of CRLF; preserve a lone terminal CR so equality fails. [class: review×fail-open-on-malformed-records-patched-per-site] — check: packages/cli/src/next.test.ts: W-834-b4 should prove a ruling ending in lone CR stays held
+
+## Earlier findings
+- ci/W-834-spec-2.log #1: closed — packages/cli/src/next.ts:573-574 now compares the untrimmed raw body, and packages/cli/src/next.test.ts:975-988 pins final and non-final trailing spaces, leading spaces, and a trailing tab as held while CRLF discharges
+
+## Verdict
+The prior S1 blocker is closed; the remaining lone-CR case is a constructed-form advisory, so revision 3 passes.
+
+VERDICT: PASS
