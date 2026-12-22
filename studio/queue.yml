@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-844, E2: W-834, UI0: W-721 }
+    lanes: { E1: W-842, E2: W-834, UI0: W-721 }
+    # s339 D-307 A (Patron ruling, leads' meet e1-park-meet-2932, 4-0 road c): E1 takes W-842 (merges on its recorded evidence, D-289 hand merge, row 87 a known load flake); W-844 drops to deferred, parked (D-306 C), replaced by W-845
     # s334 producer's call (flow; route w842-ci-route-2869 items 3-4, as s300 for W-819): E1 takes W-844 (test-only fix of the load-sensitive health row, W-124 behaviour 5, that failed W-842's one full ci). W-842 is branched, review round 1 passed, and holds (no ci, no commit) until W-844 merges, then rebases, so it loses nothing; W-555 still takes E1 after W-842 (D-304)
     # s332 D-304 (Patron, audit meet 2854): E1 is the protected product lane for W-555 (W-806 folded in at its re-spec). Producer's call (flow): E1 carries W-842 (lockfile, master's audit gate) until it merges, then W-555 takes it, which cannot branch before W-834 slice 1 merges (next.ts). W-788 leaves E1 and takes E2 when W-834 merges. The 83 non-product opera of the audit window are in deferred:, out of the ranks; live: W-842, W-834 slice 1, W-555, W-788, W-721, W-732
     # s326 producer's call (flow; meets 2790, 2802): E2 takes W-834 slice 1 (spec signed by ops-lead, Sol spec round 1 FAIL on one design-keeps blocker the builder fixes; `next` through the gh stand-in held it at branch: no free lane); W-751 stays parked (meet 2724) and returns to E2 when W-834 slice 1 is done
@@ -47,12 +48,17 @@ queues:
     # behind the forge block; W-810 and W-789 drop (not retired, wait for
     # a retire ruling)
     # s334 D-289 am.36 (engineering-lead route w842-ci-route-2869 item 3; lex production section 11, a flake is fixed at its cause): W-844 ranked FIRST, ahead of W-842 (W-842's full ci failed on one test row its files do not own; every later full ci runs the same row; W-842 holds until W-844 merges, then rebases; W-834 after it)
-      - { opus: W-844, says: "Health row survives suite load, test only: next-world.test.ts helpers (live child, zombie deadline); engineering-lead; task M8/2; s334" }
+    # s339 D-307 A/B: W-844's ranked entry removed here (PARKED, D-306 C); moved to deferred below, replaced by W-845 (D-307 B)
     # s331 D-289 am.35 (engineering-lead route w834-ci-route-2843 items 2 and 6, route w763-audit-route-2639 item 5; W-819 and W-770 precedent): W-842 ranked FIRST, ahead of W-834 (master's audit gate is red on vite 8.3.4, every opus's full ci fails on it; W-834 holds until W-842 merges, then rebases); W-843 ranked directly behind W-842
       - { opus: W-842, says: "Clear vite advisory GHSA-p4f5-76q4-ffq7: lockfile only, one test row; engineering-lead; task M7/2; s331" }
+    # s339 D-307 B (Patron ruling, leads' meet e1-park-meet-2932, 4-0): W-845 ranked directly after W-842, replacing parked W-844
+      - { opus: W-845, says: "Health row 87 survives suite load: narrow test-only cause fix, two spec rounds at most; replaces parked W-844; engineering-lead; task M8/2; s339 D-307" }
     # s325 meet w788-nosol-meet-2790 (4/4), D-302: W-834 slice 1 (next honours the Sol spec ceiling) ranked directly ahead of W-788's round-9 signature; its later slices follow W-788, ahead of W-833 and W-763
       - { opus: W-834, says: "Review routing: spec ceiling, trigger tags, closed lists; slice 1 first; ops-lead; task M8/2; s325" }
       - { opus: W-555, says: "FIRST end-state, no schema (D-212, D-213 item 2): one occupancy fn in queue.ts; next skips, see W-806; advisory lanes; absorbs W-636; meet 2541 item 6; +W-806, E1 (D-304)", folded: [W-478, W-806], next_ts: true }
+    # s339 D-306 A: W-764 and W-823 thawed and ranked directly ahead of W-788 (merge gate carriers; W-764 install step 11, W-823 CI port + auto-merge workflow)
+      - { opus: W-764, says: "Forgejo forge on the box; thawed D-306 A for install step 11 only: branch protection values on stock settings; brief revision + spec round owed; ops-lead; 3 points" }
+      - { opus: W-823, says: "CI port to the forge's runner + one small auto-merge workflow only (thawed D-306 A); status bridge CUT; no brief yet; ops-lead" }
     # s310 producer's call (flow; meet w764-scope-meet-2688, D-289 am.32): order becomes W-788, W-763, W-764 (W-788 moved up from directly after W-518); E1 holds W-788; W-763 stays branched and holds (no Sol round 5, no ci) until W-788 merges, then it retakes E1; W-764 drops to third, scope narrowed by the same amendment
       - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
     # s326 leads' meet w834-slice1-meet-2802 (item A4, 4-0; item C9 iii, 4-0)
@@ -210,11 +216,16 @@ cut:
   - { opus: W-405, says: "the pr step refuses a kind: ui opus until the Patron's screen approval is recorded for its built screenshots" }
   - { opus: W-239, says: "cancelled: superseded by W-369, the guard syncs the agent clone (D-106)" }
   - { opus: W-435, says: "cancelled: refiled as W-451, kind ui (D-088)" }
+  # s339 D-306 A: W-789 moved here from deferred (named a cut by D-306 A, merge-gate-meet-r2-2928)
+  - { opus: W-789, says: "Test row pins the hand-merge switch values (D-289, W-769) on the real studio, in a file listed in test:record; meet 2253; engineering-lead; task M8/2; s221; frozen, D-304" }
 deferred:
+  # s339 D-307 A/E: W-844 moved here from engineering next (ranked entry removed above); PARKED, D-306 C; replaced by W-845 (D-307)
+  - { opus: W-844, says: "Health row survives suite load, test only: next-world.test.ts helpers (live child, zombie deadline); engineering-lead; task M8/2; s334; PARKED, D-306 C; replaced by W-845 (D-307)" }
   - { opus: W-500, says: "Runs screen and its theatre view: after MVP (Patron 2026-11-05); status in its record" }
   - { opus: W-441, says: "sign-in and welcome-back summary: after MVP (Patron 2026-11-15)" }
   - { opus: W-524, says: "remove the greenlit state and greenlight verb; after M4 (D-186, D-187)" }
-  - { opus: W-515, says: "a bounded discussion across vendor seats: no pilot ruled (D-182)" }
+  # s339 D-307: scope words onto the record (update 1900); not ranked
+  - { opus: W-515, says: "agenda-led meeting across vendor seats: neutral chair, turns, stop rule, close per item with dissents, one minutes record; recommendation only; scoped s337, unranked (D-182)" }
   - { opus: W-281, says: "milestone exits can be met (milestones.shape refuses a needs: exit); not end-state path (w555-meet-1116)" }
   - { opus: W-440, says: "tick appends a daily history snapshot for trend charts; not end-state path (w555-meet-1116)" }
   - { opus: W-092, says: "Seats shows retirement: tombstoned rows grey out or fold away — the W-089 follow-on its brief mandates…; deferred by End state v1 (D-234)" }
@@ -409,12 +420,13 @@ deferred:
   - { opus: W-760, says: "Probe whether codex-ro recreates volatile files under another type/mode; follow-on A of W-751; after W-811; engineering-lead owns; s158; held till W-751 merges (D-284; meet 1954); frozen, D-304" }
   - { opus: W-762, says: "Stop hook shows the Patron a loud line when the main-thread turn ends idle with dispatchable work (Patron s168: never end a turn idle); small; s168; frozen, D-304" }
   - { opus: W-763, says: "Prep for W-751: process.test.ts stub helpers; w751-cap-meet-1937; engineering-lead; feature M8/1; s174; frozen, D-304" }
-  - { opus: W-764, says: "Forgejo forge stood up on the box, the eventual home of the interim remote; meet 1954 item 2; ops-lead owns; 3 points; filed and greenlit s176; frozen, D-304" }
+  # s339 D-306 A: W-764 moved from here into the engineering ranked list, directly ahead of W-788 (thawed for install step 11 only)
   - { opus: W-765, says: "CI runner isolated under its own user, off the Patron's; meet 1954 item 2; ops-lead owns; 3 points; filed and greenlit s176; frozen, D-304" }
   - { opus: W-766, says: "CI parity: the hosted workflow steps run the same on Forgejo Actions as on GitHub Actions; meet 1954 item 2; ops-lead owns; 3 points; filed and greenlit s176; frozen, D-304" }
   - { opus: W-767, says: "Forgejo backend added behind the forge seam at W-750's forge: key, GitHub backend kept; meet 1954 item 2; engineering-lead owns; 5 points; filed and greenlit s176; frozen, D-304" }
   - { opus: W-768, says: "Certify queue reads Forgejo with the certificate committed into git, no GitHub Actions artifact host to rely on; meet 1954 item 2; engineering-lead owns; 8 points; filed and greenlit s…; frozen, D-304" }
-  - { opus: W-769, says: "Forge mirrors (GitHub/Codeberg read-only), a restore drill and a cutover canary before the interim route retires; after W-732, W-754; ops-lead owns; 3 points; waits on W-777 (D-298 am.…; frozen, D-304" }
+  # s339 D-306 A: code-owner drill cut (merge-gate-meet-r2-2928)
+  - { opus: W-769, says: "Forge mirrors (GitHub/Codeberg read-only), restore drill, cutover canary before the interim route retires; after W-732, W-754; ops-lead; 3 points; frozen, D-304; drill CUT (D-306 A)" }
   - { opus: W-771, says: "Repo-local producer git identity: agent-workspace.sh writes bisellium-producer id, verify --inside fails loud without it, stop hard-coding personal id; D-292 B (P3); first in D-292 E o…; frozen, D-304" }
   - { opus: W-772, says: "Branch refuses non-origin/master base, next holds at D-061 §4 cap and on a base failing ci (fold: meet 2117 Q5), next --perform gens kits, tick path-based source; D-292 C; after W-761…; frozen, D-304" }
   - { opus: W-773, says: "Light lane for tests/lockfile-only opera: diff cap, no src/CI/hooks changes, never stacked, one Sol build review, normal ci; lockfile adds audit+co-sign; D-292 A (P1); last in D-292 E…; frozen, D-304" }
@@ -425,7 +437,7 @@ deferred:
   - { opus: W-780, says: "Spawn-cut: in-process runNext in next-review.test.ts, then drop W-779's table entry; W-739 subtask, M7/2; branches after W-774 merges; D-299, meet 2057; s193; frozen, D-304" }
   - { opus: W-781, says: "changed/deleted pre-existing files void; new files don't, except a new *.integrity.txt receipt or .git/hooks/ name; kit *.sh a limit till W-811; ops-lead; meets 2559, 2570 A1-A4.; frozen, D-304" }
   - { opus: W-785, says: "Sign-time diff count check: cause fix for spec×stale-citation-residue (D-076 D high); numstat recompute at signing, beside W-445's code; class owner design-lead; task M7/2; meet 2152…; frozen, D-304" }
-  - { opus: W-789, says: "Test row pins the hand-merge switch values (D-289, W-769) on the real studio, in a file listed in test:record; meet 2253; engineering-lead; task M8/2; s221; frozen, D-304" }
+  # s339 D-306 A: W-789 moved from here to the cut: list (named a cut in D-306 A)
   - { opus: W-790, says: "Git state reads carry an error arm: refExists and boolean git reads in next.ts/integrate.ts read three ways, census row; complements W-185; engineering-lead; task M7/2; high; s224; frozen, D-304" }
   - { opus: W-791, says: "Long performs print progress lines: stderr start/heartbeat/end for fix check, review turns, light gates, merge poll; on by default, no flag; extends W-313; engineering-lead; feature M8…; frozen, D-304" }
   - { opus: W-796, says: "A fix round's new red gets its ticket: new rung, lifecycle.ts red, W-468 restage; W-795 item 4 cut (meet 2458); branches after W-795 and W-751; engineering-lead; bug M8/2; s259; frozen, D-304" }
@@ -450,7 +462,7 @@ deferred:
   - { opus: W-818, says: "Perform refuses a workspace package that resolves outside the worktree, by name; L-258, L-329; route 2615 item 1; ops-lead; task M8/2; s295; frozen, D-304" }
   - { opus: W-821, says: "seat: bisellium's own Landlock backend for any provider, stacks under every harness; Patron ruling 1, meet 2677/2679; successor to use_legacy_landlock; engineering-lead; D-270 s306; frozen, D-304" }
   - { opus: W-822, says: "seat follow-on: verdicts need a same-run probe PASS receipt; guard refuses raw seat launches; check rows; nightly probe; callers onto bisellium seat; engineering-lead; M8/1; s308; frozen, D-304" }
-  - { opus: W-823, says: "CI backend switch with GitHub push mirror: ci.backend auto|box, probe+failover, status bridge to the Forgejo PR, runner push narrowed to opus/*+ci/*; D-289 am.30 (a)-(d); ops-lead; fea…; frozen, D-304" }
+  # s339 D-306 A: W-823 moved from here into the engineering ranked list, directly ahead of W-788 (thawed for the CI port and one small auto-merge workflow only)
   - { opus: W-824, says: "ci records each test file's duration in its log from either backend; feeds sharding and W-739; D-289 am.30 (e); ops-lead; task M8/2; s311; frozen, D-304" }
   - { opus: W-825, says: "Context wind-down 300k constant, lex §7/§12; lands before W-518, which rebases as a fix round; D-283 am.2; ops-lead; task M3/1; s316; frozen, D-304" }
   - { opus: W-826, says: "Hook-sync remainder W-788 leaves out: /opt install follows master, guard PATRON_DIR, agit/cfg git pin, setup forge form, launch verify, CLAUDE.md lines, gh login row; ops-lead; task M8…; frozen, D-304" }
