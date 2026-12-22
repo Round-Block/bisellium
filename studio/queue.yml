@@ -482,3 +482,5 @@ deferred:
   - { opus: W-840, says: "Unenforced review rules: mechanism cells, routes, meet additions; ops-lead; task M8/2; s326; held, D-304" }
   - { opus: W-841, says: "Guard: killed background run no longer counts live; ops-lead; task M8/2; s327; frozen, D-304" }
   - { opus: W-843, says: "Audit probe before full ci, check rule (gap 2442); engineering-lead; task M8/2; s331; D-304: kept chore script, retire owed" }
+  - { opus: W-846, says: "Record readers strip CR only within CRLF, every census reader; route 2971 10b; after W-834; engineering-lead; bug M8/1; s344; backlog, Patron greenlight owed; frozen, D-304" }
+  - { opus: W-847, says: "Light gates run repo-wide inventories; red accepts an inventory FAIL row; route 2962 step 10; after W-834; engineering-lead; task M8/2; s344; backlog, Patron greenlight owed; frozen, D-304" }
