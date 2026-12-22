@@ -2,7 +2,7 @@
 kind: guide
 owner: producer
 tier: reference
-review: 2026-12-21
+review: 2026-12-22
 kill: when every item here is enforced by a lex clause or a check rule
 ---
 
@@ -16,11 +16,11 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 2. Run: `bash scripts/agent-workspace.sh verify --inside`; `npm run -s bisellium -- next --all --studio studio --repo .` (read-only); `git status --short`; `node ~/.bisellium-evidence/handoff-check.mjs .`.
 3. Roles. `ladder-runner` runs every record write (`next --perform`, `verdict`, `review`, `red`, `ready`, `done`, `branch`, `merge`); guard (W-364) refuses main-thread ladder writes, §9 step 0 too (lex fix owed). Engineering: Sonnet builders, Opus 5.5 architect, Codex `gpt-5.6-sol` review (D-066 C, D-072). `kind: ui`: Codex Sol drafts/signs, Opus 5.5 reviews spec, Codex `gpt-5.6-terra` builds; `next` names build reviewer (D-150 C). `clerk` edits text only.
 4. Known traps (line opens `Standing:` or `Until W-<n>:`, its retiring opus; max 12; `check` refuses a done opus's line):
-- Until W-631: build-review prints no model/prompt; `run --sella builder --opus` fails ci (fresh clone: no node_modules/audit/master ref); `run --sella producer --no-worktree … ci --opus <id>` works after `npm ci --cache ~/.bisellium-evidence/npm-cache`; branch-only opus packet/verdict/review print main studio (use clone's); runner write passes classifier only if in brief; a dispatch naming a failed-review opus needs `Route:` + route body.
+- Until W-631: build-review prints no model/prompt; `run --sella builder --opus` fails ci (fresh clone); `run --sella producer --no-worktree … ci --opus <id>` works after `npm ci --cache ~/.bisellium-evidence/npm-cache`; branch-only opus packet/verdict/review print main studio (use clone's); runner write passes classifier only if in brief; failed-review dispatch needs `Route:` + route body; denial or crossed stop: causal lead's route, never lift, resend or ask the Patron past it.
 - Standing: `next` may hold a signature/red on stale handover: `npm run -s bisellium -- handoff --opus <id> --sella producer --next … --studio <worktree>/studio`, commit it. Every record write (incl. builder `red`) needs `next` first, same head. Spec signature findings: `n. advisory — … — check: …` or `No findings`.
 - Standing: ui master `verify` runs on worktree `verify/<id>-<date>` at master, logs land by records PR; kit ~/.bisellium-evidence/ui-verify-1104/run.sh <opus> <base> <tag> (W-364); main studio takes failed records; dirty tree refused; 3 heavy-job slots; no master move during. design_digest = opus `currentDesign`, never review log's.
-- Standing: Forgejo master, no agent route till W-788 (D-289 am.33): no push/land/PR/fetch/sync pre-tip. Records land by `commit.sh` (ladder-runner, after check) as `bisellium-producer`. Unbranched signed specs leave `??` files; kits pin status line-by-line. Branch rung: `next <id>` via gh stand-in, Patron `! ~/.bisellium-evidence/gh-standin/run-branch.sh <id>`; `/srv` merge-kit run as patron, never `!` (L-436). Main read-only; ci in clone, absolute `--studio`/`--repo` (kit-2438).
-- Until W-622: after a branch, BEFORE ready: ladder-runner runs `worktree-bridge-meet-2042/bridge.sh <id>`, then `fetchback.sh` after a clone commit.
+- Standing: Forgejo master, no agent route till W-788 (D-289 am.33): no push/land/PR/fetch/sync pre-tip. Records land by `commit.sh` (ladder-runner, after check). Unbranched signed specs leave `??` files; kits pin status line-by-line. Branch rung: `next <id>` under gh stand-in first, ask only if it names the branch step alone; Patron `! ~/.bisellium-evidence/gh-standin/run-branch.sh <id>`; `/srv` merge-kit run as patron, never `!` (L-436). Main read-only; ci in clone, absolute `--studio`/`--repo` (kit-2438).
+- Until W-622: after a branch, BEFORE ready: ladder-runner runs `worktree-bridge-meet-2042/bridge.sh <id>`, fetchback via ~/.bisellium-evidence/ladder-fetchback-guard-2899/B/guarded-fetchback.sh <kit> <id> only.
 - Until W-751: no quiet wait (W-751 retires the per-seat root + hash, D-270 s306). Every Codex seat/review runs `bisellium codex-ro` with BISELLIUM_EVIDENCE_DIR=~/.bisellium-scratch/seat-root-<kit> (packet in, answer+receipt back, reviews add targeted hash: D-270 s305). Codex calls declare allowed_domains *.openai.com, chatgpt.com. Runner never stops a chain; read `chain.rc` first (L-445). `next <id>` takes `--budget 400000` (L-446). Brief's `## Out of scope` heading stays bare or sign voids. `verify --inside` GitHub rows FAIL: expected.
 - Standing: build verdict `## Earlier findings` names only previous round; Ruling never pairs with it. Sol spec review: 2 rounds per opus across all revisions (D-302). Fresh reviewer/ui-lead session needs `--session-reason`; ui-lead verdict after revise needs `## Earlier findings` (W-410-spec/ui-input-6-reissue.sh). Subagent refused on kept record script stops, reports. fix-check perform: Patron's hand run (`npm --prefix <clone>`), never a runner (W-833 removes it).
 - Standing: `--expect pr --body-file` takes file under repo or `$TMPDIR`; `--expect spec` is two performs; tracked main edits block spec/merge performs: `git stash push -m <tag> -- <paths>`, rerun, `git stash apply <sha>`; drop stash only by sha, after kept script shows tree/master changes. Tracked record edits don't stay in main (guard refuses); land now. `next` naming `git -C <main> pull --ff-only origin master` means run it; no spec review while stashes main.
@@ -36,7 +36,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-278/D-279: W-742 held till W-743 pt B merges.
 - D-281: trust anchor, folder to guard; W-726 rev7.
 - D-282: W-739 slice 1 order, bar, glob.
-- D-283: wind-down 300k (am.2, W-825); guard holds 200k.
+- D-283: 250k hold (auto-compact off, Patron 12-22) till W-518 slice 1; guard holds 200k.
 - D-284: forge to Forgejo (tailnet); GH/Codeberg mirrors.
 - D-285: CI on box, bar ~40min. No laptop: evidence lost.
 - D-288: W-751 keeps 10 behaviours, dissent.
@@ -74,8 +74,8 @@ Also owed (s310, w764-scope-meet-2688): ops-lead seat prompt (route w751-specr2-
 
 Owed work: W-783 (routes 2493/2498/2500, meet 2502-3); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
-Next (s334; not branched unless said):
-0. W-842: Sol build r1 PASSED (clone 2fee0cc9); full ci FAILED on one test row (87, W-124 b5; passes alone). Route 2869: W-844 (test-only row fix) filed, first, E1, spec stage 1 kit 2872; W-842 holds till W-844 merges, then rebase, light gates, next, ci, Patron merge; then W-834 (r2 PASSED, 36fb39cc) rebases. W-835 stage 1 unsigned (kit 2841). D-304: product first, E1=W-555, filing test + 2-round ceiling by hand; lex lines owed. Owed lesson: tests gate drops a failing row's TAP. After W-842 merges: state 1845's list. State: 1849+.
+Next (s336; not branched unless said):
+0. W-844 rev 6 built (kit w844-rev-2900), UNSIGNED: brief:96 needs `(new)`; route 2907's architect dispatch waits on the Patron's word (denied 3x, never resend). Every full ci fails audit till W-842 lands; W-842/W-834/W-844 knot: Patron's question in w842-knot-meet6-2906/collated.md. W-721 held on overlap. Plan product-objective-audit-2908/plan.md awaits the Patron's go. State: 1876+.
 1. D-304 order (queue.yml): W-844 (E1), W-842, W-834 slice 1, W-555 (+W-806), W-788, W-721, W-732. Frozen: W-843 W-835 W-836 W-837 W-838 W-839 W-840 W-833 W-841 W-763 W-764 W-773 W-750 W-767 W-754 W-781 W-825 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-751 W-823 W-824 W-822 W-780 W-799 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831 W-817 W-810 W-789; then W-518 W-520; W-787 done as W-792.
 2. Frozen too: W-771 W-785 W-776 W-772 W-775 W-777 W-778. Unranked: W-782 W-783.
 Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
