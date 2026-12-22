@@ -1,0 +1,20 @@
+# opus: W-842
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a2973e-ea16-7671-b569-626bd81025d6
+# outcome: passed
+# at: 2026-12-21T06:33:38.016Z
+# tree: tree:254395f80865314911019dd00804d1d57991857d
+# brief: briefs/W-842.md blob:39d8146224fc2adaf7cc965399b3ed3fd0e26b1d
+# ticket: {"opus":"W-842","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"317cb29acf39362688cb819432929fb25c9284ec","brief":"39d8146224fc2adaf7cc965399b3ed3fd0e26b1d","at":"2026-12-21T06:33:24.390Z"}
+
+## Findings
+1. advisory — brief:19 [severity: S2] “No `overrides` entry” is literally false: `git show HEAD:package.json` printed the existing minimatch `"overrides"` at line 37, while the opus diff printed no package.json change. The complete class census is brief:19 and brief:115; replace brief:19’s final sentence with “`package.json` and `apps/web/package.json` do not change: **no new Vite override, no range change**,” and replace brief:115 with “No source interface, verb, flag, CI step, package.json script or export changes. `package.json` and `apps/web/package.json` are unchanged: no new Vite override, no range change and no `test:suite` edit, because the file already runs there.” [class: spec×delta-wording-denies-existing-state] — check: none: wording must distinguish pre-existing configuration from this opus’s delta
+2. advisory — brief:58 [severity: S2] The exclusion cause is not always os/cpu: `git show 4a971806:package-lock.json` printed linux/x64 for both bindings and `libc: ["musl"]` for the skipped one, while the fresh offline install contained only linux-x64-gnu. This is the class’s only site; replace brief:58 with “**Optional packages for other platforms are locked, not installed.** 16 entries (15 rolldown bindings and napi-windows-process-start-time) are optional with os/cpu/libc selectors that exclude this linux-x64-glibc host; `npm ci` skips them here. They would install on a matching platform; their provenance is the manifest reading above, not an install here.” [class: spec×platform-selector-cause-overclaimed] — check: none: reconcile platform wording with package-lock.json and probe/tip-installed-set.out
+3. advisory — brief:3 [severity: S4] The current promise ledger says the signed brief has 200 lines, but both `wc -l` and `awk 'END{print NR}'` printed 199; all other current count/citation sites checked were fresh, and report.md’s 198-line figure is correctly historical. Replace brief:3’s evidence clause with “Evidence is in `/home/runner/.bisellium-evidence/vite-spec-2848/draft/`; current outputs were rerun at this stage except the historical `report.md`; `promise-ledger.md` overcounts this 199-line signed brief as 200 but its seven line-addressed entries are current; stage 1’s outputs are under `attempt-stage1-2848/`, and the first stop evidence is under `stop-kit/` with `report-stop.md`.” [class: spec×stale-citation-residue] — check: scripts/ledger.py: ledger-check should compare the displayed subject line count with the subject’s actual line count
+
+## Verdict
+The input boundary fails closed and every numbered behaviour and promise is feasible within its stated limits; the findings are advisory wording and evidence residues only.
+VERDICT: PASS

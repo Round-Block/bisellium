@@ -1,0 +1,19 @@
+# opus: W-842
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a297af-e341-7c23-ba1a-5bd5e56ab2e7
+# outcome: passed
+# at: 2026-12-21T08:29:52.900Z
+# tree: tree:560c32d535db14bb1b63994d844bcb6255345529
+# brief: briefs/W-842.md blob:39d8146224fc2adaf7cc965399b3ed3fd0e26b1d
+# ticket: {"opus":"W-842","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":"studio","head":"4bb73b7519d2ce37a2d28f0646b9b0748616c3f5","brief":"39d8146224fc2adaf7cc965399b3ed3fd0e26b1d","at":"2026-12-21T08:29:37.543Z"}
+
+## Findings
+1. advisory — scripts/source-map-js.test.mjs:64, studio/opera/W-842.md:33 [severity: S2] Both build artefacts say “no override(s)” although package.json:37 already contains the minimatch override; say “no new Vite override” to describe this opus’s delta accurately. [class: spec×delta-wording-denies-existing-state] — check: none: wording must distinguish existing configuration from this opus’s delta
+2. advisory — studio/opera/W-842.md:33 [severity: S4] The durable record still says the fix selects “the first patched vite” and “only node_modules/vite moves,” although the brief supersedes those phrases and the build moves 22 entries to Vite 8.4.4; mark the description as superseded for record-only readers. [class: spec×prose-contradiction-under-revision] — check: none: the record needs an explicit supersession marker
+
+## Verdict
+The lock, regression row, red, light gates, installation, provenance, and dated audit evidence satisfy the signed promises; both findings are wording-only advisories.
+VERDICT: PASS

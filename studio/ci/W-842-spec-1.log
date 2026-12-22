@@ -1,0 +1,30 @@
+# opus: W-842
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-21T04:44:23.772Z
+# tree: tree:254395f80865314911019dd00804d1d57991857d
+# brief: briefs/W-842.md blob:39d8146224fc2adaf7cc965399b3ed3fd0e26b1d
+# contract: intent:5e3be1f148fd6128 behaviours:be9282c479aa0059 domain:83c8aecfea1f6198 interfaces:0d34fc7d9eaa5753 limits:813fb17e2b75bac7 files:74f0322cd1e21299 other:e019365cad0affeb
+# ticket: {"opus":"W-842","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"317cb29acf39362688cb819432929fb25c9284ec","brief":"39d8146224fc2adaf7cc965399b3ed3fd0e26b1d","at":"2026-12-21T04:44:06.884Z"}
+
+Brief: /home/runner/.bisellium-evidence/vite-spec-2848/draft/W-842.md (revision 1, stage 2, kit 2858: kit 2848's dry draft, resumed after meet 2850, rerun whole on master 317cb29a; stage 1's brief is attempt-stage1-2848/W-842.md, the brief at the move attempt2/W-842.draft-2848.md, the diff from stage 1 brief-2858.diff) sha256:7bdd7d9fbc207456076b354888f315268b9c28ed34e1076eec22c8948b88ceaf
+Prototype: /home/runner/.bisellium-evidence/vite-spec-2848/draft/prototype.mbox sha256:9841ef7128a80176d0b892017df80eccc4ff65d4909f6a59212274f03b0a8b7b (git format-patch of 317cb29a..spec/W-842, two commits, test then feat) for /home/runner/.bisellium-evidence/vite-spec-2848/draft/clone, branch spec/W-842, head 4a971806, tree d550c30e
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/vite-spec-2848/draft/ unless absolute; every output was produced in /home/runner/.bisellium-scratch/vite-draft-2848 at this stage and moved here once, before the gate; stage 1's outputs are under attempt-stage1-2848/
+Gate log: /home/runner/.bisellium-evidence/vite-spec-2848/draft/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/vite-spec-2848/draft/promise-ledger.md
+
+## Findings
+
+1. advisory — **rerun on master, same lock.** Above stage 1's base a7d9801e only four records commits landed; the diff stat over packages, apps, adapters, scripts, package.json and package-lock.json is empty and the source tree is 452302e4 at both. `npm audit fix` without --force, rerun at 317cb29a, picks vite 8.4.4 again and moves the same 22 entries at the same versions, the fixed lock byte-identical to the stop kit's. The kept scripts rebuilt the series: a60a65de `test(W-842): row b1, red` and 4a971806 `feat(W-842): behaviour 1`, 144 added and 82 removed over two files — check: base.out, setup.out, refix.out, probe/lock-moved.out, build.out, series-check.out, brief-2858.diff
+2. advisory — **red and green at the new commits.** W-842 behaviour 1 fails at a60a65de by ERR_ASSERTION at its declared assertion "every vite entry is outside >=8.3.0 <8.3.7: node_modules/vite is 8.3.4", the same in the empty-HOME cell, and passes at 4a971806. The whole file is 8/0 at the base, 8/1 at the row commit, 9/0 at the head; the eight other rows pass at all three, W-236's source-map-js floor row among them — check: reds/summary.out, reds/red-b1-t1.out, reds/red-b1-t1-cell.out, reds/green-b1-g1.out, reds/row-outcomes.out, admission.out
+3. advisory — **kills and every tip reading at the final head.** K1-K6 and K9 are killed by ERR_ASSERTION at their pins; K0, K7, K8 pass. At 4a971806 itself, after a fresh offline install from a scratch copy of the kept cache plus the six tarballs: exactly the six of the 22 installed, the only rolldown binding linux-x64-gnu 1.5.1, npm ls vite only 8.4.4, typecheck, lint (0 errors), format:check, apps/web typecheck and build exit 0, test:e2e 7 of 7, no vite listener before or after; the audit exits 0 with 0 vulnerabilities and npm audit signatures exits 0 (128 signatures, 51 attestations). At the base the audit exits 1 on GHSA-p4f5-76q4-ffq7 alone — check: kills.log, probe/tip-head.out, probe/tip-probes.summary, probe/tip-installed-set.out, probe/tip-ls-check.out, probe/tip-ss.out, probe/tip-audit.out, probe/signatures.out, probe/audit-before.json
+4. advisory — **meet 2850 carried out.** The two superseded route phrases are stated and cited; the 22 entries are tabled with optional, os, cpu, asker, install and provenance; every entry traces to vite, none has hasInstallScript, every manifest integrity equals the lock's with a registry signature; napi-windows-process-start-time's one maintainer maintains vite and rolldown; the six-tarball fetch was rehearsed on a copy, exactly six new tarball keys at the lock's integrity; the kept cache was not read or written at this stage — check: brief:23, brief:86, prov/table.md, prov/tarball-integrity.out, probe/cache-check.out, kept-cache.out
+5. advisory — **stated limits, not guarantees (D-076 E).** The audit step, CI_STEPS, defaultInstallDeps, the eight other rows, installed-inventory.mjs, test:suite, the light gates, the replay and the red verb, vite.config.ts and playwright.config.ts are named, not promised; the audit promise is unpinned (live registry); the 16 other-platform entries are covered by their manifests only; the bundle diffs are read for scripts, dependencies and child_process counts, not line by line — check: brief:55, brief:58, brief:51
+6. advisory — **overlaps, D-304, the gate and the kit copy.** No brief or opus branch owns package-lock.json or source-map-js.test.mjs; W-834 slice 1 rebases onto this opus; the brief names no dependency on W-843 (D-304 item 6). The pre-sign gate passes 3 of 3 rows in 0.8 minutes on the attached, clean clone after an offline install from the scratch cache. On a kit copy, next's admission validator and the declared-reds check pass with 0 problems, and verdict --check passes on this signature — check: overlaps.out, gate.log, gate.run.out, kit-pre-gate.log, kit-sign.log
+
+## Verdict
+
+passed — signed in the engineering-architect seat by the engineering architect (`claude-opus-5-5`), kit 2858, round 1: W-842 revision 1 rerun whole on master 317cb29a, meet 2850's shape carried out, every proof rerun at the final head, the pre-sign gate passed.
