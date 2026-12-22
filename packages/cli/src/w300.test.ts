@@ -13,7 +13,7 @@ import { join, relative } from "node:path";
 import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { startServer, type StartServerOptions } from "@bisellium/server";
-import { BUDGET, HERE, advanceOrigin, NOW_ISO, NOW_MS, OPUS, PR_NUMBER, REPO_ROOT, SLUG, TSX, type World, envFor, git, markerPath, next, openList, putMarker, putOutput, scenario, stepsDir, tickOf, ticketed, world } from "./next-world.test.js";
+import { BUDGET, HERE, advanceOrigin, NOW_ISO, NOW_MS, OPUS, PR_NUMBER, REPO_ROOT, SLUG, TSX, type World, envFor, git, markerPath, next, openList, putMarker, putOutput, scenario, stepsDir, tickOf, ticketed, world, zombiePid } from "./next-world.test.js";
 
 const READ = join(HERE, "ladder-read.ts");
 type Answer = Record<string, unknown>;
@@ -405,5 +405,38 @@ test("W-845-b1 behaviour 1: the live child ends with the process that took it, n
       }
     }
     rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+/** W-845: put a `true` first on PATH that exits after `seconds`; returns the restore. */
+function slowTrue(seconds: number): () => void {
+  const bin = mkdtempSync(join(tmpdir(), "w845-true-"));
+  writeFileSync(join(bin, "true"), `#!/bin/sh\nexec sleep ${seconds}\n`, { mode: 0o755 });
+  const path = process.env["PATH"];
+  process.env["PATH"] = `${bin}:${path ?? ""}`;
+  return () => {
+    process.env["PATH"] = path;
+    rmSync(bin, { recursive: true, force: true });
+  };
+}
+
+test("W-845-b2 behaviour 2: zombiePid yields a zombie for a child whose exit is delayed past 5 s, up to next()'s own 120 s bound", { timeout: 300_000 }, () => {
+  const restore = slowTrue(8);
+  try {
+    let pid = 0;
+    let thrown: unknown;
+    const start = performance.now();
+    try {
+      pid = zombiePid();
+    } catch (e) {
+      thrown = e;
+    }
+    // base's 5 s deadline throws here
+    assert.ok(thrown === undefined, `a child whose exit is delayed 8 s still yields a zombie: ${thrown instanceof Error ? thrown.message : String(thrown)}`);
+    const waited = performance.now() - start;
+    assert.ok(waited >= 8000 && waited < 120_000, `the delay was real and inside the bound: waited ${Math.round(waited)} ms`);
+    assert.equal(procState(pid), "Z", `the delayed child is a zombie: pid ${pid}`);
+  } finally {
+    restore();
   }
 });
