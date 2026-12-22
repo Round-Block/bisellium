@@ -1,0 +1,32 @@
+# opus: W-834
+# phase: spec
+# round: 4
+# sella: ops-lead
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-22T16:42:22.408Z
+# tree: tree:2afbf7ed1afdf5779c342c956d37b419089887cf
+# brief: briefs/W-834.md blob:ffd1af5d25450202712d5ed918eb5ca2d3e23857
+# contract: intent:748bcb89c8eb1dab behaviours:ddc8ac9223fddf09 domain:5c8780841c96822a interfaces:3bd201210e714be7 limits:fb6eb5d0fb4fc776 files:e93d0ec9f82b2a7a other:f58cb1b380a2e509
+# ticket: {"opus":"W-834","step":"spec","action":"verdict-spec","round":4,"actor":"architect","studio":"studio","head":"2fd1ba4532f6c24a415eb00932729af6ccc5448f","brief":"ffd1af5d25450202712d5ed918eb5ca2d3e23857","at":"2026-12-22T16:42:03.755Z"}
+
+Brief: /home/runner/agents/bisellium/.worktrees/W-834/studio/briefs/W-834.md (revision 3, 173 lines; byte-identical to /home/runner/.bisellium-evidence/W-834-respec-2960/W-834.md) sha256:e7e0a3022dd4fbcf85d725d9d8ee76f562be850539c8a70cfd63c7c8ce6314de
+Prototype: /home/runner/.bisellium-evidence/W-834-respec-2960/prototype.mbox sha256:3b89437f7e3d4d137a5aabc40b52fd5c0b4a1da65ee45935a0dbcd0ae614a426 (ten commits on master 0b3ae602) for /home/runner/.bisellium-evidence/W-834-respec-2960/proto, branch probe/W-834, head 19a8f284, tree d8a3075c
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-834-respec-2960/ unless absolute; every output named was produced by the kept scripts under scripts/; the opus clone is at fff59956
+Signed at: master fcab591ac27e3aeee4f3430fee1bb9369c9c2810
+Gate log: /home/runner/.bisellium-evidence/W-834-respec-2960/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-834-spec-2796/draft/promise-ledger.md
+
+## Findings
+
+1. advisory — **the prototype is ten commits on master 0b3ae602.** Revision 2's eight commits replay clean on opus/W-834's merge base; commit 9 takes next.ts and next.test.ts exactly from opus/W-834 at fff59956 (build review rounds 1-3 as built); commit 10 adds only the two `derived` PINNED_B entries (next.ts:discharged#1, next.ts:atCeiling#1). Outside studio/ the tip differs from fff59956 only in containment.test.ts, by those two entries (+10 lines, no removals) — check: build-910.out, probe.out, scripts/build-910.sh, scripts/pins.py, prototype.sha256
+2. advisory — **the pre-sign gate passes.** All 63 rows exit 0, none deferred, 30.6 minutes, at base 0b3ae602, tree d8a3075c, under heavy.lock; containment.test.ts passes in 15.3 s, so the inventory B flip that failed ci at kit 2950 (pinned 57 vs scan 59) is closed by the two pins — check: gate.log, gate.exit, gate.run.out, /home/runner/agents/bisellium/.worktrees/W-834/studio/ci/W-834-tests-2afbf7ed.log:132-134
+3. advisory — census (route w834-ci-route2-2962 step 3, once, quiet tree, heavy.lock): test:suite top-level commands 16-147 at the tenth-commit tip 19a8f284 (tree d8a3075c), each through no-vendor's runOnce: 132 of 132 exit 0, no not ok, no FAIL row, 62.3 min, 0 flips — check: /home/runner/.bisellium-evidence/W-834-respec-2960/census/receipt.tsv sha256:20e5cdc4a437ac706050f832e294918dbdb0b16e69bc4118be79328cf39bfbeb, /home/runner/.bisellium-evidence/W-834-respec-2960/census/census.log
+4. advisory — **the `interfaces` digest moves (51cf90cfd4ee1de0 -> 3bd201210e714be7), with `files` and `other`.** Interfaces moves only because its prototype bullet now names the ten-commit series on 0b3ae602; left as it was, it would still name eight commits on b7aae5eb, which is false. intent, behaviours, domain and limits are unchanged, so the delta Sol spec review (round 2 of the D-302 cap of 2) sees exactly this change; a failure there goes to a leads' meet, never a Sol round 3 — check: check-placed.out, CHANGES.md, brief.diff
+5. advisory — **admission, declared reds and the ledger hold on the placed brief.** next's admission validator and the declared-reds check give 0 problems with master's and the tip's readers (4 behaviours, Prototype line loads the mbox at its sha); the verdict's own promiseLedgerProblems gives 0 problems against revision 2's ledger (the Promises are unchanged) in a throwaway clone of proto/ at 19a8f284 — check: check-placed.out, declared-reds-placed.out, ledger-check.out, scripts/ledger-check.sh
+6. advisory — **overlaps are merge-time text overlaps only.** W-743, W-751, W-787 (halted) and W-764, W-806 (signed, unbranched) own containment.test.ts; W-834 adds two PINNED_B lines and nothing else there — check: owners.out, scripts/owners.mts, brief Overlaps
+7. advisory — **stated limits, not guarantees (D-076 E).** The reused readers and helpers named in Limits, and the unchanged containment scanner the pins lean on, are not promised; W-834's own ceiling is not installed, so its Sol rounds are counted by hand; the second ci --opus W-834 stays the full proof — check: brief Limits, brief Acceptance
+
+## Verdict
+
+passed — signed in the ops-lead seat (the spec signer of this ops opus) by claude-opus-5-5, round 4 (routes w834-ci-route-2957, w834-ci-route2-2962, w834-ci-route3-2963 option R): W-834 revision 3 owns containment.test.ts for two inventory B pins only, its prototype is ten commits on 0b3ae602, the pre-sign gate passes 63 of 63 and the census from command 16 passes 132 of 132 with no flip.
