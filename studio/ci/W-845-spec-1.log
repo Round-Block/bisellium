@@ -1,0 +1,30 @@
+# opus: W-845
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-22T10:06:24.040Z
+# tree: tree:560c32d535db14bb1b63994d844bcb6255345529
+# brief: briefs/W-845.md blob:5ec4e29705c713e262a13fc793f7238b9859090e
+# contract: intent:e3e2f85575f50f07 behaviours:19b3e92279964654 domain:740dbab6dbc80bed interfaces:12c3e7c79860279c limits:aa0275f5a1082b25 files:f894bfff1325e44d other:a9f844a0457b0bb2
+# ticket: {"opus":"W-845","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"0b3ae6020661b5b925aa70ecef7eeca95184b67c","brief":"5ec4e29705c713e262a13fc793f7238b9859090e","at":"2026-12-22T10:06:17.738Z"}
+
+Brief: /home/runner/.bisellium-evidence/W-845-spec/W-845.md (revision 1, copied uncommitted to /home/runner/agents/bisellium/studio/briefs/W-845.md)
+Prototype: /home/runner/.bisellium-evidence/W-845-spec/prototype.mbox (git format-patch of master 20aa6cc2..spec/W-845, four commits, red then behaviour for each of two behaviours) for /home/runner/.bisellium-evidence/W-845-spec/clone, branch spec/W-845, head 38ad1de2
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-845-spec/ unless absolute, each produced by its kept script under scripts/ (build-series.sh with edits.py, reds.sh, kills.sh, tip-checks.sh, facts.sh, overlaps.sh, callers.sh)
+Promise ledger: /home/runner/.bisellium-evidence/W-845-spec/promise-ledger.md
+
+## Findings
+
+1. advisory — **narrow boundary.** The series changes two test files, next-world.test.ts (liveChild a cat on a held stdin pipe; zombiePid's deadline 120 s on performance.now()) and w300.test.ts (rows W-845-b1, b2 appended to an existing declared next-family row file); package.json, next.test.ts and next-ladder.test.ts are base's, and the next-family command stays --test-concurrency=20 over 20 files — check: facts.out, series-diff.out, build.out
+2. advisory — **W-844 round 7's corrections admitted.** W-555 owns package.json and opus/W-834 changes next.test.ts; this opus owns neither, so neither overlap exists for it; its real overlaps are next-world.test.ts with W-612, W-739 and parked opus/W-844, whose open branch record holds this opus's branch step until W-844 is halted or its branch cut (D-307 E) — check: overlaps.out, /home/runner/agents/bisellium/packages/cli/src/next.ts
+3. advisory — **reds and kills.** b1 fails on 3c9a6760 at "the live child ended with its holder" and passes on a6cc406b; b2 fails on 646dfa50 at "a child whose exit is delayed 8 s still yields a zombie" and passes on 38ad1de2; K1 (sleep infinity) and K2 (5 s deadline) each killed at the declared pin — check: reds.log, kills.log
+4. advisory — **callers and light checks at the tip.** Row 87 alone 1 of 1 ok in 61.1 s; W-166-b4 5 of 5 ok; w300.test.ts whole 4 of 4 in 77.7 s; W-121 behaviour 5 ok; typecheck and eslint exit 0; no npm test or ci run at spec — check: tip-checks.log, callers-grep.out
+5. advisory — **stated limits, not guarantees (D-076 E).** Row 87 passing under load is not promised; P3 (zombiePid's unpaused loop) and P4-P6 stay, reused unchanged; the capture of a failing row's TAP block is decided out of this opus (its own opus if filed) — check: W-845.md
+6. advisory — **master moved 20aa6cc2 -> 0b3ae602 (W-842's merge) before signing.** It touches package-lock.json, scripts/source-map-js.test.mjs and W-842's studio records only; `git diff --stat 20aa6cc2 0b3ae602` over both owned files and every file the brief cites (next-ladder, next-branch, next.ts, next.test.ts, package.json, rules/tests.ts, rules/tests.test.ts, next-done.test.ts, studio/queue.yml) is empty, so the prototype, reds and kills on 20aa6cc2 stand; the lockfile move is a limit of the build's own gates, not re-run here — check: git diff --stat 20aa6cc2 0b3ae602
+7. advisory — **Codex fixture census, twice, each void by its receipt.** Both runs (`scripts/census.sh`, codex-ro read-only, gpt-5.6-sol) answered Flips none, Unnamed none; both receipts FAIL only on another lane's W-834 commits and W-842 worktree removal during the run (every `changed:` line names W-834 or W-842), so the answers are advisory input, not a gate. Their must-stay-green rows beyond Acceptance (W-178-b4, W-376-b1, W-392-b1 in rules/tests.test.ts; W-761-b1 in scripts/host-cells.test.mjs) are the build's npm test; W-761-b1's scan run on the tip 38ad1de2 finds nothing — check: census-run1/, census-run2/, vendor-scan.log
+
+## Verdict
+
+passed — signed in the engineering-architect seat by the engineering architect (`claude-opus-5-5`), spec round 1 of W-845 revision 1 over master 20aa6cc2: two test files, two behaviours, each red failing at its declared pin and passing on its stage.

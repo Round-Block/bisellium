@@ -5,14 +5,15 @@
  * runs as the child process serve runs. Nothing here reads or writes the real officina.
  */
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { after, test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { startServer, type StartServerOptions } from "@bisellium/server";
-import { BUDGET, HERE, advanceOrigin, NOW_ISO, NOW_MS, OPUS, PR_NUMBER, REPO_ROOT, SLUG, TSX, type World, envFor, git, markerPath, next, openList, putMarker, putOutput, scenario, stepsDir, tickOf, ticketed, world } from "./next-world.test.js";
+import { BUDGET, HERE, advanceOrigin, NOW_ISO, NOW_MS, OPUS, PR_NUMBER, REPO_ROOT, SLUG, TSX, type World, envFor, git, markerPath, next, openList, putMarker, putOutput, scenario, stepsDir, tickOf, ticketed, world, zombiePid } from "./next-world.test.js";
 
 const READ = join(HERE, "ladder-read.ts");
 type Answer = Record<string, unknown>;
@@ -340,4 +341,102 @@ test("W-300-b2 behaviour 2: the route serves the injected read, one at a time an
   // the seams: the server imports no CLI module, and serve loads no ladder at start
   for (const f of readdirSync(join(REPO_ROOT, "apps", "server", "src"))) assert.doesNotMatch(readFileSync(join(REPO_ROOT, "apps", "server", "src", f), "utf8"), /from "@bisellium\/(cli|commands)/, `${f} imports no CLI module`);
   assert.doesNotMatch(readFileSync(join(HERE, "serve.ts"), "utf8"), /from "\.\/(next|ladder-read)\.js"/, "serve.ts never derives in its own process");
+});
+
+// ---------------------------------------------------------------------------
+// W-845 rows b1-b2 (studio/briefs/W-845.md): next-world's live child and zombie helpers, which row 87 (W-124 behaviour 5,
+// next-ladder.test.ts) leans on, keep no timer the suite's load can beat. Hosted in this file so test:suite and W-179-b1's
+// declared list stay as they are.
+// ---------------------------------------------------------------------------
+/** W-845: a process's /proc state letter, or undefined once it has no /proc entry. */
+function procState(pid: number): string | undefined {
+  try {
+    const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+    return stat.slice(stat.lastIndexOf(")") + 1).trim()[0];
+  } catch {
+    return undefined;
+  }
+}
+/** W-845: read `pid`'s state until `done` accepts it or `ms` pass on the monotonic clock; synchronous, so the loop never turns. */
+function pollState(pid: number, done: (state: string | undefined) => boolean, ms: number): string | undefined {
+  const deadline = performance.now() + ms;
+  let state = procState(pid);
+  while (!done(state) && performance.now() < deadline) state = procState(pid);
+  return state;
+}
+const ended = (state: string | undefined): boolean => state === undefined || state === "Z";
+
+test("W-845-b1 behaviour 1: the live child ends with the process that took it, never on a timer of its own", { timeout: 300_000 }, async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "w845-b1-"));
+  const fixture = pathToFileURL(join(HERE, "next-world.test.ts")).href;
+  // the holder takes a live child from the fixture, prints its pid and stays alive on a stdin pipe this process holds
+  const holder = spawn(process.execPath, ["--import", TSX, "--input-type=module", "-e", `const { liveChild } = await import(${JSON.stringify(fixture)}); process.stdout.write(liveChild() + "\\n"); process.stdin.on("end", () => process.exit(0)); process.stdin.resume();`], {
+    env: { ...process.env, TMPDIR: tmp },
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  let pid = 0;
+  try {
+    let out = "";
+    let err = "";
+    holder.stderr!.on("data", (d: Buffer) => (err += d.toString()));
+    const gone = new Promise<void>((ok) => holder.on("exit", () => ok()));
+    pid = await new Promise<number>((ok, fail) => {
+      holder.stdout!.on("data", (d: Buffer) => {
+        out += d.toString();
+        const line = /^(\d+)\n/.exec(out);
+        if (line) ok(Number(line[1]));
+      });
+      holder.on("exit", (code) => fail(new Error(`the holder exited ${code} before printing a pid\n--- stderr\n${err}`)));
+    });
+    const before = procState(pid);
+    assert.ok(!ended(before), `the live child is alive while its holder lives: pid ${pid} is in state ${before}`);
+    holder.kill("SIGKILL");
+    await gone;
+    // both sides: a child tied to its holder ends at once; one with a timer of its own (base: sleep 600) is still alive at 30 s
+    const later = pollState(pid, ended, 30_000);
+    assert.ok(ended(later), `the live child ended with its holder: pid ${pid} is in state ${later} 30 s after the holder was killed`);
+  } finally {
+    holder.kill("SIGKILL");
+    if (pid > 0 && !ended(procState(pid))) {
+      try {
+        process.kill(pid, "SIGKILL");
+      } catch {
+        /* already gone */
+      }
+    }
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+/** W-845: put a `true` first on PATH that exits after `seconds`; returns the restore. */
+function slowTrue(seconds: number): () => void {
+  const bin = mkdtempSync(join(tmpdir(), "w845-true-"));
+  writeFileSync(join(bin, "true"), `#!/bin/sh\nexec sleep ${seconds}\n`, { mode: 0o755 });
+  const path = process.env["PATH"];
+  process.env["PATH"] = `${bin}:${path ?? ""}`;
+  return () => {
+    process.env["PATH"] = path;
+    rmSync(bin, { recursive: true, force: true });
+  };
+}
+
+test("W-845-b2 behaviour 2: zombiePid yields a zombie for a child whose exit is delayed past 5 s, up to next()'s own 120 s bound", { timeout: 300_000 }, () => {
+  const restore = slowTrue(8);
+  try {
+    let pid = 0;
+    let thrown: unknown;
+    const start = performance.now();
+    try {
+      pid = zombiePid();
+    } catch (e) {
+      thrown = e;
+    }
+    // base's 5 s deadline throws here
+    assert.ok(thrown === undefined, `a child whose exit is delayed 8 s still yields a zombie: ${thrown instanceof Error ? thrown.message : String(thrown)}`);
+    const waited = performance.now() - start;
+    assert.ok(waited >= 8000 && waited < 120_000, `the delay was real and inside the bound: waited ${Math.round(waited)} ms`);
+    assert.equal(procState(pid), "Z", `the delayed child is a zombie: pid ${pid}`);
+  } finally {
+    restore();
+  }
 });

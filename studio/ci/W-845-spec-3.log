@@ -1,0 +1,20 @@
+# opus: W-845
+# phase: spec
+# round: 3
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a29dd8-d29f-7871-bc7e-34e139e0d645
+# outcome: passed
+# at: 2026-12-22T13:18:26.365Z
+# tree: tree:560c32d535db14bb1b63994d844bcb6255345529
+# brief: briefs/W-845.md blob:db6ae913b1d9ea92aa63a3b3771bab45566a6991
+# ticket: {"opus":"W-845","step":"spec","action":"verdict-spec","round":3,"actor":"spec-reviewer","studio":"studio","head":"1f7d634cc36fe80d7636bbfdf3aaf16a3cad05a8","brief":"db6ae913b1d9ea92aa63a3b3771bab45566a6991","at":"2026-12-22T13:18:17.936Z"}
+
+## Findings
+1. advisory — brief:76 [severity: S3] The Input domain omits the added `procState` readers (b1 before/after holder death and cleanup; b2’s final state), the promise-dependent unchanged `zombiePid` `/proc/<pid>/stat` reader, the `performance.now()` readers in `zombiePid`, `pollState`, and b2, and b1’s `tmpdir()` site; my probes printed `state-live: R`, `state-zombie: Z`, `state-reaped: gone`, while the source reads confirmed every site. Replace brief:76 with: “Each listed record has one valid domain and one rejecting function or stated limit. The `/proc/<pid>/stat` input is a readable Linux stat record or absence after exit; limit: `procState` maps every read or parse failure to absence, so b1’s after-kill assertion does not distinguish non-ENOENT failure. The `performance.now()` input is finite, advancing monotonic milliseconds; limit: this Node runtime guarantee is trusted, and a replaced or non-advancing clock can hang the synchronous loop. The scratch root used by both b1 and b2 is writable; `mkdtempSync` rejects it otherwise, and holder early exit rejects b1.” [class: spec×input-domain-missing-or-unenforceable] — check: none: changed-reader input census
+2. advisory — brief:57 [severity: S4] The paragraph says “Both promises” and that each has a row and kill, but lines 59, 61, and 63 declare three promises and `row-unweakened` expressly has neither; `sed -n '55,63p'` printed that contradiction. Replace brief:57 with: “The first two promises concern test scaffolding: each is asserted by its row, and its kills (`kills.log`) mutate a test file, so they are kill evidence, not ledger kills, following W-739 and W-844. The structural `row-unweakened` promise is scoped by its byte-identity diff. None promises that row 87 passes under any load.” [class: spec×prose-contradiction-under-revision] — check: none: promise-count wording
+
+## Verdict
+The exercised behaviours and promises are feasible within their stated limits, and the remaining input-boundary and wording corrections are advisory.
+
+VERDICT: PASS

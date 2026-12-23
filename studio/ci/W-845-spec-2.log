@@ -1,0 +1,31 @@
+# opus: W-845
+# phase: spec
+# round: 2
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-22T10:45:12.780Z
+# tree: tree:560c32d535db14bb1b63994d844bcb6255345529
+# brief: briefs/W-845.md blob:db6ae913b1d9ea92aa63a3b3771bab45566a6991
+# contract: intent:e3e2f85575f50f07 behaviours:19b3e92279964654 domain:e805b27572f0f964 interfaces:12c3e7c79860279c limits:aa0275f5a1082b25 files:f894bfff1325e44d other:a9f844a0457b0bb2
+# ticket: {"opus":"W-845","step":"spec","action":"verdict-spec","round":2,"actor":"architect","studio":"studio","head":"1f7d634cc36fe80d7636bbfdf3aaf16a3cad05a8","brief":"db6ae913b1d9ea92aa63a3b3771bab45566a6991","at":"2026-12-22T10:44:57.314Z"}
+
+Brief: /home/runner/.bisellium-evidence/W-845-spec/W-845.md (revision 2, copied uncommitted to /home/runner/agents/bisellium/studio/briefs/W-845.md)
+Prototype: /home/runner/.bisellium-evidence/W-845-spec/prototype.mbox (git format-patch of master 20aa6cc2..spec/W-845, four commits, red then behaviour for each of two behaviours) for /home/runner/.bisellium-evidence/W-845-spec/clone, branch spec/W-845, head 38ad1de2
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-845-spec/ unless absolute, each produced by its kept script under scripts/ (build-series.sh with edits.py, reds.sh, kills.sh, tip-checks.sh, facts.sh, overlaps.sh, callers.sh, census.sh, admission.mts)
+Promise ledger: /home/runner/.bisellium-evidence/W-845-spec/promise-ledger.md
+
+## Findings
+
+1. advisory — **narrow boundary.** The series changes two test files, next-world.test.ts (liveChild a cat on a held stdin pipe; zombiePid's deadline 120 s on performance.now()) and w300.test.ts (rows W-845-b1, b2 appended to an existing declared next-family row file); package.json, next.test.ts and next-ladder.test.ts are base's, and the next-family command stays --test-concurrency=20 over 20 files — check: facts.out, series-diff.out, build.out
+2. advisory — **W-844 round 7's corrections admitted.** W-555 owns package.json and opus/W-834 changes next.test.ts; this opus owns neither, so neither overlap exists for it; its real overlaps are next-world.test.ts with W-612, W-739 and parked opus/W-844, whose open branch record holds this opus's branch step until W-844 is halted or its branch cut (D-307 E) — check: overlaps.out, /home/runner/agents/bisellium/packages/cli/src/next.ts
+3. advisory — **reds and kills.** b1 fails on 3c9a6760 at "the live child ended with its holder" and passes on a6cc406b; b2 fails on 646dfa50 at "a child whose exit is delayed 8 s still yields a zombie" and passes on 38ad1de2; K1 (sleep infinity) and K2 (5 s deadline) each killed at the declared pin — check: reds.log, kills.log
+4. advisory — **callers and light checks at the tip.** Row 87 alone 1 of 1 ok in 61.1 s; W-166-b4 5 of 5 ok; w300.test.ts whole 4 of 4 in 77.7 s; W-121 behaviour 5 ok; typecheck and eslint exit 0; no npm test or ci run at spec — check: tip-checks.log, callers-grep.out
+5. advisory — **stated limits, not guarantees (D-076 E).** Row 87 passing under load is not promised; P3 (zombiePid's unpaused loop) and P4-P6 stay, reused unchanged; the capture of a failing row's TAP block is decided out of this opus (its own opus if filed) — check: W-845.md
+6. advisory — **master moved 20aa6cc2 -> 0b3ae602 (W-842's merge) before signing.** It touches package-lock.json, scripts/source-map-js.test.mjs and W-842's studio records only; `git diff --stat 20aa6cc2 0b3ae602` over both owned files and every file the brief cites (next-ladder, next-branch, next.ts, next.test.ts, package.json, rules/tests.ts, rules/tests.test.ts, next-done.test.ts, studio/queue.yml) is empty, so the prototype, reds and kills on 20aa6cc2 stand; the lockfile move is a limit of the build's own gates, not re-run here — check: git diff --stat 20aa6cc2 0b3ae602
+7. advisory — **revision 2 changes two Input domain cells only.** Row 3's "Rejected by" opens `limit: read in the code, not run` (was `limit, read in the code`); row 5's opens `limit: unpinned; an exit before the pid line rejects the row (…)` (was the same clause with `; limit: unpinned` last): the holder's early exit is rejected inline in row b1's pid promise (clone w300.test.ts:389), no named function, so `limit:` is the honest opening; no fact, promise, file, interface or ledger line moves (the ledger cites brief lines 82 and 84, unchanged; it quotes neither cell); the Status line still reads revision 1, left as is (only the two cells admission needs were changed) — check: admission.out (revision 1: the two held row 3 and row 5 problems; revision 2: 0 problems), declared-reds-r2.out (0 problems), diff W-845.r1.md W-845.md
+8. advisory — **Codex fixture census, run 3, on a quiet tree: receipt PASS.** `scripts/census.sh 3` (codex-ro read-only, gpt-5.6-sol, seat root seat-root-2936-census-3) over revision 2: status PASS, codex_exit 0, `changed: 0` (before and after sha256:5722cc18…); Flips none, Unnamed none. Its must-stay-green rows are Acceptance's (row 87, W-166-b4, W-300-b1/b2, W-121 behaviour 5, W-179-b1 unchanged list) plus W-178-b4, W-376-b1, W-392-b1 in rules/tests.test.ts, which are the build's npm test; runs 1 and 2 stay void (census-run1/, census-run2/) — check: census-run3/fixture-census.integrity.txt, census-run3/fixture-census.md
+
+## Verdict
+
+passed — signed in the engineering-architect seat by the engineering architect (`claude-opus-5-5`), spec round 2 of W-845 revision 2 over master 1f7d634c (prototype, reds and kills on 20aa6cc2 unchanged, finding 6): two test files, two behaviours, each red failing at its declared pin and passing on its stage; revision 2 only reopens Input domain rows 3 and 5 in admission's grammar.

@@ -831,8 +831,13 @@ export function tickOf(pid: number): number {
   const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
   return Number(stat.slice(stat.lastIndexOf(")") + 1).trim().split(/\s+/)[19]);
 }
+/**
+ * W-845: a live child with no lifetime of its own: `cat` blocks reading a stdin pipe only this process holds, so it lives
+ * until the children cleanup kills it, or ends on EOF when this process dies. A fixed `sleep 600` could end mid-row
+ * under suite load and read as a zombie.
+ */
 export function liveChild(): number {
-  const child = spawn("sleep", ["600"], { stdio: "ignore" });
+  const child = spawn("cat", [], { stdio: ["pipe", "ignore", "ignore"] });
   children.push(child);
   return child.pid!;
 }
@@ -840,12 +845,15 @@ export function deadPid(): number {
   const r = spawnSync(process.execPath, ["-e", ""]);
   return r.pid!;
 }
+/** W-845: how long zombiePid waits for its child to exit: next()'s own per-call bound (`timeout: 120_000` in next()). */
+const ZOMBIE_WAIT_MS = 120_000;
 /** A child that has exited but is not reaped: node reaps only when its loop turns, and this never yields. */
 export function zombiePid(): number {
   const child = spawn("true", [], { stdio: "ignore" });
   children.push(child);
   const pid = child.pid!;
-  const deadline = Date.now() + 5000;
+  // W-845: next()'s own per-call bound on the monotonic clock, not a private 5 s on the wall clock
+  const deadline = performance.now() + ZOMBIE_WAIT_MS;
   for (;;) {
     try {
       const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
@@ -853,7 +861,7 @@ export function zombiePid(): number {
     } catch {
       /* not there yet */
     }
-    if (Date.now() > deadline) throw new Error("could not produce a zombie child");
+    if (performance.now() > deadline) throw new Error(`could not produce a zombie child in ${ZOMBIE_WAIT_MS / 1000} s`);
   }
 }
 export interface MarkerOpts {
