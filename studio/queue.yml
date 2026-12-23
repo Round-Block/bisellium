@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-845, E2: W-834, UI0: W-721 }
+    lanes: { E1: ~, E2: ~, UI0: W-721 }
+    # s350 producer's call (flow): W-845 done (ca93bd4d) and W-834 done: both ranked entries pruned and both lanes freed; W-842 stays ranked (building, done held till W-851); W-555 takes its lane at its branch rung (D-304)
     # s342 producer's call (flow; D-307 A): W-842 merged and done (0b3ae602); E1 takes W-845 (row-87 test fix; spec signed round 2, Sol spec round 3 PASS)
     # s339 D-307 A (Patron ruling, leads' meet e1-park-meet-2932, 4-0 road c): E1 takes W-842 (merges on its recorded evidence, D-289 hand merge, row 87 a known load flake); W-844 drops to deferred, parked (D-306 C), replaced by W-845
     # s334 producer's call (flow; route w842-ci-route-2869 items 3-4, as s300 for W-819): E1 takes W-844 (test-only fix of the load-sensitive health row, W-124 behaviour 5, that failed W-842's one full ci). W-842 is branched, review round 1 passed, and holds (no ci, no commit) until W-844 merges, then rebases, so it loses nothing; W-555 still takes E1 after W-842 (D-304)
@@ -53,9 +54,7 @@ queues:
     # s331 D-289 am.35 (engineering-lead route w834-ci-route-2843 items 2 and 6, route w763-audit-route-2639 item 5; W-819 and W-770 precedent): W-842 ranked FIRST, ahead of W-834 (master's audit gate is red on vite 8.3.4, every opus's full ci fails on it; W-834 holds until W-842 merges, then rebases); W-843 ranked directly behind W-842
       - { opus: W-842, says: "Clear vite advisory GHSA-p4f5-76q4-ffq7: lockfile only, one test row; engineering-lead; task M7/2; s331" }
     # s339 D-307 B (Patron ruling, leads' meet e1-park-meet-2932, 4-0): W-845 ranked directly after W-842, replacing parked W-844
-      - { opus: W-845, says: "Health row 87 survives suite load: narrow test-only cause fix, two spec rounds at most; replaces parked W-844; engineering-lead; task M8/2; s339 D-307" }
     # s325 meet w788-nosol-meet-2790 (4/4), D-302: W-834 slice 1 (next honours the Sol spec ceiling) ranked directly ahead of W-788's round-9 signature; its later slices follow W-788, ahead of W-833 and W-763
-      - { opus: W-834, says: "Review routing: spec ceiling, trigger tags, closed lists; slice 1 first; ops-lead; task M8/2; s325" }
       - { opus: W-555, says: "FIRST end-state, no schema (D-212, D-213 item 2): one occupancy fn in queue.ts; next skips, see W-806; advisory lanes; absorbs W-636; meet 2541 item 6; +W-806, E1 (D-304)", folded: [W-478, W-806], next_ts: true }
     # s339 D-306 A: W-764 and W-823 thawed and ranked directly ahead of W-788 (merge gate carriers; W-764 install step 11, W-823 CI port + auto-merge workflow)
       - { opus: W-764, says: "Forgejo forge on the box; thawed D-306 A for install step 11 only: branch protection values on stock settings; brief revision + spec round owed; ops-lead; 3 points" }
