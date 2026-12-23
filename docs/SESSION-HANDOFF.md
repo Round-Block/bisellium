@@ -66,7 +66,7 @@ Sol reviews: interim host /opt/bisellium-interim (D-270 s154) until W-751 (D-270
 
 Patron items unanswered: managed-settings gaps; sitting 2560 "Patron-only" (laptop, restic, no compaction; none block); D-281 "written as patron" (2585: D-300, ok till W-788 stage2).
 
-Owed filings: W-381 kill-rule; read-only pre-write (L-434/439); W-466 gate (L-443); W-580 re-rank post-W-763; W-771; W-813 (L-469); records-commit verb opus (meet 2733, after W-831); W-775 scope extend (meet 2733); W-825 record amend 'Directly after W-518'; Input-domain census opus (ops-lead; 2745 #4); route question's cause-to-seat table.
+Owed filings: W-381 kill-rule; read-only pre-write (L-434/439); W-466 gate (L-443); W-580 re-rank post-W-763; W-771; W-813 (L-469); filing-greenlights opus; records-commit verb opus (meet 2733, after W-831); W-775 scope extend (meet 2733); W-825 record amend 'Directly after W-518'; Input-domain census opus (ops-lead; 2745 #4); route question's cause-to-seat table.
 Also owed (D-301, 2655F): check row (order/kill_when ranked); production.md §2 (no omit/demote sans meet, +signer); W-754 rescope off GitHub; ops: unattended updates (forgejo-install.sh). D-304: production.md:123 agent identity; filing-test check row; halt-lift rule (meet).
 
 Also owed (Patron s305, "...through the cli"): meet-seat verbs (raw claude -p), Forgejo commit (kit scripts), queue rank; W-781/W-820 retire-verb owed.
@@ -75,7 +75,7 @@ Also owed (s310, w764-scope-meet-2688): ops-lead seat prompt (route w751-specr2-
 Owed work: W-783 (routes 2493/2498/2500, meet 2502-3); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
 Next (s345; unbranched unless said):
-0. W-834 route w834-ci-route2-2962 (+2963/2964/2967/2971): Sol spec r5 PASS, pins + light gates done, opus/W-834 92219ca4; next steps 8-9 (Sol build r4 resume 01a29178, one ci, land/<id> PR, D-308 B). W-845 light-gated 24382a3a: Sol build r1. W-844 halted. D-310; W-823 rev 2 (state 1959), Patron approves; W-764 rev 4b per meets 2949/2969. W-555 go-to-sign after W-834 merges. State: 1961+.
+0. W-834: Sol build r4 PASS, ci PASS (kit-2981), opus/W-834 556c4797; hand-merge kit w834-merge-2982 (D-308 B) awaits the Patron. W-845: Sol build r1 PASS a7e9e603; after W-834 merges: rebase, light gates, review, ci. W-844 halted. W-823 rev 2 (state 1959), Patron approves; W-764 rev 4b per meets 2949/2969. W-555 go-to-sign after W-834 merges. State: 1969+.
 1. D-304 order (queue.yml): W-845 (E1), W-834 slice 1, W-555 (+W-806), W-764 step 11, W-823, W-788, W-721, W-732. Frozen: W-843 W-835 W-836 W-837 W-838 W-839 W-840 W-833 W-841 W-763 W-773 W-750 W-767 W-754 W-781 W-825 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-751 W-824 W-822 W-780 W-799 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831 W-817 W-810 W-789; then W-518 W-520; W-787 done as W-792.
 2. Frozen too: W-771 W-785 W-776 W-772 W-775 W-777 W-778. Unranked: W-782 W-783.
 Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
