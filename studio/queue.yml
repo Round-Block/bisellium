@@ -59,7 +59,11 @@ queues:
       - { opus: W-555, says: "FIRST end-state, no schema (D-212, D-213 item 2): one occupancy fn in queue.ts; next skips, see W-806; advisory lanes; absorbs W-636; meet 2541 item 6; +W-806, E1 (D-304)", folded: [W-478, W-806], next_ts: true }
     # s339 D-306 A: W-764 and W-823 thawed and ranked directly ahead of W-788 (merge gate carriers; W-764 install step 11, W-823 CI port + auto-merge workflow)
       - { opus: W-764, says: "Forgejo forge on the box; thawed D-306 A for install step 11 only: branch protection values on stock settings; brief revision + spec round owed; ops-lead; 3 points" }
+    # s348 leads' meet w845-leads-meet-3003 point 4 (3 of 4): W-849 directly after W-764 (the runner fence precedes W-823's runner jobs and MERGER_TOKEN, D-310 B)
+      - { opus: W-849, says: "Runner fence for pull-request jobs; before W-823's runner jobs and MERGER_TOKEN (D-310 B); ops-lead; task M8/2; s348 meet 3003" }
       - { opus: W-823, says: "CI port to the forge's runner + one small auto-merge workflow only (thawed D-306 A); status bridge CUT; no brief yet; ops-lead" }
+    # s348 leads' meet w845-leads-meet-3003 point 4 (3 of 4): W-848 directly after W-823, ahead of W-788 (value 1 detector, depends on W-764, displaces no carrier)
+      - { opus: W-848, says: "forge.walls reads srv-sync's last result directly; depends on W-764; ops-lead; task M8/1; s348 meet 3003" }
     # s310 producer's call (flow; meet w764-scope-meet-2688, D-289 am.32): order becomes W-788, W-763, W-764 (W-788 moved up from directly after W-518); E1 holds W-788; W-763 stays branched and holds (no Sol round 5, no ci) until W-788 merges, then it retakes E1; W-764 drops to third, scope narrowed by the same amendment
       - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
     # s326 leads' meet w834-slice1-meet-2802 (item A4, 4-0; item C9 iii, 4-0)
