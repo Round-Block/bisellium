@@ -608,6 +608,16 @@ const PINNED_B: PinnedB[] = [
     why: "W-124: same guarded opus as recordRel#1; read-only (git pathspec or readContainedRegularFile), never a write",
   },
   {
+    key: "packages/cli/src/next.ts:discharged#1",
+    disposition: "derived",
+    why: "W-834: a decision id captured by /^(D-[0-9]+)\\.md$/ from master's decisions/ listing (ceilingRuling); only printed in a why, never read or written",
+  },
+  {
+    key: "packages/cli/src/next.ts:atCeiling#1",
+    disposition: "derived",
+    why: "W-834: a decision id captured by /^(D-[0-9]+)\\.md$/ from master's decisions/ listing (ceilingRuling); only printed in a why, never read or written",
+  },
+  {
     key: "packages/cli/src/next.ts:readFixCheck#1",
     disposition: "guarded",
     why: "W-309: same guarded opus as recordRel#1; read-only, through readContainedRegularFile under <repo>/.bisellium (reviews/), never a write",

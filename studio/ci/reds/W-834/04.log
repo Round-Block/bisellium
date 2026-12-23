@@ -1,0 +1,57 @@
+# behaviour: 4
+# command: node --test-reporter=tap --test-name-pattern=^W-834-b4\s --import tsx packages/cli/src/next.test.ts
+# exit: 1
+# at: 2026-12-20T02:16:18.057Z
+# sella: ops-lead
+# tree: tree:bfa7b18c02753d17f5d36a027108efcee3bac465
+# ticket: {"opus":"W-834","step":"reds","action":"red","round":4,"actor":"producer","studio":"studio","head":"6170a375aea6c871c5b78a02fd4b8156b207d289","brief":"0a0f2401eb3a29f91d0b177c230f94db6e30e901","at":"2026-12-20T02:16:17.937Z"}
+
+TAP version 13
+# Subtest: W-834-b4 behaviour 4: a decision of the production magister landed on master, holding the exact ceiling-ruling line, discharges the hold for that contract only
+not ok 1 - W-834-b4 behaviour 4: a decision of the production magister landed on master, holding the exact ceiling-ruling line, discharges the hold for that contract only
+  ---
+  duration_ms: 7121.285846
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-834/packages/cli/src/next.test.ts:15:6042'
+  failureType: 'testCodeFailure'
+  error: |-
+    the exact line, landed by the production magister, discharges the hold
+    --- exit 1
+    --- stdout
+    next: W-900 spec held
+    actor: producer
+    why: ci/W-900-spec-5.log is at the Sol spec ceiling, 2 valid Sol spec reviews (ci/W-900-spec-2.log, ci/W-900-spec-4.log), ceiling 2 (D-302 ruling 3), and it moved intent from ci/W-900-spec-3.log, the newest signature a Sol spec review read: a leads' meet chooses a named limit, a split or a park (meet 2784 item 5); a named limit or a split is discharged by a decision of the production magister, landed on master, holding the ceiling-ruling line
+    ceiling-ruling: Ceiling ruling: W-900 stands at intent:95958fe970fe3ea7 behaviours:2c7933abe542caa4 domain:e3b0c44298fc1c14 interfaces:e42d693e0632685d limits:1dc0a8e4aeb0e713 files:39b60d0093986e4a other:e3b0c44298fc1c14
+    health: no step recorded
+    
+    --- stderr
+    
+    + actual - expected
+    
+    + 'next: W-900 spec held'
+    - 'next: W-900 branch named'
+                   ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'next: W-900 branch named'
+  actual: 'next: W-900 spec held'
+  operator: 'strictEqual'
+  stack: |-
+    expectStep (/home/runner/agents/bisellium/.worktrees/W-834/packages/cli/src/next-world.test.ts:813:10)
+    stands (/home/runner/agents/bisellium/.worktrees/W-834/packages/cli/src/next.test.ts:866:3)
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-834/packages/cli/src/next.test.ts:979:3)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7160.466023

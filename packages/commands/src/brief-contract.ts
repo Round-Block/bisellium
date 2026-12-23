@@ -83,3 +83,18 @@ export function readDeltaReview(manifest: unknown): { on: boolean; problem?: str
   if (v === "on" || v === "off") return { on: v === "on" };
   return { on: false, problem: `spec.delta_review must be exactly on or off, not ${JSON.stringify(isDict(spec) ? v : spec) ?? String(v)}` };
 }
+
+/**
+ * W-834 slice 1 (D-302 ruling 3, leads' meet w788-nosol-meet-2790 item 2): the Sol spec review ceiling, `spec: { review_ceiling:
+ * <n> }` in bisellium.yml beside `delta_review`, a whole number of at least 1. `next` lets a new signature stand without a
+ * review once the opus's valid Sol spec reviews reach it; a missing or malformed key is no ceiling (every signature orders its
+ * review, master's ladder), and `problem` says which, for the `spec.review_ceiling` check rule to name.
+ */
+export function readReviewCeiling(manifest: unknown): { ceiling: number | undefined; problem?: string } {
+  const isDict = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+  const spec = isDict(manifest) ? manifest["spec"] : undefined;
+  const v = isDict(spec) ? spec["review_ceiling"] : undefined;
+  if (v === undefined) return { ceiling: undefined, problem: "spec.review_ceiling is missing (a whole number of Sol spec reviews, at least 1)" };
+  if (typeof v === "number" && Number.isSafeInteger(v) && v >= 1) return { ceiling: v };
+  return { ceiling: undefined, problem: `spec.review_ceiling must be a whole number of at least 1, not ${JSON.stringify(v)}` };
+}

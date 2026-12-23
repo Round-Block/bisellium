@@ -4,6 +4,7 @@
  * Select one row with --test-name-pattern='^<row id>\s'.
  * W-227 rows b1-b2 (studio/briefs/W-227.md): cleanup clears an empty folder git does not list, directly under .worktrees/.
  * W-669 rows b1-b2 (studio/briefs/W-669.md): a sandbox-held admin directory does not hold cleanup; the installed guard's sync prunes it.
+ * W-834 rows b2-b4 (studio/briefs/W-834.md): the Sol spec review ceiling at the spec rung (D-302 ruling 3).
  */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -11,7 +12,7 @@ import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, rea
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { BODY, BRANCH, HERE, MAIN, MIN_CHECKS, OID_UNFETCHED, OPUS, Out, PR_NUMBER, REAL_GIT, REPO_ROOT, SETUP_ENV, SLUG, SlotName, SlotValue, TITLE, TSX, World, advanceOrigin, advanceSource, branchExists, cand, check, expectHeld, expectStep, failingGit, ghCalls, ghMerges, git, gitCalls, gitOk, greens, headOf, landMerge, mergedList, mutating, next, openList, performMerge, performPr, pushed, ran, remoteBranchExists, reviewed, runs, scenario, scratch, tipOf, unmatched, viewOf, world } from "./next-world.test.js";
+import { BODY, BRANCH, HERE, MAIN, MIN_CHECKS, OID_UNFETCHED, OPUS, Out, PR_NUMBER, REAL_GIT, REPO_ROOT, SETUP_ENV, SLUG, SlotName, SlotValue, TITLE, TSX, World, advanceOrigin, advanceSource, branchExists, cand, check, expectHeld, expectStep, failingGit, ghCalls, ghMerges, git, gitCalls, gitOk, greens, headOf, landMerge, mergedList, mutating, next, openList, performMerge, performPr, pushed, ran, remoteBranchExists, reviewed, runs, scenario, scratch, tipOf, unmatched, viewOf, world, BRIEF_REL, T, briefText, put, review, reviewerOrder, sign, specHeld, specLog, specNext, srWorld, editRecord, commit } from "./next-world.test.js";
 
 /** An open PR on the tip whose merge lands (and reads back MERGED) once `gh pr merge` has been called. */
 function landing(w: World, extra: Partial<Record<SlotName, SlotValue>> = {}): string {
@@ -821,4 +822,218 @@ test("W-669-b2 behaviour 2: a held admin directory asks the installed guard's sy
   const pruned = spawnSync(REAL_GIT, ["-C", w.repo, "worktree", "prune", "-v"], { encoding: "utf8" });
   assert.equal(pruned.status, 0, `git worktree prune exits 0: ${pruned.stderr}`);
   assert.equal(existsSync(admin), false, "the held admin directory is one git worktree prune deletes");
+});
+
+// W-834 slice 1 rows b2-b4 (studio/briefs/W-834.md, D-302 ruling 3, leads' meet w788-nosol-meet-2790 item 2): a signature at the
+// Sol spec ceiling stands without a review (b2), a moved guarded contract holds for a leads' meet (b3), a landed decision
+// discharges the hold (b4). Select a row with --test-name-pattern='^W-834-b<n>\s'.
+/** The spec switch line in bisellium.yml: the delta rule on, as on the real studio, and the ceiling `v` (null: no ceiling key). */
+const ceilingTo = (v: string | null) => ({ edit: (t: string): string => `${t}spec: { delta_review: on${v === null ? "" : `, review_ceiling: ${v}`} }\n` });
+const DEFAULTS = "## Defaults for the Patron\n\nFixture.\n";
+/** Replace `from` (which must be in the brief) with `to`. */
+const briefEdit = (w: World, from: string, to: string): void => {
+  const path = join(w.repo, BRIEF_REL);
+  const text = readFileSync(path, "utf8");
+  assert.ok(text.includes(from), `the fixture brief holds ${JSON.stringify(from)}`);
+  writeFileSync(path, text.replace(from, to));
+};
+/** A change to the `limits` digest alone (the brief's Defaults for the Patron), so the delta rule never applies. */
+const limits = (w: World, n: number): void => briefEdit(w, /## Defaults for the Patron\n\n.*\n/.exec(readFileSync(join(w.repo, BRIEF_REL), "utf8"))![0], `## Defaults for the Patron\n\nFixture, reworded for signature ${n}.\n`);
+/** W-788's shape: signature 1, Sol 2 passed, signature 3, Sol 4 failed, then signature 5 with `change` made before it; `ui`: the record is kind: ui. */
+const atCeiling = (tag: string, v: string | null, change: (w: World) => void, ui = false): World => {
+  const w = srWorld(tag, ceilingTo(v));
+  if (ui) {
+    editRecord(w, "repo", (doc) => doc.setIn(["kind"], "ui"));
+    commit(w.repo, "studio: W-900 is a ui opus");
+  }
+  put(w.repo, BRIEF_REL, `${briefText(w.behaviours)}${DEFAULTS}`);
+  sign(w, 1);
+  review(w, 2, "passed");
+  limits(w, 3);
+  sign(w, 3);
+  review(w, 4, "failed");
+  change(w);
+  sign(w, 5);
+  return w;
+};
+const STOOD = `ci/W-900-spec-5.log stands without a Sol spec review: 2 valid Sol spec reviews (ci/W-900-spec-2.log, ci/W-900-spec-4.log), ceiling 2 (D-302 ruling 3)`;
+/** The why of a held signature 5 whose problem is `problem`. */
+const heldWhy = (problem: string): string =>
+  `ci/W-900-spec-5.log is at the Sol spec ceiling, 2 valid Sol spec reviews (ci/W-900-spec-2.log, ci/W-900-spec-4.log), ceiling 2 (D-302 ruling 3), and ${problem}: a leads' meet chooses a named limit, a split or a park (meet 2784 item 5); a named limit or a split is discharged by a decision of the production magister, landed on master, holding the ceiling-ruling line`;
+/** The contract header signature `n` pins. */
+const contractIn = (w: World, n: number): string => /^# contract: (.*)$/m.exec(readFileSync(join(w.repo, specLog(n)), "utf8"))![1]!;
+const stands = (o: Out, row: string): void => {
+  expectStep(o, "branch", "named", row);
+  assert.equal(o.kv.has("role"), false, ran(`${row}: no reviewer is ordered`, o));
+};
+
+test("W-834-b2 behaviour 2: at the ceiling, counted over every valid Sol spec review across revisions, a new signature with its guarded contract unmoved stands without a review", { timeout: 1_800_000 }, () => {
+  // W-788's shape: Sol 2 passed, Sol 4 failed, signature 5 moves only the limits digest: 2 of 2, it stands, branch is named
+  const w = atCeiling("w834-b2", "2", (x) => limits(x, 5));
+  const o = specNext(w);
+  stands(o, "signature 5 at the ceiling stands without a review");
+  assert.equal(o.kv.get("ceiling"), `${STOOD}; its guarded contract digests equal ci/W-900-spec-3.log's`, ran("the ceiling line: the signature, the count, the reviews, the ceiling and D-302 ruling 3", o));
+
+  // below the ceiling: one review counted (signatures are not), so the signature orders its review as today
+  const below = srWorld("w834-b2-below", ceilingTo("2"));
+  put(below.repo, BRIEF_REL, `${briefText(below.behaviours)}${DEFAULTS}`);
+  sign(below, 1);
+  review(below, 2, "failed");
+  limits(below, 3);
+  sign(below, 3);
+  const one = specNext(below);
+  reviewerOrder(one, 4, "one valid Sol spec review below the ceiling: the review is ordered");
+  assert.equal(one.kv.has("ceiling"), false, ran("no ceiling line", one));
+
+  // only a valid review counts: log 2 with another model is not one, so 1 of 2 and the review is ordered
+  const invalid = atCeiling("w834-b2-invalid", "2", (x) => limits(x, 5));
+  const log2 = join(invalid.repo, specLog(2));
+  writeFileSync(log2, readFileSync(log2, "utf8").replace(/^# model: .*$/m, "# model: gpt-5"));
+  reviewerOrder(specNext(invalid), 6, "a log the strict reader refuses is not counted");
+
+  // the switch: missing, the ladder orders the review as on master; a ceiling of 3 is not reached by 2
+  reviewerOrder(specNext(atCeiling("w834-b2-missing", null, (x) => limits(x, 5))), 6, "no review_ceiling: the review is ordered");
+  reviewerOrder(specNext(atCeiling("w834-b2-three", "3", (x) => limits(x, 5))), 6, "review_ceiling 3 with 2 reviews: the review is ordered");
+
+  // D-061 §4 is untouched and checked first: two failed reviews with no pass between stand by the split, with no ceiling line
+  const split = srWorld("w834-b2-split", ceilingTo("2"));
+  put(split.repo, BRIEF_REL, `${briefText(split.behaviours)}${DEFAULTS}`);
+  sign(split, 1);
+  review(split, 2, "failed");
+  briefEdit(split, "## Intent\n\nFixture.", "## Intent\n\nFixture, cut to what passed.");
+  sign(split, 3);
+  review(split, 4, "failed");
+  briefEdit(split, "## Intent\n\nFixture, cut to what passed.", "## Intent\n\nFixture, cut again.");
+  sign(split, 5);
+  const cut = specNext(split);
+  stands(cut, "the split road stands a moved contract after two failed reviews");
+  assert.equal(cut.kv.has("ceiling"), false, ran("the split road prints no ceiling line", cut));
+
+  // D-303 ruling 1 (the Patron, on meet 2802 item 9 (i)): the ceiling counts Sol spec reviews only and never covers a kind: ui
+  // opus: W-788's shape on a ui record orders the review as today (D-061 §4's road), with no ceiling line
+  const ui = specNext(atCeiling("w834-b2-ui", "2", (x) => limits(x, 5), true));
+  reviewerOrder(ui, 6, "a kind: ui opus with two valid spec reviews and a new signature takes today's road, not ceiling");
+  assert.equal(ui.kv.has("ceiling"), false, ran("a kind: ui opus prints no ceiling line", ui));
+});
+
+test("W-834-b3 behaviour 3: at the ceiling a moved guarded digest, or a missing contract header, holds for a leads' meet", { timeout: 1_800_000 }, () => {
+  // the intent digest moves (W-788's limit bullet under ## Promises): held, naming the move and the line that discharges it
+  const intent = atCeiling("w834-b3-intent", "2", (x) => briefEdit(x, "## Intent\n\nFixture.", "## Intent\n\nFixture.\n\n- a named limit sentence."));
+  const o = specNext(intent);
+  specHeld(o, "a moved intent digest at the ceiling holds");
+  assert.equal(o.kv.get("why"), heldWhy("it moved intent from ci/W-900-spec-3.log, the newest signature a Sol spec review read"), ran("the hold names the move and the meet", o));
+  assert.equal(o.kv.get("ceiling-ruling"), `Ceiling ruling: W-900 stands at ${contractIn(intent, 5)}`, ran("the hold prints the exact line that discharges it", o));
+
+  // every other guarded digest holds too
+  const guarded: [string, (x: World) => void, string][] = [
+    ["behaviours", (x) => briefEdit(x, "1. **Fixture behaviour 1.**", "1. **Fixture behaviour 1, edited.**"), "a moved behaviours digest at the ceiling holds"],
+    ["domain", (x) => briefEdit(x, "## Interfaces\n\nNone.\n", "## Interfaces\n\nNone.\n\n### Input domain\n\nA new row.\n"), "a moved domain digest at the ceiling holds"],
+    ["interfaces", (x) => briefEdit(x, "## Interfaces\n\nNone.", "## Interfaces\n\nOne new flag."), "a moved interfaces digest at the ceiling holds"],
+    ["files", (x) => briefEdit(x, "- `source.txt`\n", "- `source.txt`\n- `README.md`\n"), "a moved files digest at the ceiling holds"],
+  ];
+  for (const [key, change, row] of guarded) {
+    const w = atCeiling(`w834-b3-${key}`, "2", change);
+    const held = specNext(w);
+    specHeld(held, row);
+    assert.equal(held.kv.get("why"), heldWhy(`it moved ${key} from ci/W-900-spec-3.log, the newest signature a Sol spec review read`), ran(`${key}: the hold names it`, held));
+  }
+
+  // the unguarded digests: a section outside the named ones (other) moves and the signature stands
+  const other = atCeiling("w834-b3-other", "2", (x) => briefEdit(x, "## Defaults for the Patron", "## Notes\n\nA note.\n\n## Defaults for the Patron"));
+  stands(specNext(other), "an other-only move at the ceiling stands");
+
+  // a missing contract header, on the new signature or on the reviewed one, holds
+  const unheaded = atCeiling("w834-b3-unheaded", "2", (x) => limits(x, 5));
+  const log5 = join(unheaded.repo, specLog(5));
+  writeFileSync(log5, readFileSync(log5, "utf8").replace(/^# contract: .*\n/m, ""));
+  specHeld(specNext(unheaded), "a signature with no contract header at the ceiling holds", /and ci\/W-900-spec-5\.log carries no # contract: header of the current brief: a leads' meet/);
+  const unread = atCeiling("w834-b3-unread", "2", (x) => limits(x, 5));
+  const log3 = join(unread.repo, specLog(3));
+  writeFileSync(log3, readFileSync(log3, "utf8").replace(/^# contract: .*\n/m, ""));
+  specHeld(specNext(unread), "a reviewed signature with no contract header holds", /and the signature a Sol spec review read, ci\/W-900-spec-3\.log, carries no # contract: header: a leads' meet/);
+});
+
+test("W-834-b4 behaviour 4: a decision of the production magister landed on master, holding the exact ceiling-ruling line, discharges the hold for that contract only", { timeout: 1_800_000 }, () => {
+  const w = atCeiling("w834-b4", "2", (x) => briefEdit(x, "## Intent\n\nFixture.", "## Intent\n\nFixture.\n\n- a named limit sentence."));
+  const line = `Ceiling ruling: W-900 stands at ${contractIn(w, 5)}`;
+  const decision = (by: string, body: string): string => `---\nid: "D-901"\ntitle: "Fixture ceiling ruling"\nat: 2026-10-02T03:00:00Z\nprovenance: stated\nby: ${by}\nkill_when: "fixture"\n---\n\nA leads' meet chose the named limit.\n\n${body}\n`;
+  const land = (): void => {
+    git(w.repo, ["add", "--", "studio/decisions/D-901.md"]);
+    git(w.repo, ["commit", "-q", "-m", "docs(decisions): D-901", "--", "studio/decisions/D-901.md"]);
+  };
+  // not yet landed: a decision only on disk in the main checkout holds
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", line));
+  specHeld(specNext(w), "a decision not committed on master does not discharge");
+  // landed, by another seat: holds
+  put(w.repo, "studio/decisions/D-901.md", decision("qa-lead", line));
+  land();
+  specHeld(specNext(w), "a decision by a seat other than the production magister does not discharge");
+  // landed, by the production magister, naming another contract (signature 3's): holds
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", `Ceiling ruling: W-900 stands at ${contractIn(w, 3)}`));
+  land();
+  specHeld(specNext(w), "a decision naming another contract does not discharge");
+  // landed, by the production magister, the line inexact: every nonexact line preserves the hold (spec review finding 1)
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", `${line}   `));
+  land();
+  specHeld(specNext(w), "a final ruling line with trailing spaces stays held");
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", `${line}   \n\nA closing sentence.`));
+  land();
+  specHeld(specNext(w), "a ruling line with trailing spaces that is not the last line stays held");
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", `   ${line}`));
+  land();
+  specHeld(specNext(w), "a ruling line with leading spaces stays held");
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", `${line}\t`));
+  land();
+  specHeld(specNext(w), "a ruling line with a trailing tab stays held");
+  // landed, by the production magister, the exact line with CRLF line ends: discharges (one CR before the LF is allowed)
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", line).replace(/\n/g, "\r\n"));
+  land();
+  stands(specNext(w), "the exact line with CRLF line ends discharges the hold");
+  // landed, by the production magister, the exact line: the signature stands, and the ceiling line names the decision
+  put(w.repo, "studio/decisions/D-901.md", decision("producer", line));
+  land();
+  const o = specNext(w);
+  stands(o, "the exact line, landed by the production magister, discharges the hold");
+  assert.equal(o.kv.get("ceiling"), `${STOOD}; its contract move from ci/W-900-spec-3.log is ruled by decisions/D-901.md`, ran("the ceiling line names the ruling", o));
+  // the same decision never discharges a later, different move: signature 6 moves intent again and holds
+  briefEdit(w, "- a named limit sentence.", "- a named limit sentence, and another.");
+  sign(w, 6);
+  const again = specNext(w);
+  expectStep(again, "spec", "held", "a later different move holds again");
+  assert.equal(again.kv.get("why"), heldWhy("it moved intent from ci/W-900-spec-3.log, the newest signature a Sol spec review read").replace("ci/W-900-spec-5.log", "ci/W-900-spec-6.log"), ran("the later move is held", again));
+
+  // review round 1 finding 1: the two missing-header holds print a ceiling-ruling line too, and the exact landed line discharges them
+  const discharges = (name: string, headerless: number, row: string, problem: RegExp): void => {
+    const h = atCeiling(name, "2", (x) => limits(x, 5));
+    const log = join(h.repo, specLog(headerless));
+    writeFileSync(log, readFileSync(log, "utf8").replace(/^# contract: .*\n/m, ""));
+    const seen = specNext(h);
+    specHeld(seen, `${row}: held before any decision`, problem);
+    const printed = seen.kv.get("ceiling-ruling");
+    assert.match(printed ?? "", /^Ceiling ruling: W-900 stands at \S+( \S+)*$/, ran(`${row}: the hold prints the line`, seen));
+    const decide = (by: string, body: string): void => {
+      put(h.repo, "studio/decisions/D-902.md", decision(by, body).replace('"D-901"', '"D-902"'));
+    };
+    const landIt = (): void => {
+      git(h.repo, ["add", "--", "studio/decisions/D-902.md"]);
+      git(h.repo, ["commit", "-q", "-m", "docs(decisions): D-902", "--", "studio/decisions/D-902.md"]);
+    };
+    // a decision only on disk: held
+    decide("producer", printed!);
+    specHeld(specNext(h), `${row}: a decision only on disk stays held`, problem);
+    // landed, naming another contract (signature 1's): held
+    const other = contractIn(h, 1);
+    assert.notEqual(`Ceiling ruling: W-900 stands at ${other}`, printed, "signature 1 pins another contract");
+    decide("producer", `Ceiling ruling: W-900 stands at ${other}`);
+    landIt();
+    specHeld(specNext(h), `${row}: a decision naming another contract stays held`, problem);
+    // landed, the exact printed line, by the production magister: stands
+    decide("producer", printed!);
+    landIt();
+    const out = specNext(h);
+    stands(out, `the exact line discharges ${row}`);
+    assert.equal(out.kv.get("ceiling"), `${STOOD}; its contract move from ci/W-900-spec-3.log is ruled by decisions/D-902.md`, ran(`${row}: the ceiling line names the ruling`, out));
+  };
+  discharges("w834-b4-unheaded", 5, "a signature with no contract header", /and ci\/W-900-spec-5\.log carries no # contract: header of the current brief: a leads' meet/);
+  discharges("w834-b4-unread", 3, "a reviewed signature with no contract header", /and the signature a Sol spec review read, ci\/W-900-spec-3\.log, carries no # contract: header: a leads' meet/);
 });

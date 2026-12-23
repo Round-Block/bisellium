@@ -9,7 +9,7 @@
  */
 import { join } from "node:path";
 import { listMd, readFront } from "@bisellium/adapter-native";
-import { readDeltaReview } from "@bisellium/commands/brief-contract.js";
+import { readDeltaReview, readReviewCeiling } from "@bisellium/commands/brief-contract.js";
 import type { Finding, RuleOpts } from "../check.js";
 
 type Dict = Record<string, unknown>;
@@ -43,4 +43,17 @@ export function checkDeltaReview(root: string, opts: RuleOpts): Finding[] {
       open.push(block(`lessons/${p.split("/").pop()}`, `an escape of the delta rule is recorded while spec.delta_review is on: D-246 item 2 switches it off at once (spec: { delta_review: off }), then a leads' meet; its decision closes the lesson (addressed_by)`));
   }
   return open;
+}
+
+/**
+ * `checkReviewCeiling` (W-834 slice 1, D-302 ruling 3) — `spec.review_ceiling`, block. In an officina that declares a spec
+ * reviewer (`spec_reviewer` or `spec_seats`), the Sol spec review ceiling must be written: `spec: { review_ceiling: <n> }` in
+ * bisellium.yml, read by `readReviewCeiling`, `next`'s one reader. A missing or malformed key blocks (next reads it as no
+ * ceiling, so the ceiling is never silently off). Reads the manifest only; never throws.
+ */
+export function checkReviewCeiling(_root: string, opts: RuleOpts): Finding[] {
+  const m = opts.manifest;
+  if (!isDict(m) || (m["spec_reviewer"] === undefined && m["spec_seats"] === undefined)) return [];
+  const read = readReviewCeiling(m);
+  return read.problem === undefined ? [] : [{ rule: "spec.review_ceiling", level: "block", where: "bisellium.yml#spec.review_ceiling", message: `${read.problem}: the Sol spec review ceiling (D-302 ruling 3); next reads it as no ceiling` }];
 }

@@ -35,7 +35,7 @@ import { admitLightGates, currentLightCommands, fullGateRuns, lightLogRel, liter
 import { webBuild, webBuildReason } from "@bisellium/commands/web-build.js";
 import { branchUiRuling, censorRefusal, censorSella, effectiveProbationes, inspectUiDesignInput, isNativeOpusKind, isUiLeadLog, readContainedRegularFile, terminalHalt, tookLadder, uiReviewSuperseded, unliftableHalt, utcTimestampProblem, type NativeRecord } from "@bisellium/commands/opus-model.js";
 import { behaviourItems, ownedFiles, readBriefForm, readBriefLimit, readRedOrder } from "@bisellium/commands/brief-admission.js";
-import { contractHeader, isContractHeader, readDeltaReview } from "@bisellium/commands/brief-contract.js";
+import { contractHeader, isContractHeader, readDeltaReview, readReviewCeiling } from "@bisellium/commands/brief-contract.js";
 import { briefAdmissionProblems } from "@bisellium/commands/lifecycle.js";
 import { CLASS_TAG, SESSION_ID, buildReviewDrift, designOf, readSequence, parseVerdictLog, readBuildReviewConfig, readBuildRounds, readDesignMagister, readSourceExcludes, readUiSpecPairing, readWorktreeManifest, type BuildReviewConfig, type BuildReviewRound } from "@bisellium/commands/verdict.js";
 import { readLegacySigner, readSpecSeats } from "@bisellium/commands/spec-seats.js";
@@ -231,7 +231,7 @@ interface SpecReviewer {
   design: string;
 }
 /** Where the ordered architect/reviewer sequence of a source stands (only with a reviewer configured). */
-type SpecGate = { kind: "signature" } | { kind: "review"; signature: string; brief: string } | { kind: "failed"; review: string; failed: string[] } | { kind: "ready"; review: string } | { kind: "keeps"; review: string; fixes: string[] } | { kind: "split"; failed: string[] } | { kind: "invalid" };
+type SpecGate = { kind: "signature" } | { kind: "review"; signature: string; brief: string } | { kind: "failed"; review: string; failed: string[] } | { kind: "ready"; review: string } | { kind: "keeps"; review: string; fixes: string[] } | { kind: "split"; failed: string[] } | { kind: "ceiling"; count: number; ceiling: number } | { kind: "ceiling-meet"; line: string } | { kind: "invalid" };
 interface SpecEvidence {
   ok: boolean;
   why: string;
@@ -320,8 +320,8 @@ function signedAtReady(rec: Dict, seats: string[]): string | undefined {
 }
 
 /** The brief with the six design-lex sections AND a passing architect spec log; with a reviewer, that signature then awaits its review. */
-function specEvidence(src: Src | undefined, id: string, design: string, reviewer: SpecReviewer | undefined, admit: (brief: string) => string[], ui: boolean, roster: SeatRoster, delta: boolean, bind = false): SpecEvidence {
-  return reviewer === undefined ? signedSpec(src, id, design, admit, bind, roster) : reviewedSpec(src, id, reviewer, admit, ui, roster, delta);
+function specEvidence(src: Src | undefined, id: string, design: string, reviewer: SpecReviewer | undefined, admit: (brief: string) => string[], ui: boolean, roster: SeatRoster, delta: boolean, ceiling: Ceiling | undefined, bind = false): SpecEvidence {
+  return reviewer === undefined ? signedSpec(src, id, design, admit, bind, roster) : reviewedSpec(src, id, reviewer, admit, ui, roster, delta, ceiling);
 }
 
 const hasSections = (brief: string, names: string[]): boolean => names.every((s) => new RegExp(`^##\\s+${esc(s)}\\s*$`, "im").test(brief));
@@ -500,7 +500,83 @@ function deltaReview(read: { n: number; rel: string; text: string | undefined }[
   return undefined;
 }
 
-function reviewedSpec(src: Src | undefined, id: string, reviewer: SpecReviewer, admit: (brief: string) => string[], ui: boolean, roster: SeatRoster, delta: boolean): SpecEvidence {
+/** W-834 slice 1 (D-302 ruling 3): the ceiling `spec.review_ceiling` sets, and the reader of a landed ruling on a held move (behaviour 4). */
+interface Ceiling {
+  limit: number;
+  ruled: (line: string) => string | undefined;
+}
+/** W-834 (meet 2790 item 2, the leads' question 1): the contract digests a signature at the ceiling may not move without a leads' meet. */
+const CEILING_GUARDED = ["intent", "behaviours", "domain", "interfaces", "files"] as const;
+const digestsOf = (header: string): Map<string, string> => new Map(header.split(" ").map((p) => [p.slice(0, p.indexOf(":")), p.slice(p.indexOf(":") + 1)]));
+
+/**
+ * W-834 slice 1 (D-302 ruling 3, meet 2790 item 2): a signature with no review above it, once the opus's valid Sol spec reviews
+ * reach the ceiling. Counted: every log of the source the strict `readSpecReview` accepts against its own brief, passed or failed,
+ * at any round; signatures are never counted. Never called on a kind: ui opus (D-303 ruling 1: Sol only).
+ * Below the ceiling, undefined (the review is ordered as before). At it, the anchor stands when its `# contract:` is the current
+ * brief's and the guarded digests equal those of the newest signature a counted review read (the newest valid signature below
+ * that review pinning its brief).
+ */
+function atCeiling(read: { n: number; rel: string; text: string | undefined }[], anchor: { n: number; rel: string; text: string | undefined }, id: string, reviewer: SpecReviewer, brief: string, roster: SeatRoster, ceiling: Ceiling): { gate: SpecGate; why: string; ok: boolean } | undefined {
+  const counted = read.filter((l) => l.text !== undefined && !("error" in readSpecReview(l.text, id, l.n, reviewer, ownBrief(l.text, id, l.rel), l.rel, roster)));
+  if (counted.length < ceiling.limit) return undefined;
+  const at = `${counted.length} valid Sol spec reviews (${counted.map((l) => l.rel).join(", ")}), ceiling ${ceiling.limit} (D-302 ruling 3)`;
+  const gate: SpecGate = { kind: "ceiling", count: counted.length, ceiling: ceiling.limit };
+  const newest = counted[counted.length - 1]!;
+  const pin = ownBrief(newest.text!, id, newest.rel);
+  const signer = read.filter((s) => s.n < newest.n && s.text !== undefined).reverse().find((s) => !("error" in readSpecSignature(s.text!, id, s.n, reviewer.design, pin, s.rel, roster)));
+  const mine = contractOf(anchor.text ?? "", id, anchor.rel);
+  const theirs = signer === undefined ? undefined : contractOf(signer.text!, id, signer.rel);
+  // the line a decision holds to discharge the hold (behaviour 4): this opus and the anchor's whole contract, so no other move
+  const held = (problem: string): { gate: SpecGate; why: string; ok: boolean } => ({
+    gate: { kind: "ceiling-meet", line: `Ceiling ruling: ${id} stands at ${contractHeader(brief)}` },
+    ok: false,
+    why: `${anchor.rel} is at the Sol spec ceiling, ${at}, and ${problem}: a leads' meet chooses a named limit, a split or a park (meet 2784 item 5); a named limit or a split is discharged by a decision of the production magister, landed on master, holding the ceiling-ruling line`,
+  });
+  // review round 1 finding 1: the two missing-header holds print the line too, so the landed line discharges them as it does the moved-digest hold
+  const discharged = (): { gate: SpecGate; why: string; ok: boolean } | undefined => {
+    const ruled = ceiling.ruled(`Ceiling ruling: ${id} stands at ${contractHeader(brief)}`);
+    return ruled === undefined ? undefined : { gate, ok: true, why: `${anchor.rel} stands without a Sol spec review: ${at}; its contract move from ${signer?.rel ?? "(none found)"} is ruled by decisions/${ruled}.md` };
+  };
+  if (mine === undefined || mine !== contractHeader(brief)) return discharged() ?? held(`${anchor.rel} carries no # contract: header of the current brief`);
+  if (signer === undefined || theirs === undefined) return discharged() ?? held(`the signature a Sol spec review read, ${signer?.rel ?? "(none found)"}, carries no # contract: header`);
+  const moved = CEILING_GUARDED.filter((k) => digestsOf(mine).get(k) !== digestsOf(theirs).get(k));
+  if (moved.length === 0) return { gate, ok: true, why: `${anchor.rel} stands without a Sol spec review: ${at}; its guarded contract digests equal ${signer.rel}'s` };
+  const ruling = ceiling.ruled(`Ceiling ruling: ${id} stands at ${mine}`);
+  if (ruling !== undefined) return { gate, ok: true, why: `${anchor.rel} stands without a Sol spec review: ${at}; its contract move from ${signer.rel} is ruled by decisions/${ruling}.md` };
+  return held(`it moved ${moved.join(", ")} from ${signer.rel}, the newest signature a Sol spec review read`);
+}
+
+/**
+ * W-834 slice 1 (behaviour 4): the decision that discharges a ceiling hold, or undefined. Read from master's committed tree
+ * (`f.trunk`): a `decisions/D-<n>.md` whose front matter parses, whose `id` is its file name, whose `by` is the production
+ * magister (sella_aliases read), and whose raw body (untrimmed, LF or one CR before the LF) holds `line` as a whole line. The line names the opus and the anchor's whole
+ * contract, so the same decision never discharges another opus or a later, different move. The first such file in name order.
+ */
+function ceilingRuling(f: Facts, line: string): string | undefined {
+  const magister = factsProduction(f);
+  const src = f.trunk;
+  if ("error" in magister || src === undefined) return undefined;
+  for (const name of src.list("decisions").sort()) {
+    const m = /^(D-[0-9]+)\.md$/.exec(name);
+    const text = m === null ? undefined : src.read(`decisions/${name}`);
+    if (m === null || text === undefined) continue;
+    let doc: { data: unknown; body: string; raw: string };
+    try {
+      doc = parseFrontMatter<unknown>(text, `decisions/${name}`);
+    } catch {
+      continue;
+    }
+    const by = isDict(doc.data) ? str(doc.data["by"]) : undefined;
+    if (!isDict(doc.data) || doc.data["id"] !== m[1] || by === undefined || !sameSella(f.manifest, by, magister.id)) continue;
+    // the raw body after the front matter: parseFrontMatter's body is trimmed, which would let trailing spaces on the final line pass
+    const rawBody = /^---\r?\n[\s\S]*?\r?\n---\r?\n?([\s\S]*)$/.exec(doc.raw)?.[1] ?? "";
+    if (rawBody.split("\n").some((l) => (l.endsWith("\r") ? l.slice(0, -1) : l) === line)) return m[1];
+  }
+  return undefined;
+}
+
+function reviewedSpec(src: Src | undefined, id: string, reviewer: SpecReviewer, admit: (brief: string) => string[], ui: boolean, roster: SeatRoster, delta: boolean, ceiling: Ceiling | undefined): SpecEvidence {
   if (src === undefined) return { ok: false, why: "no signed spec on the committed trunk", maxRound: 0, anyLog: false, gate: { kind: "signature" } };
   const names = src.list("ci").filter((name) => name.startsWith(`${id}-spec-`));
   const logs: { n: number; rel: string }[] = [];
@@ -534,6 +610,10 @@ function reviewedSpec(src: Src | undefined, id: string, reviewer: SpecReviewer, 
   const review = reviews[0] ?? (delta ? deltaReview(read, anchor, id, reviewer, brief, ui, roster) : undefined);
   const failed = failedSpecReviews(read, id, reviewer, roster, delta);
   if (review === undefined && failed.length >= 2) return { ...signed({ kind: "split", failed }, `${briefRel(id)}, ${anchor.rel} stand without a third review (D-061 §4)`), ok: true };
+  // W-834 slice 1 (D-302 ruling 3): at the Sol spec ceiling a new signature stands without a review, after the split road;
+  // the ceiling counts Sol spec reviews only, so a kind: ui opus never meets it and keeps D-061 §4's road (D-303 ruling 1)
+  const top = review === undefined && ceiling !== undefined && !ui ? atCeiling(read, anchor, id, reviewer, brief, roster, ceiling) : undefined;
+  if (top !== undefined) return { ...signed(top.gate, top.why), ok: top.ok };
   if (review === undefined) return signed({ kind: "review", signature: anchor.rel, brief }, `${anchor.rel} is signed and awaits the spec review`);
   if (reviews.length > 1) return result(`${reviews[1]!.log} is a second reviewer verdict after ${anchor.rel} with no signature between them; a newer signature must come first`, { kind: "invalid" });
   // W-297 (D-086 A): blockers that all keep the design are required build fixes, not a second spec round
@@ -1234,6 +1314,13 @@ export function deriveNext(f: Facts): Derived {
 }
 
 function deriveLadder(f: Facts): Derived {
+  // W-834 slice 1: a line the spec rung leaves for whatever rung is named (a signature that stands at the Sol spec ceiling)
+  const notes: [string, string][] = [];
+  const d = ladderStep(f, notes);
+  return notes.length === 0 ? d : { ...d, extra: [...notes, ...d.extra] };
+}
+
+function ladderStep(f: Facts, notes: [string, string][]): Derived {
   const { id } = f;
   const rec = f.branchRecord ?? f.trunkRecord ?? {};
   const named = (step: Step, actor: string, why: string, command?: string, extra: [string, string][] = [], pr?: Pr): Derived => ({ step, status: "named", actor, why, ...(command === undefined ? {} : { command }), ...(pr === undefined ? {} : { pr }), extra });
@@ -1290,6 +1377,9 @@ function deriveLadder(f: Facts): Derived {
   const admit = lightAdmission(f);
   // W-699 (D-246 item 2): the main checkout's switch, so an off merged to master holds every opus at once
   const delta = readDeltaReview(f.manifest).on;
+  // W-834 slice 1 (D-302 ruling 3): the main checkout's switch, as delta's; missing or malformed is no ceiling (check blocks)
+  const limit = readReviewCeiling(f.manifest).ceiling;
+  const ceiling = limit === undefined ? undefined : { limit, ruled: (line: string) => ceilingRuling(f, line) };
   // W-206: once opus/<id> exists the branch owns the spec (D-021): it is judged there, and every order names its worktree
   // ponytail: only with a reviewer; without one signedSpec pins no brief, so an amendment never un-passes the spec (today's rung)
   const onOpus = f.tip !== undefined && reviewer !== undefined;
@@ -1325,11 +1415,12 @@ function deriveLadder(f: Facts): Derived {
   // an unlistable worktree ci/ cannot carry the spec, so the committed branch is judged instead: once it has passed, the later rungs'
   // worktree handling is unchanged (the review rung holds on the same ci/); until then nothing can be ordered
   const ciProblem = onOpus && f.wt.usable ? f.wtCiProblem() : undefined;
-  const committed = ciProblem === undefined ? undefined : specEvidence(gitSrc(f.repo, `refs/heads/opus/${id}`, f.studioRel), id, signer, reviewer, admit, ownerUi, owner.manifest, delta);
+  const committed = ciProblem === undefined ? undefined : specEvidence(gitSrc(f.repo, `refs/heads/opus/${id}`, f.studioRel), id, signer, reviewer, admit, ownerUi, owner.manifest, delta, ceiling);
   if (ciProblem !== undefined && !committed!.ok) return hold("spec", ciProblem);
   // pending spec work (an edited brief or a new log) cannot be judged beside an unlistable ci/: only an unchanged worktree goes on
   if (ciProblem !== undefined && changed !== undefined && !("error" in changed) && changed.spec.length > 0) return hold("spec", `${ciProblem}; the spec work pending in the worktree is not committed`);
-  const spec = committed ?? specEvidence(pending, id, signer, reviewer, admit, ownerUi, owner.manifest, delta, pre);
+  const spec = committed ?? specEvidence(pending, id, signer, reviewer, admit, ownerUi, owner.manifest, delta, ceiling, pre);
+  if (spec.ok && spec.gate?.kind === "ceiling") notes.push(["ceiling", spec.why]);
   // W-381 (D-070 C, D-076 D): the newest failed spec review (a revision's, a keeps-only branch's, or the two-review split's)
   // whose S1 blocker names a class seen before in another opus holds the spec until a title names the class
   const g = spec.gate;
@@ -2099,6 +2190,8 @@ function specOrder(f: Facts, reviewer: SpecReviewer, ev: SpecEvidence, maxRound:
     });
   }
   if (ev.gate?.kind === "invalid") return { step: "spec", status: "held", actor: "producer", why: ev.why, extra: [] };
+  // W-834 slice 1: a moved guarded contract at the Sol spec ceiling waits for a leads' meet; the line is what discharges it
+  if (ev.gate?.kind === "ceiling-meet") return { step: "spec", status: "held", actor: "producer", why: ev.why, extra: [["ceiling-ruling", ev.gate.line]] };
   if (ev.gate?.kind === "review") {
     // W-196: a signed brief that fails admission goes back to the architect, never to the reviewer.
     const limit = readBriefLimit(f.manifest.brief_behaviour_limit);
