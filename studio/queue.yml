@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: ~, E2: ~, UI0: W-721 }
+    lanes: { E1: W-555, E2: W-823, UI0: W-721 }
+    # s354 producer's call (flow; D-311): E2 takes W-823 (spec signed r4, Sol spec round 4 PASS, Patron approved its design 2026-12-24; next through the gh stand-in held it at branch: no free lane). E1 is pinned to W-555 (D-304: its protected lane). W-842 is done and held till W-851, so it loses nothing and needs no lane; W-849 gates turning auto-merge on (D-310 B), not W-823's branch
     # s350 producer's call (flow): W-845 done (ca93bd4d) and W-834 done: both ranked entries pruned and both lanes freed; W-842 stays ranked (building, done held till W-851); placement is next --all's (s350: E1 takes W-842, E2 takes W-555); the earlier wording "W-555 takes its lane at its branch rung" was wrong (L-536)
     # s342 producer's call (flow; D-307 A): W-842 merged and done (0b3ae602); E1 takes W-845 (row-87 test fix; spec signed round 2, Sol spec round 3 PASS)
     # s339 D-307 A (Patron ruling, leads' meet e1-park-meet-2932, 4-0 road c): E1 takes W-842 (merges on its recorded evidence, D-289 hand merge, row 87 a known load flake); W-844 drops to deferred, parked (D-306 C), replaced by W-845
@@ -57,10 +58,11 @@ queues:
     # s325 meet w788-nosol-meet-2790 (4/4), D-302: W-834 slice 1 (next honours the Sol spec ceiling) ranked directly ahead of W-788's round-9 signature; its later slices follow W-788, ahead of W-833 and W-763
       - { opus: W-555, says: "FIRST end-state, no schema (D-212, D-213 item 2): one occupancy fn in queue.ts; next skips, see W-806; advisory lanes; absorbs W-636; meet 2541 item 6; +W-806, E1 (D-304)", folded: [W-478, W-806], next_ts: true }
     # s339 D-306 A: W-764 and W-823 thawed and ranked directly ahead of W-788 (merge gate carriers; W-764 install step 11, W-823 CI port + auto-merge workflow)
-      - { opus: W-764, says: "Forgejo forge on the box; thawed D-306 A for install step 11 only: branch protection values on stock settings; brief revision + spec round owed; ops-lead; 3 points" }
+      - { opus: W-764, says: "Forgejo forge on the box; thawed D-306 A for install step 11 only; split at the Sol ceiling (D-311): signed round 5 at revision 3's digests, the merge-gate wall is W-852; ops-lead; 3 points" }
     # s348 leads' meet w845-leads-meet-3003 point 4 (3 of 4): W-849 directly after W-764 (the runner fence precedes W-823's runner jobs and MERGER_TOKEN, D-310 B)
       - { opus: W-849, says: "Runner fence for pull-request jobs; before W-823's runner jobs and MERGER_TOKEN (D-310 B); ops-lead; task M8/2; s348 meet 3003" }
       - { opus: W-823, says: "CI port to the forge's runner + one small auto-merge workflow only (thawed D-306 A); status bridge CUT; no brief yet; ops-lead" }
+    # s354 D-311: W-852 (merge-gate wall, split from W-764) is to be ranked directly after W-823, ahead of W-848, once the Patron greenlights it
     # s348 leads' meet w845-leads-meet-3003 point 4 (3 of 4): W-848 directly after W-823, ahead of W-788 (value 1 detector, depends on W-764, displaces no carrier)
       - { opus: W-848, says: "forge.walls reads srv-sync's last result directly; depends on W-764; ops-lead; task M8/1; s348 meet 3003" }
     # s310 producer's call (flow; meet w764-scope-meet-2688, D-289 am.32): order becomes W-788, W-763, W-764 (W-788 moved up from directly after W-518); E1 holds W-788; W-763 stays branched and holds (no Sol round 5, no ci) until W-788 merges, then it retakes E1; W-764 drops to third, scope narrowed by the same amendment
