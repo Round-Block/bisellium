@@ -13,7 +13,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 ## Boot (every fresh session, before any dispatch)
 
 1. Read lex `studio/leges/production.md` §1-§8, §10-§11; SessionStart injects §9 and runbook once `bisellium` is at master.
-2. Run: `bash scripts/agent-workspace.sh verify --inside`; `npm run -s bisellium -- next --all --studio studio --repo .` (read-only); `git status --short`; `node ~/.bisellium-evidence/handoff-check.mjs .`.
+2. Run: `bash scripts/agent-workspace.sh verify --inside`; `bash ~/.bisellium-evidence/lane-table/lane-table.sh` (fresh `next --all`); `git status --short`; `node ~/.bisellium-evidence/handoff-check.mjs .`.
 3. Roles. `ladder-runner` runs every record write (`next --perform`, `verdict`, `review`, `red`, `ready`, `done`, `branch`, `merge`); guard (W-364) refuses main-thread ladder writes, §9 step 0 too (lex fix owed). Engineering: Sonnet builders, Opus 5.5 architect, Codex `gpt-5.6-sol` review (D-066 C, D-072). `kind: ui`: Codex Sol drafts/signs, Opus 5.5 reviews spec, Codex `gpt-5.6-terra` builds; `next` names build reviewer (D-150 C). `clerk` edits text only.
 4. Known traps (line opens `Standing:` or `Until W-<n>:`, its retiring opus; max 12; `check` refuses a done opus's line):
 - Until W-631: build-review prints no model/prompt; `run --sella builder --opus` fails ci (fresh clone); `run --sella producer --no-worktree … ci --opus <id>` works after `npm ci --cache ~/.bisellium-evidence/npm-cache`; branch-only opus packet/verdict/review print main studio (use clone's); runner write passes classifier only if in brief; failed-review dispatch needs `Route:` + route body; denial or crossed stop: causal lead's route, never lift, resend or ask the Patron past it.
@@ -41,7 +41,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-285: CI on box, bar ~40min. No laptop: evidence lost.
 - D-288: W-751 keeps 10 behaviours, dissent.
 - w751-cap-meet-1937: no 3rd W-751 spec round; rows to W-763.
-6. Kept models: architect brief ~/.bisellium-evidence/architect-dispatch-model.md; builder brief `studio/prompts/builder-brief.md`; spec review `studio/prompts/spec-review.md` as a LIVE KIT (W-518 r5, no bare script); checkpoint checkpoint-w608.py; daily retro kit dr-lane/run.sh (refuses, see Owed); usage usage/usage-reading.sh <label>; done rung dones-w795-2536 (Patron prune between parts, till W-622).
+6. Kept models: architect brief ~/.bisellium-evidence/architect-dispatch-model.md; builder brief `studio/prompts/builder-brief.md`; spec review `studio/prompts/spec-review.md` as a LIVE KIT (W-518 r5, no bare script); checkpoint checkpoint-w608.py; daily retro kit dr-lane/run.sh (refuses, see Owed); usage usage/usage-reading.sh <label>; done rung dones-w795-2536 (Patron prune between parts, till W-622); close-out `handoff-check.mjs --close .`; review handoff-review-kit/run.sh; meets meet-runner/run.sh.
 7. Use `npm run -s bisellium --` (PATH's `bisellium` stale). `next` cleanup may leave an empty folder (W-227); never hand-delete. After a stray `cd` into `.worktrees/`, start a new process, not `/clear`. Agent clone ff after a hand merge: Patron's `!` (W-788 removes it).
 
 ## Artifacts
@@ -74,8 +74,8 @@ Also owed (s310, w764-scope-meet-2688): ops-lead seat prompt (route w751-specr2-
 
 Owed work: W-783 (routes 2493/2498/2500, meet 2502-3); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
-Next (s352; unbranched unless said):
-0. Local commits ride next land. D-304 order: W-555 (W-555-respec-3015): owes census dispute, sign, Sol. W-764: `next` branch-held; r4b owes sign. W-823: Sol FAIL (1 S1, design changes; 1 round left); `next` holds at architect: route, then revise. Meet 3019 follow-ups. W-842 held: hand merge uncertified. W-844 halted. State: 2023+.
+Next (s353; unbranched unless said):
+0. W-823: revision 4 signed (spec-3.log); run Sol round 4 per W-823-specreview-live/r4/ladder-brief-round.md; on PASS ask Patron design approval. W-555: census dispute, sign, Sol. W-764: `next` branch-held; r4b owes sign. W-844 halted. State: 2029+.
 1. D-304 order: W-555 (+W-806), W-764 step 11, W-849, W-823, W-848, W-788, W-721, W-732. Frozen: W-843 W-835 W-836 W-837 W-838 W-839 W-840 W-833 W-841 W-763 W-773 W-750 W-767 W-754 W-781 W-825 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-751 W-824 W-822 W-780 W-799 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831 W-817 W-810 W-789; then W-518 W-520; W-787 done as W-792.
 2. Frozen too: W-771 W-785 W-776 W-772 W-775 W-777 W-778. Unranked: W-782 W-783.
 Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
