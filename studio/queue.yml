@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-555, E2: W-823, UI0: W-721 }
+    lanes: { E1: W-555, E2: W-157, UI0: W-721 }
+    # s359 D-314 item 6 (E2 takes W-157, W-074 if the architect's Files-owned overlap check against W-555 fails; W-823 parked, D-314 item 5)
     # s354 producer's call (flow; D-311): E2 takes W-823 (spec signed r4, Sol spec round 4 PASS, Patron approved its design 2026-12-24; next through the gh stand-in held it at branch: no free lane). E1 is pinned to W-555 (D-304: its protected lane). W-842 is done and held till W-851, so it loses nothing and needs no lane; W-849 gates turning auto-merge on (D-310 B), not W-823's branch
     # s350 producer's call (flow): W-845 done (ca93bd4d) and W-834 done: both ranked entries pruned and both lanes freed; W-842 stays ranked (building, done held till W-851); placement is next --all's (s350: E1 takes W-842, E2 takes W-555); the earlier wording "W-555 takes its lane at its branch rung" was wrong (L-536)
     # s342 producer's call (flow; D-307 A): W-842 merged and done (0b3ae602); E1 takes W-845 (row-87 test fix; spec signed round 2, Sol spec round 3 PASS)
@@ -57,6 +58,10 @@ queues:
     # s339 D-307 B (Patron ruling, leads' meet e1-park-meet-2932, 4-0): W-845 ranked directly after W-842, replacing parked W-844
     # s325 meet w788-nosol-meet-2790 (4/4), D-302: W-834 slice 1 (next honours the Sol spec ceiling) ranked directly ahead of W-788's round-9 signature; its later slices follow W-788, ahead of W-833 and W-763
       - { opus: W-555, says: "FIRST end-state, no schema (D-212, D-213 item 2): one occupancy fn in queue.ts; next skips, see W-806; advisory lanes; absorbs W-636; meet 2541 item 6; +W-806, E1 (D-304)", folded: [W-478, W-806], next_ts: true }
+    # s359 D-314 item 5 (forge opera behind product; W-823 parked, its halt by the verb owed after the set-aside chore): W-844 ranked directly after W-555, moved here from deferred
+      - { opus: W-844, says: "Health row survives suite load, test only; row-87 cause as ONE opus, assertion capture is step 1 (D-314; reused); engineering-lead; task M8/2; s334; halted, lift cites D-314" }
+    # s359 D-314 item 5: W-788's entry moved up to directly after W-844, ahead of the forge entries (W-764, W-849, W-823, W-852, W-848), which keep their relative order; W-732 stays behind them
+      - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
     # s339 D-306 A: W-764 and W-823 thawed and ranked directly ahead of W-788 (merge gate carriers; W-764 install step 11, W-823 CI port + auto-merge workflow)
       - { opus: W-764, says: "Forgejo forge on the box; thawed D-306 A for install step 11 only; split at the Sol ceiling (D-311): signed round 5 at revision 3's digests, the merge-gate wall is W-852; ops-lead; 3 points" }
     # s348 leads' meet w845-leads-meet-3003 point 4 (3 of 4): W-849 directly after W-764 (the runner fence precedes W-823's runner jobs and MERGER_TOKEN, D-310 B)
@@ -66,8 +71,7 @@ queues:
       - { opus: W-852, says: "Forge merge-gate wall: srv-sync gate, token lifecycle; split from W-764 (D-311), carries D-310 Amendment 1; depends on W-823 and W-764; ops-lead; task M8/3; s354" }
     # s348 leads' meet w845-leads-meet-3003 point 4 (3 of 4): W-848 directly after W-823, ahead of W-788 (value 1 detector, depends on W-764, displaces no carrier)
       - { opus: W-848, says: "forge.walls reads srv-sync's last result directly; depends on W-764; ops-lead; task M8/1; s348 meet 3003" }
-    # s310 producer's call (flow; meet w764-scope-meet-2688, D-289 am.32): order becomes W-788, W-763, W-764 (W-788 moved up from directly after W-518); E1 holds W-788; W-763 stays branched and holds (no Sol round 5, no ci) until W-788 merges, then it retakes E1; W-764 drops to third, scope narrowed by the same amendment
-      - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
+    # s310 producer's call (flow; meet w764-scope-meet-2688, D-289 am.32): order becomes W-788, W-763, W-764 (W-788 moved up from directly after W-518); E1 holds W-788; W-763 stays branched and holds (no Sol round 5, no ci) until W-788 merges, then it retakes E1; W-764 drops to third, scope narrowed by the same amendment [s359: W-788's entry moved up, directly after W-844; D-314 item 5]
     # s326 leads' meet w834-slice1-meet-2802 (item A4, 4-0; item C9 iii, 4-0)
     # + D-303: W-834's five child opera ranked directly after W-788, ahead
     # of W-833 and W-763; W-840 ranked directly after W-839
@@ -92,6 +96,8 @@ queues:
     # s308 producer's call (flow; D-270 s306 items 6-7, producer's s306 slice call): W-822 (W-751's follow-on) ranked directly after W-751, ahead of W-821
     # s311 D-289 am.30 (Patron s304, meet 2665) + am.33 (meet gh-unflag-meet-2693): W-823, W-824 ranked directly after W-751, ahead of W-822 (producer's flow call s311)
       - { opus: W-732, says: "Remote box off-box backup: restic keep 7 daily/8 weekly/12 monthly + status file + check row; hash-checked restore run; before W-800/W-801 delete; ops-lead; meet 2553 item 8" }
+    # s359 D-313 + D-314 item 7: W-831 ranked directly after W-732, moved here from deferred (the ONE process slot)
+      - { opus: W-831, says: "Boot digest under a budget: boot section + newest update only, update size cap; switch + check row; W-825; ops-lead; task M3/2; s315; the ONE process slot (D-314); scope in D-313" }
     # s292 D-289 am.27 (ops-lead route w518-lightgate-route-2609 items 7,
     # 9, 10; producer's sequencing, production.md §2): W-817 parks here,
     # behind the forge head block (D-301, D-289 am.29), instead of ahead
@@ -226,8 +232,7 @@ cut:
   # s339 D-306 A: W-789 moved here from deferred (named a cut by D-306 A, merge-gate-meet-r2-2928)
   - { opus: W-789, says: "Test row pins the hand-merge switch values (D-289, W-769) on the real studio, in a file listed in test:record; meet 2253; engineering-lead; task M8/2; s221; frozen, D-304" }
 deferred:
-  # s339 D-307 A/E: W-844 moved here from engineering next (ranked entry removed above); PARKED, D-306 C; replaced by W-845 (D-307)
-  - { opus: W-844, says: "Health row survives suite load, test only: next-world.test.ts helpers (live child, zombie deadline); engineering-lead; task M8/2; s334; PARKED, D-306 C; replaced by W-845 (D-307)" }
+  # s359 D-314 item 5: W-844 moved from here to the engineering ranked list, directly after W-555 (row-87 cause, reused; producer's call on a 2-2 leads' split)
   - { opus: W-500, says: "Runs screen and its theatre view: after MVP (Patron 2026-11-05); status in its record" }
   - { opus: W-441, says: "sign-in and welcome-back summary: after MVP (Patron 2026-11-15)" }
   - { opus: W-524, says: "remove the greenlit state and greenlight verb; after M4 (D-186, D-187)" }
@@ -477,7 +482,7 @@ deferred:
   - { opus: W-828, says: "prototype-replay.ts:23 reads zero-padded [PATCH 01/20] subjects and names finding-pair patches; hit by W-751, W-788, W-764; engineering-lead; bug M7/1; s314; frozen, D-304" }
   - { opus: W-829, says: "next compares only qa-lead between branch/master; add qa-reviewer-engineering's row, red on a change; meet 2710 item 2; engineering-lead; bug M8/1; s315; frozen, D-304" }
   - { opus: W-830, says: "Forgejo kit README reboot step has no remover; cause fix or drop with receipt; W-764 spec r1 finding 6; after W-764; ops-lead; task M8/1; s315; frozen, D-304" }
-  - { opus: W-831, says: "Boot digest under a budget: handoff's boot section + newest update only, update size cap, greenlit lists out; switch + check row; W-825; ops-lead; task M3/2; s315; frozen, D-304" }
+  # s359 D-313 + D-314 item 7: W-831 moved from here to the engineering ranked list, directly after W-732 (the ONE process slot)
   - { opus: W-832, says: "Review drift check reads only its own opus; engineering-lead; bug M8; s315; frozen, D-304" }
   - { opus: W-833, says: "Fix check runs through codex-ro for runners; ops-lead; task M8/2; s322; frozen, D-304" }
   - { opus: W-835, says: "Review routing: trigger tag on blocking findings; ops-lead; subtask M8/2; s326; held, D-304" }
@@ -491,3 +496,5 @@ deferred:
   - { opus: W-846, says: "Record readers strip CR only within CRLF, every census reader; route 2971 10b; after W-834; engineering-lead; bug M8/1; s344; greenlit; frozen, D-304" }
   - { opus: W-847, says: "Light gates run repo-wide inventories; red accepts an inventory FAIL row; route 2962 step 10; after W-834; engineering-lead; task M8/2; s344; greenlit; frozen, D-304" }
   - { opus: W-853, says: "Lesson evidence must be tracked on master: lesson.evidence reads the working tree, clean clones fail; meet w764-sign-meet-3062; engineering-lead; bug M8/1; s355; greenlit; frozen, D-304" }
+  - { opus: W-854, says: "Ordering halts lift when their opus lands; meet w788-lift-meet-3078; engineering-lead; task M8/1; s359; greenlit, frozen behind the process slot (D-314 item 1)" }
+  - { opus: W-855, says: "Handoff review reads the reviewed tree's facts; meet handoff-review-circle-meet-3067; ops-lead; task M8/1; s359; greenlit, frozen behind the process slot (D-314 item 1)" }
