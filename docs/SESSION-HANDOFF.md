@@ -40,6 +40,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 - D-284: forge to Forgejo (tailnet); GH/Codeberg mirrors.
 - D-285: CI on box, bar ~40min. No laptop: evidence lost.
 - D-288: W-751 keeps 10 behaviours, dissent.
+- D-312: ui greenlit at filing; plain `greenlight`, never --auto, never a Patron item (W-775).
 - w751-cap-meet-1937: no 3rd W-751 spec round; rows to W-763.
 6. Kept models: architect brief ~/.bisellium-evidence/architect-dispatch-model.md; builder brief `studio/prompts/builder-brief.md`; spec review `studio/prompts/spec-review.md` as a LIVE KIT (W-518 r5, no bare script); checkpoint checkpoint-w608.py; daily retro kit dr-lane/run.sh (refuses, see Owed); usage usage/usage-reading.sh <label>; done rung dones-w795-2536 (Patron prune between parts, till W-622); close-out `handoff-check.mjs --close .`; review handoff-review-kit/run.sh; meets meet-runner/run.sh.
 7. Use `npm run -s bisellium --` (PATH's `bisellium` stale). `next` cleanup may leave an empty folder (W-227); never hand-delete. After a stray `cd` into `.worktrees/`, start a new process, not `/clear`. Agent clone ff after a hand merge: Patron's `!` (W-788 removes it).
@@ -66,7 +67,7 @@ Sol reviews: interim host /opt/bisellium-interim (D-270 s154) until W-751 (D-270
 
 Patron items unanswered: managed-settings gaps; sitting 2560 "Patron-only" (laptop, restic, no compaction; none block); D-281 "written as patron" (2585: D-300, ok till W-788 stage2).
 
-Owed filings: W-381 kill-rule; read-only pre-write (L-434/439); W-466 gate (L-443); W-580 re-rank post-W-763; W-771; W-813 (L-469); filing-greenlights opus; records-commit verb opus (meet 2733, after W-831); W-775 scope extend (meet 2733); W-825 record amend 'Directly after W-518'; Input-domain census opus (ops-lead; 2745 #4); route question's cause-to-seat table; L-542 check row; L-543 cache.
+Owed filings: W-381 kill-rule; read-only pre-write (L-434/439); W-466 gate (L-443); W-580 re-rank post-W-763; W-771; W-813 (L-469); records-commit verb opus (meet 2733, after W-831); W-775 scope extend (meet 2733); W-825 record amend 'Directly after W-518'; Input-domain census opus (ops-lead; 2745 #4); route question's cause-to-seat table; L-542 check row; L-543 cache.
 Also owed (D-301, 2655F): check row (order/kill_when ranked); production.md §2 (no omit/demote sans meet, +signer); W-754 rescope off GitHub; ops: unattended updates (forgejo-install.sh). D-304: production.md:123 agent identity; filing-test check row; halt-lift rule (meet).
 
 Also owed (Patron s305, "...through the cli"): meet-seat verbs (raw claude -p), Forgejo commit (kit scripts), queue rank; W-781/W-820 retire-verb owed.
@@ -74,8 +75,8 @@ Also owed (s310, w764-scope-meet-2688): ops-lead seat prompt (route w751-specr2-
 
 Owed work: W-783 (routes 2493/2498/2500, meet 2502-3); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
-Next (s354; unbranched unless said):
-0. W-823: Sol r4 PASSED, Patron approved design (2042): branch rung. W-764: next branch-held; Patron agreed split (3043, 2042): decision, opus, narrow, sign. W-555: census, sign, Sol. W-844 halted. State: 2034+.
+Next (s355; unbranched unless said):
+0. W-823: branch held (gh): Patron run-branch.sh. W-764: branch held (gh); first state 2055+. W-555: sign, Sol. W-844 halted. State 2055+.
 1. D-304 order: W-555 (+W-806), W-764 step 11, W-849, W-823, W-848, W-788, W-721, W-732. Frozen: W-843 W-835 W-836 W-837 W-838 W-839 W-840 W-833 W-841 W-763 W-773 W-750 W-767 W-754 W-781 W-825 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-751 W-824 W-822 W-780 W-799 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831 W-817 W-810 W-789; then W-518 W-520; W-787 done as W-792.
 2. Frozen too: W-771 W-785 W-776 W-772 W-775 W-777 W-778. Unranked: W-782 W-783.
 Greenlit (pending): W-074 W-157 W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-520 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
@@ -85,4 +86,4 @@ W-646 W-649 W-650 W-651 W-652 W-653 W-654 W-656 W-657 W-658 W-659 W-663 W-667 W-
 W-284 W-051 W-683 W-684 W-685 W-686 W-687 W-688 W-689 W-690 W-691 W-692 W-693 W-694 W-695 W-696 W-698.
 W-709. W-716 W-717 W-718 W-721 W-722. W-725; lifted (D-275): W-249 W-068. W-739 W-740 W-742 W-743. W-749 W-724 W-726.
 W-092 W-148 W-202 W-216 W-285 W-294 W-295 W-321 W-329 W-357 W-359 W-367 W-385 W-387 W-388 W-389 W-397 W-441 W-447 W-475 W-515 W-524 W-634 W-637 W-638 W-639 W-640 W-641 W-642 W-643 W-674 W-701 W-703 W-705 W-706 W-707 W-708 W-710 W-711 W-713 W-715 W-719 W-728 W-729 W-731 W-732 W-733 W-734 W-736 W-737 W-744 W-745 W-746 W-747 W-748 W-752 W-753 W-754 W-755 W-756 W-758. W-750. W-762. W-763 W-764 W-765 W-766 W-767 W-768 W-769.
-W-789. W-821. W-822. W-846 W-847 W-848 W-849 W-850 W-851.
+W-789. W-821. W-822. W-846 W-847 W-848 W-849 W-850 W-851 W-852 W-853.

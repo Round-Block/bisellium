@@ -62,7 +62,8 @@ queues:
     # s348 leads' meet w845-leads-meet-3003 point 4 (3 of 4): W-849 directly after W-764 (the runner fence precedes W-823's runner jobs and MERGER_TOKEN, D-310 B)
       - { opus: W-849, says: "Runner fence for pull-request jobs; before W-823's runner jobs and MERGER_TOKEN (D-310 B); ops-lead; task M8/2; s348 meet 3003" }
       - { opus: W-823, says: "CI port to the forge's runner + one small auto-merge workflow only (thawed D-306 A); status bridge CUT; no brief yet; ops-lead" }
-    # s354 D-311: W-852 (merge-gate wall, split from W-764) is to be ranked directly after W-823, ahead of W-848, once the Patron greenlights it
+    # s355 D-311, D-293 A: W-852 (merge-gate wall, split from W-764) ranked directly after W-823, ahead of W-848; greenlit by the plain verb at filing (not a Patron item)
+      - { opus: W-852, says: "Forge merge-gate wall: srv-sync gate, token lifecycle; split from W-764 (D-311), carries D-310 Amendment 1; depends on W-823 and W-764; ops-lead; task M8/3; s354" }
     # s348 leads' meet w845-leads-meet-3003 point 4 (3 of 4): W-848 directly after W-823, ahead of W-788 (value 1 detector, depends on W-764, displaces no carrier)
       - { opus: W-848, says: "forge.walls reads srv-sync's last result directly; depends on W-764; ops-lead; task M8/1; s348 meet 3003" }
     # s310 producer's call (flow; meet w764-scope-meet-2688, D-289 am.32): order becomes W-788, W-763, W-764 (W-788 moved up from directly after W-518); E1 holds W-788; W-763 stays branched and holds (no Sol round 5, no ci) until W-788 merges, then it retakes E1; W-764 drops to third, scope narrowed by the same amendment
@@ -487,5 +488,6 @@ deferred:
   - { opus: W-840, says: "Unenforced review rules: mechanism cells, routes, meet additions; ops-lead; task M8/2; s326; held, D-304" }
   - { opus: W-841, says: "Guard: killed background run no longer counts live; ops-lead; task M8/2; s327; frozen, D-304" }
   - { opus: W-843, says: "Audit probe before full ci, check rule (gap 2442); engineering-lead; task M8/2; s331; D-304: kept chore script, retire owed" }
-  - { opus: W-846, says: "Record readers strip CR only within CRLF, every census reader; route 2971 10b; after W-834; engineering-lead; bug M8/1; s344; backlog, Patron greenlight owed; frozen, D-304" }
-  - { opus: W-847, says: "Light gates run repo-wide inventories; red accepts an inventory FAIL row; route 2962 step 10; after W-834; engineering-lead; task M8/2; s344; backlog, Patron greenlight owed; frozen, D-304" }
+  - { opus: W-846, says: "Record readers strip CR only within CRLF, every census reader; route 2971 10b; after W-834; engineering-lead; bug M8/1; s344; greenlit; frozen, D-304" }
+  - { opus: W-847, says: "Light gates run repo-wide inventories; red accepts an inventory FAIL row; route 2962 step 10; after W-834; engineering-lead; task M8/2; s344; greenlit; frozen, D-304" }
+  - { opus: W-853, says: "Lesson evidence must be tracked on master: lesson.evidence reads the working tree, clean clones fail; meet w764-sign-meet-3062; engineering-lead; bug M8/1; s355; greenlit; frozen, D-304" }
