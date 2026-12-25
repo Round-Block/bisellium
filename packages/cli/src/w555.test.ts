@@ -7,7 +7,7 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { after, test } from "node:test";
@@ -176,4 +176,53 @@ test("W-555-b6 the real studio: queue.lanes is a registered rule id and never bl
   assert.ok(RULE_IDS.has("queue.lanes"), "queue.lanes is in the rule-id registry (the switch: a rule check can print)");
   const real = checkStudio(join(REPO_ROOT, "studio"), new Date(), { repo: REPO_ROOT });
   assert.deepEqual(real.findings.filter((f) => f.rule === "queue.lanes" && f.level !== "advise"), [], "every queue.lanes finding on the real studio is an advisory");
+});
+
+// ---- W-555-b6, --repo below the work-tree top (review round 1, finding 1) -------------------------------------------------
+/** A git repository whose work-tree top is above `--repo` (top/sub): the sample officina at sub/studio ("in"), or at sub itself ("at"). */
+function nestedWith(tag: string, queue: string, where: "in" | "at"): { top: string; repo: string; studio: string; path: string } {
+  const top = mkdtempSync(join(tmpdir(), `w555-${tag}-`));
+  dirs.push(top);
+  const repo = join(top, "sub");
+  const studio = where === "in" ? join(repo, "studio") : repo;
+  mkdirSync(repo, { recursive: true });
+  cpSync(join(REPO_ROOT, "examples", "sample-studio"), studio, { recursive: true });
+  writeFileSync(join(studio, "queue.yml"), queue);
+  writeFileSync(join(top, "README.md"), "above --repo\n");
+  for (const a of [["init", "-q", "-b", "master"], ["add", "-A"], ["commit", "-q", "-m", "fixture"]]) {
+    const r = spawnSync("git", a, { cwd: top, env: SETUP_ENV, encoding: "utf8" });
+    assert.equal(r.status, 0, `fixture git ${a.join(" ")}\n${r.stderr}`);
+  }
+  return { top, repo, studio, path: where === "in" ? "sub/studio" : "sub" };
+}
+/** refs/heads/opus/<id> at master with <path>/opera/<id>.md replaced by `text` (undefined: removed), `path` from the work-tree top. */
+function branchRecordAt(top: string, path: string, id: string, text: string | undefined): void {
+  const env = { ...SETUP_ENV, GIT_INDEX_FILE: join(top, ".git", "w555.index") };
+  const g = (args: string[], input?: string): string => {
+    const x = spawnSync("git", args, { cwd: top, env, encoding: "utf8", ...(input === undefined ? {} : { input }) });
+    assert.equal(x.status, 0, `fixture git ${args.join(" ")}\n${x.stderr}`);
+    return x.stdout.trim();
+  };
+  g(["read-tree", "master"]);
+  const file = `${path}/opera/${id}.md`;
+  if (text === undefined) g(["update-index", "--force-remove", "--", file]);
+  else g(["update-index", "--add", "--cacheinfo", `100644,${g(["hash-object", "-w", "--stdin"], text)},${file}`]);
+  g(["update-ref", `refs/heads/opus/${id}`, g(["commit-tree", g(["write-tree"]), "-p", "master", "-m", `${id} on its branch`])]);
+}
+/** The B7 world with W-006 halted and W-003 unreadable on their branches, at the top and with --repo below it: the queue.lanes lines of each. */
+function lanesBelow(where: "in" | "at"): { top: string[]; below: string[] } {
+  const halted = (studio: string): string => readFileSync(join(studio, "opera", "W-006.md"), "utf8").replace("state: greenlit\n", "state: halted\n");
+  const t = repoWith(`b6-top-${where}`, B7_QUEUE);
+  branchRecord(t, "W-006", halted(t.studio));
+  branchRecord(t, "W-003", undefined);
+  const n = nestedWith(`b6-${where}`, B7_QUEUE, where);
+  branchRecordAt(n.top, n.path, "W-006", halted(n.studio));
+  branchRecordAt(n.top, n.path, "W-003", undefined);
+  return { top: lanesOf(t.studio, t.repo), below: lanesOf(n.studio, n.repo) };
+}
+
+test("W-555-b6 --repo a work-tree subdirectory: check --json reads the branch record (queue.lanes as at the top, an unreadable branch record still named)", () => {
+  const { top, below } = lanesBelow("in");
+  assert.ok(top.some((l) => l.includes("W-006, which is halted on opus/W-006")), "at the top the branch's halted record is read (the control)");
+  assert.deepEqual(below, top, "with --repo a subdirectory: the same queue.lanes lines as at the top, the halted branch record read and the unreadable one named");
 });
