@@ -226,3 +226,53 @@ test("W-555-b6 --repo a work-tree subdirectory: check --json reads the branch re
   assert.ok(top.some((l) => l.includes("W-006, which is halted on opus/W-006")), "at the top the branch's halted record is read (the control)");
   assert.deepEqual(below, top, "with --repo a subdirectory: the same queue.lanes lines as at the top, the halted branch record read and the unreadable one named");
 });
+
+/** The next-world rows' fixture (W-901 greenlit on master, building on its branch, one lane): at the top, or moved below it. */
+function laneWorld(tag: string, where: "top" | "in" | "at"): World {
+  const w = world(tag, "spec");
+  put(w.studio, "opera/W-901.md", rec("W-901", "greenlit"));
+  put(w.studio, "queue.yml", `queues:\n  engineering:\n    lanes: { E1: ~ }\n    next:\n      - { opus: ${OPUS}, says: "ranked" }\n      - { opus: W-901, says: "ranked" }\nhalted: []\ncut: []\ndeferred: []\n`);
+  let at = w;
+  let path = "studio";
+  if (where !== "top") {
+    const sub = join(w.repo, "sub");
+    mkdirSync(sub);
+    if (where === "in") {
+      for (const f of readdirSync(w.repo)) if (f !== ".git" && f !== "sub") renameSync(join(w.repo, f), join(sub, f));
+      at = { ...w, repo: sub, studio: join(sub, "studio") };
+      path = "sub/studio";
+    } else {
+      renameSync(w.studio, join(sub, "studio"));
+      for (const f of readdirSync(join(sub, "studio"))) renameSync(join(sub, "studio", f), join(sub, f));
+      rmSync(join(sub, "studio"), { recursive: true, force: true });
+      at = { ...w, repo: sub, studio: sub };
+      path = "sub";
+    }
+  }
+  commit(w.repo, "studio: W-555 queue");
+  const b = spawnSync("git", ["branch", "-f", "opus/W-901"], { cwd: w.repo, encoding: "utf8" });
+  assert.equal(b.status, 0, `git branch opus/W-901\n${b.stderr}`);
+  const env = { ...SETUP_ENV, GIT_INDEX_FILE: join(w.root, "w555.index") };
+  const g = (args: string[], input?: string): string => {
+    const r = spawnSync("git", args, { cwd: w.repo, env, encoding: "utf8", ...(input === undefined ? {} : { input }) });
+    assert.equal(r.status, 0, `fixture git ${args.join(" ")}\n${r.stderr}`);
+    return r.stdout.trim();
+  };
+  g(["read-tree", "opus/W-901"]);
+  g(["update-index", "--add", "--cacheinfo", `100644,${g(["hash-object", "-w", "--stdin"], rec("W-901", "building"))},${path}/opera/W-901.md`]);
+  g(["update-ref", "refs/heads/opus/W-901", g(["commit-tree", g(["write-tree"]), "-p", "opus/W-901", "-m", "studio: W-901 building on its branch"])]);
+  return at;
+}
+const laneLineOf = (w: World): string => {
+  const all = spawnSync(process.execPath, ["--import", TSX, MAIN, "next", "--all", "--studio", w.studio, "--repo", w.repo], { cwd: w.repo, encoding: "utf8", timeout: 300_000, env: { ...process.env, BISELLIUM_SELLA: "", HOME: w.home } });
+  const lane = (all.stdout ?? "").split("\n").find((l) => l.startsWith("lane: engineering E1")) ?? "";
+  assert.ok(lane !== "", `next --all printed a lane line\n${all.stdout}${all.stderr}`);
+  return lane;
+};
+const orderOf = (w: World): string | undefined => next(w, [OPUS, ...BUDGET]).kv.get("why");
+
+test("W-555-b6 --repo a work-tree subdirectory: the start order of next <opus> reads the branch record (the in-flight entry fills the lane, as at the top)", () => {
+  const top = orderOf(laneWorld("w555-b6-os-top", "top"));
+  assert.ok(top?.includes("E1 holds W-901 (building)"), `at the top the branch record fills the lane (the control): ${top}`);
+  assert.equal(orderOf(laneWorld("w555-b6-os-in", "in")), top, "with --repo a subdirectory: the start order names the in-flight entry, as at the top");
+});
