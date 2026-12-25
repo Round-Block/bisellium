@@ -1,0 +1,22 @@
+# opus: W-555
+# phase: spec
+# round: 4
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a2ab07-2ce1-7382-b72c-6cb11fbdcbf6
+# session_reason: fresh codex-ro session: round 2's session ran sandboxed under its per-seat root and is not resumed (kit 3163)
+# outcome: passed
+# at: 2026-12-25T02:41:06.878Z
+# tree: tree:ddd5cb4945f5370692cd0e2850d7887a7138fd61
+# brief: briefs/W-555.md blob:57c632c91c8dedf0b6297e2beaa986d14f9ee910
+# ticket: {"opus":"W-555","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"1f2e46be4a83fef7c1973af24217ba88ba9ba275","brief":"57c632c91c8dedf0b6297e2beaa986d14f9ee910","at":"2026-12-25T02:40:56.481Z"}
+
+## Findings
+1. advisory — brief:121 [severity: S2] The “no `repoStudio` call” claim, repeated at brief:233 and reached by the promise class, is false: `rg` printed process.ts:286 calling `trackedPaths` whenever lesson files exist and process.ts:114 calling `repoStudio`; the URL-only probe printed `url-only: []`, confirming only the finding—not the call—is absent. [trigger: ordinary operator action: running `check --repo` on an officina with only URL evidence and no `queue.yml`] Replace brief:121’s clause with “with no such input `checkStudio` makes no guard call and emits no `repo.studio` finding; `trackedPaths` may still call `repoStudio` when lesson files exist,” and brief:233’s final sentence with “Only fixtures with reader input emit a `repo.studio` finding; `trackedPaths` may still call `repoStudio` when lesson files exist.” [class: spec×promise-unattainable-under-accepted-domain] — check: none: align the call-count prose with `packages/cli/src/rules/process.ts`
+
+## Earlier findings
+- ci/W-555-spec-2.log #1: closed — the rebuilt round-2 probe exited 0 and printed empty guarded `queue.lanes`/`lesson.evidence` arms with one `repo.studio` block for each wrong repository; W-806-b4 and W-555-b6 pass at tip, while K27 and K29 fail their named assertions.
+
+## Verdict
+The input boundary now fails closed and every numbered behaviour and substantive promise is feasible; only the non-blocking internal call-count wording remains overstated.
+VERDICT: PASS
