@@ -66,7 +66,7 @@ Lanes: `next --all`. Progress: ~/.bisellium-evidence/current-state.md.
 
 Sol reviews: interim host /opt/bisellium-interim (D-270 s154) until W-751 (D-270 s306); verdicts provisional till land.
 
-Patron items unanswered: managed-settings gaps; sitting 2560 "Patron-only"; D-281 "written as patron" (2585: D-300, ok till W-788 stage2); 2121: W-555 road, slot, boot cap, W-157 slice, W-817 lift, receipts key.
+Patron items unanswered: managed-settings gaps; sitting 2560 "Patron-only"; D-281 "written as patron" (2585: D-300, ok till W-788 stage2); 2121: slot, boot cap, W-157 slice, W-817 lift, receipts key.
 
 Owed filings: W-381 kill-rule; read-only pre-write (L-434/439); W-466 gate (L-443); W-580 re-rank post-W-763; W-771; W-813 (L-469); records-commit verb opus (meet 2733, after W-831); W-775 scope extend (2733); W-825 amend 'Directly after W-518'; Input-domain census opus (ops-lead; 2745 #4); route cause-to-seat table; L-542 check row; L-543 cache; D-313 lines (W-381, W-518 s3); set-aside chore; lex PR; retro OVERDUE; 3146: discharge-row opus, greenlit-lists chore; W-157 child opus (3150); seat-window lock (L-568); next.ts halted-skip opus (route 3182).
 Also owed (D-301, 2655F): check row (order/kill_when ranked); production.md §2 (no omit/demote sans meet, +signer); W-754 rescope off GitHub; ops: unattended updates (forgejo-install.sh). D-304: production.md:123 agent identity; filing-test check row; halt-lift rule (meet).
@@ -76,8 +76,8 @@ Also owed (s310, meet 2688): ops-lead seat prompt (route 2684 #5); Forgejo upgra
 
 Owed work: W-783 (routes 2493-2500, meet 2502); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
-Next (s364; unbranched):
-0. W-555: review held, route 3182, Patron's road call. W-157: census re-pin, sign r3. W-817, W-823 halted. W-764: branch held (gh). State: 2122+.
+Next (s365; unbranched):
+0. W-555: refs parked (D-315), Sol build review. W-157: r3 signed; line 98 read, then Sol r4 (kit r3). W-844: meet. W-817, W-823 halted. State: 2134+.
 1. Order: W-555 (+W-806), W-844 (row 87), W-721, W-788; forge: W-764, W-849, W-852, W-848, W-732. Slot: W-831 (D-313). E2: W-157, else W-074.
 2. Frozen: W-843 W-835 W-836 W-837 W-838 W-839 W-840 W-833 W-841 W-763 W-773 W-750 W-767 W-754 W-781 W-825 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-751 W-824 W-822 W-780 W-799 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831 W-817 W-810 W-789 W-518 W-520 W-771 W-785 W-776 W-772 W-775 W-777 W-778 W-854 W-855. Unranked: W-782 W-783.
 Greenlit: W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
