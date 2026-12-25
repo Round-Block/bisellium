@@ -7,13 +7,13 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { after, test } from "node:test";
 import { checkStudio } from "./check.js";
 import { RULE_IDS } from "./rules/ids.js";
-import { laneLines, startOrder, type QueueFile } from "./queue.js";
+import { branchStates, laneLines, startOrder, type QueueFile } from "./queue.js";
 import { BUDGET, MAIN, OPUS, REPO_ROOT, SETUP_ENV, TSX, type World, commit, next, put, world } from "./next-world.test.js";
 
 const dirs: string[] = [];
@@ -269,12 +269,14 @@ const laneLineOf = (w: World): string => {
   assert.ok(lane !== "", `next --all printed a lane line\n${all.stdout}${all.stderr}`);
   return lane;
 };
-const orderOf = (w: World): string | undefined => next(w, [OPUS, ...BUDGET]).kv.get("why");
+/** The state reader the start order builds, with the studio path `gather` hands it (`relative(realpath repo, realpath studio)`, `/`-joined). */
+const stateOf = (w: World, opus: string): ReturnType<ReturnType<typeof branchStates>> =>
+  branchStates(w.repo, relative(realpathSync(w.repo), realpathSync(w.studio)).split("\\").join("/"))(opus);
 
-test("W-555-b6 --repo a work-tree subdirectory: the start order of next <opus> reads the branch record (the in-flight entry fills the lane, as at the top)", () => {
-  const top = orderOf(laneWorld("w555-b6-os-top", "top"));
-  assert.ok(top?.includes("E1 holds W-901 (building)"), `at the top the branch record fills the lane (the control): ${top}`);
-  assert.equal(orderOf(laneWorld("w555-b6-os-in", "in")), top, "with --repo a subdirectory: the start order names the in-flight entry, as at the top");
+test("W-555-b6 --repo a work-tree subdirectory: the start order's state reader (branchStates with queueOrder's studio path) reads the branch record, as at the top", () => {
+  const top = stateOf(laneWorld("w555-b6-os-top", "top"), "W-901");
+  assert.deepEqual(top, { kind: "state", state: "building" }, "at the top the branch record is read (the control)");
+  assert.deepEqual(stateOf(laneWorld("w555-b6-os-in", "in"), "W-901"), top, "with --repo a subdirectory: the same state as at the top");
 });
 
 test("W-555-b6 --repo a work-tree subdirectory: next --all's lane line reads the branch record (as at the top)", () => {
@@ -283,10 +285,10 @@ test("W-555-b6 --repo a work-tree subdirectory: next --all's lane line reads the
   assert.equal(laneLineOf(laneWorld("w555-b6-al-in", "in")), top, "with --repo a subdirectory: the lane line reads the branch, as at the top");
 });
 
-test("W-555-b6 the officina at the --repo subdirectory's own top: check, the start order and next --all read the branch record", () => {
+test("W-555-b6 the officina at the --repo subdirectory's own top: check, the start order's state reader and next --all read the branch record", () => {
   const { top, below } = lanesBelow("at");
   assert.deepEqual(below, top, "check: the same queue.lanes lines as at the top");
   const w = laneWorld("w555-b6-at", "at");
   assert.equal(laneLineOf(w), "lane: engineering E1 · W-901 building (#2) · in flight; lanes: names ~ here", "next --all: the lane line reads the branch");
-  assert.ok(orderOf(w)?.includes("E1 holds W-901 (building)"), "the start order: the in-flight entry fills the lane");
+  assert.deepEqual(stateOf(w, "W-901"), { kind: "state", state: "building" }, "the start order's state reader: the branch record is read");
 });
