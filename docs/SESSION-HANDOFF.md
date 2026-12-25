@@ -68,13 +68,13 @@ Sol reviews: interim host /opt/bisellium-interim (D-270 s154) until W-751 (D-270
 
 Patron items unanswered: managed-settings gaps; sitting 2560 "Patron-only"; D-281 "written as patron" (2585: D-300, ok till W-788 stage2); 2121: slot, boot cap, W-157 slice, W-817 lift, receipts key; archive retention+cost; veto windows D-319(+am.1)/320; installed guard at 300k (2166).
 
-Owed filings: W-381 kill-rule; RO pre-write(L-434/439); W-466 gate(L-443); W-580 re-rank/W-763; W-771; W-813(L-469); rec-commit(2733/W-831); W-775 scope-ext(2733); W-825 amend(post-W-518); input-dom census(ops-lead,2745#4); cause-seat tbl; L-542/L-543(row/cache); D-313(W-381,W-518 s3); set-aside; retro OVERDUE; 3146 discharge/greenlit; W-157 child(3150); seat-window(L-568); next.ts halted-skip(3182); s367(W-844 refused,no carrier; L-490,L-577; W-414/W-249 title cap): state 2156; s371: route-3267 item 7 (5 lessons, 1 opus; appends await verb), 3 lessons: state 2182.
+Owed filings: W-381 kill-rule; RO pre-write(L-434/439); W-466 gate(L-443); W-580 re-rank/W-763; W-771; W-813(L-469); rec-commit(2733/W-831); W-775 scope-ext(2733); W-825 amend(post-W-518); input-dom census(ops-lead,2745#4); cause-seat tbl; L-542/L-543(row/cache); D-313(W-381,W-518 s3); set-aside; retro OVERDUE; 3146 discharge/greenlit; W-157 child(3150); seat-window(L-568); next.ts halted-skip(3182); s367(W-844 refused,no carrier; L-490,L-577; W-414/W-249 title cap): state 2156; s372: W-414/W-638 appends await an append verb; carrier meet (2187) not held.
 Also owed (D-301, D-304, s305, s310 lists; W-781/W-820 retire-verb): state 2150.
 
 Owed work: W-783 (routes 2493-2500, meet 2502); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
-Next (s372; unbranched):
-0. W-555: fix round 1 on route ~/.bisellium-evidence/w555-g5admit-route-3267/production-architect.route.md, 1 dispatch at a time: bullet commit>census-3263>L20>re-sign r5,record>fix census>ci --opus>Sol r2(D-302); lessons+1 opus first. W-788: lifted, spec held@72512211; npm ci --offline first; W-243 meet before pr. Scratch-19>W-799 spec (2167). W-157 r5 passed,branches@W-555 done(D-192). W-844 census/gate/sign(D-316). State: 2174+.
+Next (s373; unbranched):
+0. W-555: fix round 1 on route ~/.bisellium-evidence/w555-census-route-3278/production-architect.route.md, 1 dispatch at a time (census-3275 ok@2f3e9973; L20 text: 2195): L20>re-sign r5,record>fix census>ci --opus>Sol r2(D-302). W-788: lifted, spec held@72512211; npm ci --offline first; W-243 meet before pr. Scratch-19>W-799 spec (2167). W-157 r5 passed,branches@W-555 done(D-192). W-844 census/gate/sign(D-316). State: 2188+.
 1. Order: W-555 (+W-806), W-844 (row 87), W-857, W-721; W-788 spec held; forge: W-764, W-849, W-852, W-848, W-732. Slot: W-799>W-856 (D-318/319), W-831 waits; W-801 behind W-732. E2: W-157 after W-555, else W-074.
 2. Frozen: W-843 W-835 W-836 W-837 W-838 W-839 W-840 W-833 W-841 W-763 W-773 W-750 W-767 W-754 W-781 W-825 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-751 W-824 W-822 W-780 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831 W-817 W-810 W-789 W-518 W-520 W-771 W-785 W-776 W-772 W-775 W-777 W-778 W-854 W-855. Unranked: W-782 W-783.
 Greenlit: W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
@@ -83,4 +83,4 @@ W-636 W-662 W-665 W-681 W-682 W-646 W-649 W-650 W-651 W-652 W-653 W-654 W-656 W-
 W-284 W-051 W-683 W-684 W-685 W-686 W-687 W-688 W-689 W-690 W-691 W-692 W-693 W-694 W-695 W-696 W-698.
 W-709 W-716 W-717 W-718 W-722 W-725 W-249 W-068 W-739 W-740 W-742 W-743 W-749 W-724 W-726
 W-092 W-148 W-202 W-216 W-285 W-294 W-295 W-321 W-329 W-357 W-359 W-367 W-385 W-387 W-388 W-389 W-397 W-441 W-447 W-475 W-515 W-524 W-634 W-637 W-638 W-639 W-640 W-641 W-642 W-643 W-674 W-701 W-703 W-705 W-706 W-707 W-708 W-710 W-711 W-713 W-715 W-719 W-728 W-729 W-731 W-733 W-734 W-736 W-737 W-744 W-745 W-746 W-747 W-748 W-752 W-753 W-755 W-756 W-758. W-762. W-765 W-766 W-768 W-769.
-W-821 W-846 W-847 W-850 W-851 W-853 W-250 W-787 W-856 W-857
+W-821 W-846 W-847 W-850 W-851 W-853 W-250 W-787 W-856 W-857 W-858
