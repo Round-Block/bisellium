@@ -1,0 +1,81 @@
+# behaviour: 2
+# command: node --test-reporter=tap --test-name-pattern=^W-806-b2\s --import tsx packages/cli/src/w806.test.ts
+# exit: 1
+# at: 2026-12-25T03:35:04.861Z
+# sella: production-architect
+# tree: tree:685d7384fd1d8f8c55d45a56fd1f1ac1165faceb
+# ticket: {"opus":"W-555","step":"reds","action":"red","round":2,"actor":"producer","studio":"studio","head":"98137bd7442a001ad8fe5d03d3f2ce55c1d93d25","brief":"57c632c91c8dedf0b6297e2beaa986d14f9ee910","at":"2026-12-25T03:35:04.700Z"}
+
+TAP version 13
+# Subtest: W-806-b2 a done perform removes the opus's ranked line and clears its lane in its own commit, and check passes that commit
+not ok 1 - W-806-b2 a done perform removes the opus's ranked line and clears its lane in its own commit, and check passes that commit
+  ---
+  duration_ms: 6648.105846
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:4:3715'
+  failureType: 'testCodeFailure'
+  error: |-
+    the done commit holds the record and queue.yml
+    + actual - expected
+    
+      [
+        'studio/opera/W-900.md',
+    -   'studio/queue.yml'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'studio/opera/W-900.md'
+    1: 'studio/queue.yml'
+  actual:
+    0: 'studio/opera/W-900.md'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:137:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-806-b2 a held queue.yml refuses the done before any write
+not ok 2 - W-806-b2 a held queue.yml refuses the done before any write
+  ---
+  duration_ms: 4461.991248
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:4:7460'
+  failureType: 'testCodeFailure'
+  error: |-
+    a held queue.yml refuses done
+    --- exit 0
+    --- stdout
+    W-900: done
+    
+    --- stderr
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:192:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11161.376911
