@@ -22,6 +22,7 @@ queues:
     # s300 producer's call (flow): E1 takes W-819 (#1; spec signed, Sol spec r2 PASS; `next` through the gh stand-in held it at branch: no free lane, W-810). W-763 is branched, review-passed and waits on W-819's merge to rebase (route 2639 item 2), so it loses nothing and stays branched; it retakes E1 when W-819 merges
     # s295 producer's call (flow): E2 takes W-817 (#1; spec signed, Sol spec r2 PASS; `next` through the gh stand-in held it at branch: no free lane, the gh line hid that, W-810). W-518 is built and branched and waits on W-817's merge and the install update (route 2609 item 10), so it loses nothing and stays branched; it retakes E2 when W-817 merges
     # s296 route 2627 item 3: W-518 halted on its branch (D-192) so W-817 can branch; lifts after W-817's merge and the cron pull
+    # s362 W-555 brief rulings item 6: W-817 halted on its branch (D-192, 2252d09c) so W-555 can branch; its lift needs a Patron ruling dated after the halt
     # s283 producer's call (flow; meet 2556 item 4): E2 takes W-518 slice 1 (spec signed, Sol spec r2 PASS; `next` held it at branch: no lane took it, the gh line hid that, W-810). W-781 (#2) cannot branch before W-751's tip, so it loses nothing and takes the next free lane
     # s222 D-289 am.9 (meet 2261, Patron s222): W-763 then W-751 ranked directly after W-786, ahead of W-622 and W-761's retake; no new hand patch; kill_when: W-751 landed
     # s219 producer's call (flow): E1 takes W-787 (spec signed, Sol spec r4 PASS; `next` held it at branch: no free lane, meet 2239 P7). W-784 is built, review-passed and merged with the D-289 series (a9781715); it waits only on its done record, which W-787's merge reader writes, so it loses nothing. W-622 still takes E1 once W-787 and W-786 land (Patron s196)
@@ -58,7 +59,7 @@ queues:
     # s339 D-307 B (Patron ruling, leads' meet e1-park-meet-2932, 4-0): W-845 ranked directly after W-842, replacing parked W-844
     # s325 meet w788-nosol-meet-2790 (4/4), D-302: W-834 slice 1 (next honours the Sol spec ceiling) ranked directly ahead of W-788's round-9 signature; its later slices follow W-788, ahead of W-833 and W-763
       - { opus: W-555, says: "FIRST end-state, no schema (D-212, D-213 item 2): one occupancy fn in queue.ts; next skips, see W-806; advisory lanes; absorbs W-636; meet 2541 item 6; +W-806, E1 (D-304)", folded: [W-478, W-806], next_ts: true }
-    # s359 D-314 item 5 (forge opera behind product; W-823 parked, its halt by the verb owed after the set-aside chore): W-844 ranked directly after W-555, moved here from deferred
+    # s359 D-314 item 5 (forge opera behind product; W-823 parked; its halt by the verb landed s363, meet 3146 point 1): W-844 ranked directly after W-555, moved here from deferred
       - { opus: W-844, says: "Health row survives suite load, test only; row-87 cause as ONE opus, assertion capture is step 1 (D-314; reused); engineering-lead; task M8/2; s334; halted, lift cites D-314" }
     # s359 D-314 item 5: W-788's entry moved up to directly after W-844, ahead of the forge entries (W-764, W-849, W-823, W-852, W-848), which keep their relative order; W-732 stays behind them
       - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
@@ -66,7 +67,7 @@ queues:
       - { opus: W-764, says: "Forgejo forge on the box; thawed D-306 A for install step 11 only; split at the Sol ceiling (D-311): signed round 5 at revision 3's digests, the merge-gate wall is W-852; ops-lead; 3 points" }
     # s348 leads' meet w845-leads-meet-3003 point 4 (3 of 4): W-849 directly after W-764 (the runner fence precedes W-823's runner jobs and MERGER_TOKEN, D-310 B)
       - { opus: W-849, says: "Runner fence for pull-request jobs; before W-823's runner jobs and MERGER_TOKEN (D-310 B); ops-lead; task M8/2; s348 meet 3003" }
-      - { opus: W-823, says: "CI port to the forge's runner + one small auto-merge workflow only (thawed D-306 A); status bridge CUT; no brief yet; ops-lead" }
+    # s363 meet 3146 point 1: W-823 halted on its branch (D-314 item 5), moved to halted
     # s355 D-311, D-293 A: W-852 (merge-gate wall, split from W-764) ranked directly after W-823, ahead of W-848; greenlit by the plain verb at filing (not a Patron item)
       - { opus: W-852, says: "Forge merge-gate wall: srv-sync gate, token lifecycle; split from W-764 (D-311), carries D-310 Amendment 1; depends on W-823 and W-764; ops-lead; task M8/3; s354" }
     # s348 leads' meet w845-leads-meet-3003 point 4 (3 of 4): W-848 directly after W-823, ahead of W-788 (value 1 detector, depends on W-764, displaces no carrier)
@@ -97,6 +98,7 @@ queues:
     # s311 D-289 am.30 (Patron s304, meet 2665) + am.33 (meet gh-unflag-meet-2693): W-823, W-824 ranked directly after W-751, ahead of W-822 (producer's flow call s311)
       - { opus: W-732, says: "Remote box off-box backup: restic keep 7 daily/8 weekly/12 monthly + status file + check row; hash-checked restore run; before W-800/W-801 delete; ops-lead; meet 2553 item 8" }
     # s359 D-313 + D-314 item 7: W-831 ranked directly after W-732, moved here from deferred (the ONE process slot)
+    # s363 meet 3146 (ops-lead's point, one seat): "into the process slot now" (D-314 item 7) against this rank after W-732; the slot order between W-831 and the discharge opus is the Patron's open question, no move until answered
       - { opus: W-831, says: "Boot digest under a budget: boot section + newest update only, update size cap; switch + check row; W-825; ops-lead; task M3/2; s315; the ONE process slot (D-314); scope in D-313" }
     # s292 D-289 am.27 (ops-lead route w518-lightgate-route-2609 items 7,
     # 9, 10; producer's sequencing, production.md §2): W-817 parks here,
@@ -222,6 +224,7 @@ halted:
   - { opus: W-507, says: "W-298's remainder; halted until M4's exit passes (D-181, D-196)" }
   - { opus: W-479, says: "audit allowlist for a fix-less advisory; halted by D-239 (GHSA-fc5q-39xc-vjpf withdrawn 11-18); resumes when there is a fix" }
   - { opus: W-720, says: "qa-lead's master row plain Sol + qa spec reviewer ui-spec-reviewer, two bisellium.yml lines; halted by D-269 (meet 2515 part 1, 2/2); s109" }
+  - { opus: W-823, says: "CI port to the forge's runner + one small auto-merge workflow; halted on its branch 2026-12-25 (d06ad3bd) citing D-314 item 5; meet solo-calls-meet-3146 point 1; lift by the leads after W-555" }
 cut:
   - { opus: W-436, says: "hard rule, enforced: memory does not work: every open item lives in a record the moment it arises" }
   - { opus: W-465, says: "the orchestrator drains before it hands over: past 250k context it starts no new task unless the Patron asks for that one" }
