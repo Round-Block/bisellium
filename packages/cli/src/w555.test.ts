@@ -276,3 +276,9 @@ test("W-555-b6 --repo a work-tree subdirectory: the start order of next <opus> r
   assert.ok(top?.includes("E1 holds W-901 (building)"), `at the top the branch record fills the lane (the control): ${top}`);
   assert.equal(orderOf(laneWorld("w555-b6-os-in", "in")), top, "with --repo a subdirectory: the start order names the in-flight entry, as at the top");
 });
+
+test("W-555-b6 --repo a work-tree subdirectory: next --all's lane line reads the branch record (as at the top)", () => {
+  const top = laneLineOf(laneWorld("w555-b6-al-top", "top"));
+  assert.equal(top, "lane: engineering E1 · W-901 building (#2) · in flight; lanes: names ~ here", "at the top the branch record fills the lane (the control)");
+  assert.equal(laneLineOf(laneWorld("w555-b6-al-in", "in")), top, "with --repo a subdirectory: the lane line reads the branch, as at the top");
+});
