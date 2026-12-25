@@ -1,0 +1,50 @@
+# behaviour: 5
+# command: node --test-reporter=tap --test-name-pattern=^W-779-b1\s --import tsx packages/commands/src/w779.test.ts
+# exit: 1
+# at: 2026-12-25T03:37:41.821Z
+# sella: production-architect
+# tree: tree:3490f39079e7207b6b18b5ee9553b584e0f99e1d
+# ticket: {"opus":"W-555","step":"reds","action":"red","round":5,"actor":"producer","studio":"studio","head":"65d2f6379f3c4f6fe2487a447aa6c0cd4469ef43","brief":"57c632c91c8dedf0b6297e2beaa986d14f9ee910","at":"2026-12-25T03:37:41.671Z"}
+
+TAP version 13
+# Subtest: W-779-b1 the light-gate caps: the default, the next-review entry, the ceiling
+not ok 1 - W-779-b1 the light-gate caps: the default, the next-review entry, the ceiling
+  ---
+  duration_ms: 264.440591
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/commands/src/w779.test.ts:1:503'
+  failureType: 'testCodeFailure'
+  error: |-
+    the table is exactly the next-review entry at 1800 s, the next-branch entry at 1200 s (W-797) and the next-done entry at 1200 s (meet 2541)
+    + actual - expected
+    
+      {
+        'packages/cli/src/next-branch.test.ts': 1200000,
+    -   'packages/cli/src/next-done.test.ts': 1200000,
+        'packages/cli/src/next-review.test.ts': 1800000
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    packages/cli/src/next-review.test.ts: 1800000
+    packages/cli/src/next-branch.test.ts: 1200000
+    packages/cli/src/next-done.test.ts: 1200000
+  actual:
+    packages/cli/src/next-review.test.ts: 1800000
+    packages/cli/src/next-branch.test.ts: 1200000
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/commands/src/w779.test.ts:85:10)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 834.155309
