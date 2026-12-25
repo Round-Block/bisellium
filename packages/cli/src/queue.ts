@@ -235,6 +235,7 @@ export type BranchState = { kind: "none" } | { kind: "state"; state: string } | 
 export function branchStates(repo: string, studioRel: string): (opus: string) => BranchState {
   const run = (args: string[]) => spawnSync("git", args, { cwd: repo, encoding: "utf8", timeout: 30_000, maxBuffer: 16 * 1024 * 1024 });
   let refs: Set<string> | string | undefined;
+  let prefix: string | undefined;
   const known = new Map<string, BranchState>();
   return (opus) => {
     const kept = known.get(opus);
@@ -249,7 +250,12 @@ export function branchStates(repo: string, studioRel: string): (opus: string) =>
     if (typeof refs === "string") out = { kind: "error", why: refs };
     else if (!refs.has(ref)) out = { kind: "none" };
     else {
-      const blob = run(["cat-file", "blob", `${ref}:${studioRel === "" ? rel : `${studioRel}/${rel}`}`]);
+      // git resolves `<ref>:<path>` from the work-tree top, so `--repo`'s own place in the tree leads the path (review round 1)
+      if (prefix === undefined) {
+        const top = run(["rev-parse", "--show-prefix"]);
+        prefix = top.error !== undefined || top.status !== 0 ? "" : top.stdout.trim();
+      }
+      const blob = run(["cat-file", "blob", `${ref}:${prefix}${studioRel === "" ? rel : `${studioRel}/${rel}`}`]);
       if (blob.error !== undefined || blob.status !== 0) out = { kind: "error", why: `${rel} is not a readable blob on ${ref}` };
       else
         try {
