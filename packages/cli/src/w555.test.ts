@@ -7,7 +7,7 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { after, test } from "node:test";
@@ -170,6 +170,54 @@ test("W-555-b6 another valid repository as --repo: one repo.studio block and no 
     { own: ["queue.lanes advise", "queue.lanes advise"], mainCheckout: ["repo.studio block"], separate: ["repo.studio block"], noQueue: [] },
     "another valid repository: one repo.studio block and no queue.lanes, where the officina's own repository gives queue.lanes; another valid repository, no queue.yml: no repo.studio",
   );
+});
+
+test("W-555-b6 a held queue.yml counts as the guard's input: another valid repository gives one repo.studio block beside queue.shape", () => {
+  const separate = repoWith("b6h-other", B7_QUEUE);
+  const judgedHeld = (tag: string, hold: (studio: string) => void): string[] => {
+    const r = repoWith(`b6h-${tag}`, B7_QUEUE);
+    hold(r.studio);
+    return checkStudio(r.studio, NOW, { repo: separate.repo }).findings.filter((f) => f.rule === "repo.studio" || f.rule === "queue.shape").map((f) => `${f.rule} ${f.level}`);
+  };
+  const malformed = judgedHeld("malformed", (studio) => writeFileSync(join(studio, "queue.yml"), "queues: [unclosed\n"));
+  assert.deepEqual(malformed.filter((l) => l.startsWith("repo.studio")), ["repo.studio block"], "a malformed queue.yml: another valid repository gives one repo.studio block");
+  assert.ok(malformed.some((l) => l.startsWith("queue.shape")), `a malformed queue.yml is still named by queue.shape (${malformed.join(", ")})`);
+  const unreadable = judgedHeld("unreadable", (studio) => {
+    rmSync(join(studio, "queue.yml"));
+    mkdirSync(join(studio, "queue.yml"));
+  });
+  assert.deepEqual(unreadable.filter((l) => l.startsWith("repo.studio")), ["repo.studio block"], "an unreadable queue.yml (a directory): another valid repository gives one repo.studio block");
+  assert.ok(unreadable.some((l) => l.startsWith("queue.shape")), `an unreadable queue.yml is still named by queue.shape (${unreadable.join(", ")})`);
+});
+
+test("W-555-b6 a cited path that is not on disk counts as the guard's input: another valid repository gives one repo.studio block", () => {
+  const separate = repoWith("b6c-other", B7_QUEUE);
+  const r = repoWith("b6c", B7_QUEUE);
+  rmSync(join(r.studio, "queue.yml"));
+  mkdirSync(join(r.studio, "lessons"), { recursive: true });
+  writeFileSync(join(r.studio, "lessons", "L-001.md"), "---\nid: L-001\nat: 2026-10-02T00:00:00Z\nclass: tests×fixture\naddressed_by: \"prose: fixture\"\nevidence:\n  - ci/W-001-never-written.log\n---\nA fixture lesson.\n");
+  assert.equal(readdirSync(join(r.studio, "ci")).includes("W-001-never-written.log"), false, "the cited path is not on disk");
+  const judged = checkStudio(r.studio, NOW, { repo: separate.repo }).findings.filter((f) => f.rule === "repo.studio").map((f) => `${f.rule} ${f.level}`);
+  assert.deepEqual(judged, ["repo.studio block"], "a lesson citing a path that is not on disk: another valid repository gives one repo.studio block");
+});
+
+test("W-555-b6 a symlinked parent of --repo or of the officina is resolved before the comparison: the own repository gives queue.lanes, no repo.studio", () => {
+  const own = (tag: string): { real: string; link: string } => {
+    const r = repoWith(`b6s-${tag}`, B7_QUEUE);
+    const real = mkdtempSync(join(tmpdir(), `w555-b6s-${tag}-real-`));
+    const holder = mkdtempSync(join(tmpdir(), `w555-b6s-${tag}-link-`));
+    dirs.push(real, holder);
+    renameSync(r.repo, join(real, "repo"));
+    symlinkSync(real, join(holder, "p"));
+    return { real: join(real, "repo"), link: join(holder, "p", "repo") };
+  };
+  const judged = (studio: string, repo: string): string[] =>
+    checkStudio(studio, NOW, { repo }).findings.filter((f) => f.rule === "queue.lanes" || f.rule === "repo.studio").map((f) => `${f.rule} ${f.level}`);
+  const lanes = ["queue.lanes advise", "queue.lanes advise"];
+  const a = own("repo");
+  assert.deepEqual(judged(join(a.real, "studio"), a.link), lanes, "--repo below a symlinked parent, the officina by its real path: the own repository");
+  const b = own("officina");
+  assert.deepEqual(judged(join(b.link, "studio"), b.real), lanes, "the officina below a symlinked parent, --repo by its real path: the own repository");
 });
 
 test("W-555-b6 the real studio: queue.lanes is a registered rule id and never blocks there", () => {
