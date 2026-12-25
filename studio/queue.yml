@@ -61,6 +61,8 @@ queues:
       - { opus: W-555, says: "FIRST end-state, no schema (D-212, D-213 item 2): one occupancy fn in queue.ts; next skips, see W-806; advisory lanes; absorbs W-636; meet 2541 item 6; +W-806, E1 (D-304)", folded: [W-478, W-806], next_ts: true }
     # s359 D-314 item 5 (forge opera behind product; W-823 parked; its halt by the verb landed s363, meet 3146 point 1): W-844 ranked directly after W-555, moved here from deferred
       - { opus: W-844, says: "Health row survives suite load, test only; row-87 cause as ONE opus, assertion capture is step 1 (D-314; reused); engineering-lead; task M8/2; s334; halted, lift cites D-314" }
+    # s368 D-320: W-857 (new bug, found by W-555's build review round 1, older than W-555) ranked directly after W-844; does not block W-555; W-414's milestone; task M7/2; meet 3222, route w555-fix-route-3223 item 4; producer's call (flow)
+      - { opus: W-857, says: "next reads git at a subdirectory --repo (gitSrc base); older than W-555; does not block it; D-320, route 3223 item 4; engineering-lead; bug" }
     # s359 D-314 item 5: W-788's entry moved up to directly after W-844, ahead of the forge entries (W-764, W-849, W-823, W-852, W-848), which keep their relative order; W-732 stays behind them
       - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
     # s339 D-306 A: W-764 and W-823 thawed and ranked directly ahead of W-788 (merge gate carriers; W-764 install step 11, W-823 CI port + auto-merge workflow)
@@ -97,6 +99,10 @@ queues:
     # s308 producer's call (flow; D-270 s306 items 6-7, producer's s306 slice call): W-822 (W-751's follow-on) ranked directly after W-751, ahead of W-821
     # s311 D-289 am.30 (Patron s304, meet 2665) + am.33 (meet gh-unflag-meet-2693): W-823, W-824 ranked directly after W-751, ahead of W-822 (producer's flow call s311)
       - { opus: W-732, says: "Remote box off-box backup: restic keep 7 daily/8 weekly/12 monthly + status file + check row; hash-checked restore run; before W-800/W-801 delete; ops-lead; meet 2553 item 8" }
+    # s368 D-318, D-319: W-799 moved here from deferred, directly ahead of W-831 (the hygiene chain holds D-314's one process slot, D-318); retitled to the scratch/TMPDIR/floor scope, its evidence half struck and moved to W-801 (D-319); cron and tick triggers, a receipt; interim floor 5/15/10 GB, targets 20/30/25 GB in bisellium.yml; W-520 slice 2; subtask M7/1; s264; producer's call (flow)
+      - { opus: W-799, says: "Scratch/TMPDIR/orphans prune verb, floor row, next hold; evidence half moved to W-801 (D-318, D-319); the process slot ahead of W-831; ops-lead" }
+    # s368 D-318, D-319: W-856 (new engineering opus: rehearsal-clone trap, spec kits keep no dependency trees, tests leave TMPDIR as found) ranked directly after W-799; meet 3213; task M7/1
+      - { opus: W-856, says: "Rehearsals, spec kits and tests leave no litter: no dependency trees, TMPDIR as found; W-249's clause; D-318, D-319; engineering-lead" }
     # s359 D-313 + D-314 item 7: W-831 ranked directly after W-732, moved here from deferred (the ONE process slot)
     # s363 meet 3146 (ops-lead's point, one seat): "into the process slot now" (D-314 item 7) against this rank after W-732; the slot order between W-831 and the discharge opus is the Patron's open question, no move until answered
       - { opus: W-831, says: "Boot digest under a budget: boot section + newest update only, update size cap; switch + check row; W-825; ops-lead; task M3/2; s315; the ONE process slot (D-314); scope in D-313" }
@@ -457,9 +463,9 @@ deferred:
   - { opus: W-791, says: "Long performs print progress lines: stderr start/heartbeat/end for fix check, review turns, light gates, merge poll; on by default, no flag; extends W-313; engineering-lead; feature M8…; frozen, D-304" }
   - { opus: W-796, says: "A fix round's new red gets its ticket: new rung, lifecycle.ts red, W-468 restage; W-795 item 4 cut (meet 2458); branches after W-795 and W-751; engineering-lead; bug M8/2; s259; frozen, D-304" }
   - { opus: W-798, says: "Light cap table: every test file over 160 s alone enters LIGHT_FILE_MS at 1.5x; loud before a gate when one has no entry; cause fix behind W-797; meet 2467; engineering-lead; task M8/2…; frozen, D-304" }
-  - { opus: W-799, says: "Daily evidence sweep and tick size report; W-520 slice 2; no size trigger; meet 2484; ops-lead; subtask M7/1; s264; frozen, D-304" }
+  # s368 D-318, D-319: W-799 moved from here to the engineering ranked list, directly ahead of W-831 (the hygiene chain holds D-314's one process slot, D-318); retitled to the scratch/TMPDIR/floor scope, its evidence half struck and moved to W-801 (D-319); W-801's says shortened: old-path resolver check/guard read through; four gates (bucket write path named, archive retention separate from the 7-day backup, manifest/resolver, a hash-checked one-opus restore proof); W-520 slice 4; subtask M7/1; s264
   - { opus: W-800, says: ".git and working tree removal after a verified bundle; W-520 slice 3; meet 2484; ops-lead; subtask M7/1; s264; frozen, D-304" }
-  - { opus: W-801, says: "Finished-opus evidence compression behind an old-path index; W-520 slice 4; meet 2484; ops-lead; subtask M7/1; s264; frozen, D-304" }
+  - { opus: W-801, says: "Archive to the bucket, verify, then clear at done; manifest + old-path resolver; four gates; after W-732 (D-319); frozen, D-304" }
   - { opus: W-802, says: "Kit clone form, marker file per kit, staging copies; W-520 slice 5; meet 2484; production-lead owns, ops-lead co-signs; subtask M7/1; s264; frozen, D-304" }
   - { opus: W-803, says: "Done perform and daily sweep call compact; W-520 wiring; after every next.ts holder; meet 2484; ops-lead; subtask M7/1; s264; frozen, D-304" }
   - { opus: W-805, says: "Live review chain survives its runner: kit generator/selftest and hook guard refuse a runner's stop of a live chain; meet 2502; ops-lead; task M8/2; s267; frozen, D-304" }
