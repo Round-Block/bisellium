@@ -507,3 +507,4 @@ deferred:
   - { opus: W-853, says: "Lesson evidence must be tracked on master: lesson.evidence reads the working tree, clean clones fail; meet w764-sign-meet-3062; engineering-lead; bug M8/1; s355; greenlit; frozen, D-304" }
   - { opus: W-854, says: "Ordering halts lift when their opus lands; meet w788-lift-meet-3078; engineering-lead; task M8/1; s359; greenlit, frozen behind the process slot (D-314 item 1)" }
   - { opus: W-855, says: "Handoff review reads the reviewed tree's facts; meet handoff-review-circle-meet-3067; ops-lead; task M8/1; s359; greenlit, frozen behind the process slot (D-314 item 1)" }
+  - { opus: W-858, says: "Containment inventory checks run inside node:test rows; route w555-g5admit-route-3267 item 7 (4); engineering-lead; task M8/2; s372; greenlit, frozen behind the process slot (D-314 item 1)" }
