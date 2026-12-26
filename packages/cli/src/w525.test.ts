@@ -147,6 +147,13 @@ test("W-525-b1 behaviour 1: lift undoes a halt under a Patron's ruling that name
 
   // a second halt and lift keep the first row
   assert.equal(w.run("halt", "W-7", "--reason", "again", "--resume-when", "later", "--decision", "D-1", "--sella", "producer").code, 0, "fixture: a real halt");
+  // W-806: a real halt moves its line to the end of halted:; a lift asks it ranked again first (D-174 item 2), so the fixture re-ranks it
+  assert.equal(
+    readFileSync(join(w.studio, "queue.yml"), "utf8"),
+    QUEUE.replace("    next:\n      - { opus: W-7, says: ranked }\n", "    next: []\n").replace("  - { opus: W-8, says: listed halted }\n", "  - { opus: W-8, says: listed halted }\n  - { opus: W-7, says: ranked }\n"),
+    "a real halt moves W-7's line to the end of halted: (W-806)",
+  );
+  writeFileSync(join(w.studio, "queue.yml"), QUEUE);
   put(join(w.studio, "decisions", "D-3.md"), decision("D-3", { at: "2026-11-08T00:00:00Z" }));
   const again = spawnSync(process.execPath, ["--import", TSX, MAIN, "lift", "W-7", "--reason", "again lifted", "--decision", "D-3", "--sella", "producer", "--studio", w.studio, "--now", "2026-11-08T01:00:00.000Z"], { encoding: "utf8", cwd: dirname(w.studio) });
   assert.equal(again.status, 0, `a real halt lifts again: ${again.stderr}`);

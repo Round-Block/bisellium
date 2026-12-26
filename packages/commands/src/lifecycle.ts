@@ -401,9 +401,29 @@ export function runReady(args: string[], opts: WriteOptions = {}): WriteResult {
 const DONE_USAGE = "usage: bisellium done <opus> [--sella <id>] [--studio <dir>] [--now <iso>]";
 const DONE_FROM_STATES = new Set(["building", "verifying", "review"]);
 
+/** W-806: a queue.yml release planned before any write: nothing to do, a refusal, or the write and the lines it prints. */
+export type QueueReleasePlan = { kind: "none" } | { kind: "refused"; why: string } | { kind: "edit"; lines: string[]; write: () => void };
+/** W-806: the queue's release writer; the CLI passes queue-release.ts's planRelease. Absent, queue.yml is not edited (check's queue.released then refuses a line left behind). */
+export type QueueRelease = (root: string, opusId: string, to: "done" | "halted") => QueueReleasePlan;
+
+/** W-806: the plan's write, after the record's; a failed write is named, with the record already moved. */
+function writeRelease(opusId: string, verb: string, plan: QueueReleasePlan | undefined): boolean {
+  if (plan?.kind !== "edit") return true;
+  try {
+    plan.write();
+  } catch (e) {
+    console.error(`${opusId}: ${verb} is recorded, but queue.yml could not be written (${(e as Error).message.split("\n")[0]}): edit it by hand`);
+    return false;
+  }
+  for (const line of plan.lines) console.log(line);
+  return true;
+}
+
 export interface RunDoneOptions extends WriteOptions {
   /** W-123: the merge reader; the CLI passes hand-merge.ts's handMergeRefusal (W-787: it reads the manifest's switch). */
   mergeRefusal?: (repo: string, opusId: string, manifest?: unknown) => string | undefined;
+  /** W-806: the queue's release writer (done removes the ranked line and clears the lane). */
+  queueRelease?: QueueRelease;
 }
 
 export function runDone(args: string[], opts: RunDoneOptions = {}): WriteResult {
@@ -554,6 +574,13 @@ export function runDone(args: string[], opts: RunDoneOptions = {}): WriteResult 
     }
   }
 
+  // W-806: the queue's release is planned before any write; a queue.yml it cannot edit refuses the done
+  const release = opts.queueRelease?.(root, opusId, "done");
+  if (release?.kind === "refused") {
+    console.error(`${opusId}: done refused: ${release.why}`);
+    return { exitCode: 1 };
+  }
+
   // W-233: in a studio that requires step tickets, the last check before the write
   const ticket = requireTicket({ studio: root, manifest, opus: opusId, verb: "done", action: "done", round: 0 });
   if ("refusal" in ticket) {
@@ -588,6 +615,7 @@ export function runDone(args: string[], opts: RunDoneOptions = {}): WriteResult 
 
   const trace = honoured.length ? ` (waived: ${honoured.map((h) => `${h.id} by ${h.decision}`).join(", ")})` : "";
   console.log(`${opusId}: done${trace}`);
+  if (!writeRelease(opusId, "done", release)) return { exitCode: 1 };
   // W-382: a Patron ruling carried from the tree it was given on is named, with the served UI both runs' logs name
   // W-712: a carry on the served bytes alone names those bytes, the served UI having moved only by tests or test scripts
   if (carried !== undefined) console.log(`${opusId}: ui ruling ${carried.ruling} carried from ${carried.from} to ${carried.to}: ${carried.servedBytes === undefined ? `served UI ${carried.servedUi}` : `served bytes ${carried.servedBytes}`} unchanged`);
@@ -1279,7 +1307,12 @@ export async function runRed(args: string[], opts: WriteOptions = {}): Promise<W
 const HALT_USAGE =
   "usage: bisellium halt <opus> --reason <text> --resume-when <text> --decision <id> [--sella <id>] [--studio <dir>] [--now <iso>]";
 
-export function runHalt(args: string[], opts: WriteOptions = {}): WriteResult {
+export interface RunHaltOptions extends WriteOptions {
+  /** W-806: the queue's release writer (halt moves the ranked line to halted: and clears the lane). */
+  queueRelease?: QueueRelease;
+}
+
+export function runHalt(args: string[], opts: RunHaltOptions = {}): WriteResult {
   const parsed = parseFlags(args, { valued: ["--reason", "--resume-when", "--decision", "--sella", "--studio", "--now"] });
   if ("error" in parsed) {
     console.error(`${parsed.error}\n${HALT_USAGE}`);
@@ -1368,6 +1401,13 @@ export function runHalt(args: string[], opts: WriteOptions = {}): WriteResult {
   }
   const sella = haltSellaResult;
 
+  // W-806: the queue's release is planned before any write; a queue.yml it cannot edit refuses the halt
+  const release = opts.queueRelease?.(root, opusId, "halted");
+  if (release?.kind === "refused") {
+    console.error(`${opusId}: halt refused: ${release.why}`);
+    return { exitCode: 1 };
+  }
+
   editOpusFrontMatter(opusPath, (doc) => {
     doc.setIn(["state"], "halted");
     doc.setIn(["halted_at"], now.toISOString());
@@ -1385,6 +1425,7 @@ export function runHalt(args: string[], opts: WriteOptions = {}): WriteResult {
   });
 
   console.log(`${opusId}: state=halted by=${decisionId}`);
+  if (!writeRelease(opusId, "halt", release)) return { exitCode: 1 };
   return { exitCode: 0 };
 }
 

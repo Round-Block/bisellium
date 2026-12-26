@@ -1,0 +1,71 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-806-b1\s --import tsx packages/cli/src/w806.test.ts
+# exit: 1
+# at: 2026-12-25T03:34:57.142Z
+# sella: production-architect
+# tree: tree:47afb113af7ad1c511c75d0920cad4cd86f10e99
+# ticket: {"opus":"W-555","step":"reds","action":"red","round":1,"actor":"producer","studio":"studio","head":"e974ec1591d369007231b0bf0c3f2b92c79e9cc2","brief":"57c632c91c8dedf0b6297e2beaa986d14f9ee910","at":"2026-12-25T03:34:57.015Z"}
+
+TAP version 13
+# Subtest: W-806-b1 queue.released blocks a done or halted opus ranked in next and a lane naming one, and nothing else
+not ok 1 - W-806-b1 queue.released blocks a done or halted opus ranked in next and a lane naming one, and nothing else
+  ---
+  duration_ms: 190.578964
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:4:520'
+  failureType: 'testCodeFailure'
+  error: |-
+    a done opus ranked #2 and held by lane E2: one finding each, naming the queue, the rank or lane, the opus and its state
+    + actual - expected
+    
+    + []
+    - [
+    -   'queue.released block queue.yml queue engineering next #2 ranks W-001, which is done: remove its line (done and halt do this)',
+    -   'queue.released block queue.yml lane E2 of queue engineering holds W-001, which is done: set the lane to ~'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'queue.released block queue.yml queue engineering next #2 ranks W-001, which is done: remove its line (done and halt do this)'
+    1: 'queue.released block queue.yml lane E2 of queue engineering holds W-001, which is done: set the lane to ~'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:63:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-806-b1 the real studio: queue.released is a registered rule id and check finds no done or halted opus ranked or in a lane
+not ok 2 - W-806-b1 the real studio: queue.released is a registered rule id and check finds no done or halted opus ranked or in a lane
+  ---
+  duration_ms: 0.845606
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:4:2443'
+  failureType: 'testCodeFailure'
+  error: 'queue.released is in the rule-id registry (the switch: a rule check can print)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:90:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 728.76112

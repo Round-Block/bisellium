@@ -9,8 +9,8 @@
  * `root` is always the OFFICINA, never the repo root.
  */
 import { execSync, spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
-import { basename, join, relative, resolve } from "node:path";
+import { existsSync, readdirSync, realpathSync } from "node:fs";
+import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { listMd, parseFrontMatter, readFront, STATES } from "@bisellium/adapter-native";
 import { unlandedRecords } from "@bisellium/commands/ci.js";
 import { lessonDisposition } from "@bisellium/commands/lessons.js";
@@ -60,6 +60,64 @@ function safeList(dir: string): string[] {
 }
 
 const isExternal = (href: string): boolean => /^[a-z][a-z0-9+.-]*:\/\//i.test(href);
+
+/**
+ * W-555 (Sol spec round 2, finding 1): `--repo`'s valid domain. It is a Git repository holding the officina: both paths
+ * resolve, the officina's real path is inside `repo`'s, and the work tree git finds at the officina
+ * (`git rev-parse --show-toplevel`, 30 s) is `repo` or above it, so the officina is that repository's and not a nested
+ * one's or a linked worktree's. Anything else is a `why`: `checkStudio` gives one blocking `repo.studio` finding before
+ * any rule module runs, lesson.evidence's tracked half is inert, and checkQueue gets no `--repo` (queue.lanes inert).
+ * Judged only when one of those two readers has input (leads' meet 3135): see `citesRepoPath` and check.ts.
+ */
+export function repoStudio(root: string, repo: string): { repo: string; officina: string } | { why: string } {
+  let realRepo: string, officina: string;
+  try {
+    realRepo = realpathSync(repo);
+    officina = realpathSync(root);
+  } catch (e) {
+    return { why: `${repo} or the officina cannot be resolved (${(e as Error).message})` };
+  }
+  const inside = relative(realRepo, officina);
+  if (isAbsolute(inside) || inside.split(sep)[0] === "..") return { why: `the officina ${officina} is not inside ${realRepo}` };
+  const r = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: officina, encoding: "utf8", timeout: 30_000 });
+  if (r.error !== undefined || r.status !== 0) return { why: `git cannot read a repository at the officina ${officina} (${r.error?.message ?? ((r.stderr ?? "").trim().split("\n")[0] || `exit ${r.status}`)})` };
+  let top: string;
+  try {
+    top = realpathSync(r.stdout.trim());
+  } catch {
+    return { why: `git names ${r.stdout.trim()} as the officina's work tree, which cannot be resolved` };
+  }
+  const under = relative(top, realRepo);
+  if (isAbsolute(under) || under.split(sep)[0] === "..") return { why: `the officina is in the repository ${top}, not in ${realRepo}` };
+  return { repo: realRepo, officina };
+}
+
+/**
+ * W-555 (leads' meet 3135): whether a lesson's evidence names a non-empty entry that is not an external URL, the input
+ * lesson.evidence's tracked half reads `--repo` for; with none, `checkStudio` does not judge `repoStudio` for it.
+ */
+export function citesRepoPath(root: string): boolean {
+  return safeList(join(root, "lessons")).some((p) => {
+    const ev = safeFront(p)?.["evidence"];
+    return Array.isArray(ev) && ev.some((href) => typeof href === "string" && href.length > 0 && !isExternal(href));
+  });
+}
+
+/**
+ * W-806: the paths git tracks in `repo` (`git ls-files -z`, its index: the committed tree plus what is staged), with the
+ * officina's real path, for lesson.evidence's tracked half. Inert (undefined) with no `--repo`, and when `repoStudio`
+ * refuses it (`checkStudio` gives the one `repo.studio` block for that); a git failure is a `why`, which refuses each
+ * cited path (fail closed).
+ */
+function trackedPaths(root: string, repo: string | undefined): { repo: string; officina: string; tracked: Set<string> } | { why: string } | undefined {
+  if (repo === undefined) return undefined;
+  const at = repoStudio(root, repo);
+  if ("why" in at) return undefined;
+  const { repo: realRepo, officina } = at;
+  const r = spawnSync("git", ["ls-files", "-z"], { cwd: realRepo, encoding: "utf8", timeout: 30_000, maxBuffer: 256 * 1024 * 1024 });
+  if (r.error !== undefined || r.status !== 0) return { why: `git ls-files failed in ${repo} (${r.error?.message ?? ((r.stderr ?? "").trim().split("\n")[0] || `exit ${r.status}`)})` };
+  return { repo: realRepo, officina, tracked: new Set(r.stdout.split("\0").filter((p) => p.length > 0)) };
+}
 
 const isSource = (f: string): boolean => /\.(tsx?|jsx?)$/.test(f) && !f.endsWith(".test.ts") && !f.endsWith(".test.tsx") && !/\.css$/.test(f);
 const isTest = (f: string): boolean => /\.test\.(tsx?|jsx?)$/.test(f);
@@ -224,7 +282,9 @@ export function checkProcess(root: string, _opts: RuleOpts): Finding[] {
   const fixDefaults = isDict(_opts.manifest) && isDict(_opts.manifest["defaults"]) ? _opts.manifest["defaults"] : undefined;
   const fixFrom = readLessonFixFrom(fixDefaults?.[LESSON_FIX_KEY]);
 
-  for (const p of safeList(join(root, "lessons"))) {
+  const lessonFiles = safeList(join(root, "lessons"));
+  const tracked = lessonFiles.length > 0 ? trackedPaths(root, _opts.repo) : undefined;
+  for (const p of lessonFiles) {
     const where = rel(p);
     const data = safeFront(p);
     if (!data) { add("lesson.shape", "block", where, "unreadable, or front matter is not a mapping"); continue; }
@@ -255,6 +315,14 @@ export function checkProcess(root: string, _opts: RuleOpts): Finding[] {
         let ok = false;
         try { ok = existsSync(join(root, href)); } catch { ok = false; }
         if (!ok) add("lesson.evidence", "block", where, `evidence "${href}" not found under studio (dead link)`);
+        // W-806: the committed tree, not the working tree: a cited path git does not track leaves with the next branch rung
+        else if (tracked !== undefined) {
+          if ("why" in tracked) add("lesson.evidence", "block", where, `evidence "${href}" cannot be judged against the committed tree: ${tracked.why}`);
+          else {
+            const at = relative(tracked.repo, resolve(tracked.officina, href)).split(sep).join("/");
+            if (!tracked.tracked.has(at)) add("lesson.evidence", "block", where, `evidence "${href}" is not a file git tracks (${at}, git ls-files): a lesson cites only committed evidence; stage the cited file before check`);
+          }
+        }
       }
     }
 

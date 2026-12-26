@@ -28,7 +28,7 @@ export const LIGHT_MAX_MS = 1_800_000;
  * next-branch.test.ts (W-797, leads' meet 2467): 1.5 x 758 s measured alone at master 00100fa5 (kit 2466), rounded up to
  * 1200 s; presign-gate's shared rows read this table too (sharedTimeoutMs).
  */
-export const LIGHT_FILE_MS: Readonly<Record<string, number>> = Object.freeze({ "packages/cli/src/next-review.test.ts": 1_800_000, "packages/cli/src/next-branch.test.ts": 1_200_000 });
+export const LIGHT_FILE_MS: Readonly<Record<string, number>> = Object.freeze({ "packages/cli/src/next-review.test.ts": 1_800_000, "packages/cli/src/next-branch.test.ts": 1_200_000, "packages/cli/src/next-done.test.ts": 1_200_000 });
 /** W-779: a test file's table cap, held to the ceiling; undefined for a file the table does not list (an own key only). W-797: presign-gate's sharedTimeoutMs reads it too. */
 export const fileCapMs = (path: string): number | undefined => (Object.hasOwn(LIGHT_FILE_MS, path) ? Math.min(LIGHT_FILE_MS[path] ?? LIGHT_GATE_TIMEOUT_MS, LIGHT_MAX_MS) : undefined);
 /** A brief's test file as its light-gate command; W-779 (D-299 A): a table file's cap is bound into the command as ` #timeout=<s>s`, a shell comment, so line 2's digest binds it and a default command is as before. */

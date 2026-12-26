@@ -1,0 +1,188 @@
+# behaviour: 6
+# command: node --test-reporter=tap --test-name-pattern=^W-555-b6\s --import tsx packages/cli/src/w555.test.ts
+# exit: 1
+# at: 2026-12-25T03:38:37.482Z
+# sella: production-architect
+# tree: tree:a1bbc2853ed4388b28a8c618e13bec8aa0fecf35
+# ticket: {"opus":"W-555","step":"reds","action":"red","round":6,"actor":"producer","studio":"studio","head":"1a9f3c0e4dc64c160c9a3c92c9c4acd932c767bc","brief":"57c632c91c8dedf0b6297e2beaa986d14f9ee910","at":"2026-12-25T03:38:37.330Z"}
+
+TAP version 13
+# Subtest: W-555-b6 an in-flight entry the map does not name occupies a lane: it fills an idle lane before any take, or is over
+not ok 1 - W-555-b6 an in-flight entry the map does not name occupies a lane: it fills an idle lane before any take, or is over
+  ---
+  duration_ms: 29.687403
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w555.test.ts:1:916'
+  failureType: 'testCodeFailure'
+  error: |-
+    an in-flight entry the map does not name fills the idle lane before any take
+    + actual - expected
+    
+      [
+    +   'lane: engineering E1 · idle · takes W-10 (#1)',
+    -   'lane: engineering E1 · W-12 building (#3) · in flight; lanes: names ~ here',
+        'lane: engineering E2 · W-11 greenlit'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'lane: engineering E1 · W-12 building (#3) · in flight; lanes: names ~ here'
+    1: 'lane: engineering E2 · W-11 greenlit'
+  actual:
+    0: 'lane: engineering E1 · idle · takes W-10 (#1)'
+    1: 'lane: engineering E2 · W-11 greenlit'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w555.test.ts:31:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-555-b6 next reads an opus's state from its opus branch: building there, it fills the lane in next --all and holds the start order
+not ok 2 - W-555-b6 next reads an opus's state from its opus branch: building there, it fills the lane in next --all and holds the start order
+  ---
+  duration_ms: 3756.374712
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w555.test.ts:11:10'
+  failureType: 'testCodeFailure'
+  error: |-
+    master says greenlit, opus/W-901 says building: the lane line reads the branch
+    + actual - expected
+    
+    + 'lane: engineering E1 · idle · takes W-900 (#1)'
+    - 'lane: engineering E1 · W-901 building (#2) · in flight; lanes: names ~ here'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'lane: engineering E1 · W-901 building (#2) · in flight; lanes: names ~ here'
+  actual: 'lane: engineering E1 · idle · takes W-900 (#1)'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w555.test.ts:87:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# Subtest: W-555-b6 check's queue.lanes advises where the map and the derived occupancy disagree, and nowhere else
+not ok 3 - W-555-b6 check's queue.lanes advises where the map and the derived occupancy disagree, and nowhere else
+  ---
+  duration_ms: 635.784859
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w555.test.ts:24:832'
+  failureType: 'testCodeFailure'
+  error: |-
+    an in-flight entry the map does not name: one advisory where it fills a lane, one where no lane is free
+    + actual - expected
+    
+    + []
+    - [
+    -   "advise lane E2 of queue engineering names ~, but W-002 (#2) is building and fills it: lanes: is advisory, the occupancy is derived from the opera's states (D-213)",
+    -   'advise W-003 (#3) is verifying and no lane of queue engineering is free for it: 3 busy for 2 lanes (D-213)'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: "advise lane E2 of queue engineering names ~, but W-002 (#2) is building and fills it: lanes: is advisory, the occupancy is derived from the opera's states (D-213)"
+    1: 'advise W-003 (#3) is verifying and no lane of queue engineering is free for it: 3 busy for 2 lanes (D-213)'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w555.test.ts:130:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-555-b6 another valid repository as --repo: one repo.studio block and no queue.lanes
+not ok 4 - W-555-b6 another valid repository as --repo: one repo.studio block and no queue.lanes
+  ---
+  duration_ms: 1600.539145
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w555.test.ts:24:2859'
+  failureType: 'testCodeFailure'
+  error: |-
+    another valid repository: one repo.studio block and no queue.lanes, where the officina's own repository gives queue.lanes; another valid repository, no queue.yml: no repo.studio
+    + actual - expected
+    
+      {
+        mainCheckout: [
+          'repo.studio block'
+        ],
+        noQueue: [],
+    +   own: [],
+    -   own: [
+    -     'queue.lanes advise',
+    -     'queue.lanes advise'
+    -   ],
+        separate: [
+          'repo.studio block'
+        ]
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    own:
+      0: 'queue.lanes advise'
+      1: 'queue.lanes advise'
+    mainCheckout:
+      0: 'repo.studio block'
+    separate:
+      0: 'repo.studio block'
+    noQueue:
+  actual:
+    own:
+    mainCheckout:
+      0: 'repo.studio block'
+    separate:
+      0: 'repo.studio block'
+    noQueue:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w555.test.ts:168:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-555-b6 the real studio: queue.lanes is a registered rule id and never blocks there
+not ok 5 - W-555-b6 the real studio: queue.lanes is a registered rule id and never blocks there
+  ---
+  duration_ms: 0.527469
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w555.test.ts:24:3920'
+  failureType: 'testCodeFailure'
+  error: 'queue.lanes is in the rule-id registry (the switch: a rule check can print)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w555.test.ts:176:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 0
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6950.688069

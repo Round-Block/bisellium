@@ -1,0 +1,106 @@
+# behaviour: 3
+# command: node --test-reporter=tap --test-name-pattern=^W-806-b3\s --import tsx packages/cli/src/w806.test.ts
+# exit: 1
+# at: 2026-12-25T03:35:52.888Z
+# sella: production-architect
+# tree: tree:b04a6fb6abf735e31ff7ef97d171c0d94abfc041
+# ticket: {"opus":"W-555","step":"reds","action":"red","round":3,"actor":"producer","studio":"studio","head":"d23b42675502f4d3dda9376c15ebd3e87294ddf8","brief":"57c632c91c8dedf0b6297e2beaa986d14f9ee910","at":"2026-12-25T03:35:52.752Z"}
+
+TAP version 13
+# Subtest: W-806-b3 a halt moves the opus's ranked line to the end of halted: and clears its lane, and check passes
+not ok 1 - W-806-b3 a halt moves the opus's ranked line to the end of halted: and clears its lane, and check passes
+  ---
+  duration_ms: 745.155107
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:4:9022'
+  failureType: 'testCodeFailure'
+  error: |-
+    the line, its folded list and its same-line comment move last under halted:, at halted:'s indent; the lane is ~; every comment line stays
+    + actual - expected
+    
+      'queues:\n' +
+        '  # a comment above the queue, kept\n' +
+        '  engineering:\n' +
+    +   '    lanes: { E1: W-002, E2: W-006 }\n' +
+    -   '    lanes: { E1: ~, E2: W-006 }\n' +
+        '    next:\n' +
+        "      # W-002's note: kept in place, above the entry after it\n" +
+    +   '      - { opus: W-002, says: "building", folded: [W-007] } # same-line note moves with it\n' +
+        '      - { opus: W-006, says: "greenlit" }\n' +
+        'halted:\n' +
+        '  - { opus: W-003, says: "an earlier halt" }\n' +
+    -   '  - { opus: W-002, says: "building", folded: [W-007] } # same-line note moves with it\n' +
+        'cut: []\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    queues:
+      # a comment above the queue, kept
+      engineering:
+        lanes: { E1: ~, E2: W-006 }
+        next:
+          # W-002's note: kept in place, above the entry after it
+          - { opus: W-006, says: "greenlit" }
+    halted:
+      - { opus: W-003, says: "an earlier halt" }
+      - { opus: W-002, says: "building", folded: [W-007] } # same-line note moves with it
+    cut: []
+    
+  actual: |-
+    queues:
+      # a comment above the queue, kept
+      engineering:
+        lanes: { E1: W-002, E2: W-006 }
+        next:
+          # W-002's note: kept in place, above the entry after it
+          - { opus: W-002, says: "building", folded: [W-007] } # same-line note moves with it
+          - { opus: W-006, says: "greenlit" }
+    halted:
+      - { opus: W-003, says: "an earlier halt" }
+    cut: []
+    
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:223:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-806-b3 a queue.yml the release cannot edit refuses the halt before any write
+not ok 2 - W-806-b3 a queue.yml the release cannot edit refuses the halt before any write
+  ---
+  duration_ms: 770.618112
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:4:11351'
+  failureType: 'testCodeFailure'
+  error: |-
+    a held queue.yml refuses the halt: W-002: state=halted by=D-900
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:273:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1540.535946

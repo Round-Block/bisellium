@@ -1,0 +1,180 @@
+# behaviour: 4
+# command: node --test-reporter=tap --test-name-pattern=^W-806-b4\s --import tsx packages/cli/src/w806.test.ts
+# exit: 1
+# at: 2026-12-25T03:36:46.969Z
+# sella: production-architect
+# tree: tree:f87b3ac3797595295326dc5a2aef676e6e6b0824
+# ticket: {"opus":"W-555","step":"reds","action":"red","round":4,"actor":"producer","studio":"studio","head":"e4ecfaebef27087405b867de0e1c52a025826810","brief":"57c632c91c8dedf0b6297e2beaa986d14f9ee910","at":"2026-12-25T03:36:46.816Z"}
+
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+TAP version 13
+# Subtest: W-806-b4 lesson.evidence refuses a cited path git does not track, judged against the repository's index
+not ok 1 - W-806-b4 lesson.evidence refuses a cited path git does not track, judged against the repository's index
+  ---
+  duration_ms: 315.647589
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:13:646'
+  failureType: 'testCodeFailure'
+  error: |-
+    the untracked cited file is refused though it is on disk, its finding telling a kit to stage it before check; the tracked one and the external URL pass
+    + actual - expected
+    
+    + []
+    - [
+    -   'block lessons/L-001.md evidence "ci/W-001-untracked.log" is not a file git tracks (studio/ci/W-001-untracked.log, git ls-files): a lesson cites only committed evidence; stage the cited file before check'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'block lessons/L-001.md evidence "ci/W-001-untracked.log" is not a file git tracks (studio/ci/W-001-untracked.log, git ls-files): a lesson cites only committed evidence; stage the cited file before check'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:316:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-806-b4 another valid Git repository as --repo: one repo.studio block, no lesson.evidence finding
+not ok 2 - W-806-b4 another valid Git repository as --repo: one repo.studio block, no lesson.evidence finding
+  ---
+  duration_ms: 434.994721
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:13:2900'
+  failureType: 'testCodeFailure'
+  error: |-
+    another valid Git repository that does not hold the officina: one repo.studio block, no lesson.evidence finding; another valid repository, no lesson citing a repo path: no repo.studio
+    + actual - expected
+    
+      {
+    +   citing: [],
+    -   citing: [
+    -     'repo.studio block'
+    -   ],
+        noCitation: []
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    citing:
+      0: 'repo.studio block'
+    noCitation:
+  actual:
+    citing:
+    noCitation:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:346:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# Subtest: W-806-b4 the officina in a repository nested under --repo: one repo.studio block, no lesson.evidence finding
+not ok 3 - W-806-b4 the officina in a repository nested under --repo: one repo.studio block, no lesson.evidence finding
+  ---
+  duration_ms: 256.964197
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:13:3780'
+  failureType: 'testCodeFailure'
+  error: |-
+    an officina in a repository nested under --repo: one repo.studio block, no lesson.evidence finding
+    + actual - expected
+    
+    + []
+    - [
+    -   'repo.studio block'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'repo.studio block'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:365:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-806-b4 a --repo that is not a Git repository: one repo.studio block, no lesson.evidence finding
+not ok 4 - W-806-b4 a --repo that is not a Git repository: one repo.studio block, no lesson.evidence finding
+  ---
+  duration_ms: 193.227843
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:13:4600'
+  failureType: 'testCodeFailure'
+  error: |-
+    a directory that is not a Git repository: one repo.studio block, no lesson.evidence finding
+    + actual - expected
+    
+    + []
+    - [
+    -   'repo.studio block'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'repo.studio block'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:371:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-806-b4 a --repo path that does not exist: one repo.studio block, no lesson.evidence finding
+not ok 5 - W-806-b4 a --repo path that does not exist: one repo.studio block, no lesson.evidence finding
+  ---
+  duration_ms: 140.081606
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:13:4966'
+  failureType: 'testCodeFailure'
+  error: |-
+    a --repo path that does not exist: one repo.studio block, no lesson.evidence finding
+    + actual - expected
+    
+    + []
+    - [
+    -   'repo.studio block'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'repo.studio block'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-555/packages/cli/src/w806.test.ts:378:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 0
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1400.959987

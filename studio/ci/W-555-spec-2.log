@@ -1,0 +1,25 @@
+# opus: W-555
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a2a8e1-d204-7c82-9ccb-57635e0fe1b8
+# outcome: failed
+# at: 2026-12-24T16:43:37.309Z
+# tree: tree:ddd5cb4945f5370692cd0e2850d7887a7138fd61
+# brief: briefs/W-555.md blob:c175e1f29af8a4a33e79f463ff4c133745ab66ac
+# ticket: {"opus":"W-555","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"d0cf3795b16289cc628f35b7583f92e7c55f4e8a","brief":"c175e1f29af8a4a33e79f463ff4c133745ab66ac","at":"2026-12-24T16:43:25.646Z"}
+
+## Findings
+1. blocking — brief:111 [severity: S1] [design: changes] Rows 3 and 7 let both new `--repo` readers fail open when an ordinary operator supplies another valid repository: my probe printed `lesson-correct-repo: [lesson.evidence block]`, `lesson-wrong-repo: []`, and `outside-repo-queue-lanes: []`; every site is `trackedPaths` in `rules/process.ts` and `studioIn`/`laneAdvisories` in `rules/queue.ts`, with no test covering the mistake. [trigger: ordinary operator action: `bisellium check <studio> --repo <different-repository>`] Replace rows 3 and 7 with: “When `--repo` is supplied, its valid domain is a Git repository containing the officina; a specified `repoStudioRel` rejects an unreadable/non-Git repository or an unresolved/outside officina with one blocking `repo.studio` finding before `trackedPaths` or `laneAdvisories` runs; omitted `--repo` remains inert.” [class: spec×input-domain-missing-or-unenforceable] — check: packages/cli/src/w806.test.ts and packages/cli/src/w555.test.ts
+2. advisory — brief:109 [severity: S4] Rows 1 and 5 name no function that rejects a missing, malformed, or out-of-lifecycle master state, although the real callers do reject it; every site is `rules/queue.ts:stateOf`, `next.ts:queuedState`, and `next.ts:recordOf`/`runAll`. [trigger: ordinary operator action: editing an opus record to an invalid state] Replace brief:69, brief:109 and brief:113 with: “`checkStudio` rejects an unreadable or invalid master record through `opus.parse`/`opus.state`; `queuedState`/`loadOpusRecord` refuses the start order; `runAll`’s lifecycle guard marks the opus unreadable and makes `next --all` exit 1; only validated lifecycle states or absence reach classification.” [class: spec×input-without-named-rejector] — check: packages/cli/src/w558.test.ts
+3. advisory — brief:77 [severity: S2] The promise says “committed tree/evidence,” but `git ls-files` deliberately accepts an index-only staged file (kill K11 and the row both pin this), so the sentence promises more than the implementation; all sites are brief:29, brief:63, brief:77 and brief:111. [trigger: ordinary operator action: staging cited evidence without committing it] Replace “committed evidence/tree” at those sites with “evidence tracked in Git’s index, whether committed or staged.” [class: spec×promise-unattainable-under-accepted-domain] — check: packages/cli/src/w806.test.ts
+4. advisory — brief:155 [severity: S2] The overlap state is stale: `owned-files.out` says W-788 is halted, while W-817 and W-823 are building and overlap W-555 on `light-gates.ts` and `package.json`; sites brief:155, brief:163 and brief:165 therefore name the wrong live holds and `overlaps.out` does not support W-823. [trigger: ordinary producer actions: halting W-788 and branching W-823] Replace those sites with: “The live branch-rung holds are W-817 and W-823; W-788 is already halted and holds none. `owned-files.out` supports W-823’s branch/path overlap; W-555 branches only after W-817 and W-823 land or park halted, with the later merger rebasing the shared span.” [class: process×overlap-brief-omits-release-step] — check: none: rerun the host-state overlap census at signing
+5. advisory — brief:181 [severity: S4] “The prototype … on 39eca86e” is false for the current prototype: my `git am` reproduced `08a6ec07`/tree `c179d38a` as twelve commits on b59ec06c. [trigger: ordinary producer action: replaying the signed series onto moved master] Replace with: “The prototype is twelve commits on b59ec06c (`/home/runner/.bisellium-evidence/W-555-sign-3075/scripts/replay-3079.sh`; `replay.out`), kit 3015’s series on 39eca86e replayed by `git am -3` with no conflict, 12 of 12 patch-ids equal.” [class: spec×stale-citation-residue] — check: none: source-base citation must follow prototype replay
+
+## Closed list
+spec×input-domain-missing-or-unenforceable
+
+## Verdict
+The series, reds, greens and kills reproduce, and Reading B holds—the census’s eight excluded-design “Flips” are wrong while Acceptance is correct—but the supplied-`--repo` boundary fails open.
+VERDICT: FAIL

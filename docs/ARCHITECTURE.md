@@ -135,7 +135,7 @@ header lines (`PipelineRunOpts.commandHeaders`, W-382), written before the
 command's output, by which a clean run's served-e2e log names its served UI hash
 (`servedUiHash`, `@bisellium/shim`) and run time. A Patron ruling on another
 tree counts at done when that tree's served-e2e log and the current one name the
-same served UI (`uiRulingCarry`); `done` prints the carry and writes nothing more.
+same served UI (`uiRulingCarry`); `done` prints the carry and writes no record for the carry.
 `check` translates the same structured problems to rule findings; `verify`
 uses the same effective-gate and protected-record predicates. The seam is
 read-only, keeping command writers and validation from becoming competing

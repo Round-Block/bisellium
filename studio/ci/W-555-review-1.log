@@ -1,0 +1,23 @@
+# opus: W-555
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a2ac83-c1cd-7211-8e31-cf931855f997
+# outcome: failed
+# at: 2026-12-25T09:49:02.558Z
+# tree: tree:9098d9acede0bdfeb9373214875454990a9c455e
+# brief: briefs/W-555.md blob:57c632c91c8dedf0b6297e2beaa986d14f9ee910
+# ticket: {"opus":"W-555","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":"studio","head":"6da08e1a2dd8382ca9a4d02950f7c8895befc799","brief":"57c632c91c8dedf0b6297e2beaa986d14f9ee910","at":"2026-12-25T09:48:52.256Z"}
+
+## Findings
+1. blocking — packages/cli/src/queue.ts:252 (readers: packages/cli/src/rules/queue.ts:48; packages/cli/src/next.ts:3320,4375) `git cat-file <ref>:<path>` requires a worktree-root-relative path, but `studioRel` is relative to the supplied `--repo`. For the admitted subdirectory form at brief:103, the prefix above `--repo` is dropped, so valid branch records appear unreadable and occupancy falls back to master instead of using live branch state. [severity: S1] [design: keeps] [trigger: ordinary operator action: running `check --repo <subdirectory>` for an officina below that subdirectory while a ranked opus branch records a different live state] [class: tests×ruled-case-uncovered] — check: packages/cli/src/w555.test.ts
+2. advisory — studio/opera/W-555.md:29 The handoff still names the greenlit/spec-revision step although the record is building and its reds and light gates are complete; the committed gate already reports the stage mismatch. Refresh it before PR. [severity: S3] [class: workflow×stale-traditio-after-red] — check: traditio.stage
+
+## Closed list
+tests×ruled-case-uncovered
+
+## Verdict
+The accepted repository-subdirectory case reads branch records from the wrong Git tree path, so derived occupancy is incorrect within the stated input domain.
+
+VERDICT: FAIL
