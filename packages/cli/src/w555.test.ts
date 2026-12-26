@@ -181,13 +181,13 @@ test("W-555-b6 a held queue.yml counts as the guard's input: another valid repos
   };
   const malformed = judgedHeld("malformed", (studio) => writeFileSync(join(studio, "queue.yml"), "queues: [unclosed\n"));
   assert.deepEqual(malformed.filter((l) => l.startsWith("repo.studio")), ["repo.studio block"], "a malformed queue.yml: another valid repository gives one repo.studio block");
-  assert.ok(malformed.some((l) => l.startsWith("queue.shape")), `a malformed queue.yml is still named by queue.shape (${malformed.join(", ")})`);
+  assert.ok(malformed.includes("queue.shape block"), `a malformed queue.yml is still named by queue.shape (${malformed.join(", ")})`);
   const unreadable = judgedHeld("unreadable", (studio) => {
     rmSync(join(studio, "queue.yml"));
     mkdirSync(join(studio, "queue.yml"));
   });
   assert.deepEqual(unreadable.filter((l) => l.startsWith("repo.studio")), ["repo.studio block"], "an unreadable queue.yml (a directory): another valid repository gives one repo.studio block");
-  assert.ok(unreadable.some((l) => l.startsWith("queue.shape")), `an unreadable queue.yml is still named by queue.shape (${unreadable.join(", ")})`);
+  assert.ok(unreadable.includes("queue.shape block"), `an unreadable queue.yml is still named by queue.shape (${unreadable.join(", ")})`);
 });
 
 test("W-555-b6 a cited path that is not on disk counts as the guard's input: another valid repository gives one repo.studio block", () => {
