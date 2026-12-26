@@ -7,7 +7,7 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-555, E2: W-157, UI0: W-721 }
+    lanes: { E1: ~, E2: W-157, UI0: W-721 }
     # s359 D-314 item 6 (E2 takes W-157, W-074 if the architect's Files-owned overlap check against W-555 fails; W-823 parked, D-314 item 5)
     # s354 producer's call (flow; D-311): E2 takes W-823 (spec signed r4, Sol spec round 4 PASS, Patron approved its design 2026-12-24; next through the gh stand-in held it at branch: no free lane). E1 is pinned to W-555 (D-304: its protected lane). W-842 is done and held till W-851, so it loses nothing and needs no lane; W-849 gates turning auto-merge on (D-310 B), not W-823's branch
     # s350 producer's call (flow): W-845 done (ca93bd4d) and W-834 done: both ranked entries pruned and both lanes freed; W-842 stays ranked (building, done held till W-851); placement is next --all's (s350: E1 takes W-842, E2 takes W-555); the earlier wording "W-555 takes its lane at its branch rung" was wrong (L-536)
@@ -58,7 +58,6 @@ queues:
       - { opus: W-842, says: "Clear vite advisory GHSA-p4f5-76q4-ffq7: lockfile only, one test row; engineering-lead; task M7/2; s331" }
     # s339 D-307 B (Patron ruling, leads' meet e1-park-meet-2932, 4-0): W-845 ranked directly after W-842, replacing parked W-844
     # s325 meet w788-nosol-meet-2790 (4/4), D-302: W-834 slice 1 (next honours the Sol spec ceiling) ranked directly ahead of W-788's round-9 signature; its later slices follow W-788, ahead of W-833 and W-763
-      - { opus: W-555, says: "FIRST end-state, no schema (D-212, D-213 item 2): one occupancy fn in queue.ts; next skips, see W-806; advisory lanes; absorbs W-636; meet 2541 item 6; +W-806, E1 (D-304)", folded: [W-478, W-806], next_ts: true }
     # s359 D-314 item 5 (forge opera behind product; W-823 parked; its halt by the verb landed s363, meet 3146 point 1): W-844 ranked directly after W-555, moved here from deferred
       - { opus: W-844, says: "Health row survives suite load, test only; row-87 cause as ONE opus, assertion capture is step 1 (D-314; reused); engineering-lead; task M8/2; s334; halted, lift cites D-314" }
     # s368 D-320: W-857 (new bug, found by W-555's build review round 1, older than W-555) ranked directly after W-844; does not block W-555; W-414's milestone; task M7/2; meet 3222, route w555-fix-route-3223 item 4; producer's call (flow)
