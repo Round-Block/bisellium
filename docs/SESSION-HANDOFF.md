@@ -73,9 +73,9 @@ Also owed (D-301, D-304, s305, s310 lists; W-781/W-820 retire-verb): state 2150.
 
 Owed work: W-783 (routes 2493-2500, meet 2502); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
-Next (s390):
-0. s389: W-857 branched, ready, reds b1-b3 replayed. Light gates failed twice: no handoff record (fixed, fa5cba12), then next-spec.test.ts exit 124 at the 600 s cap. Main opus ref 5a9216dd. `next W-857` reads build held, actor builder (context past 200000, W-430), underlying: light gates failed, exit code 124. NO builder: meet 3463 (leads-meet-3463/collated.md) routes a cap chore (LIGHT_FILE_MS next-spec 900 s), its hand merge, light rerun, Sol review. Owed: merge-kit forge calls, qa look sol-spec-kit, PATRON-STEP `!` fix, parked/W-844 move, 2 prunes. State: 2357+.
-1. Order: cap chore then W-857, W-721; W-788 spec held; forge: W-764, W-849, W-852, W-848, W-732. Slot: W-799>W-856 (D-318/319), W-831 waits; W-801 behind W-732. E2: W-157, else W-074.
+Next (s391):
+0. s390: cap chore hit a third file (w604.test.ts:235 pin), so D-328 item 1: W-859 is filed (XS: next-spec.test.ts 900 s cap, pins in w779/w604 tests), E1 ahead of W-857; prototype: clone .worktrees/chore-next-spec-cap (de78fc9c, 453ac658); spec kit W-859-spec-3475. W-857: branched, reds done, main ref 5a9216dd; `next` names a builder (light gates exit 124): not followed (D-328 item 3); after W-859 lands it takes master in, light rerun, Sol review. Owed: qa look sol-spec-kit, PATRON-STEP `!` fix, parked/W-844 move, 2 prunes, ready kit handoff step (L-649). State: 2370+.
+1. Order: W-859 then W-857, W-721; W-788 spec named, waits; forge: W-764, W-849, W-852, W-848, W-732. Slot: W-799>W-856 (D-318/319), W-831 waits; W-801 behind W-732. E2: W-157, else W-074.
 2. Frozen: W-843 W-835 W-836 W-837 W-838 W-839 W-840 W-833 W-841 W-763 W-773 W-750 W-767 W-754 W-781 W-825 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-751 W-824 W-822 W-780 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831 W-817 W-810 W-789 W-518 W-520 W-771 W-785 W-776 W-772 W-775 W-777 W-778 W-854 W-855. Unranked: W-782 W-783.
 Greenlit: W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
 W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-500 W-506 W-510 W-511 W-513 W-514 W-516 W-519 W-529 W-534 W-535 W-536 W-537 W-540 W-544 W-545 W-548 W-549 W-551 W-553 W-554 W-556 W-557 W-559 W-560 W-561 W-564 W-565 W-567 W-569 W-570 W-574 W-575 W-577 W-578 W-579 W-580 W-581 W-584 W-585 W-587 W-588 W-590 W-593 W-594 W-595 W-596 W-597 W-598 W-599 W-600 W-602 W-605 W-606 W-607 W-609 W-611 W-612 W-613 W-615 W-644.
@@ -83,4 +83,4 @@ W-636 W-662 W-665 W-681 W-682 W-646 W-649 W-650 W-651 W-652 W-653 W-654 W-656 W-
 W-284 W-051 W-683 W-684 W-685 W-686 W-687 W-688 W-689 W-690 W-691 W-692 W-693 W-694 W-695 W-696 W-698.
 W-709 W-716 W-717 W-718 W-722 W-725 W-249 W-068 W-739 W-740 W-742 W-743 W-749 W-724 W-726
 W-092 W-148 W-202 W-216 W-285 W-294 W-295 W-321 W-329 W-357 W-359 W-367 W-385 W-387 W-388 W-389 W-397 W-441 W-447 W-475 W-515 W-524 W-634 W-637 W-638 W-639 W-640 W-641 W-642 W-643 W-674 W-701 W-703 W-705 W-706 W-707 W-708 W-710 W-711 W-713 W-715 W-719 W-728 W-729 W-731 W-733 W-734 W-736 W-737 W-744 W-745 W-746 W-747 W-748 W-752 W-753 W-755 W-756 W-758. W-762. W-765 W-766 W-768 W-769.
-W-821 W-846 W-847 W-850 W-851 W-853 W-250 W-787 W-856 W-857 W-858
+W-821 W-846 W-847 W-850 W-851 W-853 W-250 W-787 W-856 W-857 W-858 W-859
