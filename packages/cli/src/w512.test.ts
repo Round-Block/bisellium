@@ -313,3 +313,38 @@ test("W-857-b1 next <opus> with --repo a work-tree subdirectory reads master's r
   const sub = next(below(w), [OPUS, ...BUDGET]);
   assert.deepEqual(stepOf(sub), stepOf(top), ran("--repo a work-tree subdirectory holding the officina: the same step, why and exit as at the top", sub));
 });
+
+/** W-857: commit `text` as <path>/opera/W-901.md on opus/W-901 alone (undefined: remove it there), `path` from the work-tree top `top`. */
+function onBranchAt(top: string, path: string, text: string | undefined): void {
+  const env = { ...SETUP_ENV, GIT_INDEX_FILE: join(top, ".git", "w857.index") };
+  const g = (args: string[], input?: string): string => {
+    const r = spawnSync("git", args, { cwd: top, env, encoding: "utf8", ...(input === undefined ? {} : { input }) });
+    assert.equal(r.status, 0, `fixture git ${args.join(" ")}\n${r.stderr}`);
+    return r.stdout.trim();
+  };
+  g(["read-tree", "opus/W-901"]);
+  const file = `${path}/opera/W-901.md`;
+  if (text === undefined) g(["update-index", "--force-remove", "--", file]);
+  else g(["update-index", "--add", "--cacheinfo", `100644,${g(["hash-object", "-w", "--stdin"], text)},${file}`]);
+  g(["update-ref", "refs/heads/opus/W-901", g(["commit-tree", g(["write-tree"]), "-p", "opus/W-901", "-m", "studio: W-901's record on its branch"])]);
+}
+
+test("W-857-b2 with --repo a work-tree subdirectory, the overlap hold reads the opus branch's record and brief, as at the top", () => {
+  const w = world("w857-b2", "spec");
+  records(w, { "W-901": "building" });
+  queue(w, "E1: W-901, E2: ~", ["W-901", OPUS]);
+  inFlight(w, ["docs/"]);
+  const top = next(w, [OPUS, ...BUDGET]);
+  assert.equal(top.first, `next: ${OPUS} branch held`, ran("at the top: W-901 in flight overlaps and holds (the control)", top));
+  const s = below(w);
+  const r = spawnSync("git", ["branch", "-f", "opus/W-901"], { cwd: s.repo, encoding: "utf8" });
+  assert.equal(r.status, 0, `git branch opus/W-901\n${r.stderr}`);
+  const held = next(s, [OPUS, ...BUDGET]);
+  assert.deepEqual(stepOf(held), stepOf(top), ran("below the top, building on its branch: the same overlap hold, why and exit as at the top", held));
+  onBranchAt(w.repo, "sub/studio", rec("W-901", "halted"));
+  const released = next(s, [OPUS, ...BUDGET]);
+  assert.equal(released.first, `next: ${OPUS} branch named`, ran("below the top, halted on its branch alone: W-901 releases its files", released));
+  onBranchAt(w.repo, "sub/studio", undefined);
+  const absent = next(s, [OPUS, ...BUDGET]);
+  assert.equal(absent.kv.get("why"), `opera/W-901.md is not a readable blob on refs/heads/opus/W-901, so W-901's Files owned cannot be checked against ${OPUS}'s (W-633)`, ran("below the top, no record on the branch still holds (fail closed)", absent));
+});
