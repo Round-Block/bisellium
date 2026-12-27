@@ -7,7 +7,8 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: ~, E2: W-157, UI0: W-721 }
+    lanes: { E1: W-857, E2: W-157, UI0: W-721 }
+    # s388 D-326 item 1: W-844 done (455e40a7, merge 801b1958); E1 names W-857, next in the engineering order
     # s385 meet 3400 item 1 (4-0, D-326): E1 names W-844 (a named lane holds ahead of the in-flight fill; W-788, building on its branch, reads over, advisory); at W-844's done the row becomes E1: W-857, else E1 refills with W-788
     # s384 meet 3388 item 4a (3-1, D-325): W-842's ranked line moved to deferred (done held till W-851); since W-555 a ranked building record fills an idle lane, so the s354 note 'needs no lane' no longer held; E1 then filled with W-788's branch record (corrected s385, D-326)
     # s359 D-314 item 6 (E2 takes W-157, W-074 if the architect's Files-owned overlap check against W-555 fails; W-823 parked, D-314 item 5)
