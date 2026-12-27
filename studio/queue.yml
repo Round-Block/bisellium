@@ -7,7 +7,7 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: W-844, E2: W-157, UI0: W-721 }
+    lanes: { E1: ~, E2: W-157, UI0: W-721 }
     # s385 meet 3400 item 1 (4-0, D-326): E1 names W-844 (a named lane holds ahead of the in-flight fill; W-788, building on its branch, reads over, advisory); at W-844's done the row becomes E1: W-857, else E1 refills with W-788
     # s384 meet 3388 item 4a (3-1, D-325): W-842's ranked line moved to deferred (done held till W-851); since W-555 a ranked building record fills an idle lane, so the s354 note 'needs no lane' no longer held; E1 then filled with W-788's branch record (corrected s385, D-326)
     # s359 D-314 item 6 (E2 takes W-157, W-074 if the architect's Files-owned overlap check against W-555 fails; W-823 parked, D-314 item 5)
@@ -60,7 +60,6 @@ queues:
     # s339 D-307 B (Patron ruling, leads' meet e1-park-meet-2932, 4-0): W-845 ranked directly after W-842, replacing parked W-844
     # s325 meet w788-nosol-meet-2790 (4/4), D-302: W-834 slice 1 (next honours the Sol spec ceiling) ranked directly ahead of W-788's round-9 signature; its later slices follow W-788, ahead of W-833 and W-763
     # s359 D-314 item 5 (forge opera behind product; W-823 parked; its halt by the verb landed s363, meet 3146 point 1): W-844 ranked directly after W-555, moved here from deferred
-      - { opus: W-844, says: "Health row survives suite load, test only; row-87 cause as ONE opus, assertion capture is step 1 (D-314; reused); engineering-lead; task M8/2; s334; halted, lift cites D-314" }
     # s368 D-320: W-857 (new bug, found by W-555's build review round 1, older than W-555) ranked directly after W-844; does not block W-555; W-414's milestone; task M7/2; meet 3222, route w555-fix-route-3223 item 4; producer's call (flow)
       - { opus: W-857, says: "next reads git at a subdirectory --repo (gitSrc base); older than W-555; does not block it; D-320, route 3223 item 4; engineering-lead; bug" }
     # s359 D-314 item 5: W-788's entry moved up to directly after W-844, ahead of the forge entries (W-764, W-849, W-823, W-852, W-848), which keep their relative order; W-732 stays behind them
