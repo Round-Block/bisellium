@@ -5,12 +5,12 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
 import { aheadIn } from "./meanwhile.js";
 import { lanePlan, startOrder } from "./queue.js";
-import { BUDGET, MAIN, OPUS, SETUP_ENV, TSX, type World, commit, next, put, ran, world } from "./next-world.test.js";
+import { BUDGET, MAIN, OPUS, SETUP_ENV, TSX, type Out, type World, commit, next, put, ran, world } from "./next-world.test.js";
 
 const rec = (id: string, state: string): string => `---\nid: "${id}"\ntitle: "queued ${id}"\nkind: "feature"\ncollegium: "engineering"\nstate: ${state}\nprobationes: {}\n---\nqueued\n`;
 /** A queue.yml with one engineering queue: `lanes` (`E1: W-901` form) and the ranked entries (`W-901!` marks next_ts), committed unless `dirty`. */
@@ -292,4 +292,24 @@ test("W-633-b1 behaviour 1: an opus halted on its branch releases its files; its
   const absent = next(w, [OPUS, ...BUDGET]);
   assert.equal(absent.first, `next: ${OPUS} branch held`, ran("no record on the branch holds (fail closed)", absent));
   assert.equal(absent.kv.get("why"), `opera/W-901.md is not a readable blob on refs/heads/opus/W-901, so W-901's Files owned cannot be checked against ${OPUS}'s (W-633)`, ran("absent: the why names the record and the ref", absent));
+});
+
+// ---- W-857 (studio/briefs/W-857.md): next's git reads with --repo below the work-tree top ------------------------------
+/** W-857: the world with every entry but .git moved into sub/ and committed: --repo (sub) is below the work-tree top, the officina at sub/studio. */
+function below(w: World): World {
+  const sub = join(w.repo, "sub");
+  mkdirSync(sub);
+  for (const f of readdirSync(w.repo)) if (f !== ".git" && f !== "sub") renameSync(join(w.repo, f), join(sub, f));
+  commit(w.repo, "studio: W-857 moved below the work-tree top");
+  return { ...w, repo: sub, studio: join(sub, "studio") };
+}
+/** W-857: what a step run prints and returns: its first line, its why and its exit. */
+const stepOf = (o: Out): [string, string | undefined, number | null] => [o.first, o.kv.get("why"), o.status];
+
+test("W-857-b1 next <opus> with --repo a work-tree subdirectory reads master's record and names the step it names at the top", () => {
+  const w = world("w857-b1", "spec");
+  const top = next(w, [OPUS, ...BUDGET]);
+  assert.equal(top.first, `next: ${OPUS} branch named`, ran("at the top: branch is named (the control)", top));
+  const sub = next(below(w), [OPUS, ...BUDGET]);
+  assert.deepEqual(stepOf(sub), stepOf(top), ran("--repo a work-tree subdirectory holding the officina: the same step, why and exit as at the top", sub));
 });
