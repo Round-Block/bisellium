@@ -3361,10 +3361,10 @@ function laneOverlap(f: Facts, lanes: LaneHeld[]): string | undefined {
     if ("error" in main) return `${recordRel(x)} cannot be read (${main.error}), so ${x}'s Files owned cannot be checked against ${f.id}'s (W-592)`;
     if (main.record === undefined || !CONFLICT_OPEN_STATES.has(main.record["state"] as string)) continue;
     // W-633: the branch's committed record, read as its brief is; a halt there releases the files, an unreadable one holds
-    const branched = refRecordState(f.repo, ref, f.studioRel, x);
+    const branched = refRecordState(f.repo, ref, f.treeRel, x);
     if ("error" in branched) return `${branched.error}, so ${x}'s Files owned cannot be checked against ${f.id}'s (W-633)`;
     if (!CONFLICT_OPEN_STATES.has(branched.state)) continue;
-    const theirs = git(f.repo, ["cat-file", "blob", `${ref}:${join(f.studioRel, briefRel(x))}`]);
+    const theirs = git(f.repo, ["cat-file", "blob", `${ref}:${join(f.treeRel, briefRel(x))}`]);
     if (theirs.error !== undefined || theirs.status !== 0) return `${briefRel(x)} is not a readable blob on ${ref}, so its Files owned cannot be checked against ${f.id}'s (W-592)`;
     const owned = ownedFiles(theirs.stdout);
     const paths = mine.filter((m) => owned.some((t) => meets(m, t)));
@@ -3375,10 +3375,10 @@ function laneOverlap(f: Facts, lanes: LaneHeld[]): string | undefined {
   return `${f.id}'s Files owned overlap with an opus in flight: ${hits.join("; ")}; it branches when that opus is done or halted, or when a lead ranks an entry that does not overlap above it and lands that edit (D-192, W-592)`;
 }
 
-/** W-633: an opus record's state as committed on `ref` (`<ref>:<studio>/opera/<id>.md`), in the record loader's domain
- *  (`parseOpusRecord`); an absent or unreadable blob, or a record outside that domain, is an error naming why. */
-function refRecordState(repo: string, ref: string, studioRel: string, id: string): { state: string } | { error: string } {
-  const blob = git(repo, ["cat-file", "blob", `${ref}:${join(studioRel, recordRel(id))}`]);
+/** W-633: an opus record's state as committed on `ref` (`<ref>:<studio>/opera/<id>.md`, `treeRel` from the work-tree top,
+ *  W-857), in the record loader's domain (`parseOpusRecord`); an absent or unreadable blob, or a record outside that domain, is an error naming why. */
+function refRecordState(repo: string, ref: string, treeRel: string, id: string): { state: string } | { error: string } {
+  const blob = git(repo, ["cat-file", "blob", `${ref}:${join(treeRel, recordRel(id))}`]);
   if (blob.error !== undefined || blob.status !== 0) return { error: `${recordRel(id)} is not a readable blob on ${ref}` };
   try {
     return { state: parseOpusRecord(blob.stdout, recordRel(id))["state"] as string };
