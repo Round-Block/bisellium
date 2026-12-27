@@ -136,16 +136,28 @@ interface Src {
 }
 const badRel = (rel: string): boolean => rel === "" || isAbsolute(rel) || rel.split("/").some((p) => p === "" || p === "." || p === "..");
 
-function gitSrc(repo: string, ref: string, studioRel: string): Src {
+/**
+ * W-857: the officina's path from the work-tree top, which a `<rev>:<path>` read resolves from (git reads `--repo`-relative
+ * paths only as pathspecs): `--repo`'s own place in the tree (`git rev-parse --show-prefix`, W-555's form in queue.ts
+ * branchStates, its one trailing newline cut) and then `studioRel`. A failed read keeps `studioRel`, the top's path.
+ */
+function treeRelOf(repo: string, studioRel: string): string {
+  const r = git(repo, ["rev-parse", "--show-prefix"]);
+  const prefix = r.error !== undefined || r.status !== 0 ? "" : r.stdout.replace(/\n$/, "");
+  return `${prefix}${studioRel}`;
+}
+
+/** A committed reader at `ref`; `treeRel` is the officina's path from the work-tree top (`treeRelOf`, W-857). */
+function gitSrc(repo: string, ref: string, treeRel: string): Src {
   return {
     read: (rel) => {
       if (badRel(rel)) return undefined;
-      const r = git(repo, ["show", `${ref}:${studioRel}/${rel}`]);
+      const r = git(repo, ["show", `${ref}:${treeRel}/${rel}`]);
       return r.status === 0 ? r.stdout : undefined;
     },
     list: (dir) => {
       if (badRel(dir)) return [];
-      const r = git(repo, ["ls-tree", "--name-only", ref, `${studioRel}/${dir}/`]);
+      const r = git(repo, ["ls-tree", "--full-tree", "--name-only", ref, `${treeRel}/${dir}/`]);
       return r.status === 0 ? r.stdout.split("\n").filter(Boolean).map((p) => p.slice(p.lastIndexOf("/") + 1)) : [];
     },
   };
@@ -664,6 +676,8 @@ export interface Facts {
   id: string;
   repo: string;
   studioRel: string;
+  /** W-857: the officina's path from the work-tree top (`treeRelOf`), for `<rev>:<path>` reads; `studioRel` is `--repo`'s. */
+  treeRel: string;
   studioAbs: string;
   excludes: string[];
   design: string;
@@ -973,6 +987,7 @@ export function gather(repo: string, studioAbs: string, id: string, states: Map<
   const manifest = readManifest(studioAbs);
   const realRepo = realpathSync(repo);
   const studioRel = relative(realRepo, realpathSync(studioAbs)).split("\\").join("/");
+  const treeRel = treeRelOf(repo, studioRel);
   // W-166: only the validated list is spread; `runNext` holds on a malformed one before it gets here.
   const declaredExcludes = readSourceExcludes(manifest);
   const excludes = [studioRel, ".bisellium", ...("excludes" in declaredExcludes ? declaredExcludes.excludes : [])];
@@ -982,8 +997,8 @@ export function gather(repo: string, studioAbs: string, id: string, states: Map<
   const { dir, entry } = opusWorktree(repo, id);
   const usable = entry !== undefined && entry.branch === branchRef && !entry.prunable && statSafe(dir);
   const wt = { dir, studio: join(dir, studioRel), usable };
-  const trunk = refExists(repo, "refs/heads/master") ? gitSrc(repo, "refs/heads/master", studioRel) : undefined;
-  const branch = usable ? fsSrc(wt.studio) : tip !== undefined ? gitSrc(repo, branchRef, studioRel) : undefined;
+  const trunk = refExists(repo, "refs/heads/master") ? gitSrc(repo, "refs/heads/master", treeRel) : undefined;
+  const branch = usable ? fsSrc(wt.studio) : tip !== undefined ? gitSrc(repo, branchRef, treeRel) : undefined;
   const trunkRecord = canonRecord(recordOf(trunk, id), manifest);
   const branchRecord = canonRecord(recordOf(branch, id), manifest);
   // W-704 (D-266 S1, S5): a bad legacy signer or duplicate design rows assign no Facts.design (never a fallback or the first row)
@@ -1001,11 +1016,12 @@ export function gather(repo: string, studioAbs: string, id: string, states: Map<
   const design = designError !== undefined ? "" : pairing !== undefined && !("error" in pairing) ? pairing.signer : defaultDesign;
   const remoteTracking = refExists(repo, `refs/remotes/origin/opus/${id}`);
   const choreRef = `refs/heads/chore/done-${id}`;
-  const choreDone = trunkRecord?.["state"] !== "done" && refExists(repo, choreRef) && recordOf(gitSrc(repo, choreRef, studioRel), id)?.["state"] === "done";
+  const choreDone = trunkRecord?.["state"] !== "done" && refExists(repo, choreRef) && recordOf(gitSrc(repo, choreRef, treeRel), id)?.["state"] === "done";
   const facts: Facts = {
     id,
     repo,
     studioRel,
+    treeRel,
     studioAbs,
     excludes,
     design,
@@ -1373,7 +1389,7 @@ function ladderStep(f: Facts, notes: [string, string][]): Derived {
   // `ui`; an absent, non-string, unregistered or mis-cased one keeps the reviewer.
   const records = [f.trunkRecord, owner.record];
   const lane = records.every((r) => r !== undefined && isNativeOpusKind(r["kind"]) && r["kind"] !== "ui");
-  const fast = gate.reviewer !== undefined && lane && (f.tip === undefined ? lightIn(f.work, id) : lightIn(f.branch, id) && lightIn(gitSrc(f.repo, `refs/heads/opus/${id}`, f.studioRel), id));
+  const fast = gate.reviewer !== undefined && lane && (f.tip === undefined ? lightIn(f.work, id) : lightIn(f.branch, id) && lightIn(gitSrc(f.repo, `refs/heads/opus/${id}`, f.treeRel), id));
   const reviewer = fast ? undefined : gate.reviewer;
   const admit = lightAdmission(f);
   // W-699 (D-246 item 2): the main checkout's switch, so an off merged to master holds every opus at once
@@ -1388,7 +1404,7 @@ function ladderStep(f: Facts, notes: [string, string][]): Derived {
   // `branch` commits it there; once it exists the branch does, reviewer or not
   const pre = f.tip === undefined;
   // ponytail: without a reviewer nothing pins the brief, so the committed branch is read (an unlistable worktree ci/ is the later rungs' hold)
-  const pending = pre ? f.work : reviewer !== undefined ? f.branch : gitSrc(f.repo, `refs/heads/opus/${id}`, f.studioRel);
+  const pending = pre ? f.work : reviewer !== undefined ? f.branch : gitSrc(f.repo, `refs/heads/opus/${id}`, f.treeRel);
   // W-206: the worktree's uncommitted spec work is read first, whatever the committed evidence says: a new log that is not a valid
   // signature or review must hold before the sequence is judged, or an unanchored malformed one would only order another round
   // W-293: before the branch nothing holds here: a malformed log at or below the anchor is history (W-162), and `branch` refuses a bad path
@@ -1416,7 +1432,7 @@ function ladderStep(f: Facts, notes: [string, string][]): Derived {
   // an unlistable worktree ci/ cannot carry the spec, so the committed branch is judged instead: once it has passed, the later rungs'
   // worktree handling is unchanged (the review rung holds on the same ci/); until then nothing can be ordered
   const ciProblem = onOpus && f.wt.usable ? f.wtCiProblem() : undefined;
-  const committed = ciProblem === undefined ? undefined : specEvidence(gitSrc(f.repo, `refs/heads/opus/${id}`, f.studioRel), id, signer, reviewer, admit, ownerUi, owner.manifest, delta, ceiling);
+  const committed = ciProblem === undefined ? undefined : specEvidence(gitSrc(f.repo, `refs/heads/opus/${id}`, f.treeRel), id, signer, reviewer, admit, ownerUi, owner.manifest, delta, ceiling);
   if (ciProblem !== undefined && !committed!.ok) return hold("spec", ciProblem);
   // pending spec work (an edited brief or a new log) cannot be judged beside an unlistable ci/: only an unchanged worktree goes on
   if (ciProblem !== undefined && changed !== undefined && !("error" in changed) && changed.spec.length > 0) return hold("spec", `${ciProblem}; the spec work pending in the worktree is not committed`);
@@ -1426,7 +1442,7 @@ function ladderStep(f: Facts, notes: [string, string][]): Derived {
   // whose S1 blocker names a class seen before in another opus holds the spec until a title names the class
   const g = spec.gate;
   const failedReview = g?.kind === "failed" || g?.kind === "keeps" ? g.review : g?.kind === "split" ? g.failed[g.failed.length - 1] : undefined;
-  const repeat = failedReview === undefined ? undefined : repeatHold(f, failedReview, committed === undefined ? pending : gitSrc(f.repo, `refs/heads/opus/${id}`, f.studioRel));
+  const repeat = failedReview === undefined ? undefined : repeatHold(f, failedReview, committed === undefined ? pending : gitSrc(f.repo, `refs/heads/opus/${id}`, f.treeRel));
   if (repeat !== undefined) return hold("spec", repeat);
   const ui = spec.ok ? f.uiSpecProblems() : [];
   // W-297 (D-086 A): the branch, reds, build and review orders name the required fixes a keeps-only failed spec review left
@@ -1859,7 +1875,7 @@ function handDone(f: Facts, h: HandLanded): Derived {
   if (!h.parked || wt.entry !== undefined || remote.kind === "tip") return { step: "cleanup", status: "named", actor: "producer", why: `${at}; its local branch, worktree or remote-tracking branch remain: the perform parks its tip at refs/hand-merged/${id} and removes them`, command: `bisellium next ${id} --perform --expect cleanup`, extra: [] };
   const chore = readRef(f.repo, `refs/heads/chore/done-${id}`);
   if (chore.kind === "error") return { step: "done", status: "held", actor: "producer", why: `${at}; ${clean(chore.reason)}`, extra: [] };
-  if (chore.kind === "tip" && recordOf(gitSrc(f.repo, chore.oid, f.studioRel), id)?.["state"] === "done") return { step: "done", status: "named", actor: "producer", why: `done committed on chore/done-${id}, not on master`, command, extra: [["perform 2 of 2", "land"]], act: "land" };
+  if (chore.kind === "tip" && recordOf(gitSrc(f.repo, chore.oid, f.treeRel), id)?.["state"] === "done") return { step: "done", status: "named", actor: "producer", why: `done committed on chore/done-${id}, not on master`, command, extra: [["perform 2 of 2", "land"]], act: "land" };
   const perform1: [string, string][] = [["perform 1 of 2", "commit; rerun to land"]];
   const t = f.handTree?.();
   if (t === undefined || "why" in t) return { step: "done", status: "held", actor: "producer", why: `${at}; ${t === undefined ? "no certificate tree is read" : t.why}`, extra: [] };
@@ -3261,8 +3277,8 @@ async function performReds(f0: Facts, nowMs: number, testClock: boolean, log: (l
 }
 
 /** W-530 (D-188): the daily retro's steps in order, from the first one left, as one line that holds nothing; undefined when none is left. */
-function dailyLine(repo: string, studioAbs: string, studioRel: string, nowMs: number): string | undefined {
-  const at = dailyRetroStep(studioAbs, gitSrc(repo, "refs/heads/master", studioRel).read(DAILY_TRACKER), new Date(nowMs));
+function dailyLine(repo: string, studioAbs: string, studioRel: string, treeRel: string, nowMs: number): string | undefined {
+  const at = dailyRetroStep(studioAbs, gitSrc(repo, "refs/heads/master", treeRel).read(DAILY_TRACKER), new Date(nowMs));
   if (at === undefined) return undefined;
   const tracker = `${studioRel}/${DAILY_TRACKER}`;
   const steps = [`a ladder-runner runs: bisellium retro --daily --studio ${studioRel}`, `the qa-lead writes the proposals under "Proposed improvements" in ${tracker}`, `a ladder-runner lands the entry: bisellium land ${tracker} --title 'chore(studio): daily retro ${at.day}' --sella producer --studio ${studioRel}`];
@@ -3275,7 +3291,7 @@ function dailyLine(repo: string, studioAbs: string, studioRel: string, nowMs: nu
 function meanwhileOf(f: Facts, d: Derived, nowMs: number): string[] {
   const kind = waitOf(d);
   if (kind === undefined) return [];
-  const at = dailyRetroStep(f.studioAbs, gitSrc(f.repo, "refs/heads/master", f.studioRel).read(DAILY_TRACKER), new Date(nowMs));
+  const at = dailyRetroStep(f.studioAbs, gitSrc(f.repo, "refs/heads/master", f.treeRel).read(DAILY_TRACKER), new Date(nowMs));
   const owed: Owed = { studioRel: f.studioRel, ...(at === undefined ? {} : { retro: at.day }), ...aheadOf(f) };
   return meanwhileLines(kind, readLocks(f.repo, f.studioRel, nowMs), owed);
 }
@@ -4284,7 +4300,7 @@ function render(id: string, d: Derived, f: Facts, status: string, nowMs: number)
     for (const [k, v] of o.extra) out.push(`${k}: ${one(v)}`);
     out.push(`inputs: ${o.inputs.map((x) => clean(x)).join(", ")}`, `command: ${one(o.command)}`);
   } else if (d.command !== undefined && d.status === "named") out.push(`command: ${one(d.command)}`);
-  const daily = dailyLine(f.repo, f.studioAbs, f.studioRel, nowMs);
+  const daily = dailyLine(f.repo, f.studioAbs, f.studioRel, f.treeRel, nowMs);
   if (daily !== undefined) out.push(one(daily));
   return out;
 }
@@ -4385,7 +4401,8 @@ function runAll(repo: string, studioAbs: string): { exitCode: number } {
   }
   const now = new Date();
   lines.push(codexBurnLine(takeReading(homedir(), now, "next --all"), now));
-  const daily = dailyLine(repo, studioAbs, relative(realpathSync(repo), realpathSync(studioAbs)).split("\\").join("/"), Date.now());
+  const allRel = relative(realpathSync(repo), realpathSync(studioAbs)).split("\\").join("/");
+  const daily = dailyLine(repo, studioAbs, allRel, treeRelOf(repo, allRel), Date.now());
   if (daily !== undefined) lines.push(daily);
   lines.push(`open: ${open}`);
   console.log(lines.map((l) => clean(l, 1000)).join("\n"));
