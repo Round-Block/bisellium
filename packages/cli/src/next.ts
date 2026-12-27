@@ -1623,7 +1623,7 @@ function ladderStep(f: Facts, notes: [string, string][]): Derived {
     // W-328 (D-106 A): an open path outside the brief's Files owned is the producer's, an `evidence:` line on the suite and
     // review orders, never the builder's; it never holds the suite. Files owned is the committed branch brief's (the blob the
     // spec gate judged), never the worktree's; one that is not a readable blob there holds before any open line is split
-    const committed = fixCheck === undefined || fixCheck.open.length === 0 ? undefined : git(f.repo, ["cat-file", "blob", `refs/heads/opus/${id}:${join(f.studioRel, briefRel(id))}`]);
+    const committed = fixCheck === undefined || fixCheck.open.length === 0 ? undefined : git(f.repo, ["cat-file", "blob", `refs/heads/opus/${id}:${join(f.treeRel, briefRel(id))}`]);
     if (committed !== undefined && (committed.status !== 0 || committed.error !== undefined))
       return hold("build", `${briefRel(id)} is not a readable blob on refs/heads/opus/${id}, so the fix check's open paths cannot be split by Files owned (D-106 A)`);
     const files = committed === undefined ? [] : ownedFiles(committed.stdout);
@@ -2416,7 +2416,7 @@ function boundaryBreach(f: Facts): string | undefined {
   if (paths === undefined) return `could not read what opus/${f.id} changes against origin/master (git diff failed), so its paths cannot be checked against Files owned (W-498)`;
   const source = paths.filter((p) => !recordOnly([p.text], f.studioRel));
   if (source.length === 0) return undefined;
-  const brief = spawnSync("git", ["cat-file", "blob", `${head}:${join(f.studioRel, briefRel(f.id))}`], { cwd: f.repo, encoding: "buffer", stdio: ["ignore", "pipe", "ignore"], timeout: 120_000, maxBuffer: 16 * 1024 * 1024 });
+  const brief = spawnSync("git", ["cat-file", "blob", `${head}:${join(f.treeRel, briefRel(f.id))}`], { cwd: f.repo, encoding: "buffer", stdio: ["ignore", "pipe", "ignore"], timeout: 120_000, maxBuffer: 16 * 1024 * 1024 });
   if (brief.status !== 0 || brief.error !== undefined) return `${briefRel(f.id)} is not a readable blob on ${head}, so the paths opus/${f.id} changes cannot be checked against Files owned (W-498)`;
   let text: string;
   try {
