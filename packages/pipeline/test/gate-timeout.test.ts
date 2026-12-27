@@ -278,6 +278,24 @@ test("W-844-b2 behaviour 2: a failed tests gate's failing lines name the top-lev
   }
 });
 
+// W-844 (Sol spec review round 2, advisory 1): `not ok` opens a block only when its number is whole digits.
+test("W-844 advisory 1: a malformed `not ok 1garbage` pseudo-row opens no failing TAP block", async () => {
+  const dirs: string[] = [];
+  try {
+    const row = ["not ok 2 - W-844 fixture: a real row", "  ---", "  error: 'row 2 failed'", "  ..."];
+    const dir = w466Checkout(["TAP version 13", "not ok 1garbage - W-844 fixture: not a TAP row", "  ---", "  error: 'not a block'", "  ...", ...row, "# fail 1"], 1);
+    dirs.push(dir);
+    const gate = await w466Gate(dir);
+    assert.equal(gate.status, "failed", "the failing suite fails the gate");
+    const log = gate.log.split("\n");
+    const kept = ["--- npm test failed (exit 1): its last 1 of 1 failing TAP blocks on stdout ---", ...row];
+    const at = log.indexOf(kept[0]!);
+    assert.deepEqual(log.slice(at, at + kept.length), kept, "only the whole-digit row opens a block, and its block is not the pseudo-row's");
+  } finally {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("W-466-b2 behaviour 2: no-vendor.test.mjs's row-3 fixture reports on its own piped stderr, asserted there, and none of it reaches the suite's stderr", () => {
   const r = spawnSync(process.execPath, [join(SCRIPTS, "no-vendor.test.mjs"), "9"], { encoding: "utf8", timeout: 120_000 });
   assert.equal(r.status, 0, "behaviour 9 passes");

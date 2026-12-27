@@ -49,9 +49,9 @@ export function failingLine(line) {
   return /^\s*(?:not ok \d|FAIL\s|\u2716 |# fail [1-9]|\u2139 fail [1-9])/.test(line);
 }
 
-/** W-844: the indent of a line that opens a failing TAP block (`not ok <n>`, at any indent), else undefined. */
+/** W-844: the indent of a line that opens a failing TAP block (`not ok <n>`, `<n>` whole digits, at any indent), else undefined. */
 export function failingBlock(line) {
-  return /^( *)not ok \d/.exec(line)?.[1].length;
+  return /^( *)not ok \d+(?:\s|$)/.exec(line)?.[1].length;
 }
 
 /** W-844: a top-level TAP failing row, `not ok <n>` at column 0. */
