@@ -7,8 +7,9 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
-    lanes: { E1: ~, E2: W-157, UI0: W-721 }
-    # s384 meet 3388 item 4a (3-1, D-325): W-842's ranked line moved to deferred (done held till W-851); since W-555 a ranked building record fills an idle lane, so the s354 note 'needs no lane' no longer held; E1 is free for W-844
+    lanes: { E1: W-844, E2: W-157, UI0: W-721 }
+    # s385 meet 3400 item 1 (4-0, D-326): E1 names W-844 (a named lane holds ahead of the in-flight fill; W-788, building on its branch, reads over, advisory); at W-844's done the row becomes E1: W-857, else E1 refills with W-788
+    # s384 meet 3388 item 4a (3-1, D-325): W-842's ranked line moved to deferred (done held till W-851); since W-555 a ranked building record fills an idle lane, so the s354 note 'needs no lane' no longer held; E1 then filled with W-788's branch record (corrected s385, D-326)
     # s359 D-314 item 6 (E2 takes W-157, W-074 if the architect's Files-owned overlap check against W-555 fails; W-823 parked, D-314 item 5)
     # s354 producer's call (flow; D-311): E2 takes W-823 (spec signed r4, Sol spec round 4 PASS, Patron approved its design 2026-12-24; next through the gh stand-in held it at branch: no free lane). E1 is pinned to W-555 (D-304: its protected lane). W-842 is done and held till W-851, so it loses nothing and needs no lane; W-849 gates turning auto-merge on (D-310 B), not W-823's branch
     # s350 producer's call (flow): W-845 done (ca93bd4d) and W-834 done: both ranked entries pruned and both lanes freed; W-842 stays ranked (building, done held till W-851); placement is next --all's (s350: E1 takes W-842, E2 takes W-555); the earlier wording "W-555 takes its lane at its branch rung" was wrong (L-536)
