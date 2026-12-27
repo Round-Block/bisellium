@@ -23,6 +23,8 @@
  * `not ok` line, at any indent, and the YAML under it through its `...`, or to stdout's end, so the assertion's `error`
  * and `location` are kept), each cut to BLOCK_LINES lines plus one count line, under a third header. The three blocks
  * are at most 3 + BLOCKS_MAX * (BLOCK_LINES + 1) + FAILING_MAX + STDOUT_TAIL = 196 lines, inside the 200 a gate log keeps.
+ * W-844 behaviour 2: the failing lines list the suite's top-level TAP `not ok` rows first, so a fixture's spec-reporter
+ * `\u2716` line no longer reads as the failure.
  */
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -51,6 +53,9 @@ export function failingLine(line) {
 export function failingBlock(line) {
   return /^( *)not ok \d/.exec(line)?.[1].length;
 }
+
+/** W-844: a top-level TAP failing row, `not ok <n>` at column 0. */
+const topRow = (line) => failingBlock(line) === 0;
 
 /** Runs `bin args` with stdout passed to this process's as it arrives, keeping its last `FAILING_MAX` failing lines and its
  *  last `STDOUT_TAIL` lines; resolves its status (1 for a signal or a spawn failure) and what it kept. */
@@ -144,7 +149,8 @@ export async function runTestReads(repo, log) {
     console.error(
       `--- ${TEST} failed (exit ${status}): its last ${failing.length} of ${failed} failing lines on stdout ---`,
     );
-    for (const line of failing) console.error(line);
+    // W-844 (L-443): the top-level TAP rows first, then the other reporters' lines, each in stdout order
+    for (const line of [...failing.filter(topRow), ...failing.filter((line) => !topRow(line))]) console.error(line);
     console.error(`--- ${TEST}: its last ${tail.length} lines of stdout ---`);
     for (const line of tail) console.error(line);
     return status;
