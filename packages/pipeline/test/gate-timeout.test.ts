@@ -4,7 +4,8 @@
  * `--test-name-pattern=W-142-b1`.
  *
  * W-466 adds two rows on the tests gate's log (`--test-name-pattern='^W-466-b1\s'`, `'^W-466-b2\s'`).
- * W-844 adds one row on the failing TAP blocks a failed tests gate keeps (`--test-name-pattern='^W-844-b1\s'`).
+ * W-844 adds two rows on the failing TAP blocks a failed tests gate keeps and the order of its failing lines
+ * (`--test-name-pattern='^W-844-b1\s'`, `'^W-844-b2\s'`).
  * W-738 added one row on the stopgap cap; W-774 replaces it with `--test-name-pattern='^W-774-b2\s'` (D-294, 75 minutes; amendment 1, 90 minutes).
  */
 import assert from "node:assert/strict";
@@ -256,6 +257,22 @@ test("W-844-b1 behaviour 1: a failed tests gate's log keeps the last three faili
     const cut = capped.log.split("\n");
     const from = cut.indexOf(kept[0]!);
     assert.deepEqual(cut.slice(from, from + kept.length), kept, "only the last three blocks are kept, one over 30 lines cut to 30 lines and a count line");
+  } finally {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("W-844-b2 behaviour 2: a failed tests gate's failing lines name the top-level TAP rows first, then the other lines, each in stdout order", async () => {
+  const dirs: string[] = [];
+  try {
+    const dir = w466Checkout(w844Lines(), 1);
+    dirs.push(dir);
+    const gate = await w466Gate(dir);
+    assert.equal(gate.status, "failed", "the failing suite fails the gate");
+    const log = gate.log.split("\n");
+    const failing = ["--- npm test failed (exit 1): its last 7 of 7 failing lines on stdout ---", W844_BLOCK[0]!, W844_UNCLOSED[0]!, ...W844_MISLABEL, W844_NESTED[0]!, "--- npm test: its last 50 lines of stdout ---"];
+    const at = log.indexOf(failing[0]!);
+    assert.deepEqual(log.slice(at, at + failing.length), failing, "the failing lines name the TAP rows first, then the others in stdout order");
   } finally {
     for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
   }
