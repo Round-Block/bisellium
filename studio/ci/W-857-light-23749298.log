@@ -1,7 +1,7 @@
 certifies: tree:23749298d69e06dd24aedf399c7fa8c2bd696bf5
 command: sha256:765f3a7e6d05d9003c59a00ec08d5f3c4f8a7e946d8f08c2dd5cecdf71107f1a
-exit code: 1
-head: 36eca1ee007b2f05c7d60ca3ce8f3779e14b0e59
+exit code: 124
+head: fa5cba127484631f7d8a850adb39ff161cd4a6c2
 
 $ npm run -s typecheck
 cap: 600 s
@@ -10,11 +10,8 @@ exit: 0
 
 $ npm run -s check -- "$BISELLIUM_STUDIO" --repo .
 cap: 600 s
-exit: 1
-check /home/runner/agents/bisellium/.worktrees/W-857/studio  (now 2026-12-27T11:47:08.994Z)
-
-BLOCKING (1)
-  traditio.present           opera/W-857.md                 active item (building) has no handoff
+exit: 0
+check /home/runner/agents/bisellium/.worktrees/W-857/studio  (now 2026-12-27T11:54:35.908Z)
 
 advisories (1691)
   probatio.certifies         opera/W-016.md                 gate "review" evidence has no identity (certifies)
@@ -1683,7 +1680,7 @@ advisories (1691)
   process.review_tier        opera/W-845.md                 review sella "qa-lead" ran on gpt-5.6-sol, not an opus-tier model
   retro.daily.missing        acta/improvements.md           no daily retro for 2026-12-26: bisellium retro --daily
   lesson.recurrent           lessons/                       class "tests×one-sided-bound-assertion" recurs across 2 cascades (L-034, L-066) — addressed by W-138 (halted), not yet done
-  process.tdd                HEAD                           last commit changed source code without a corresponding test change
+  process.checkpoint         HEAD                           last commit changed opera without updating SESSION-HANDOFF.md or dossier progress
   lex.unchecked              leges/design.md                4 clause(s) in §2/§3/§4 with no "(check: <rule.id>)" marker
   lex.marker_unknown         leges/design.md                1 clause(s) cite a rule that does not exist: docs.arch.stale
   lex.unchecked              leges/engineering.md           11 clause(s) in §2/§3/§4 with no "(check: <rule.id>)" marker
@@ -1709,6 +1706,216 @@ advisories (1691)
   brief.stale                opera/W-183.md                 the title was amended at 2026-10-15T06:56:36.397Z, after the newest signature ci/W-183-spec-9.log (2026-10-11T05:46:34.248Z), and briefs/W-183.md does not name the current title: the architect revises the brief and signs it again
   hand_merge.open            opera/                         W-842 is landed by the hand merge 0b3ae6020661 (D-289) and not done: bisellium next W-842 names its done
 
-FAIL — 1 blocking, 1691 advisory
+PASS — 0 blocking, 1691 advisory
+
+
+$ npm run -s lint
+cap: 600 s
+exit: 0
+
+/home/runner/agents/bisellium/.worktrees/W-857/apps/web/src/screens/Inbox.tsx
+  200:9  warning  'focusedId' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/apps/web/src/screens/InboxView.tsx
+  92:9  warning  'focusedPetition' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/apps/web/test/w488.test.ts
+  5:10  warning  'dirname' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/apps/web/tests-serve/w467.spec.ts
+  6:7  warning  'WIDTHS' is assigned a value but only used as a type. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/apps/web/tests-serve/w499.spec.ts
+  243:11  warning  'workspace' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/branch.test.ts
+  14:26  warning  'resolve' is defined but never used. Allowed unused vars must match /^_/u      @typescript-eslint/no-unused-vars
+  17:10  warning  'checkStudio' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/close.test.ts
+  5:10  warning  'execSync' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/integrate.ts
+  29:7  warning  'OID_RE' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/next.test.ts
+  15:499  warning  'T' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/rules/tests.test.ts
+  141:7  warning  'text' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/tick.test.ts
+  298:31  warning  'opts' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/usage-reading.ts
+  21:7  warning  'str' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/w430.test.ts
+  238:9  warning  'stalledFile' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/packages/commands/src/light-gates.ts
+  13:20  warning  'dirname' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+  13:35  warning  'relative' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  13:45  warning  'resolve' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+  13:54  warning  'sep' is defined but never used. Allowed unused vars must match /^_/u       @typescript-eslint/no-unused-vars
+
+/home/runner/agents/bisellium/.worktrees/W-857/packages/commands/src/w712.test.ts
+  11:10  warning  'chmodSync' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+✖ 19 problems (0 errors, 19 warnings)
+
+
+
+$ npm run -s format:check
+cap: 600 s
+exit: 0
+Checking formatting...
+All matched files use Prettier code style!
+
+
+$ node --test-reporter=tap --import tsx packages/cli/src/w512.test.ts
+cap: 600 s
+exit: 0
+TAP version 13
+# Subtest: W-512-b1 behaviour 1: branch is named only for a lane's opus; the spec ahead holds at branch and names the way past
+ok 1 - W-512-b1 behaviour 1: branch is named only for a lane's opus; the spec ahead holds at branch and names the way past
+  ---
+  duration_ms: 3708.241729
+  type: 'test'
+  ...
+# Subtest: W-512-b1 behaviour 1: an idle lane takes the highest entry, and a lower one holds at branch
+ok 2 - W-512-b1 behaviour 1: an idle lane takes the highest entry, and a lower one holds at branch
+  ---
+  duration_ms: 3680.598995
+  type: 'test'
+  ...
+# Subtest: W-512-b1 behaviour 1: an entry skipped for another lane's next.ts opus keeps its place and is taken before the entries below it
+ok 3 - W-512-b1 behaviour 1: an entry skipped for another lane's next.ts opus keeps its place and is taken before the entries below it
+  ---
+  duration_ms: 3531.54701
+  type: 'test'
+  ...
+# Subtest: W-512-b1 behaviour 1: the order fails closed: an unranked opus, an uncommitted queue.yml edit and a malformed queue.yml hold the start
+ok 4 - W-512-b1 behaviour 1: the order fails closed: an unranked opus, an uncommitted queue.yml edit and a malformed queue.yml hold the start
+  ---
+  duration_ms: 5848.340651
+  type: 'test'
+  ...
+# Subtest: W-512-b2 behaviour 2: the spec rung starts only for a lane's opus or the one entry ahead of it, never two ahead
+ok 5 - W-512-b2 behaviour 2: the spec rung starts only for a lane's opus or the one entry ahead of it, never two ahead
+  ---
+  duration_ms: 3034.944295
+  type: 'test'
+  ...
+# Subtest: W-512-b3 behaviour 3: branch holds while its Files owned overlap with an opus in flight in another lane, naming both and the paths
+ok 6 - W-512-b3 behaviour 3: branch holds while its Files owned overlap with an opus in flight in another lane, naming both and the paths
+  ---
+  duration_ms: 3346.872529
+  type: 'test'
+  ...
+# Subtest: W-512-b3 behaviour 3: only an opus with an opus branch is in flight; its brief is read fail closed; no shared path branches
+ok 7 - W-512-b3 behaviour 3: only an opus with an opus branch is in flight; its brief is read fail closed; no shared path branches
+  ---
+  duration_ms: 4671.760469
+  type: 'test'
+  ...
+# Subtest: W-512-b3 behaviour 3: an opus is in flight by its opus branch, whatever queue.yml's lane field says
+ok 8 - W-512-b3 behaviour 3: an opus is in flight by its opus branch, whatever queue.yml's lane field says
+  ---
+  duration_ms: 4427.511206
+  type: 'test'
+  ...
+# Subtest: W-512-b4 behaviour 4: next --all prints an order hold as queued and does not fail the run on it
+ok 9 - W-512-b4 behaviour 4: next --all prints an order hold as queued and does not fail the run on it
+  ---
+  duration_ms: 1294.296398
+  type: 'test'
+  ...
+# Subtest: W-512-b1 fix round: two idle lanes, the first take is named in next, in --perform and in next --all while a lower entry has an invalid state
+ok 10 - W-512-b1 fix round: two idle lanes, the first take is named in next, in --perform and in next --all while a lower entry has an invalid state
+  ---
+  duration_ms: 4762.442504
+  type: 'test'
+  ...
+# Subtest: W-512-b1 fix round: lanePlan reads a lane's ahead only up to the target's lane, so a later lane's unreadable entry never refuses the spec ahead
+ok 11 - W-512-b1 fix round: lanePlan reads a lane's ahead only up to the target's lane, so a later lane's unreadable entry never refuses the spec ahead
+  ---
+  duration_ms: 1134.173274
+  type: 'test'
+  ...
+# Subtest: W-512-b1 fix round: the lane lines and the spec ahead (aheadOf) never read past what they name
+ok 12 - W-512-b1 fix round: the lane lines and the spec ahead (aheadOf) never read past what they name
+  ---
+  duration_ms: 2034.677543
+  type: 'test'
+  ...
+# Subtest: W-512-b1 lane walk: a lane field's own unreadable opus refuses every start
+ok 13 - W-512-b1 lane walk: a lane field's own unreadable opus refuses every start
+  ---
+  duration_ms: 0.79123
+  type: 'test'
+  ...
+# Subtest: W-512-b1 lane walk: an unreadable entry above the target refuses it
+ok 14 - W-512-b1 lane walk: an unreadable entry above the target refuses it
+  ---
+  duration_ms: 0.487048
+  type: 'test'
+  ...
+# Subtest: W-512-b1 lane walk: an unreadable entry in an earlier queue's lane refuses it
+ok 15 - W-512-b1 lane walk: an unreadable entry in an earlier queue's lane refuses it
+  ---
+  duration_ms: 0.402713
+  type: 'test'
+  ...
+# Subtest: W-512-b1 lane walk: a lane dropped on the ahead pass names no ahead, and no other lane's moves into it
+ok 16 - W-512-b1 lane walk: a lane dropped on the ahead pass names no ahead, and no other lane's moves into it
+  ---
+  duration_ms: 1.719959
+  type: 'test'
+  ...
+# Subtest: W-512-b3 lane walk: a lane dropped after the target is decided drops only itself: E3 is still named
+ok 17 - W-512-b3 lane walk: a lane dropped after the target is decided drops only itself: E3 is still named
+  ---
+  duration_ms: 2311.831511
+  type: 'test'
+  ...
+# Subtest: W-633-b1 behaviour 1: an opus halted on its branch releases its files; its branch record is read fail closed
+ok 18 - W-633-b1 behaviour 1: an opus halted on its branch releases its files; its branch record is read fail closed
+  ---
+  duration_ms: 5660.48984
+  type: 'test'
+  ...
+# Subtest: W-857-b1 next <opus> with --repo a work-tree subdirectory reads master's record and names the step it names at the top
+ok 19 - W-857-b1 next <opus> with --repo a work-tree subdirectory reads master's record and names the step it names at the top
+  ---
+  duration_ms: 3148.477231
+  type: 'test'
+  ...
+# Subtest: W-857-b2 with --repo a work-tree subdirectory, the overlap hold reads the opus branch's record and brief, as at the top
+ok 20 - W-857-b2 with --repo a work-tree subdirectory, the overlap hold reads the opus branch's record and brief, as at the top
+  ---
+  duration_ms: 6032.412214
+  type: 'test'
+  ...
+# Subtest: W-857-b3 every <rev>:<path> read and every gitSrc reader in next.ts joins the studio's path from the work-tree top, never --repo's
+ok 21 - W-857-b3 every <rev>:<path> read and every gitSrc reader in next.ts joins the studio's path from the work-tree top, never --repo's
+  ---
+  duration_ms: 11.49535
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58802.406874
+
+
+$ node --test-reporter=tap --import tsx packages/cli/src/next-spec.test.ts
+cap: 600 s
+exit: 124 (timed out at 600 s: packages/cli/src/next-spec.test.ts)
 
 
