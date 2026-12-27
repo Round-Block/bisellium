@@ -1,0 +1,21 @@
+# opus: W-844
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-5.6-sol
+# session: 01a2b634-0ccb-70a1-89c1-ffa73cd5617e
+# outcome: passed
+# at: 2026-12-27T06:39:20.081Z
+# tree: tree:2504a25ef4c546b678d262e17a57b52414014b1f
+# brief: briefs/W-844.md blob:5d4d956cec717f1d16c359900433c3715a0fa20a
+# ticket: {"opus":"W-844","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":"studio","head":"bfdb107f967ab8e241a250527015ca4f6f45355b","brief":"5d4d956cec717f1d16c359900433c3715a0fa20a","at":"2026-12-27T06:39:10.510Z"}
+
+## Findings
+1. advisory — packages/pipeline/test/gate-timeout.test.ts:291 [severity: S4] The malformed-row regression verifies only that `not ok 1garbage` opens no block; changing `topRow` to promote that pseudo-row would still pass, despite advisory 1 also requiring it not be promoted. The implementation is currently correct. [class: tests×ruled-case-uncovered] — check: packages/pipeline/test/gate-timeout.test.ts
+2. advisory — studio/opera/W-844.md:33 [severity: S4] The durable record still describes the superseded cause-fix opus and names `next-world.test.ts` and `next-ladder.test.ts` as Files owned, contradicting the signed capture-only brief and actual two-path build; mark this description superseded for record-only readers. [class: spec×prose-contradiction-under-revision] — check: none: the record needs an explicit supersession marker
+3. advisory — evidence-build/build/red.sh:6, evidence-build/build/red.sh:8, evidence-build/build/reds/next-b2.out:1 [severity: S3] The script continued to record behaviour 2 after `next` exited nonzero with `reds held` and ordered a handoff refresh, contrary to the builder brief’s stop condition. The resulting red is nevertheless genuine, correctly ticketed to the test commit, and assertion-level. [class: workflow×runner-deviates-from-printed-commands] — check: packages/cli/src/next-branch.test.ts: a stale-handover hold must issue no ticket claimable by `red`
+
+## Verdict
+The implementation satisfies both promised behaviors on the stated TAP domain, with genuine reds and passing current-tree light gates. The remaining issues are regression-coverage, durable-record, and workflow advisories only.
+
+VERDICT: PASS
