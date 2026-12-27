@@ -18,6 +18,11 @@
  * last FAILING_MAX failing lines (`failingLine`) and its last STDOUT_TAIL lines, under one header each. A gate log keeps
  * only the last 200 lines of stdout then stderr (localPipeline), so a loud suite's stderr pushed every `not ok` out of
  * it; the two blocks, at most 2 + FAILING_MAX + STDOUT_TAIL lines, now end it and name the failing test.
+ *
+ * W-844 (L-443): ahead of those two blocks, a failed run repeats its last BLOCKS_MAX failing TAP blocks (`failingBlock`'s
+ * `not ok` line, at any indent, and the YAML under it through its `...`, or to stdout's end, so the assertion's `error`
+ * and `location` are kept), each cut to BLOCK_LINES lines plus one count line, under a third header. The three blocks
+ * are at most 3 + BLOCKS_MAX * (BLOCK_LINES + 1) + FAILING_MAX + STDOUT_TAIL = 196 lines, inside the 200 a gate log keeps.
  */
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -32,11 +37,19 @@ export const CHECK = "scripts/ci-scope.mjs --check-reads";
 /** W-466: how many failing lines, and how many last stdout lines, a failed run repeats on stderr. */
 export const FAILING_MAX = 50;
 export const STDOUT_TAIL = 50;
+/** W-844: how many failing TAP blocks a failed run repeats on stderr, and how many lines of each. */
+export const BLOCKS_MAX = 3;
+export const BLOCK_LINES = 30;
 
 /** W-466: a failing line of the suite's three reporters, at any indent: TAP's `not ok <n>` and `# fail <n>`, node's spec
  *  reporter's `✖ ` and `ℹ fail <n>` (a count above 0), and the house `PASS/FAIL` harnesses' `FAIL` row. */
 export function failingLine(line) {
   return /^\s*(?:not ok \d|FAIL\s|\u2716 |# fail [1-9]|\u2139 fail [1-9])/.test(line);
+}
+
+/** W-844: the indent of a line that opens a failing TAP block (`not ok <n>`, at any indent), else undefined. */
+export function failingBlock(line) {
+  return /^( *)not ok \d/.exec(line)?.[1].length;
 }
 
 /** Runs `bin args` with stdout passed to this process's as it arrives, keeping its last `FAILING_MAX` failing lines and its
@@ -45,10 +58,37 @@ function runKept(bin, args, options) {
   return new Promise((resolve) => {
     const failing = [];
     const tail = [];
+    // W-844: the failing TAP blocks, the last BLOCKS_MAX kept, and the one being read (`yaml` once its `---` is seen)
+    const blocks = [];
+    let blocked = 0;
+    let open;
+    const close = () => {
+      if (open.more > 0) open.lines.push(`${open.pad}  ... ${open.more} more lines of this block not kept`);
+      blocked++;
+      blocks.push(open.lines);
+      if (blocks.length > BLOCKS_MAX) blocks.shift();
+      open = undefined;
+    };
+    const inBlock = (line) => {
+      if (open.lines.length < BLOCK_LINES) open.lines.push(line);
+      else open.more++;
+    };
     let failed = 0;
     let partial = "";
     const decoder = new StringDecoder("utf8");
     const keep = (line) => {
+      if (open !== undefined) {
+        if (open.yaml) {
+          inBlock(line);
+          if (line === `${open.pad}  ...`) close();
+        } else if (line === `${open.pad}  ---`) {
+          open.yaml = true;
+          inBlock(line);
+        } else close();
+      }
+      const indent = failingBlock(line);
+      if (open === undefined && indent !== undefined)
+        open = { pad: " ".repeat(indent), lines: [line], more: 0, yaml: false };
       if (failingLine(line)) {
         failed++;
         failing.push(line);
@@ -73,7 +113,8 @@ function runKept(bin, args, options) {
       done = true;
       feed(decoder.end());
       if (partial !== "") keep(partial);
-      resolve({ status, failing, failed, tail });
+      if (open !== undefined) close();
+      resolve({ status, failing, failed, tail, blocks, blocked });
     };
     child.on("error", () => finish(1));
     child.on("close", (code) => finish(code ?? 1));
@@ -93,9 +134,13 @@ export async function runTestReads(repo, log) {
     BISELLIUM_RECORD_READS: log,
   };
   const [bin, ...args] = TEST.split(" ");
-  const { status, failing, failed, tail } = await runKept(bin, args, { cwd: repo, env });
+  const { status, failing, failed, tail, blocks, blocked } = await runKept(bin, args, { cwd: repo, env });
   if (status !== 0) {
     // W-466: last on stderr, so inside a gate log's 200-line tail however loud the suite's stderr was
+    console.error(
+      `--- ${TEST} failed (exit ${status}): its last ${blocks.length} of ${blocked} failing TAP blocks on stdout ---`,
+    );
+    for (const block of blocks) for (const line of block) console.error(line);
     console.error(
       `--- ${TEST} failed (exit ${status}): its last ${failing.length} of ${failed} failing lines on stdout ---`,
     );
