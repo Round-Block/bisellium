@@ -1,0 +1,64 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-857-b1\s --import tsx packages/cli/src/w512.test.ts
+# exit: 1
+# at: 2026-12-27T11:43:19.596Z
+# sella: engineering-architect
+# tree: tree:2a02cbc8a8d137f64f38760da52b50e18a53217a
+# ticket: {"opus":"W-857","step":"reds","action":"red","round":1,"actor":"producer","studio":"studio","head":"5a8e4157d50966244c3bea46d1140bf3c5ba6b0d","brief":"f3fcc80d42514899f2b7a2227f9a95e21f0c81eb","at":"2026-12-27T11:43:19.473Z"}
+
+TAP version 13
+# Subtest: W-857-b1 next <opus> with --repo a work-tree subdirectory reads master's record and names the step it names at the top
+not ok 1 - W-857-b1 next <opus> with --repo a work-tree subdirectory reads master's record and names the step it names at the top
+  ---
+  duration_ms: 3957.184839
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/w512.test.ts:46:2720'
+  failureType: 'testCodeFailure'
+  error: |-
+    --repo a work-tree subdirectory holding the officina: the same step, why and exit as at the top
+    --- exit 2
+    --- stdout
+    
+    --- stderr
+    unknown opus: W-900
+    usage: bisellium next <opus> [--perform [--chain]] [--expect <step>] [--budget <tokens>] [--title <text> --body-file <path>] [--poll-ms <n>] [--max-polls <n>] [--studio <dir>] [--repo <dir>] [--now <iso>]
+           bisellium next <opus> --track <step> --pid <n> --output <path> [--studio <dir>] [--repo <dir>] [--now <iso>]
+           bisellium next --all [--studio <dir>] [--repo <dir>]
+    
+    + actual - expected
+    
+      [
+    +   '',
+    +   undefined,
+    +   2
+    -   'next: W-900 branch named',
+    -   'refs/heads/opus/W-900 does not exist',
+    -   0
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'next: W-900 branch named'
+    1: 'refs/heads/opus/W-900 does not exist'
+    2: 0
+  actual:
+    0: ''
+    2: 2
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/w512.test.ts:314:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4470.579023
