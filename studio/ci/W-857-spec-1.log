@@ -1,0 +1,35 @@
+# opus: W-857
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# outcome: passed
+# at: 2026-12-27T04:38:15.925Z
+# tree: tree:1e68d095d72e2e17ab8903a1bf3cba6993fe5e67
+# brief: briefs/W-857.md blob:f3fcc80d42514899f2b7a2227f9a95e21f0c81eb
+# contract: intent:9994f29e78d508fe behaviours:f0a9bb5fe7264676 domain:09621d82f7d7a309 interfaces:7b41918d0574589f limits:9d1fe3f8d5dd207e files:188d021c5227b439 other:bb8a15aee043db5e
+# ticket: {"opus":"W-857","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"811821adc2c7b58adff6a1649708547d86033eed","brief":"f3fcc80d42514899f2b7a2227f9a95e21f0c81eb","at":"2026-12-27T04:37:56.465Z"}
+
+# W-857 spec signature, round 1 (engineering-architect, claude-opus-5-5), text only: written for order 3402, NOT signed
+
+Brief: /home/runner/.bisellium-evidence/W-857-spec-3402/W-857.md (revision 2) sha256:d88804e4dc32d67010067f6e3bac184d72895045b0096fdeddd9af6ac9bc50be; not yet copied to the main checkout
+Prototype: /home/runner/.bisellium-evidence/W-857-spec-3402/prototype.mbox sha256:5da82ce98e012bb4788b66801657691ba4b61f50a52e9a472b0d34d7c3702edb (git format-patch of master 1f153363..spec-3402/W-857, six commits, red then behaviour for each of three behaviours) for /home/runner/.bisellium-scratch/w857-spec-3402/clone, branch spec-3402/W-857, head 0bc4558b7355a4cb0df23adf6d23c5e117dd27e8, tree 6a714671d1b5b946f28bb5eeebd9d6139faf436f
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-857-spec-3402/ unless absolute; produced by its scripts/.
+Signed at: master 1f153363ebb701e429da94590107b3986e83dd08
+Gate log: /home/runner/.bisellium-evidence/W-857-spec-3402/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-857-spec-3402/promise-ledger.md
+
+## Findings
+
+1. advisory — **the defect reproduced and fixed by reader group:** at the base `next W-900` with `--repo` a work-tree subdirectory exits 2 `unknown opus: W-900`; behaviour 1 moves every `gitSrc` reader to `treeRel`, behaviour 2 `laneOverlap`'s record and brief, behaviour 3 the fix check's and `boundaryBreach`'s brief; each red is recorded on the stage before its fix and fails for its own read, by `ERR_ASSERTION` at its declared pin — check: reds.log, W-857.md:15
+2. advisory — **kills:** K1 to K3 each fail their row at its pin, K0 passes all three; K4 (`gitSrc`'s list read without `--full-tree`) survives and is a stated limit — check: kills.log, W-857.md:58
+3. advisory — **readers found beyond the record's list, left out as named Out of scope limits, by leads' meet 3400 item 3 (3-1, sign as drafted; dissent qa-lead: widen before signature with executable rows per reader family):** next.ts:2401, :2446, :2473, :2477, :2643 at the base (`git diff`/`git log --name-only` names compared with `recordOnly(…, studioRel)`; `handedOverSince` and `lightRerun` through `officinaRel`); branch.ts:132, :154 and rewrite.ts:187; and an empty `studioRel` joined with `/` (`queueOrder`'s `git status -- /queue.yml`); the meet's one lesson listing every site, with its trigger (a third instance files the follow-up, D-234), is L-636 — check: W-857.md Out of scope, /home/runner/.bisellium-evidence/leads-meet-3400/collated.md item 3, /home/runner/.bisellium-evidence/W-857-spec-3392/limits/at-case-build1-g1.out
+4. advisory — **ledger, admission, declared reds, contract:** promise ledger 0 problems (regenerated for revision 2's brief sha); admission 0 problems at 3 behaviours; declaredRedProblems 0 — check: ledger-check.out, admission.out, declared-reds-check.out, contract.out
+5. advisory — **stated limits, not guarantees (D-076 E):** `sh`/`git` (120 s), `refExists`, `readTip`, `opusWorktree`, `queueOrder`, `branchStates`, `laneRecord`, `ownedFiles`, `specEvidence`, `repeatHold`, `dailyRetroStep`, `parseOpusRecord` and every pathspec read are reused, unchanged and not promised — check: W-857.md:54
+6. advisory — **revision 2, the cause of revision 1's failed gate and its fix:** kit 3392's pre-sign gate exited 1 on its `check` row alone (`test.one_sided` at w512.test.ts:354: row b3's census pattern bounded its names by `\b`); revision 2 bounds them by `(?![\p{ID_Continue}$])` and `(?<![\p{ID_Continue}$])` under the `u` flag, the one change; five of the six commits are patch-identical to revision 1's, only `test(W-857): row b3, red` differs, and the tips' packages/ differ in that one line; the light checks now run `npm run -s check -- studio --repo .` as their own row: check exit 0 (18 s): PASS — 0 blocking, 1686 advisory — check: patchids.out, tip-checks.log, /home/runner/.bisellium-evidence/W-857-spec-3392/gate.log
+7. advisory — **the fixture census is revision 1's, cited and not re-run (the producer's call, order 3402 item 4):** /home/runner/.bisellium-evidence/W-857-spec-3392/census/fixture-census.md sha256:5030e6932a824cea65dc6afb6910651c26436198a635d99dcd1669f404a780ff (rc 0), run on revision 1's brief and series, which differ from revision 2's series by one test-regex line (w512.test.ts:354): Flips None, Unnamed None, 40 Must stay green rows, named in W-857.md's Acceptance — check: patchids.out, W-857.md:110
+8. advisory — **the pre-sign gate on revision 2's series:** scripts/gate.sh, run once by a ladder-runner, writes the Gate log line's file; result: exit 0 (gate-run/gate.exit 0, gate.outer.rc 0): all 13 rows exit 0 (check, typecheck, 11 test files), 26.0 minutes (2026-12-27T03:47:27.604Z to 2026-12-27T04:13:27Z), at base 1f153363, series sha256:5da82ce9…, tree 6a714671…, head 0bc4558b; gate.log sha256:41e638a84b3819fb022f3f015d8968dfc43ae4d8c8b6753ac7ed5255dbbcc675 — check: gate.log, gate-run/gate.run.out
+9. advisory — **the queue cite reads at the base, master moved it:** brief line 118's cite `studio/queue.yml`:63-64 reads at the base 1f153363 (W-857's ranked comment and entry); master 811821ad moved them to 64-65 (s385's lanes comment, studio-only); no Files owned path and no packages/ path changed between the two (nor 5b321d36..1f153363, so L-636's line numbers hold at the base); the builder adopts the corrected cite in the build (W-237) — check: `git diff --stat 1f153363 811821ad`, `git show 1f153363:studio/queue.yml`, W-857.md:118
+
+## Verdict
+
+passed — written, NOT signed: for the engineering-architect seat (`claude-opus-5-5`), W-857 spec revision 2 on master 1f153363; three behaviours red at their declared pins and green on their stages, K0 to K3 as declared, `check` exit 0 at the tip; the fixture census is revision 1's, cited (finding 7); the pre-sign gate's result is finding 8's.

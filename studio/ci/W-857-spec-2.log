@@ -1,0 +1,21 @@
+# opus: W-857
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a2b61c-b190-7d22-9e52-5314b9d719f6
+# outcome: passed
+# at: 2026-12-27T06:28:19.689Z
+# tree: tree:1e68d095d72e2e17ab8903a1bf3cba6993fe5e67
+# brief: briefs/W-857.md blob:f3fcc80d42514899f2b7a2227f9a95e21f0c81eb
+# ticket: {"opus":"W-857","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"a0b85e9d33bd7d716524734aa3212ec6ba0ea2c6","brief":"f3fcc80d42514899f2b7a2227f9a95e21f0c81eb","at":"2026-12-27T06:28:07.499Z"}
+
+## Findings
+1. advisory — brief:68 [severity: S2] [trigger: constructed fault: an injected Git wrapper returns malformed successful output, or fails only `rev-parse --show-prefix`] `treeRelOf` is not a rejecting function: it concatenates malformed successful output and converts failure to a `studioRel` fallback whose consumers retain different missing/error semantics; the W-530-b4 row passed while pinning one failed master read as an absent-input limit. My `rg` census printed the two entry sites, `gather` at next.ts:990 and `runAll` at :4405, and every downstream site: `gitSrc` at :1000, :1001, :1019, :1392, :1407, :1435, :1445, :1878, :3281 and :3294; brief reads at :1626 and :2419; overlap reads at :3364, :3367 and :3381. Replace brief:63 with “Each row names its valid domain and either a fail-closed rejecting function or an explicit constructed-fault limit”; in brief:68 append “successful output outside that form, and a failure while later Git reads succeed, are constructed-fault limits” and replace the `Rejected by` cell with “limit: `treeRelOf` does not reject these forms; each downstream reader keeps its existing absent/error semantics.” [class: spec×input-without-named-rejector] — check: none: brief admission should reject a function named as a rejector when its specified result is a fallback passed downstream
+2. advisory — brief:55 [severity: S2] [trigger: ordinary operator action: run `next <opus>` with the officina itself as a below-top `--repo`] Revision 2 does not produce the claimed queue-order hold: my probe printed exit 2, `unknown opus: W-900`; the cited earlier prototype printed exit 1, `next: W-900 branch held`, so the same stale claim also appears at brief:67. Replace brief:55 with “The officina at `--repo` itself below the top remains an Out-of-scope fail-closed limit: at revision 2’s tip `runNext` exits 2 with `unknown opus`; the cited earlier revision-1 prototype instead reached `queueOrder`, so its diagnostic is historical”; replace brief:67’s queue-order clause with “the officina-at-`--repo` form is refused by `runNext` with `unknown opus` (Limits).” [class: spec×limit-vs-input-domain-contradiction] — check: none: a prose/evidence consistency check should reject a current-revision claim supported only by an earlier prototype output
+3. advisory — brief:118 [severity: S4] [trigger: ordinary operator action: master advanced through the studio handoff commits after signature] The queue citation is stale: the commands printed W-857 at lines 63–64 on signed base `1f153363` and 64–65 on current master `a0b85e9d`; this is the only moved cited source site. Replace the line with “Queue: ranked in engineering after W-844 (`studio/queue.yml`:64-65 on current master; :63-64 at the signed base).” [class: spec×stale-citation-residue] — check: none: citation checking should validate cited line spans against the branch base used for the build
+
+## Verdict
+The implementation and numbered behaviours are feasible, the reds, kills, census, regression rows and evidence are genuine, and only advisory contract corrections remain.
+
+VERDICT: PASS
