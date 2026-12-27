@@ -1,0 +1,19 @@
+# opus: W-844
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a2b580-c9c0-7c62-a3ff-1e9592019c42
+# outcome: passed
+# at: 2026-12-27T03:28:46.849Z
+# tree: tree:1e68d095d72e2e17ab8903a1bf3cba6993fe5e67
+# brief: briefs/W-844.md blob:5d4d956cec717f1d16c359900433c3715a0fa20a
+# ticket: {"opus":"W-844","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"1f153363ebb701e429da94590107b3986e83dd08","brief":"5d4d956cec717f1d16c359900433c3715a0fa20a","at":"2026-12-27T03:28:34.419Z"}
+
+## Findings
+1. advisory — brief:79 [severity: S3] [trigger: constructed fault: hand-crafted stdout `not ok 1garbage`] The probe printed `"not ok 1garbage" block= 0 failing= true`, so an out-of-domain pseudo-row opens a block despite brief:75’s promise. Replace brief:79’s valid domain with “`not ok <n>` at indent i, where `<n>` is one or more digits followed by whitespace or end-of-line, then optionally the indent’s `  ---` and every line through its `  ...`, or through stdout’s end”; all sites are child stdout → `runKept.keep`/`failingBlock` → the block summary, and child stdout → `failingLine`/`topRow`/`failingBlock` → the reordered summary, both written by `runTestReads`, retained by `localPipeline`, and read through `w466Gate` by W-844-b1/b2. [class: spec×input-domain-missing-or-unenforceable] — check: packages/pipeline/test/gate-timeout.test.ts: add a malformed pseudo-row proving it opens no block and is not promoted as a top-level TAP row
+2. advisory — brief:3 [severity: S4] [trigger: ordinary operator actions: recording the signature and merging/marking W-555 done] The complete stale-residue site list is brief:3, brief:109 and brief:128: the signature header printed `outcome: passed`, the census printed `status: PASS`, `changed: 0`, `Flips None`, and `git log` printed `bba47133 merge: W-555` plus `774c5ead ... mark W-555 done`. Replace brief:3’s `NOT signed` with `signed by studio/ci/W-844-spec-1.log (engineering-architect, round 1, passed)`; replace brief:109 with “- **Flipped rows: none:** the pre-sign fixture census ran clean (`census/fixture-census.md`, `census/fixture-census.integrity.txt`, `census/rc`): Flips None, Unnamed None, with W-335-b1, W-466-b1, W-335-b2 and W-163-b6 all must-stay-green”; delete brief:128. [class: spec×stale-citation-residue] — check: none: lifecycle wording and source-state drift
+
+## Verdict
+The brief is feasible and its evidence passes; these advisory replacements clarify a constructed boundary and remove stale lifecycle text, so the build may proceed.
+VERDICT: PASS

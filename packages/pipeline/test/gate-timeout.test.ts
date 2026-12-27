@@ -4,6 +4,8 @@
  * `--test-name-pattern=W-142-b1`.
  *
  * W-466 adds two rows on the tests gate's log (`--test-name-pattern='^W-466-b1\s'`, `'^W-466-b2\s'`).
+ * W-844 adds two rows on the failing TAP blocks a failed tests gate keeps and the order of its failing lines
+ * (`--test-name-pattern='^W-844-b1\s'`, `'^W-844-b2\s'`).
  * W-738 added one row on the stopgap cap; W-774 replaces it with `--test-name-pattern='^W-774-b2\s'` (D-294, 75 minutes; amendment 1, 90 minutes).
  */
 import assert from "node:assert/strict";
@@ -201,6 +203,94 @@ test("W-466-b1 behaviour 1: a failing tests gate's log ends with the suite's fai
     assert.equal(green.stdout.slice(green.stdout.indexOf("TAP version 13\n")), `${lines.join("\n")}\n`, "its stdout passes through whole");
     assert.doesNotMatch(green.stderr, /--- npm test/, "a passing suite repeats nothing");
     assert.match(green.stderr.split("\n").slice(-3).join("\n"), /^test-reads: node scripts\/ci-scope\.mjs --check-reads \S+\nrecord_reads=ok\n$/, "its stderr ends with the guard, as before");
+  } finally {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// W-844 (D-314; meet w844-capture-meet-3201 point 2; L-443): W-823's 12-24 log (lines 146-152) kept only `not ok 87`, read
+// "existing candidate regression" first, and kept no assertion. The fixture: 300 passing rows with a fixture's four
+// spec-reporter lines among them, a nested subtest's failing block, the failing row's 11-line block, 60 more passing rows
+// (so both blocks are outside W-466's 50-line stdout tail), and a block stdout ends inside, never closed by its `...`.
+const W844_MISLABEL = ["✖ existing candidate regression (2.513891ms)", "ℹ fail 1", "✖ failing tests:", "✖ existing candidate regression (2.513891ms)"];
+const W844_NESTED = ["    not ok 1 - W-844 fixture: a nested subtest", "      ---", "      error: 'the nested assertion failed'", "      ..."];
+const W844_BLOCK = [
+  "not ok 301 - W-844 fixture: the failing row",
+  "  ---",
+  "  duration_ms: 1.5",
+  "  type: 'test'",
+  "  location: '/repo/packages/fixture.test.ts:3:13'",
+  "  failureType: 'testCodeFailure'",
+  "  error: 'the W-844 fixture assertion failed'",
+  "  code: 'ERR_ASSERTION'",
+  "  stack: |-",
+  "    TestContext.<anonymous> (/repo/packages/fixture.test.ts:9:12)",
+  "  ...",
+];
+const W844_UNCLOSED = ["not ok 362 - W-844 fixture: an unclosed row", "  ---", "  error: 'stdout ended inside this block'"];
+const w844Lines = (): string[] => {
+  const passing = Array.from({ length: 300 }, (_, i) => `ok ${i + 1} - passing row ${i + 1}`);
+  const after = Array.from({ length: 60 }, (_, i) => `ok ${i + 302} - passing row ${i + 302}`);
+  return ["TAP version 13", ...passing.slice(0, 200), ...W844_MISLABEL, ...passing.slice(200), "# Subtest: W-844 fixture: the failing row", "    # Subtest: W-844 fixture: a nested subtest", ...W844_NESTED, ...W844_BLOCK, ...after, ...W844_UNCLOSED];
+};
+
+test("W-844-b1 behaviour 1: a failed tests gate's log keeps the last three failing TAP blocks whole, each cut to 30 lines, under their own header ahead of W-466's", async () => {
+  const dirs: string[] = [];
+  try {
+    const one = w466Checkout(w844Lines(), 1);
+    dirs.push(one);
+    const gate = await w466Gate(one);
+    assert.equal(gate.status, "failed", "the failing suite fails the gate");
+    const log = gate.log.split("\n");
+    const blocks = ["--- npm test failed (exit 1): its last 3 of 3 failing TAP blocks on stdout ---", ...W844_NESTED, ...W844_BLOCK, ...W844_UNCLOSED, "--- npm test failed (exit 1): its last 7 of 7 failing lines on stdout ---"];
+    const at = log.indexOf(blocks[0]!);
+    assert.deepEqual(log.slice(at, at + blocks.length), blocks, "the gate log keeps the failing TAP blocks whole, nested and unclosed too, under their own header ahead of W-466's");
+
+    // four blocks, the second 40 lines long: the last three kept, the long one cut to its first 30 lines and a count line
+    const long = ["not ok 2 - W-844 fixture: a long block", "  ---", ...Array.from({ length: 37 }, (_, i) => `  stack line ${i + 1}`), "  ..."];
+    const short = (n: number): string[] => [`not ok ${n} - W-844 fixture: row ${n}`, "  ---", `  error: 'row ${n} failed'`, "  ..."];
+    const two = w466Checkout(["TAP version 13", ...short(1), ...long, ...short(3), ...short(4), "# fail 4"], 1);
+    dirs.push(two);
+    const capped = await w466Gate(two);
+    assert.equal(capped.status, "failed", "the capped suite fails the gate");
+    const kept = ["--- npm test failed (exit 1): its last 3 of 4 failing TAP blocks on stdout ---", ...long.slice(0, 30), "  ... 10 more lines of this block not kept", ...short(3), ...short(4), "--- npm test failed (exit 1): its last 5 of 5 failing lines on stdout ---"];
+    const cut = capped.log.split("\n");
+    const from = cut.indexOf(kept[0]!);
+    assert.deepEqual(cut.slice(from, from + kept.length), kept, "only the last three blocks are kept, one over 30 lines cut to 30 lines and a count line");
+  } finally {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("W-844-b2 behaviour 2: a failed tests gate's failing lines name the top-level TAP rows first, then the other lines, each in stdout order", async () => {
+  const dirs: string[] = [];
+  try {
+    const dir = w466Checkout(w844Lines(), 1);
+    dirs.push(dir);
+    const gate = await w466Gate(dir);
+    assert.equal(gate.status, "failed", "the failing suite fails the gate");
+    const log = gate.log.split("\n");
+    const failing = ["--- npm test failed (exit 1): its last 7 of 7 failing lines on stdout ---", W844_BLOCK[0]!, W844_UNCLOSED[0]!, ...W844_MISLABEL, W844_NESTED[0]!, "--- npm test: its last 50 lines of stdout ---"];
+    const at = log.indexOf(failing[0]!);
+    assert.deepEqual(log.slice(at, at + failing.length), failing, "the failing lines name the TAP rows first, then the others in stdout order");
+  } finally {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// W-844 (Sol spec review round 2, advisory 1): `not ok` opens a block only when its number is whole digits.
+test("W-844 advisory 1: a malformed `not ok 1garbage` pseudo-row opens no failing TAP block", async () => {
+  const dirs: string[] = [];
+  try {
+    const row = ["not ok 2 - W-844 fixture: a real row", "  ---", "  error: 'row 2 failed'", "  ..."];
+    const dir = w466Checkout(["TAP version 13", "not ok 1garbage - W-844 fixture: not a TAP row", "  ---", "  error: 'not a block'", "  ...", ...row, "# fail 1"], 1);
+    dirs.push(dir);
+    const gate = await w466Gate(dir);
+    assert.equal(gate.status, "failed", "the failing suite fails the gate");
+    const log = gate.log.split("\n");
+    const kept = ["--- npm test failed (exit 1): its last 1 of 1 failing TAP blocks on stdout ---", ...row];
+    const at = log.indexOf(kept[0]!);
+    assert.deepEqual(log.slice(at, at + kept.length), kept, "only the whole-digit row opens a block, and its block is not the pseudo-row's");
   } finally {
     for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
   }

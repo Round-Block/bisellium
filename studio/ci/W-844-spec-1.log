@@ -1,0 +1,36 @@
+# opus: W-844
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-27T02:08:46.255Z
+# tree: tree:1e68d095d72e2e17ab8903a1bf3cba6993fe5e67
+# brief: briefs/W-844.md blob:5d4d956cec717f1d16c359900433c3715a0fa20a
+# contract: intent:ce7184bffdb868e3 behaviours:42a51527f8f875d9 domain:6b4375b3c18d9f05 interfaces:fb59be7f901f5c9e limits:59a1041d3693f19b files:62b21e70e8e010cd other:38508e2aac90463a
+# ticket: {"opus":"W-844","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"5b321d36474364e50937e3f6bfc3d887734f43e9","brief":"5d4d956cec717f1d16c359900433c3715a0fa20a","at":"2026-12-27T02:08:30.630Z"}
+
+# W-844 spec signature, round 1 (engineering-architect, claude-opus-5-5), text only: written for order 3204, re-pinned by order 3393, NOT signed
+
+Brief: /home/runner/.bisellium-evidence/W-844-respec-3393/W-844.md (revision 2, the capture half alone, re-pinned on master 5b321d36) sha256:83f1c4a26d7d408512539c433f46a0306c6a47cedea157b160247c4423b3092d; not yet copied to the main checkout
+Prototype: /home/runner/.bisellium-evidence/W-844-respec-3393/prototype.mbox sha256:d5e13de794af437fa5d02cd997bbdf3aa6a12d6575f2c31332b8ac084a70844d (git format-patch of master 5b321d36..spec-3393/W-844, four commits, red then behaviour for each of two behaviours) for /home/runner/.bisellium-scratch/w844-respec-3393/clone, branch spec-3393/W-844, head 50651f4bf47484724fd7babe422bcc1f1262f945, tree b03897ab2151ffdc14f36b9bc527ba7632d8ea8c
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-844-respec-3393/ unless absolute; produced by its scripts/.
+Signed at: master 5b321d36474364e50937e3f6bfc3d887734f43e9
+Gate log: /home/runner/.bisellium-evidence/W-844-respec-3393/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-844-respec-3393/promise-ledger.md
+
+## Findings
+
+1. advisory — **meet w844-capture-meet-3201 point 2, b1's fixture:** row W-844-b1 now pins the blocks' own header, its place ahead of W-466's header, a nested (indent 4) block and a block stdout ends inside (one deepEqual), and on a second fixture the last-three cap (a fourth block) and the 30-line cut (a 40-line block); kills K3 (no cut) and K4 (column-0-only opening) fail b1 at its pins — check: W-844.md:61, kills.log
+2. advisory — **point 2, tap-first's own red:** behaviour 2, row W-844-b2, red at t2-3393 by `ERR_ASSERTION` at its declared pin and green at g2-3393; K2 fails b2 at it (kills/K2.tap:15-16) — check: reds.log, W-844.md:63
+3. advisory — **point 2, evidence wording:** try 4 recorded as started and killed with no result; the not-ok count cited from full.exit and a grep -a recount (0 `not ok`, 88 `# fail 0`); "did not fail in 3 tries"; Status and the fired Stop cite the meet's ruling; Overlaps name W-739 as the rebaser and its `duration_ms` lines' 200-line budget; row 87's two failures (W-842's and W-823's full ci) — check: recount.out, W-844.md:3
+4. advisory — **point 3, the cause half:** a named limit with its kill condition (the first captured row-87 block files the cause opus; one open cause opus at a time) — check: W-844.md:69
+5. advisory — **prototype defect fixed from revision 1:** `prettier --check` failed revision 1's `test-reads.mjs` (two long lines; ci's format:check step); the rebuilt series passes it — check: tip-checks.log
+6. advisory — **ledger, admission, declared reds, contract:** promise ledger 0 problems; admission 0 problems at 2 behaviours; declaredRedProblems 0; against kit 3204's brief the re-pin moves the intent, behaviours, interfaces and other digests (cited lines, paths and shas only) — check: ledger-check.out, admission.out, declared-reds-check.out, contract.out
+7. advisory — **stated limits, not guarantees (D-076 E):** `failingLine`, `runTestReads`'s spawn, env and guard call, `localPipeline`'s 200-line cut, `w466Checkout`, `w466Gate`, the W-466 rows, `next.ts`'s health reading and row 87 are reused, unchanged and not promised — check: W-844.md:70
+8. advisory — **re-pin (order 3393):** kit 3204's series applies clean on master 5b321d36, patch-ids equal, the two owned files' blobs equal to kit 3204's tip; only author, committer and trailer now carry the role identity (D-322); the brief changes only cited lines, paths and shas — check: apply.out, brief-diff.out
+9. advisory — **fixture census and pre-sign gate, run by a ladder-runner:** Codex's census (scripts/census.sh, codex-ro gpt-5.6-sol, MAIN 5b321d36, brief sha 83f1c4a2) exit 0, integrity PASS, Flips None, Unnamed None, four Must-stay-green rows (W-335-b1, W-466-b1, W-335-b2, W-163-b6), each one the brief already names (Interfaces' W-335-b1 pins, the W-466 rows and the W-335 row in Limits and Acceptance, the containment key at Design); the pre-sign gate (scripts/gate.sh) exit 0 at tip 50651f4b, tree b03897ab, series d5e13de7, brief 83f1c4a2: check, typecheck, gate-timeout.test.ts and ci-scope.test.mjs each 0, 1.2 minutes — check: census/fixture-census.md, census/fixture-census.integrity.txt, census/rc, gate.log, gate-run/gate.run.out, gate-run/gate.exit
+
+## Verdict
+
+passed — written, NOT signed: for the engineering-architect seat (`claude-opus-5-5`), W-844 spec revision 2 (the capture half alone) on master 5b321d36, revised per leads' meet w844-capture-meet-3201 points 2 and 3; two behaviours red at their declared pins and green on their stages, K0 to K4 as declared; the fixture census (no flips) and the pre-sign gate (exit 0) ran on this series (finding 9).
