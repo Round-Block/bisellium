@@ -1,0 +1,86 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-844-b1\s --import tsx packages/pipeline/test/gate-timeout.test.ts
+# exit: 1
+# at: 2026-12-27T04:38:07.908Z
+# sella: engineering-builder.W-844
+# tree: tree:1df39d2cf2624e846f1941d8636c096a62979018
+# ticket: {"opus":"W-844","step":"reds","action":"red","round":1,"actor":"builder","studio":"studio","head":"d14d64a2221749a7bdac31ff1ec3c174c3cc2fba","brief":"5d4d956cec717f1d16c359900433c3715a0fa20a","at":"2026-12-27T04:38:03.081Z"}
+
+bisellium verify: gate tests: start 2026-12-27T04:38:09.768Z
+TAP version 13
+bisellium verify: gate tests: end 2026-12-27T04:38:10.310Z after 0m00s, exited 1
+# Subtest: W-844-b1 behaviour 1: a failed tests gate's log keeps the last three failing TAP blocks whole, each cut to 30 lines, under their own header ahead of W-466's
+not ok 1 - W-844-b1 behaviour 1: a failed tests gate's log keeps the last three failing TAP blocks whole, each cut to 30 lines, under their own header ahead of W-466's
+  ---
+  duration_ms: 558.27032
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-844/packages/pipeline/test/gate-timeout.test.ts:22:1602'
+  failureType: 'testCodeFailure'
+  error: |-
+    the gate log keeps the failing TAP blocks whole, nested and unclosed too, under their own header ahead of W-466's
+    + actual - expected
+    
+    + []
+    - [
+    -   '--- npm test failed (exit 1): its last 3 of 3 failing TAP blocks on stdout ---',
+    -   '    not ok 1 - W-844 fixture: a nested subtest',
+    -   '      ---',
+    -   "      error: 'the nested assertion failed'",
+    -   '      ...',
+    -   'not ok 301 - W-844 fixture: the failing row',
+    -   '  ---',
+    -   '  duration_ms: 1.5',
+    -   "  type: 'test'",
+    -   "  location: '/repo/packages/fixture.test.ts:3:13'",
+    -   "  failureType: 'testCodeFailure'",
+    -   "  error: 'the W-844 fixture assertion failed'",
+    -   "  code: 'ERR_ASSERTION'",
+    -   '  stack: |-',
+    -   '    TestContext.<anonymous> (/repo/packages/fixture.test.ts:9:12)',
+    -   '  ...',
+    -   'not ok 362 - W-844 fixture: an unclosed row',
+    -   '  ---',
+    -   "  error: 'stdout ended inside this block'",
+    -   '--- npm test failed (exit 1): its last 7 of 7 failing lines on stdout ---'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: '--- npm test failed (exit 1): its last 3 of 3 failing TAP blocks on stdout ---'
+    1: '    not ok 1 - W-844 fixture: a nested subtest'
+    2: '      ---'
+    3: "      error: 'the nested assertion failed'"
+    4: '      ...'
+    5: 'not ok 301 - W-844 fixture: the failing row'
+    6: '  ---'
+    7: '  duration_ms: 1.5'
+    8: "  type: 'test'"
+    9: "  location: '/repo/packages/fixture.test.ts:3:13'"
+    10: "  failureType: 'testCodeFailure'"
+    11: "  error: 'the W-844 fixture assertion failed'"
+    12: "  code: 'ERR_ASSERTION'"
+    13: '  stack: |-'
+    14: '    TestContext.<anonymous> (/repo/packages/fixture.test.ts:9:12)'
+    15: '  ...'
+    16: 'not ok 362 - W-844 fixture: an unclosed row'
+    17: '  ---'
+    18: "  error: 'stdout ended inside this block'"
+    19: '--- npm test failed (exit 1): its last 7 of 7 failing lines on stdout ---'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-844/packages/pipeline/test/gate-timeout.test.ts:246:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 571.087694
