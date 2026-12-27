@@ -1,0 +1,21 @@
+# opus: W-859
+# phase: spec
+# round: 2
+# sella: qa-reviewer-engineering
+# model: gpt-5.6-sol
+# session: 01a2b807-40f8-7b21-9993-0810dfbeba82
+# outcome: passed
+# at: 2026-12-27T15:11:50.277Z
+# tree: tree:2504a25ef4c546b678d262e17a57b52414014b1f
+# brief: briefs/W-859.md blob:bcda77398af6bab412ad0e46a1fa8dabcee501ee
+# ticket: {"opus":"W-859","step":"spec","action":"verdict-spec","round":2,"actor":"spec-reviewer","studio":"studio","head":"2739181befa2de85fb19d59a35aeacc655ed623d","brief":"bcda77398af6bab412ad0e46a1fa8dabcee501ee","at":"2026-12-27T15:11:30.583Z"}
+
+## Findings
+
+1. advisory — brief:3 [severity: S4] [trigger: ordinary operator action — a builder reads the signed brief] The brief still says “written and not signed” and repeats stale builder state at brief:60, brief:76, and brief:77; `sha256sum -c` printed `K sums exit 0`, `move.out` printed `patch-ids: identical (2 patches)`, the gate exit printed `0`, and the census printed `status: PASS` and `changed: 0`. Replace brief:3’s status/base clauses with “Status: revision 1, signed by the engineering architect in `ci/W-859-spec-1.log` on master 2739181b; the prototype was cut on fe6760bb and applied unchanged to 2739181b before the gate”; replace brief:60’s first sentence with “The prototype mbox was cut as two commits on fe6760bb and applied with identical patch-ids to master 2739181b as e8d23650 and 4acbc8d3”; replace brief:76’s last sentence with “The fixture census ran with rc 0 and integrity PASS, naming only W-779-b1 and W-797-b1, with no unnamed flip”; and replace brief:77 with “The build’s full `bisellium ci` remains owed; the pre-sign gate ran at tree b07026cf and passed.” [class: spec×stale-citation-residue] — check: none: signed-brief evidence freshness has no automated check
+
+## Verdict
+
+The input boundaries fail closed for the promised cap elevation, and every numbered behaviour and promise is feasible within its stated limits; only stale evidence-status text needs advisory replacement.
+
+VERDICT: PASS
