@@ -348,3 +348,10 @@ test("W-857-b2 with --repo a work-tree subdirectory, the overlap hold reads the 
   const absent = next(s, [OPUS, ...BUDGET]);
   assert.equal(absent.kv.get("why"), `opera/W-901.md is not a readable blob on refs/heads/opus/W-901, so W-901's Files owned cannot be checked against ${OPUS}'s (W-633)`, ran("below the top, no record on the branch still holds (fail closed)", absent));
 });
+
+test("W-857-b3 every <rev>:<path> read and every gitSrc reader in next.ts joins the studio's path from the work-tree top, never --repo's", () => {
+  const lines = readFileSync(new URL("./next.ts", import.meta.url), "utf8").split("\n");
+  const reads = lines.flatMap((l, i) => [...l.matchAll(/\}:\$\{(?:join\()?(?:f\.)?(studioRel|treeRel)(?![\p{ID_Continue}$])|gitSrc\([^()]*(?<![\p{ID_Continue}$])(studioRel|treeRel)\)/gu)].map((m) => ({ at: `next.ts:${i + 1}`, by: m[1] ?? m[2] })));
+  assert.ok(reads.length >= 15, `the census finds next.ts's studio-path git reads (${reads.length})`);
+  assert.deepEqual(reads.filter((r) => r.by !== "treeRel").map((r) => r.at), [], "no <rev>:<path> read and no gitSrc call joins studioRel, the path from --repo");
+});
