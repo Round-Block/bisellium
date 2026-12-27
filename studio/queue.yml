@@ -8,6 +8,7 @@ queues:
   # Open defect: filed as W-752.
   engineering:
     lanes: { E1: ~, E2: W-157, UI0: W-721 }
+    # s384 meet 3388 item 4a (3-1, D-325): W-842's ranked line moved to deferred (done held till W-851); since W-555 a ranked building record fills an idle lane, so the s354 note 'needs no lane' no longer held; E1 is free for W-844
     # s359 D-314 item 6 (E2 takes W-157, W-074 if the architect's Files-owned overlap check against W-555 fails; W-823 parked, D-314 item 5)
     # s354 producer's call (flow; D-311): E2 takes W-823 (spec signed r4, Sol spec round 4 PASS, Patron approved its design 2026-12-24; next through the gh stand-in held it at branch: no free lane). E1 is pinned to W-555 (D-304: its protected lane). W-842 is done and held till W-851, so it loses nothing and needs no lane; W-849 gates turning auto-merge on (D-310 B), not W-823's branch
     # s350 producer's call (flow): W-845 done (ca93bd4d) and W-834 done: both ranked entries pruned and both lanes freed; W-842 stays ranked (building, done held till W-851); placement is next --all's (s350: E1 takes W-842, E2 takes W-555); the earlier wording "W-555 takes its lane at its branch rung" was wrong (L-536)
@@ -55,7 +56,6 @@ queues:
     # s334 D-289 am.36 (engineering-lead route w842-ci-route-2869 item 3; lex production section 11, a flake is fixed at its cause): W-844 ranked FIRST, ahead of W-842 (W-842's full ci failed on one test row its files do not own; every later full ci runs the same row; W-842 holds until W-844 merges, then rebases; W-834 after it)
     # s339 D-307 A/B: W-844's ranked entry removed here (PARKED, D-306 C); moved to deferred below, replaced by W-845 (D-307 B)
     # s331 D-289 am.35 (engineering-lead route w834-ci-route-2843 items 2 and 6, route w763-audit-route-2639 item 5; W-819 and W-770 precedent): W-842 ranked FIRST, ahead of W-834 (master's audit gate is red on vite 8.3.4, every opus's full ci fails on it; W-834 holds until W-842 merges, then rebases); W-843 ranked directly behind W-842
-      - { opus: W-842, says: "Clear vite advisory GHSA-p4f5-76q4-ffq7: lockfile only, one test row; engineering-lead; task M7/2; s331" }
     # s339 D-307 B (Patron ruling, leads' meet e1-park-meet-2932, 4-0): W-845 ranked directly after W-842, replacing parked W-844
     # s325 meet w788-nosol-meet-2790 (4/4), D-302: W-834 slice 1 (next honours the Sol spec ceiling) ranked directly ahead of W-788's round-9 signature; its later slices follow W-788, ahead of W-833 and W-763
     # s359 D-314 item 5 (forge opera behind product; W-823 parked; its halt by the verb landed s363, meet 3146 point 1): W-844 ranked directly after W-555, moved here from deferred
@@ -241,6 +241,8 @@ cut:
   - { opus: W-789, says: "Test row pins the hand-merge switch values (D-289, W-769) on the real studio, in a file listed in test:record; meet 2253; engineering-lead; task M8/2; s221; frozen, D-304" }
 deferred:
   # s359 D-314 item 5: W-844 moved from here to the engineering ranked list, directly after W-555 (row-87 cause, reused; producer's call on a 2-2 leads' split)
+  # s384 meet 3388 item 4a (3-1, D-325): W-842 moved here from the engineering ranked list; its ranked line held no lane once unranked
+  - { opus: W-842, says: "Clear vite advisory GHSA-p4f5-76q4-ffq7: lockfile only, one test row; engineering-lead; task M7/2; s331; landed by hand merge 0b3ae602; done held till W-851; holds no lane (meet 3388 item 4a, D-325)" }
   - { opus: W-500, says: "Runs screen and its theatre view: after MVP (Patron 2026-11-05); status in its record" }
   - { opus: W-441, says: "sign-in and welcome-back summary: after MVP (Patron 2026-11-15)" }
   - { opus: W-524, says: "remove the greenlit state and greenlight verb; after M4 (D-186, D-187)" }

@@ -120,7 +120,7 @@ detection. The Aedile owns the road, not the work travelling on it.
   `GH_CONFIG_DIR=~/.config/agent-gh`); `~/projects/bisellium` is the
   Patron's. Hooks run unsandboxed: never point one at agent-clone code.
 - The remote is **public**.
-- Commits: `git -c user.name=edckt -c user.email=edene.chankt@gmail.com`,
+- Commits: the role identity only, never a personal name or address (D-304, D-322): `GIT_AUTHOR_NAME`/`GIT_COMMITTER_NAME=bisellium-producer`, `GIT_AUTHOR_EMAIL`/`GIT_COMMITTER_EMAIL=producer@bisellium.local`,
   trailer naming the sella and model. "could not lock config" is expected.
 - `node --import tsx`, never `npx tsx`. Logs and kept scripts in
   `~/.bisellium-evidence/`. A killed `npm test` leaves
@@ -422,3 +422,4 @@ cannot run, for required fixes and for fix rounds. UI layouts at spec: `gpt-6-as
 | 2026-11-21 | §9 steps 3-4: lint and `format:check` join the light gates; in `mode: merge-queue` a passed review of an opus that is not `kind: ui` goes to `pr` on them and certify is the one full suite; an unreadable merge mode holds; a queue failure stops with its certify log kept when it can be downloaded and validated, otherwise `log: unavailable (<why>)` (W-697; D-232 item 1, ci-local-run-meet-1117) | Patron |
 | 2026-11-22 | Seat ids are `{collegium}-{role}` (W-704): the magister is `production-lead`; the design architect signs UI specs; old ids read through `sella_aliases` | Patron (D-261, D-262) |
 | 2026-12-19 | §9 steps 1, 2 and 4 and Review routing: a constructed-fault blocker is an advisory or a named limit (narrows D-076 A); two Sol spec reviews per opus across all revisions (amends D-061 §4); a leads' meet at 6 active hours; no brief reopening for a built opus; closed lists; no mechanism in Input domain cells; meet 2784 item 7's interim rules, each retired by W-834's child opera (W-835..W-838) or W-840 | Patron (D-302, D-303); leads (meet 2784, meet w834-slice1-meet-2802, D-189); Patron at merge |
+| 2026-12-27 | §8 commits use the role identity, never a personal name or address (D-304, D-322) | Patron (D-304, D-322) |
