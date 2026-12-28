@@ -1,0 +1,49 @@
+# behaviour: 3
+# command: node --test-reporter=tap --test-name-pattern=^W-857-b3\s --import tsx packages/cli/src/w512.test.ts
+# exit: 1
+# at: 2026-12-27T11:43:49.443Z
+# sella: engineering-architect
+# tree: tree:39a4db28ef08189fb65f37dd418fda1f35d7f22f
+# ticket: {"opus":"W-857","step":"reds","action":"red","round":3,"actor":"producer","studio":"studio","head":"ed8aa60ff54fa825cf2f027f8edf15794420d32e","brief":"f3fcc80d42514899f2b7a2227f9a95e21f0c81eb","at":"2026-12-27T11:43:49.318Z"}
+
+TAP version 13
+# Subtest: W-857-b3 every <rev>:<path> read and every gitSrc reader in next.ts joins the studio's path from the work-tree top, never --repo's
+not ok 1 - W-857-b3 every <rev>:<path> read and every gitSrc reader in next.ts joins the studio's path from the work-tree top, never --repo's
+  ---
+  duration_ms: 23.452398
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/w512.test.ts:48:757'
+  failureType: 'testCodeFailure'
+  error: |-
+    no <rev>:<path> read and no gitSrc call joins studioRel, the path from --repo
+    + actual - expected
+    
+    + [
+    +   'next.ts:1626',
+    +   'next.ts:2419'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'next.ts:1626'
+    1: 'next.ts:2419'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/w512.test.ts:356:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53.951002

@@ -1,0 +1,63 @@
+# behaviour: 2
+# command: node --test-reporter=tap --test-name-pattern=^W-857-b2\s --import tsx packages/cli/src/w512.test.ts
+# exit: 1
+# at: 2026-12-27T11:43:33.462Z
+# sella: engineering-architect
+# tree: tree:a529d9f444edf4e4991e3d2a476d0d044b7c898a
+# ticket: {"opus":"W-857","step":"reds","action":"red","round":2,"actor":"producer","studio":"studio","head":"a5e27cfbc881d7edaafa11d4e3d36243d8bccabe","brief":"f3fcc80d42514899f2b7a2227f9a95e21f0c81eb","at":"2026-12-27T11:43:33.340Z"}
+
+TAP version 13
+# Subtest: W-857-b2 with --repo a work-tree subdirectory, the overlap hold reads the opus branch's record and brief, as at the top
+not ok 1 - W-857-b2 with --repo a work-tree subdirectory, the overlap hold reads the opus branch's record and brief, as at the top
+  ---
+  duration_ms: 3010.354169
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/w512.test.ts:47:453'
+  failureType: 'testCodeFailure'
+  error: |-
+    below the top, building on its branch: the same overlap hold, why and exit as at the top
+    --- exit 1
+    --- stdout
+    next: W-900 branch held
+    actor: producer
+    why: opera/W-901.md is not a readable blob on refs/heads/opus/W-901, so W-901's Files owned cannot be checked against W-900's (W-633)
+    health: no step recorded
+    
+    --- stderr
+    
+    + actual - expected
+    
+      [
+        'next: W-900 branch held',
+    +   "opera/W-901.md is not a readable blob on refs/heads/opus/W-901, so W-901's Files owned cannot be checked against W-900's (W-633)",
+    -   "W-900's Files owned overlap with an opus in flight: W-901 in lane E1: `docs/ADOPTION.md`; it branches when that opus is done or halted, or when a lead ranks an entry that does not overlap above it and lands that edit (D-192, W-592)",
+        1
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'next: W-900 branch held'
+    1: "W-900's Files owned overlap with an opus in flight: W-901 in lane E1: `docs/ADOPTION.md`; it branches when that opus is done or halted, or when a lead ranks an entry that does not overlap above it and lands that edit (D-192, W-592)"
+    2: 1
+  actual:
+    0: 'next: W-900 branch held'
+    1: "opera/W-901.md is not a readable blob on refs/heads/opus/W-901, so W-901's Files owned cannot be checked against W-900's (W-633)"
+    2: 1
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-857/packages/cli/src/w512.test.ts:343:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3036.02134

@@ -5,12 +5,12 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
 import { aheadIn } from "./meanwhile.js";
 import { lanePlan, startOrder } from "./queue.js";
-import { BUDGET, MAIN, OPUS, SETUP_ENV, TSX, type World, commit, next, put, ran, world } from "./next-world.test.js";
+import { BUDGET, MAIN, OPUS, SETUP_ENV, TSX, type Out, type World, commit, next, put, ran, world } from "./next-world.test.js";
 
 const rec = (id: string, state: string): string => `---\nid: "${id}"\ntitle: "queued ${id}"\nkind: "feature"\ncollegium: "engineering"\nstate: ${state}\nprobationes: {}\n---\nqueued\n`;
 /** A queue.yml with one engineering queue: `lanes` (`E1: W-901` form) and the ranked entries (`W-901!` marks next_ts), committed unless `dirty`. */
@@ -292,4 +292,66 @@ test("W-633-b1 behaviour 1: an opus halted on its branch releases its files; its
   const absent = next(w, [OPUS, ...BUDGET]);
   assert.equal(absent.first, `next: ${OPUS} branch held`, ran("no record on the branch holds (fail closed)", absent));
   assert.equal(absent.kv.get("why"), `opera/W-901.md is not a readable blob on refs/heads/opus/W-901, so W-901's Files owned cannot be checked against ${OPUS}'s (W-633)`, ran("absent: the why names the record and the ref", absent));
+});
+
+// ---- W-857 (studio/briefs/W-857.md): next's git reads with --repo below the work-tree top ------------------------------
+/** W-857: the world with every entry but .git moved into sub/ and committed: --repo (sub) is below the work-tree top, the officina at sub/studio. */
+function below(w: World): World {
+  const sub = join(w.repo, "sub");
+  mkdirSync(sub);
+  for (const f of readdirSync(w.repo)) if (f !== ".git" && f !== "sub") renameSync(join(w.repo, f), join(sub, f));
+  commit(w.repo, "studio: W-857 moved below the work-tree top");
+  return { ...w, repo: sub, studio: join(sub, "studio") };
+}
+/** W-857: what a step run prints and returns: its first line, its why and its exit. */
+const stepOf = (o: Out): [string, string | undefined, number | null] => [o.first, o.kv.get("why"), o.status];
+
+test("W-857-b1 next <opus> with --repo a work-tree subdirectory reads master's record and names the step it names at the top", () => {
+  const w = world("w857-b1", "spec");
+  const top = next(w, [OPUS, ...BUDGET]);
+  assert.equal(top.first, `next: ${OPUS} branch named`, ran("at the top: branch is named (the control)", top));
+  const sub = next(below(w), [OPUS, ...BUDGET]);
+  assert.deepEqual(stepOf(sub), stepOf(top), ran("--repo a work-tree subdirectory holding the officina: the same step, why and exit as at the top", sub));
+});
+
+/** W-857: commit `text` as <path>/opera/W-901.md on opus/W-901 alone (undefined: remove it there), `path` from the work-tree top `top`. */
+function onBranchAt(top: string, path: string, text: string | undefined): void {
+  const env = { ...SETUP_ENV, GIT_INDEX_FILE: join(top, ".git", "w857.index") };
+  const g = (args: string[], input?: string): string => {
+    const r = spawnSync("git", args, { cwd: top, env, encoding: "utf8", ...(input === undefined ? {} : { input }) });
+    assert.equal(r.status, 0, `fixture git ${args.join(" ")}\n${r.stderr}`);
+    return r.stdout.trim();
+  };
+  g(["read-tree", "opus/W-901"]);
+  const file = `${path}/opera/W-901.md`;
+  if (text === undefined) g(["update-index", "--force-remove", "--", file]);
+  else g(["update-index", "--add", "--cacheinfo", `100644,${g(["hash-object", "-w", "--stdin"], text)},${file}`]);
+  g(["update-ref", "refs/heads/opus/W-901", g(["commit-tree", g(["write-tree"]), "-p", "opus/W-901", "-m", "studio: W-901's record on its branch"])]);
+}
+
+test("W-857-b2 with --repo a work-tree subdirectory, the overlap hold reads the opus branch's record and brief, as at the top", () => {
+  const w = world("w857-b2", "spec");
+  records(w, { "W-901": "building" });
+  queue(w, "E1: W-901, E2: ~", ["W-901", OPUS]);
+  inFlight(w, ["docs/"]);
+  const top = next(w, [OPUS, ...BUDGET]);
+  assert.equal(top.first, `next: ${OPUS} branch held`, ran("at the top: W-901 in flight overlaps and holds (the control)", top));
+  const s = below(w);
+  const r = spawnSync("git", ["branch", "-f", "opus/W-901"], { cwd: s.repo, encoding: "utf8" });
+  assert.equal(r.status, 0, `git branch opus/W-901\n${r.stderr}`);
+  const held = next(s, [OPUS, ...BUDGET]);
+  assert.deepEqual(stepOf(held), stepOf(top), ran("below the top, building on its branch: the same overlap hold, why and exit as at the top", held));
+  onBranchAt(w.repo, "sub/studio", rec("W-901", "halted"));
+  const released = next(s, [OPUS, ...BUDGET]);
+  assert.equal(released.first, `next: ${OPUS} branch named`, ran("below the top, halted on its branch alone: W-901 releases its files", released));
+  onBranchAt(w.repo, "sub/studio", undefined);
+  const absent = next(s, [OPUS, ...BUDGET]);
+  assert.equal(absent.kv.get("why"), `opera/W-901.md is not a readable blob on refs/heads/opus/W-901, so W-901's Files owned cannot be checked against ${OPUS}'s (W-633)`, ran("below the top, no record on the branch still holds (fail closed)", absent));
+});
+
+test("W-857-b3 every <rev>:<path> read and every gitSrc reader in next.ts joins the studio's path from the work-tree top, never --repo's", () => {
+  const lines = readFileSync(new URL("./next.ts", import.meta.url), "utf8").split("\n");
+  const reads = lines.flatMap((l, i) => [...l.matchAll(/\}:\$\{(?:join\()?(?:f\.)?(studioRel|treeRel)(?![\p{ID_Continue}$])|gitSrc\([^()]*(?<![\p{ID_Continue}$])(studioRel|treeRel)\)/gu)].map((m) => ({ at: `next.ts:${i + 1}`, by: m[1] ?? m[2] })));
+  assert.ok(reads.length >= 15, `the census finds next.ts's studio-path git reads (${reads.length})`);
+  assert.deepEqual(reads.filter((r) => r.by !== "treeRel").map((r) => r.at), [], "no <rev>:<path> read and no gitSrc call joins studioRel, the path from --repo");
 });
