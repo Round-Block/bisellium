@@ -1,0 +1,5 @@
+certifies: tree:da0c518fa6439a8f9a84d5dff0c9d7dce76449d1
+command: npm run -s typecheck
+exit code: 0
+
+
