@@ -1,0 +1,39 @@
+# opus: W-859
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-27T14:50:24.875Z
+# tree: tree:2504a25ef4c546b678d262e17a57b52414014b1f
+# brief: briefs/W-859.md blob:bcda77398af6bab412ad0e46a1fa8dabcee501ee
+# contract: intent:ac66f4689011c1d4 behaviours:fe2d77bcd27ce0d2 domain:f6eabb09309aafff interfaces:5ec4e93f4b004477 limits:6500f6f70a0482b6 files:eb5f4591fb72bf8f other:b8e98f5f5d7a888b
+# ticket: {"opus":"W-859","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"2739181befa2de85fb19d59a35aeacc655ed623d","brief":"bcda77398af6bab412ad0e46a1fa8dabcee501ee","at":"2026-12-27T14:50:07.713Z"}
+
+# W-859 spec signature, round 1 (engineering-architect, claude-opus-5-5), written for order 3475, completed and signed for order 3490
+
+Brief: /home/runner/.bisellium-evidence/W-859-spec-3475/W-859.md (revision 1) sha256:26b3f578d75482ef918bc347a490b78b48782998015643a49557d304d13bef8c; copied unchanged to the main checkout's studio/briefs/W-859.md (order 3488)
+Prototype: /home/runner/.bisellium-evidence/W-859-spec-3475/prototype.mbox sha256:265b91d9db6b1ba36ce18e817097f8e761aee3ee0cbcf63c6385f906634066a2 (git format-patch of master fe6760bb..spec-3475/W-859, two commits, the two pin rows red then the one table entry) for /home/runner/.bisellium-scratch/w859-spec-3475/clone, branch spec-3475/W-859, head 4acbc8d352ed646948fc175b916b55d57436be8f, tree b07026cf742014ae4bade96bc6953620bd1b324c
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-859-spec-3475/ unless absolute; produced by its scripts/.
+Signed at: master 2739181befa2de85fb19d59a35aeacc655ed623d
+Gate log: /home/runner/.bisellium-evidence/W-859-spec-3475/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-859-spec-3475/promise-ledger.md
+
+## Findings
+
+1. advisory — **the entry, red first:** at the row commit W-779-b1 fails on the table and W-797-b1 on the sum (2_760_000 for 3_420_000), both by `ERR_ASSERTION` at their pins, in the one red command's output; at the entry's commit both pass; at the base both rows as they stand there pass — check: reds.log, pins.out, W-859.md:15
+2. advisory — **kills:** K1 (the entry at the 600 s default), K2 (the entry removed) and K3 (the entry at 1200 s) each fail both pins; K0, the unmutated tip, passes both — check: kills.log, pins.out
+3. advisory — **one behaviour, two pins, by the red order:** under `Red order: one at a time` `red` re-runs each earlier behaviour's recorded command at a later red's commit and requires it to pass (lifecycle.ts:1205-1211 at the base), so the entry's two effects cannot be two behaviours with one source line; both pin rows change in the red commit and one `node --test` red command runs both rows, its declared pin W-779-b1's — check: W-859.md:22, admission.out
+4. advisory — **the third file holds two lines, not one:** beside W-797-b1's sum (w604.test.ts:235), its control `NO_TABLE_FILE` (w604.test.ts:231) is `ROW_795` with next-review swapped out and so names next-spec.test.ts; with the entry it would sum 1_860_000 at line 240; the series swaps next-spec out too (for w512.test.ts) and line 240 stands unchanged — check: readers.out §D, W-859.md:23
+5. advisory — **the shared ceiling:** W-795's row sums 3_420_000 ms, under `SHARED_MAX_MS` 4_500_000 (75 minutes, presign-gate.ts:59), so the sum is not clamped; a promise, pinned by W-797-b1's exact value — check: readers.out §D, W-859.md:29
+6. advisory — **readers census, no other row or fixture:** every line naming the table, its helpers, the default or the ceiling, and every line naming next-spec.test.ts outside the file, at the base: none other reads the table with next-spec.test.ts; five recorded light logs name it (W-699, W-704, both done), none re-admitted — check: readers.out, W-859.md:76
+7. advisory — **ledger, admission, declared reds, contract:** promise ledger 0 problems; admission 0 problems at 1 behaviour; declaredRedProblems 0 — check: ledger-check.out, admission.out, declared-reds-check.out, contract.out
+8. advisory — **stated limits, not guarantees (D-076 E):** `fileCapMs`, `testCommand`, `lightGateCap`, `lightGateCommands`, `runLightGates`, `admitLightGates`, `sharedTimeoutMs`, `testFiles` and the per-file, row and shared constants are reused, unchanged and not promised; that next-spec.test.ts's own light-gate command binds `#timeout=900s` is reused code, not run here — check: W-859.md:33
+9. advisory — **the base and the record:** the series is built on master fe6760bb; the records commit that adds studio/opera/W-859.md and its queue line moves master by studio/ only, and the series is re-based or shown to apply unchanged onto it before the gate; the `verdict --check` proof ran on a temp clone of fe6760bb with the main checkout's untracked studio/opera/W-859.md copied in; order 3488 then put the same mbox on master 2739181b (that records commit): patch-ids equal, the mbox and brief bytes unchanged, the mbox makes the tip's tree b07026cf there, the reds, both row files and typecheck re-run green at the new tip, and `verdict --check` re-run there with the record tracked — check: setup.log, temp-clone.out, verdict-check.out, /home/runner/.bisellium-evidence/W-859-spec-3488/move.out, /home/runner/.bisellium-evidence/W-859-spec-3488/proofs.log, /home/runner/.bisellium-evidence/W-859-spec-3488/verdict-check.out
+10. advisory — **the pre-sign gate:** scripts/gate.sh, run once by a ladder-runner, writes the Gate log line's file; result: exit 0, 8 rows each exit 0 in 4.8 minutes at base 2739181b, tree b07026cf (the series' tree) — check: gate.log, gate-run/gate.exit, gate-run/gate.run.out
+11. advisory — **against the chore attempt:** both commits differ from de78fc9c and 453ac658 by patch-id: the red commit adds w604.test.ts's two lines, and the fix commit's comment names the 594 s measure's source as kit 3402's tip checks, where next-spec.test.ts ran alone (the chore's said W-857's pre-sign gate, where it ran in a shared row) — check: patchids.out, /home/runner/.bisellium-evidence/W-857-spec-3402/tip-checks.log
+12. advisory — **the fixture census:** scripts/census.sh (codex-ro, kit 3392's form, bound to this brief's sha) ran once: rc 0, integrity PASS; its two Flips, packages/commands/src/w779.test.ts:83 (W-779-b1); packages/cli/src/w604.test.ts:234 (W-797-b1), are both named in the brief, Unnamed: None; it agrees with the readers census (finding 6) — check: census/fixture-census.md, census/fixture-census.integrity.txt, census/rc
+
+## Verdict
+
+passed — for the engineering-architect seat (`claude-opus-5-5`), W-859 spec revision 1 on master 2739181b; one behaviour red at its declared pin and at W-797-b1's sum, green on its stage, K0 to K3 as declared, `check` exit 0 at the tip; the pre-sign gate exit 0 at the series' tree (finding 10) and the fixture census with no unnamed flip (finding 12).

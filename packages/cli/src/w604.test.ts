@@ -228,11 +228,11 @@ test("W-774-b3 behaviour 3: the shared row's ceiling is 75 minutes, a 19-file fa
 const REVIEW = "packages/cli/src/next-review.test.ts";
 const ROW_795 = `node --test --test-concurrency=20 --test-reporter=tap --import tsx ${REVIEW} packages/cli/src/next-spec.test.ts packages/cli/src/w430.test.ts packages/cli/src/w495.test.ts packages/cli/src/w558.test.ts`;
 const ROW_797 = "node --test --test-concurrency=20 --test-reporter=tap --import tsx packages/cli/src/next-branch.test.ts packages/cli/src/w610.test.ts packages/cli/src/w699.test.ts";
-const NO_TABLE_FILE = ROW_795.replace(REVIEW, "packages/cli/src/next-ladder.test.ts");
+const NO_TABLE_FILE = ROW_795.replace(REVIEW, "packages/cli/src/next-ladder.test.ts").replace("packages/cli/src/next-spec.test.ts", "packages/cli/src/w512.test.ts");
 const FAMILY_19_REVIEW = FAMILY_19.replace("src/f0.test.ts", REVIEW);
 
 test("W-797-b1 behaviour 1: a shared row naming a light-gate table file gets that file's cap in its sum", () => {
-  assert.equal(sharedTimeoutMs(ROW_795, ROW_TIMEOUT_MS, PER_FILE_MS), 2_760_000, "the 5-file row naming next-review.test.ts gets 4 x 240 s + 1800 s");
+  assert.equal(sharedTimeoutMs(ROW_795, ROW_TIMEOUT_MS, PER_FILE_MS), 3_420_000, "the 5-file row naming next-review.test.ts and next-spec.test.ts gets 3 x 240 s + 1800 s + 900 s");
   assert.equal(sharedTimeoutMs(ROW_797, ROW_TIMEOUT_MS, PER_FILE_MS), 1_680_000, "the 3-file row naming next-branch.test.ts gets 1200 s + 2 x 240 s");
   assert.equal(sharedTimeoutMs(ROW_795, ROW_TIMEOUT_MS, PER_FILE_MS, () => undefined), 1_200_000, "with no table entry the same row gets files x 240 s");
   assert.equal(sharedTimeoutMs(ROW_795, ROW_TIMEOUT_MS, PER_FILE_MS, (f) => (f === REVIEW ? 100_000 : undefined)), 1_200_000, "a cap under the per-file time counts the per-file time");
