@@ -9,9 +9,9 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 ID=$1; N=$2; OUT=$3
 cd "$ROOT"
 cp $EV/$ID-review/r$N/verdict.md $TMPDIR/$ID-r$N.md
-npm run -s bisellium -- verdict $ID --round $N --sella qa-lead --outcome $OUT --model gpt-5.6-sol ${4:+--session "$4"} ${5:+--ui-input "$5"} --from $TMPDIR/$ID-r$N.md --studio .worktrees/$ID/studio | tail -1
+npm run -s bisellium -- verdict $ID --round $N --sella qa-lead --outcome $OUT --model gpt-6.2-sol ${4:+--session "$4"} ${5:+--ui-input "$5"} --from $TMPDIR/$ID-r$N.md --studio .worktrees/$ID/studio | tail -1
 F=--fail; [ "$OUT" = passed ] && F=--pass
-npm run -s bisellium -- review $ID $F --evidence ci/$ID-review-$N.log --round $N --sella qa-lead --model gpt-5.6-sol --studio .worktrees/$ID/studio | tail -1
+npm run -s bisellium -- review $ID $F --evidence ci/$ID-review-$N.log --round $N --sella qa-lead --model gpt-6.2-sol --studio .worktrees/$ID/studio | tail -1
 cd .worktrees/$ID || exit 1
 git add studio
 git -c user.name=edckt -c user.email=edene.chankt@gmail.com commit -q -m "chore(studio): $ID review round $N $OUT
