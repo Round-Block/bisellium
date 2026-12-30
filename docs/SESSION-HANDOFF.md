@@ -13,7 +13,7 @@ Current state only, after CLAUDE.md. Rules: lex `production.md`.
 ## Boot (every fresh session, before any dispatch)
 
 1. Read lex `studio/leges/production.md` §1-§8, §10-§11; SessionStart injects §9, runbook once `bisellium` is at master.
-2. Run: `bash scripts/agent-workspace.sh verify --inside`; `bash ~/.bisellium-evidence/lane-table/lane-table.sh`; `git status --short`; `node ~/.bisellium-evidence/handoff-check.mjs --boot .`.
+2. Run: `bash ~/.bisellium-evidence/boot/boot.sh <sN>` (verify, lane table, status, handoff check against boot/known-fail.txt; GREEN, or only the new rows).
 3. Roles. `ladder-runner` runs every record write (`next --perform`, `verdict`, `review`, `red`, `ready`, `done`, `branch`, `merge`); guard (W-364) refuses main-thread ladder writes, §9 step 0 too (lex fix owed). Engineering: Sonnet builders, Opus 5.5 architect, Codex `gpt-6.2-sol` review (D-066 C, D-072, D-333). `kind: ui`: Codex Sol drafts/signs, Opus 5.5 reviews spec, Codex `gpt-6.1-terra` builds; `next` names build reviewer (D-150 C, D-333). `clerk` edits text only.
 4. Known traps (line opens `Standing:` or `Until W-<n>:`, retiring opus; max 12; `check` refuses done opus's line):
 - Until W-631: build-review prints no model/prompt; `run --sella builder --opus` fails ci (fresh clone); `run --sella producer --no-worktree … ci --opus <id>` ok after `npm ci --offline --cache ~/.bisellium-evidence/npm-cache`; branch-only packet/verdict/review: main studio (clone's); runner write passes classifier iff in brief; failed-review seat=`deciderOf`(production-architect); cause 1st line(L-580,L-582).
@@ -69,12 +69,12 @@ Sol reviews: interim host /opt/bisellium-interim (D-270 s154) till W-751 (D-270 
 Patron items unanswered: managed-settings gaps; sitting 2560 "Patron-only"; D-281 "written as patron" (2585: D-300, ok till W-788 stage2); 2121: slot, boot cap, W-157 slice, W-817 lift, receipts key; archive retention+cost; veto windows D-319(+am.1)/320; installed guard at 300k (2166).
 
 Owed filings: W-381 kill-rule; RO pre-write(L-434/439); W-466 gate(L-443); W-580 re-rank/W-763; W-771; W-813(L-469); rec-commit(2733/W-831); W-775 scope-ext(2733); W-825 amend(post-W-518); input-dom census(ops-lead,2745#4); cause-seat tbl; L-542/L-543(row/cache); D-313(W-381,W-518 s3); set-aside; retro OVERDUE; 3146 discharge/greenlit; W-157 child(3150); seat-window(L-568); next.ts halted-skip(3182); s367(W-844 refused,no carrier; L-490,L-577; W-414/W-249 title cap): state 2156; s372: W-414(L-610)/W-638, s373: W-717 appends await a verb; meet 3631: mirror->W-769, hosted-CI opus, W-823 amend.
-Also owed (D-301, D-304, s305, s310 lists; W-781/W-820 retire-verb): state 2150; s406: state 2541; s407: state 2551; s408: state 2559.
+Also owed (D-301, D-304, s305, s310 lists; W-781/W-820 retire-verb): state 2150; s406: state 2541; s407: state 2551; s408: state 2559. s409: state 2574.
 
 Owed work: W-783 (routes 2493-2500, meet 2502); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
-Next (s409):
-0. W-860 branched+bridged, ready (fcf51e92); next: reds for builder (not replayed; ~/.bisellium-evidence/W-860-ready-3694/next-final.out), ticket red round 1. W-788+W-763 halted to branch (D-337); D-338 lifts W-788 by kit post-W-860. D-335 holds 13 opera. Meet 3687 fixes built (boot-fix-3690); qa check then clerk Boot edit owed. Agents never end a turn with a live background run (L-683). State: newest update (2559+).
+Next (s410):
+0. W-860 built (tip c46a23de, fetched back), review held: qa-lead row differs master/worktree; meet 3707: row first on master by Patron's kit, measured first (w860-drift-meet-3707/collated.md); kit 3708 next. W-788+W-763 halted (D-337); D-338 lifts W-788 post-W-860. D-335 holds 13 opera. Boot fixes done (qa PASS, kit 3705). Agents never end a turn with a live background run (L-683). State: newest update (2574+).
 1. Order: W-860, W-788, W-861, W-721; forge: W-764, W-849, W-852, W-848, W-732. Slot: W-799>W-856 (D-318/319), W-831 waits; W-801 behind W-732. E2: W-157, else W-074. E1 names W-860.
 2. Frozen: W-843 W-835 W-836 W-837 W-838 W-839 W-840 W-833 W-841 W-763 W-773 W-750 W-767 W-754 W-781 W-825 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-751 W-824 W-822 W-780 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831 W-817 W-810 W-789 W-518 W-520 W-771 W-785 W-776 W-772 W-775 W-777 W-778 W-854 W-855 W-787. Unranked: W-782 W-783.
 Greenlit: W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
