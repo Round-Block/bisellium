@@ -69,6 +69,8 @@ queues:
     # s402 D-039, Patron ruling 12-29 (state update 2495): W-857 done (c7600e1a, merge e50ae370); W-860 (seat upgrade) ranked directly ahead of W-788, which it blocks, and E1 names it; W-788, building on its branch, reads over (advisory); producer's sequencing, production.md §2
       - { opus: W-860, says: "Codex seats move to gpt-6.2-sol, gpt-6.1-terra, gpt-6.3-astra; the 5.6 ids are retired; blocks every Sol review and W-788's fix check; Patron ruling 12-29; ops-lead kits, engineering-lead code; bug" }
       - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
+    # s406 meet w860-split-meet-3667 (4-0 split): W-861 (remainder of W-860) ranked directly after W-788; greenlit at filing, producer's call (flow; the meet split 2-2 on greenlight)
+      - { opus: W-861, says: "next names a malformed model_aliases table; remainder of W-860 cut at its spec (D-061 §4, route 3666, meet 3667); behind W-788; engineering-lead; subtask M6/2" }
     # s339 D-306 A: W-764 and W-823 thawed and ranked directly ahead of W-788 (merge gate carriers; W-764 install step 11, W-823 CI port + auto-merge workflow)
       - { opus: W-764, says: "Forgejo forge on the box; thawed D-306 A for install step 11 only; split at the Sol ceiling (D-311): signed round 5 at revision 3's digests, the merge-gate wall is W-852; ops-lead; 3 points" }
     # s348 leads' meet w845-leads-meet-3003 point 4 (3 of 4): W-849 directly after W-764 (the runner fence precedes W-823's runner jobs and MERGER_TOKEN, D-310 B)
@@ -439,6 +441,7 @@ deferred:
   - { opus: W-724, says: "Remote box host settings (slots, launch hours, timer, host field); Patron 11-26: laptop-off, top priority with W-726 for Part 4; E1 now; spec draft 1 unsigned; s149; frozen, D-304" }
   - { opus: W-750, says: "forge seam: gh calls behind one forge interface, GitHub backend first, explicit forge: key, fail loud (meet 1679 opus 3); bootstrap item 1 (Patron decision 4); E2; s149; frozen, D-304" }
   - { opus: W-751, says: "seats: read-only seat for any provider (kit 1703); unblocks Sol rounds; fold: fix-check from a runner; fold: `..` --out fix, red first; engineering-lead; meet 2541 item 10; frozen, D-304" }
+  # s406 meet w860-split-meet-3667 item 6: W-752's defect seen again 2026-12-29 in 5 sessions: Claude Code 2.1.332 delivers the finish notice as a type: user record with origin.kind: task-notification, which liveBackgroundRuns does not read (state update 2528); its red
   - { opus: W-752, says: "Guard misreads a finished background run as live: a backgrounded call with no transcript end voids the next background run; blocks every lane; ops-lead; meet 2559 C1; frozen, D-304" }
   - { opus: W-753, says: "box-watch: utilisation sampler, guard probe, session watchdog (item A; after W-724); ops-lead owns; s152; frozen, D-304" }
   - { opus: W-754, says: "Off-box dead-man heartbeat and break-glass drill (item B; the probe waits on the forge; Patron declined healthchecks.io 11-27); ops-lead owns; s152; frozen, D-304" }
