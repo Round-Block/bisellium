@@ -71,6 +71,9 @@ queues:
       - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
     # s406 meet w860-split-meet-3667 (4-0 split): W-861 (remainder of W-860) ranked directly after W-788; greenlit at filing, producer's call (flow; the meet split 2-2 on greenlight)
       - { opus: W-861, says: "next names a malformed model_aliases table; remainder of W-860 cut at its spec (D-061 §4, route 3666, meet 3667); behind W-788; engineering-lead; subtask M6/2" }
+    # s410 meet seat-change-longterm-meet-3710 and meet w860-lane-drift-meet-3711: W-862 and W-863 ranked directly after W-861; filed by kit file-s410-3714; both greenlit at filing
+      - { opus: W-862, says: "Seat models are read from the roster row, not a code constant; plus a spec-sign check on any build-review key; meet 3710; engineering-lead; task M6/2; file-s410-3714; greenlit at filing" }
+      - { opus: W-863, says: "A drifted lane reads as not reviewed: reviewedAtTip treats no current passed review as not-reviewed; meet 3711; engineering-lead; bug M6/2; file-s410-3714; greenlit at filing" }
     # s339 D-306 A: W-764 and W-823 thawed and ranked directly ahead of W-788 (merge gate carriers; W-764 install step 11, W-823 CI port + auto-merge workflow)
       - { opus: W-764, says: "Forgejo forge on the box; thawed D-306 A for install step 11 only; split at the Sol ceiling (D-311): signed round 5 at revision 3's digests, the merge-gate wall is W-852; ops-lead; 3 points" }
     # s348 leads' meet w845-leads-meet-3003 point 4 (3 of 4): W-849 directly after W-764 (the runner fence precedes W-823's runner jobs and MERGER_TOKEN, D-310 B)
