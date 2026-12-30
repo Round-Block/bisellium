@@ -109,8 +109,9 @@ const BEHAVIOURS = "Behaviours to test";
 const SECTIONS = ["Intent", "Files owned", "Interfaces", BEHAVIOURS, "Acceptance", "Out of scope"];
 const LIGHT_SECTIONS = ["Intent", "Files owned", BEHAVIOURS, "Acceptance"];
 const PAST_READY = new Set(["building", "verifying", "review", "done"]);
-/** W-162: the one model the spec reviewer may be. Another codex model is not close enough. */
-const REVIEWER_MODEL = "gpt-5.6-sol";
+/** W-162: the one model the spec reviewer may be. Another codex model is not close enough. W-860 (Patron 2026-12-29): gpt-5.6-sol
+ *  was retired for the account; gpt-6.2-sol took the seat (a log recorded on the old id reads through model_aliases). */
+const REVIEWER_MODEL = "gpt-6.2-sol";
 
 type Dict = Record<string, unknown>;
 const isDict = (v: unknown): v is Dict => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -260,7 +261,7 @@ const declared = (list: unknown, id: string): Dict[] => (Array.isArray(list) ? l
 
 /**
  * W-162: the one reader of `bisellium.yml#spec_reviewer`. Absent keeps today's ladder; anything else must name one
- * declared, live codex agent on exactly `gpt-5.6-sol` who is not the design magister, or `next` holds at `spec`.
+ * declared, live codex agent on exactly `gpt-6.2-sol` (W-860) who is not the design magister, or `next` holds at `spec`.
  * The trunk record's state says whether the gate still applies: `greenlit` yes, a PAST_READY state passed it at `ready`.
  * W-424: past ready, a kind: ui opus's signer is the seat its record says signed at ready (`signedAtReady`), so a spec signed
  * before the UI pair (D-091) or while D-098 A had removed it is not ordered again; callers pass the trunk's probationes.

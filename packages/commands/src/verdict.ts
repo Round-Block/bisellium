@@ -533,7 +533,8 @@ export function readUiSpecPairing(manifest: unknown): { pairing: UiSpecPairing |
     if (row["model"] !== model) return bad(`${id} must declare model ${model}, exactly`);
     return { row };
   };
-  const signed = seat(signer, "signer", "gpt-5.6-sol", "codex");
+  // W-860 (Patron 2026-12-29): the Sol seat moved from the retired gpt-5.6-sol to gpt-6.2-sol
+  const signed = seat(signer, "signer", "gpt-6.2-sol", "codex");
   if ("error" in signed) return signed;
   const reviewed = seat(reviewer, "reviewer", "claude-opus-5-5", "claude-code");
   if ("error" in reviewed) return reviewed;
