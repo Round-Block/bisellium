@@ -609,7 +609,7 @@ test("W-353-b3 behaviour 3: record-review.sh passes a fifth argument to verdict 
   assert.doesNotMatch(r.log.split("\n").filter((l) => / review W-9 /.test(l)).join("\n"), /--ui-input/, "the review takes no --ui-input");
   r = runHelper(helperScratch(), "record-review.sh", ["W-9", "1", "failed", "", "ci/W-9-spec-2.log"]);
   assert.equal(r.status, 0, `an empty session and a UI input: exit 0\n${r.log}`);
-  assert.match(r.log, / verdict W-9 .* --outcome failed --model gpt-5\.6-sol --ui-input ci\/W-9-spec-2\.log --from /, "an empty fourth argument: --ui-input without --session");
+  assert.match(r.log, / verdict W-9 .* --outcome failed --model gpt-6\.2-sol --ui-input ci\/W-9-spec-2\.log --from /, "an empty fourth argument: --ui-input without --session");
   assert.doesNotMatch(r.log, /--session/, "an empty fourth argument: no --session");
   r = runHelper(helperScratch(), "record-review.sh", ["W-9", "1", "passed", "s-1"]);
   assert.equal(r.status, 0, `no fifth argument: exit 0\n${r.log}`);

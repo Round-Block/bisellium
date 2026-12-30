@@ -256,3 +256,74 @@ test("W-860-b2 behaviour 2: a spec review recorded on a retired id reads as its 
   held("a successor holding a space", { [OLD_SOL]: "gpt 6.2" }, /^bisellium\.yml#model_aliases: "gpt-5\.6-sol": each entry maps a non-blank model id to a non-blank model id$/);
   held("a chain", { [OLD_SOL]: "gpt-6.1-sol", "gpt-6.1-sol": SOL }, /^bisellium\.yml#model_aliases: gpt-6\.1-sol is both a retired id and a successor; map each retired id to the live one$/);
 });
+
+// ---------------------------------------------------------------------------
+// W-860-b3: the real studio's seats run the ruled ids; its old logs keep reading; a resumed round records the new id.
+// ---------------------------------------------------------------------------
+type Row = { id: string; model?: string; harness?: string; retired?: boolean; routes?: { model: string; harness?: string }[] };
+const NOW = new Date("2026-12-29T12:00:00.000Z");
+
+/** `verdict` in process on a temp officina whose one review seat is the real studio's qa-lead row, line for line. */
+function resumedRound(model: string): { exitCode: number; stderr: string; log: string | undefined } {
+  const qa = readFileSync(join(STUDIO, "bisellium.yml"), "utf8").split("\n").filter((l) => l.startsWith("  - { id: qa-lead, "));
+  assert.equal(qa.length, 1, "the real manifest holds one qa-lead row");
+  const root = mkdtempSync(join(tmpdir(), "bisellium-w860-"));
+  roots.push(root);
+  writeFileSync(join(root, "bisellium.yml"), ["bisellium: 1", "studio: W-860 resume", "patron: patron", "collegia:", "  - { id: qa, name: QA, magister: qa-lead }", "sellae:", qa[0]!, "probationes:", "  - { id: review, name: Review, kind: agent }", "wip_limit: 10", ""].join("\n"));
+  mkdirSync(join(root, "opera"));
+  writeFileSync(join(root, "opera", "W-300.md"), "---\nid: W-300\ntitle: W-300\nkind: feature\ncollegium: qa\nstate: building\nprobationes: {}\n---\n");
+  mkdirSync(join(root, "ci"));
+  // round 1, recorded before the move, on the retired id, in session s-860-1
+  writeFileSync(join(root, "ci", "W-300-review-1.log"), ["# opus: W-300", "# phase: build", "# round: 1", "# sella: qa-lead", `# model: ${OLD_SOL}`, "# session: s-860-1", "# outcome: passed", "# at: 2026-12-28T16:19:16.476Z", "", "## Findings", "No findings", ""].join("\n"));
+  const input = join(root, "input.md");
+  writeFileSync(input, "## Findings\nNo findings\n");
+  let stderr = "";
+  const [oldError, oldLog] = [console.error, console.log];
+  console.error = (...args: unknown[]) => void (stderr += `${args.map(String).join(" ")}\n`);
+  console.log = () => {};
+  try {
+    const r = runVerdict(["W-300", "--round", "2", "--sella", "qa-lead", "--outcome", "passed", "--phase", "build", "--model", model, "--session", "s-860-1", "--from", input, "--studio", root], { now: NOW, turnRan: { ran: true, commands: 1 } });
+    const path = join(root, "ci", "W-300-review-2.log");
+    return { exitCode: r.exitCode, stderr, log: existsSync(path) ? readFileSync(path, "utf8") : undefined };
+  } finally {
+    [console.error, console.log] = [oldError, oldLog];
+  }
+}
+const header = (log: string | undefined, key: string): string[] => (log ?? "").split("\n\n")[0]!.split("\n").filter((l) => l.startsWith(`# ${key}: `)).map((l) => l.slice(key.length + 4));
+
+test("W-860-b3 behaviour 3: the real studio's Codex seats run the ruled 6.x ids, and next and the record verbs order and record on them", () => {
+  const m = native.readManifest(STUDIO);
+  const rows = m.sellae as unknown as Row[];
+  const row = (id: string): Row | undefined => rows.find((r) => r.id === id);
+  const want: Record<string, string> = { "design-lead": "gpt-6.3-astra", "design-architect": SOL, "design-builder": "gpt-6.1-terra", "qa-lead": SOL, "ops-reviewer-security": SOL, "qa-reviewer-engineering": SOL };
+  assert.deepEqual(Object.fromEntries(Object.keys(want).map((id) => [id, [row(id)?.model, row(id)?.harness]])), Object.fromEntries(Object.entries(want).map(([id, model]) => [id, [model, "codex"]])), "each live Codex seat runs its ruled id on codex");
+  assert.deepEqual(row("engineering-builder")?.routes, [{ model: SOL, harness: "codex" }], "the builder's Codex route is gpt-6.2-sol");
+  const live = rows.filter((r) => r.retired !== true).flatMap((r) => [r.model, ...(r.routes ?? []).map((x) => x.model)]);
+  const tiers = ((m as unknown as { tiers?: { model?: string }[] }).tiers ?? []).map((t) => t.model);
+  assert.deepEqual([...live, ...tiers].filter((x) => x !== undefined && RETIRED.includes(x)), [], "no live seat, route or tier names a retired id");
+  assert.deepEqual([row("builder-sol")?.model, row("pre-reviewer")?.model], [OLD_SOL, "gpt-5.6-terra"], "the retired tombstones keep the ids they ran on");
+  assert.deepEqual((m as unknown as Dict)["model_aliases"], RULED, "model_aliases holds the ruled map, and only it");
+  // next orders the Sol reviews on gpt-6.2-sol, on both spec routes
+  const engineering = { id: "W-900", kind: "feature", collegium: "engineering", state: "greenlit" };
+  assert.deepEqual(readSpecReviewer(m, engineering), { signer: "engineering-architect", reviewer: { sella: "qa-reviewer-engineering", model: SOL, design: "engineering-architect" } }, "an engineering spec review is ordered on gpt-6.2-sol");
+  const before = { id: "W-900", src: src({ "ci/W-900-spec-1.log": specLog(1, "engineering-architect").replace("# at: 2026-12-20T00:00:01.000Z", "# at: 2026-10-01T00:00:00.000Z") }) };
+  assert.deepEqual(readSpecReviewer(m, engineering, before), { signer: "engineering-architect", reviewer: { sella: "qa-reviewer-engineering", model: SOL, design: "engineering-architect" } }, "an opus started before spec_seats.since keeps spec_reviewer, on gpt-6.2-sol (D-150 B)");
+  assert.deepEqual(readUiSpecPairing(m), { pairing: { signer: "design-architect", reviewer: { sella: "qa-reviewer-design", model: OPUS_MODEL, design: "design-architect" } } }, "the UI spec pair reads: design-architect signs on gpt-6.2-sol");
+  // the record verbs take each seat's new id and refuse its retired one (W-704's modelRefusal)
+  for (const [sella, model] of [["qa-lead", SOL], ["qa-reviewer-engineering", SOL], ["design-builder", "gpt-6.1-terra"], ["design-lead", "gpt-6.3-astra"], ["engineering-builder", SOL]] as const)
+    assert.equal(native.modelRefusal(m, sella, model), undefined, `${sella} records ${model}`);
+  for (const [sella, model, own] of [["qa-lead", OLD_SOL, SOL], ["design-builder", "gpt-5.6-terra", "gpt-6.1-terra"], ["design-lead", "gpt-6-astra", "gpt-6.3-astra"]] as const)
+    assert.equal(native.modelRefusal(m, sella, model), `--model ${model} is not a model sella "${sella}" declares (${own}): name its row's model or one of its routes, or declare the route in bisellium.yml`, `${sella} refuses the retired ${model}`);
+  const rr = readFileSync(join(REPO_ROOT, "scripts", "record-review.sh"), "utf8");
+  assert.deepEqual([rr.split("--model gpt-6.2-sol").length - 1, RETIRED.filter((x) => rr.includes(x))], [2, []], "record-review.sh records verdict and review on gpt-6.2-sol, and names no retired id");
+});
+
+test("W-860-b3 behaviour 3: a round that resumes a session begun on the retired id records the new id, in the same seat and session (D-150 B)", () => {
+  const r = resumedRound(SOL);
+  assert.equal(r.exitCode, 0, `round 2 on gpt-6.2-sol resuming s-860-1 is recorded: ${r.stderr}`);
+  assert.deepEqual([header(r.log, "sella"), header(r.log, "model"), header(r.log, "session")], [["qa-lead"], [SOL], ["s-860-1"]], "the seat and the session stay, the model id is the new one");
+  const old = resumedRound(OLD_SOL);
+  assert.equal(old.exitCode, 2, "the retired id is refused for the new round");
+  assert.equal(old.stderr, `W-300: verdict --model ${OLD_SOL} is not a model sella "qa-lead" declares (${SOL}): name its row's model or one of its routes, or declare the route in bisellium.yml\n`, "the refusal names the seat's declared id");
+  assert.equal(old.log, undefined, "the refused round writes nothing");
+});

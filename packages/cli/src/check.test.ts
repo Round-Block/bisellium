@@ -644,7 +644,7 @@ try {
     const builderTemplate = realSellae.find((s) => s.id === "engineering-builder");
     b89("studio: an 'engineering-builder' template row is declared", builderTemplate?.collegium === "engineering", JSON.stringify(builderTemplate));
     const builderCodex = (builderTemplate as { routes?: { model?: string; harness?: string }[] } | undefined)?.routes?.find((r) => r.harness === "codex");
-    b89("studio: the template declares its Codex route", builderCodex?.model === "gpt-5.6-sol", JSON.stringify(builderCodex));
+    b89("studio: the template declares its Codex route", builderCodex?.model === "gpt-6.2-sol", JSON.stringify(builderCodex));
     for (const letter of ["builder-a", "builder-b", "builder-c", "builder-d", "builder-sol"]) {
       const row = realSellae.find((s) => s.id === letter);
       b89(`studio: "${letter}" keeps its row, now retired: true`, row?.retired === true, JSON.stringify(row));

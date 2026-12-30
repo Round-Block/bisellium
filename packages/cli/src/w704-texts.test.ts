@@ -229,7 +229,7 @@ test("W-704-b4 behaviour 4: the real roster is {collegium}-{role}, every old id 
   const now = new Date("2026-12-01T00:00:00Z"); // before live_until (studio/bisellium.yml), so the notice reads live
   for (const name of PERMANENT) assert.deepEqual(native.enterSeat(STUDIO, m, name, now), { id: OLD_IDS[name], notice: `sella "${name}" is now "${OLD_IDS[name]}"; this write records "${OLD_IDS[name]}"` }, `${name} is an ordinary alias on this branch; permanence returns in W-725`);
   const lead = m.sellae.find((r) => r.id === "design-lead");
-  assert.deepEqual([lead?.model, lead?.harness], ["gpt-6-astra", "codex"], "design-lead runs gpt-6-astra on codex");
+  assert.deepEqual([lead?.model, lead?.harness], ["gpt-6.3-astra", "codex"], "design-lead runs gpt-6.3-astra on codex");
   assert.equal(m.collegia.find((c) => c.id === "design")?.magister, "design-lead", "design-lead is the design magister");
   const qa = m.sellae.find((r) => r.id === "qa-lead");
   assert.deepEqual([qa?.model, qa?.harness, qa?.routes], ["gpt-6.2-sol", "codex", undefined], "qa-lead's row is plain Sol on Codex, no routes (D-269 s109)");
