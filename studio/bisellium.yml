@@ -36,7 +36,7 @@ sellae:
   - { id: builder-c, collegium: engineering, kind: agent, model: claude-sonnet-5, retired: true }
   - { id: builder-d, collegium: engineering, kind: agent, model: claude-sonnet-5, retired: true }
   - { id: builder-sol, collegium: engineering, kind: agent, model: gpt-5.6-sol, harness: codex, retired: true }
-  - { id: qa-lead, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }
+  - { id: qa-lead, collegium: qa, kind: agent, model: gpt-6.2-sol, harness: codex }
   # SPLIT 2 (D-148): the security reviewer is an ops seat.
   - { id: ops-reviewer-security, collegium: ops, kind: agent, model: gpt-5.6-sol, harness: codex }
   # W-162 (D-046): the live seat `spec_reviewer` names; exactly this model, never the design magister.
