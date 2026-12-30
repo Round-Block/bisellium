@@ -1,0 +1,98 @@
+# behaviour: 1
+# command: node --test-reporter=tap --test-name-pattern=^W-452-b(1|2)\s --import tsx packages/cli/src/spec-seats.test.ts
+# exit: 1
+# at: 2026-12-30T10:09:41.893Z
+# sella: engineering-builder.W-860
+# tree: tree:f0959cddbc46cea4e8f9209812f6051096639554
+# ticket: {"opus":"W-860","step":"reds","action":"red","round":1,"actor":"builder","studio":"studio","head":"ee4c4ebb647cc2bb9ab74e7e08e2d761b0bab8a8","brief":"abf91389cd481eb80be238823a84d5a0e616947b","at":"2026-12-30T10:09:28.530Z"}
+
+TAP version 13
+# Subtest: W-452-b1 behaviour 1: with spec_seats, an opus's spec is signed and reviewed by its collegium's seats, and every other form of the setting holds
+not ok 1 - W-452-b1 behaviour 1: with spec_seats, an opus's spec is signed and reviewed by its collegium's seats, and every other form of the setting holds
+  ---
+  duration_ms: 12.448955
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-860/packages/cli/src/spec-seats.test.ts:1:2798'
+  failureType: 'testCodeFailure'
+  error: |-
+    a kind: ui opus keeps the UI pair (D-091)
+    + actual - expected
+    
+      {
+    +   error: 'bisellium.yml#ui_spec_signer/ui_spec_reviewer: ui-architect must declare model gpt-5.6-sol, exactly'
+    -   reviewer: {
+    -     design: 'ui-architect',
+    -     model: 'claude-opus-5-5',
+    -     sella: 'ui-spec-reviewer'
+    -   },
+    -   signer: 'ui-architect'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    signer: 'ui-architect'
+    reviewer:
+      sella: 'ui-spec-reviewer'
+      model: 'claude-opus-5-5'
+      design: 'ui-architect'
+  actual:
+    error: 'bisellium.yml#ui_spec_signer/ui_spec_reviewer: ui-architect must declare model gpt-5.6-sol, exactly'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-860/packages/cli/src/spec-seats.test.ts:91:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-452-b2 behaviour 2: an opus whose first spec log predates since keeps today's seats (D-150 B), in next's reader and its orders
+not ok 2 - W-452-b2 behaviour 2: an opus whose first spec log predates since keeps today's seats (D-150 B), in next's reader and its orders
+  ---
+  duration_ms: 1.87505
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-860/packages/cli/src/spec-seats.test.ts:1:9076'
+  failureType: 'testCodeFailure'
+  error: |-
+    an ops opus whose first spec log predates since keeps the architect
+    + actual - expected
+    
+      {
+    +   error: 'bisellium.yml#spec_reviewer: spec-reviewer must declare model gpt-5.6-sol, exactly'
+    -   reviewer: {
+    -     design: 'architect',
+    -     model: 'gpt-6.2-sol',
+    -     sella: 'spec-reviewer'
+    -   },
+    -   signer: 'architect'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    signer: 'architect'
+    reviewer:
+      sella: 'spec-reviewer'
+      model: 'gpt-6.2-sol'
+      design: 'architect'
+  actual:
+    error: 'bisellium.yml#spec_reviewer: spec-reviewer must declare model gpt-5.6-sol, exactly'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-860/packages/cli/src/spec-seats.test.ts:194:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 489.506802
