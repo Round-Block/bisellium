@@ -30,7 +30,7 @@ test("W-162-b1 behaviour 1: a valid reviewer setting sends a signed spec to the 
   const command = o.kv.get("command") ?? "";
   assert.match(command, /does its Input domain name every record the opus reads, with one rejecting function that fails closed\?/, ran("question 1", o));
   assert.match(command, /can every promise be guaranteed, or does it state its limit\?/, ran("question 2", o));
-  assert.match(command, /bisellium verdict W-900 --round 2 --sella spec-reviewer --model gpt-5\.6-sol --outcome <passed\|failed> --phase spec --from <file> --studio studio/, ran("the exact verdict command", o));
+  assert.match(command, /bisellium verdict W-900 --round 2 --sella spec-reviewer --model gpt-6\.2-sol --outcome <passed\|failed> --phase spec --from <file> --studio studio/, ran("the exact verdict command", o));
   assert.equal(o.out.includes("traditio"), false, ran("the reviewer order reads no handover", o));
 
   // an absent key preserves the existing commit path
@@ -46,7 +46,7 @@ test("W-162-b1 behaviour 1: a valid reviewer setting sends a signed spec to the 
     ["another type", { setting: "42" }],
     ["an unknown seat", { setting: "ghost" }],
     ["a retired seat", { row: SR_ROW.replace(" }", ", retired: true }") }],
-    ["the design magister", { setting: "architect", edit: (t) => t.replace(ARCHITECT_ROW, "  - { id: architect, collegium: design, kind: agent, model: gpt-5.6-sol, harness: codex }") }],
+    ["the design magister", { setting: "architect", edit: (t) => t.replace(ARCHITECT_ROW, "  - { id: architect, collegium: design, kind: agent, model: gpt-6.2-sol, harness: codex }") }],
     ["a non-agent seat", { row: SR_ROW.replace("kind: agent", "kind: orchestrator") }],
     ["a non-codex harness", { row: SR_ROW.replace("harness: codex", "harness: claude-code") }],
     ["a missing harness", { row: SR_ROW.replace(", harness: codex", "") }],
@@ -416,7 +416,7 @@ test("W-215-b3 behaviour 3: the spec reviewer's order resumes the recorded sessi
   reviewerOrder(o, 4, "a failed review under session S1, then a new signature");
   assert.equal(o.kv.get("session"), "S1", ran("the order carries the session", o));
   const command = o.kv.get("command") ?? "";
-  assert.match(command, /^resume spec-reviewer's session S1 \(gpt-5\.6-sol\) with the packet's prompt, on the same two questions \(D-046\):/, ran("the first line resumes", o));
+  assert.match(command, /^resume spec-reviewer's session S1 \(gpt-6\.2-sol\) with the packet's prompt, on the same two questions \(D-046\):/, ran("the first line resumes", o)); // one-sided: the order's first line; its two questions follow (W-860 moves the id only)
   assert.match(command, /scripts\/review-packet\.mjs --phase spec --opus W-900 --round 4 --sella spec-reviewer --studio studio --repo \. --packets /, ran("the packet command", o));
   assert.match(command, /studio\/prompts\/rebuttal\.md/, ran("the dispute line", o));
   assert.match(command, /--studio studio --session S1$/, ran("the record command ends with the session", o));
@@ -428,7 +428,7 @@ test("W-215-b3 behaviour 3: the spec reviewer's order resumes the recorded sessi
   reviewerOrder(none, 2, "no session recorded");
   assert.equal(none.kv.has("session"), false, ran("no session line", none));
   const c = none.kv.get("command") ?? "";
-  assert.match(c, /^dispatch spec-reviewer \(gpt-5\.6-sol\) to review the signed spec once, on two questions only \(D-046\):/, ran("the round-1 wording is kept", none));
+  assert.match(c, /^dispatch spec-reviewer \(gpt-6\.2-sol\) to review the signed spec once, on two questions only \(D-046\):/, ran("the round-1 wording is kept", none)); // one-sided: the order's first line; its two questions follow (W-860 moves the id only)
   assert.match(c, /scripts\/review-packet\.mjs --phase spec --opus W-900 --round 2 --sella spec-reviewer/, ran("the packet command", none));
   assert.match(c, /rebuttal/, ran("the dispute line", none));
   assert.match(c, /--studio studio --session <the session id the reviewer prints>$/, ran("the record command asks for the printed session", none));
@@ -1141,7 +1141,7 @@ test("W-338-b6 behaviour 6: on an opus that is not kind: ui a ui-lead spec log s
 // Rows are selectable with --test-name-pattern='^W-348-b<n>\s'.
 // ---------------------------------------------------------------------------
 const UI_ARCHITECT = "ui-architect";
-const UI_ARCHITECT_MODEL = "gpt-5.6-sol";
+const UI_ARCHITECT_MODEL = "gpt-6.2-sol";
 const UI_REVIEWER = "ui-spec-reviewer";
 const UI_REVIEWER_MODEL = "claude-opus-5-5";
 const UI_ARCHITECT_ROW = { id: UI_ARCHITECT, collegium: "design", kind: "agent", model: UI_ARCHITECT_MODEL, harness: "codex" } as const;
@@ -1202,7 +1202,7 @@ test("W-348-b1 behaviour 1: the UI spec pair is an atomic exact-model override, 
   bad("a retired signer", (m) => (m.sellae.find((s) => s.id === UI_ARCHITECT)!.retired = true), /ui-architect is retired/);
   bad("a non-agent signer", (m) => (m.sellae.find((s) => s.id === UI_ARCHITECT)!.kind = "human"), /ui-architect must be kind: agent/);
   bad("a signer on another harness", (m) => (m.sellae.find((s) => s.id === UI_ARCHITECT)!.harness = "claude-code"), /ui-architect must be on the codex harness/);
-  bad("a signer on another model", (m) => (m.sellae.find((s) => s.id === UI_ARCHITECT)!.model = "gpt-5.6-terra"), /ui-architect must declare model gpt-5\.6-sol/);
+  bad("a signer on another model", (m) => (m.sellae.find((s) => s.id === UI_ARCHITECT)!.model = "gpt-5.6-terra"), /ui-architect must declare model gpt-6\.2-sol/);
   bad("a reviewer on another harness", (m) => (m.sellae.find((s) => s.id === UI_REVIEWER)!.harness = "codex"), /ui-spec-reviewer must be on the claude-code harness/);
   bad("a reviewer on another model", (m) => (m.sellae.find((s) => s.id === UI_REVIEWER)!.model = SR_MODEL), /ui-spec-reviewer must declare model claude-opus-5-5/);
   bad("one seat for both roles", (m) => {

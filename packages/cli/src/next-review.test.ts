@@ -406,7 +406,7 @@ test("W-274-b1 behaviour 1: next --perform --expect review runs round 1 end to e
   assert.equal(argv[0], "exec", "pass: a fresh session (codex exec)");
   assert.notEqual(argv[1], "resume", "pass: not a resume");
   assert.equal(argv.at(-1), "-", "pass: the prompt is sent on stdin");
-  for (const pair of [["-m", "gpt-5.6-sol"], ["-c", "model_reasoning_effort=high"], ["-c", "sandbox_mode=read-only"]])
+  for (const pair of [["-m", "gpt-6.2-sol"], ["-c", "model_reasoning_effort=high"], ["-c", "sandbox_mode=read-only"]])
     assert.ok(argv.some((a, i) => a === pair[0] && argv[i + 1] === pair[1]), `pass: argv carries ${pair.join(" ")}: ${argv.join(" ")}`);
   const focus = `1. Each numbered behaviour under ## Behaviours to test in ${w.wt}/studio/briefs/${OPUS}.md, as its rows assert.\n2. The existing rows its Acceptance names as flipped, and no other.\n3. The source diff (paths outside studio/) is exactly its Files owned.\n4. Each red under ${w.wt}/studio/ci/reds/${OPUS}/ fails by assertion on its commit.`;
   const filled = BUILD_REVIEW_TEMPLATE.replace("<ID>", OPUS).replace("<ROUND>", "1").replace("<REVIEWED_HEAD>", tip).replace("<WORKTREE>", w.wt).replaceAll("<PACKET>", packetDir(w, 1)).replace("<FOCUS>", focus).replace("<UI>", NON_UI).replace("<STUDIO>", w.studio);
@@ -415,7 +415,7 @@ test("W-274-b1 behaviour 1: next --perform --expect review runs round 1 end to e
   for (const name of ["prompt.md", `${OPUS}.diff`, "facts.txt", "verdict.md"]) assert.ok(existsSync(join(packetDir(w, 1), name)), `pass: the packet holds ${name}`);
   assert.equal(readFileSync(join(packetDir(w, 1), "verdict.md"), "utf8"), PASS_REPLY, "pass: the packet keeps the reply");
   const log = readFileSync(reviewLog(w, 1), "utf8");
-  assert.deepEqual([logKey(log, "sella"), logKey(log, "outcome"), logKey(log, "model"), logKey(log, "session")], ["qa-lead", "passed", "gpt-5.6-sol", "s-274-1"], "pass: the verdict log's header");
+  assert.deepEqual([logKey(log, "sella"), logKey(log, "outcome"), logKey(log, "model"), logKey(log, "session")], ["qa-lead", "passed", "gpt-6.2-sol", "s-274-1"], "pass: the verdict log's header");
   assert.deepEqual([reviewGateOf(w)?.["status"], reviewGateOf(w)?.["evidence"]], ["passed", `ci/${OPUS}-review-1.log`], "pass: the review gate cites the log");
   assert.equal(git(w.wt, ["rev-parse", "HEAD~1"]), tip, "pass: exactly one commit on the opus branch");
   assert.equal(git(w.wt, ["log", "-1", "--format=%s"]), `chore(studio): ${OPUS} review round 1 passed`, "pass: the commit subject");
@@ -528,7 +528,7 @@ test("W-274-b2 behaviour 2: a later round resumes the reviewer's session with th
   handoffAt(w, "wt", new Date(Date.now() + 60_000).toISOString());
   // a round-2 verdict recorded in another session than the sequence's is not finished as an interrupted round
   next(w, [OPUS, "--budget", "400000"]);
-  verb(w.wt, ["verdict", OPUS, "--round", "2", "--sella", "qa-lead", "--outcome", "passed", "--model", "gpt-5.6-sol", "--session", "s-other", "--session-reason", "a hand-replaced session", "--from", writeTranscript(w, "other.md", `No findings\n\n## Earlier findings\n- ci/${OPUS}-review-1.log #1: closed — fixed`), "--studio", w.wtStudio]);
+  verb(w.wt, ["verdict", OPUS, "--round", "2", "--sella", "qa-lead", "--outcome", "passed", "--model", "gpt-6.2-sol", "--session", "s-other", "--session-reason", "a hand-replaced session", "--from", writeTranscript(w, "other.md", `No findings\n\n## Earlier findings\n- ci/${OPUS}-review-1.log #1: closed — fixed`), "--studio", w.wtStudio]);
   const other = performReview(w);
   assert.equal(other.first, `next: ${OPUS} review held`, ran("another session: held", other));
   assert.equal(other.kv.get("why"), `refusing: ci/${OPUS}-review-2.log records session s-other, not the sequence's sole valid session (ci/${OPUS}-review-1.log)`, ran("another session: why", other));
@@ -548,15 +548,15 @@ test("W-274-b2 behaviour 2: a later round resumes the reviewer's session with th
 
   // a verdict recorded but not yet cited by the gate (an interrupted round): review and the commit, no codex call
   const i = reviewWorld("w274-b2-interrupted");
-  // only a fixed-reviewer Codex round is finished: the log must record gpt-5.6-sol and a valid session
-  const once = `refusing: ci/${OPUS}-review-1.log does not record exactly one model header, gpt-5.6-sol`;
+  // only a fixed-reviewer Codex round is finished: the log must record gpt-6.2-sol and a valid session
+  const once = `refusing: ci/${OPUS}-review-1.log does not record exactly one model header, gpt-6.2-sol`;
   const oneSession = `refusing: ci/${OPUS}-review-1.log does not record exactly one valid session header`;
   const dup = (key: string, value: string) => (text: string) => text.replace(new RegExp(`^(# ${key}: .*)$`, "m"), `$1\n# ${key}: ${value}`);
   for (const [label, extra, why, edit] of [
     ["another model", ["--model", "gpt-5.5", "--session", "s-274-i"], once, undefined],
-    ["no session", ["--model", "gpt-5.6-sol"], oneSession, undefined],
-    ["a duplicate model header", ["--model", "gpt-5.6-sol", "--session", "s-274-i"], once, dup("model", "gpt-5.6-sol")],
-    ["a duplicate session header", ["--model", "gpt-5.6-sol", "--session", "s-274-i"], oneSession, dup("session", "s-274-j")],
+    ["no session", ["--model", "gpt-6.2-sol"], oneSession, undefined],
+    ["a duplicate model header", ["--model", "gpt-6.2-sol", "--session", "s-274-i"], once, dup("model", "gpt-6.2-sol")],
+    ["a duplicate session header", ["--model", "gpt-6.2-sol", "--session", "s-274-i"], oneSession, dup("session", "s-274-j")],
   ] as const) {
     next(i, [OPUS, "--budget", "400000"]);
     verb(i.wt, ["verdict", OPUS, "--round", "1", "--sella", "qa-lead", "--outcome", "passed", ...extra, "--from", writeTranscript(i, "interrupted.md"), "--studio", i.wtStudio]);
@@ -572,7 +572,7 @@ test("W-274-b2 behaviour 2: a later round resumes the reviewer's session with th
     rmSync(reviewLog(i, 1));
   }
   next(i, [OPUS, "--budget", "400000"]);
-  verb(i.wt, ["verdict", OPUS, "--round", "1", "--sella", "qa-lead", "--outcome", "passed", "--model", "gpt-5.6-sol", "--session", "s-274-i", "--from", writeTranscript(i, "interrupted.md"), "--studio", i.wtStudio]);
+  verb(i.wt, ["verdict", OPUS, "--round", "1", "--sella", "qa-lead", "--outcome", "passed", "--model", "gpt-6.2-sol", "--session", "s-274-i", "--from", writeTranscript(i, "interrupted.md"), "--studio", i.wtStudio]);
   const itip = tipOf(i);
   const oi = performReview(i);
   assert.equal(oi.first, `next: ${OPUS} review performed`, ran("interrupted: performed", oi));
@@ -1323,7 +1323,7 @@ test("W-309-b2 behaviour 2: the review rung's fix-check perform runs codex in a 
   assert.equal(argv[0], "exec", "clean: codex exec");
   assert.notEqual(argv[1], "resume", "clean: a fresh session, never the reviewer's resumed");
   assert.equal(argv.at(-1), "-", "clean: the prompt on stdin");
-  for (const pair of [["-m", "gpt-5.6-sol"], ["-c", "model_reasoning_effort=high"], ["-c", "sandbox_mode=read-only"]])
+  for (const pair of [["-m", "gpt-6.2-sol"], ["-c", "model_reasoning_effort=high"], ["-c", "sandbox_mode=read-only"]])
     assert.ok(argv.some((a, i) => a === pair[0] && argv[i + 1] === pair[1]), `clean: argv carries ${pair.join(" ")}: ${argv.join(" ")}`);
   assert.equal(realpathSync(calls[1]!.cwd), realpathSync(w.repo), "clean: codex runs in the main checkout (W-316)");
   const packet = fixPacket(w, 1);
@@ -1649,7 +1649,7 @@ test("W-353-b1 behaviour 1: an untracked file under the worktree's studio/ci/ ho
   // an interrupted round's own verdict log is finished; any other untracked file beside it holds
   const i = reviewWorld("w353-b1-interrupted");
   next(i, [OPUS, "--budget", "400000"]);
-  verb(i.wt, ["verdict", OPUS, "--round", "1", "--sella", "qa-lead", "--outcome", "passed", "--model", "gpt-5.6-sol", "--session", "s-353-i", "--from", writeTranscript(i, "interrupted.md"), "--studio", i.wtStudio]);
+  verb(i.wt, ["verdict", OPUS, "--round", "1", "--sella", "qa-lead", "--outcome", "passed", "--model", "gpt-6.2-sol", "--session", "s-353-i", "--from", writeTranscript(i, "interrupted.md"), "--studio", i.wtStudio]);
   put(i.wt, STRAY, "exit code: 1\n");
   const ih = performReview(i);
   assert.equal(ih.first, `next: ${OPUS} review held`, ran("an interrupted round beside a stray log: held", ih));

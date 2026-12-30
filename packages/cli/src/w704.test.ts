@@ -97,10 +97,10 @@ test("W-704-b2 behaviour 2: a legacy opus is signed by spec_seats.legacy_signer,
     collegia: [{ id: "design", name: "Design", magister: "design-lead" }, { id: "engineering", name: "Engineering", magister: "engineering-lead" }],
     sellae: [
       { id: "design-lead", collegium: "design", kind: "agent", model: "gpt-6-astra", harness: "codex" },
-      { id: "design-architect", collegium: "design", kind: "agent", model: "gpt-5.6-sol", harness: "codex" },
+      { id: "design-architect", collegium: "design", kind: "agent", model: "gpt-6.2-sol", harness: "codex" },
       { id: "engineering-architect", collegium: "engineering", kind: "agent", model: "claude-opus-5-5" },
       { id: "engineering-lead", collegium: "engineering", kind: "agent", model: "claude-opus-5-5" },
-      { id: "qa-reviewer-engineering", collegium: "qa", kind: "agent", model: "gpt-5.6-sol", harness: "codex" },
+      { id: "qa-reviewer-engineering", collegium: "qa", kind: "agent", model: "gpt-6.2-sol", harness: "codex" },
       { id: "qa-reviewer-design", collegium: "qa", kind: "agent", model: "claude-opus-5-5" },
     ],
     probationes: [],
@@ -573,7 +573,7 @@ const N1_MANIFEST = [
   "  - { id: eng-lead, collegium: engineering, kind: agent }",
   "  - { id: builder, collegium: engineering, kind: agent }",
   "  - { id: qa-lead, collegium: qa, kind: agent }",
-  "  - { id: spec-reviewer, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }",
+  "  - { id: spec-reviewer, collegium: qa, kind: agent, model: gpt-6.2-sol, harness: codex }",
   "probationes:",
   "  - { id: spec, name: Spec, kind: agent }",
   "  - { id: review, name: Lead review, kind: agent }",
@@ -634,7 +634,7 @@ test("W-704-n1 a reverted contract move keeps the D-061 split count: the signatu
     const from = join(root, `n1-${round}-${sella}.md`);
     const body = outcome === "passed" ? "## Findings\nNo findings\n" : "## Findings\n1. blocking brief:7 the Input domain omits a record it reads [design: changes]. check: none: no rule\n";
     writeFileSync(from, body);
-    const model = sella === "spec-reviewer" ? ["--model", "gpt-5.6-sol"] : [];
+    const model = sella === "spec-reviewer" ? ["--model", "gpt-6.2-sol"] : [];
     verb(["verdict", N1_OPUS, "--round", String(round), "--sella", sella, ...model, "--outcome", outcome, "--phase", "spec", "--from", from, "--studio", studio, "--now", "2026-10-02T01:00:00.000Z"]);
   };
   const sign = (round: number): void => verdictOf(round, "architect", "passed");

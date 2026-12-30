@@ -91,7 +91,7 @@ test("W-348-b5 behaviour 5: brief stale uses the configured UI signer, never the
   writeFileSync(
     manifest,
     readFileSync(manifest, "utf8")
-      .replace("sellae:\n", "sellae:\n  - { id: ui-architect, collegium: design, kind: agent, model: gpt-5.6-sol, harness: codex }\n  - { id: ui-spec-reviewer, collegium: qa, kind: agent, model: claude-opus-5-5, harness: claude-code }\n") +
+      .replace("sellae:\n", "sellae:\n  - { id: ui-architect, collegium: design, kind: agent, model: gpt-6.2-sol, harness: codex }\n  - { id: ui-spec-reviewer, collegium: qa, kind: agent, model: claude-opus-5-5, harness: claude-code }\n") +
       "ui_spec_signer: ui-architect\nui_spec_reviewer: ui-spec-reviewer\n",
   );
   const record = join(root, "opera", `${ID}.md`);

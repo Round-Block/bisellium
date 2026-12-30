@@ -666,7 +666,7 @@ test("W-253-b1 behaviour 1: an architect-signed spec log with signing notes neit
 test("W-348-b4 behaviour 4: retro treats the configured signer of a kind ui opus as its signature and the configured reviewer as its spec review", () => {
   const paired = manifest("{ since: 2026-10-06T00:00:00Z, high_greenlit_by: D-1 }")
     .replace("collegia:\n", "collegia:\n  - { id: design, name: Design, magister: architect }\n")
-    .replace("sellae:\n", "sellae:\n  - { id: architect, collegium: design, kind: agent, model: claude-opus-5-5, harness: claude-code }\n  - { id: ui-architect, collegium: design, kind: agent, model: gpt-5.6-sol, harness: codex }\n  - { id: ui-spec-reviewer, collegium: qa, kind: agent, model: claude-opus-5-5, harness: claude-code }\n") +
+    .replace("sellae:\n", "sellae:\n  - { id: architect, collegium: design, kind: agent, model: claude-opus-5-5, harness: claude-code }\n  - { id: ui-architect, collegium: design, kind: agent, model: gpt-6.2-sol, harness: codex }\n  - { id: ui-spec-reviewer, collegium: qa, kind: agent, model: claude-opus-5-5, harness: claude-code }\n") +
     "ui_spec_signer: ui-architect\nui_spec_reviewer: ui-spec-reviewer\n";
   const root = fixture({
     files: {

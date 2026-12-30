@@ -115,7 +115,7 @@ const MANIFEST = [
   "",
 ].join("\n");
 const QA_ROW = "  - { id: qa-lead, collegium: qa, kind: agent }";
-const SR_ROW = "  - { id: spec-reviewer, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }";
+const SR_ROW = "  - { id: spec-reviewer, collegium: qa, kind: agent, model: gpt-6.2-sol, harness: codex }";
 const NO_FINDINGS = "## Findings\nNo findings\n";
 const BLOCKER = "## Findings\n1. blocking brief:7 the Input domain omits a record it reads [design: changes]. check: none: no rule\n";
 const BRIEF_REL = "studio/briefs/W-900.md";
@@ -182,7 +182,7 @@ function specVerdict(w: World, round: number, sella: string, outcome: string, bo
   verb(w.repo, ["verdict", OPUS, "--round", String(round), "--sella", sella, ...(model === undefined ? [] : ["--model", model]), "--outcome", outcome, "--phase", "spec", "--from", from, "--studio", w.studio, "--now", T.spec]);
 }
 const sign = (w: World, round: number): void => specVerdict(w, round, "architect", "passed", NO_FINDINGS);
-const review = (w: World, round: number, outcome: "passed" | "failed"): void => specVerdict(w, round, "spec-reviewer", outcome, outcome === "passed" ? NO_FINDINGS : BLOCKER, "gpt-5.6-sol");
+const review = (w: World, round: number, outcome: "passed" | "failed"): void => specVerdict(w, round, "spec-reviewer", outcome, outcome === "passed" ? NO_FINDINGS : BLOCKER, "gpt-6.2-sol");
 const landed = (w: World): void => commit(w.repo, "spec: signed and reviewed");
 function specNext(w: World): Out {
   const r = spawnSync(process.execPath, ["--import", TSX, MAIN, "next", OPUS, "--budget", "100000", "--repo", w.repo, "--studio", w.studio, "--now", NOW_ISO], { cwd: w.repo, env: envFor(w), encoding: "utf8", timeout: 120_000, maxBuffer: 16 * 1024 * 1024 });
