@@ -67,8 +67,8 @@ async function open(page: Page, tag: string, options: Parameters<typeof startSer
 async function s2({ page, served: s }: Walk): Promise<void> {
   await page.goto(`${s.baseURL}/#/home`);
   await test.step("W-503: Home shows Needs you, Stuck, Health and Work in progress", async () => {
-    await pend(page.getByRole("heading", { name: "Work in progress" }), "W-503: Home's Work in progress heading").toBeVisible();
-    await pend(page.getByRole("heading", { name: "Needs you" }), "W-503: Home's Needs you heading").toBeVisible();
+    await expect(page.getByRole("heading", { name: "Work in progress" }), "W-503: Home's Work in progress heading").toBeVisible();
+    await expect(page.getByRole("heading", { name: "Needs you" }), "W-503: Home's Needs you heading").toBeVisible();
   });
   await test.step("W-555: queue truth: one lane-occupancy function, next skips, check flags", async () => {
     // The served studio's opera in a git repository of their own (the served copy is left as served): its queue ranks
