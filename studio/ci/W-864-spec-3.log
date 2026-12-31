@@ -1,0 +1,40 @@
+# opus: W-864
+# phase: spec
+# round: 3
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-31T12:07:00.284Z
+# tree: tree:e422f10203aa23dd1de0a3072c0bdad7448adc22
+# brief: briefs/W-864.md blob:d90041bbd7d2dcd1cf2aa92a819306923917a343
+# contract: intent:89072ba978fe9e0a behaviours:831fa3209ae47140 domain:d095e2229c2debc1 interfaces:84617f80f5d347b3 limits:3b6b29425a6f812e files:5302b5c656801ed7 other:7c84b46b62873147
+# ticket: {"opus":"W-864","step":"spec","action":"verdict-spec","round":3,"actor":"architect","studio":"studio","head":"6e58b60b3391653ea9bdec91c2afe964509a6cfd","brief":"d90041bbd7d2dcd1cf2aa92a819306923917a343","at":"2026-12-31T12:06:35.801Z"}
+
+# W-864 spec signature, round 3 (engineering-architect, claude-opus-5-5): brief revision 2, re-signed for route 3802
+
+Revision note: route 3802 (engineering-lead and qa-lead, 2-0) ruled one text-only change: brief revision 2 adds the line "Red order: one at a time" as its own unfenced line under `## Acceptance` (W-864.md:73), which `ready` requires (packages/commands/src/lifecycle.ts:332-342) and round 1's kit admission printed undeclared without gating on it. No other byte changes; `## Acceptance` is free text, so the `# contract:` digests are round 1's (before.out, after.out in the resign kit). The round-1 findings below stand unchanged, read against revision 1 (W-864-spec-3774/W-864.md; in revision 2 the lines from :73 on are one later), except finding 7, re-run with the fixed admission.
+
+Brief: /home/runner/agents/bisellium/.worktrees/W-864/studio/briefs/W-864.md (revision 2, on opus/W-864 above 5a9021f7) sha256:6fea25be5c0ecd653f87f4bff456a43091922699cc91986c865c9bc60dbe22ec; the same bytes kept at /home/runner/.bisellium-evidence/W-864-resign-3803/W-864.md; revision 1 was sha256:a4fad240dfac0f5c5c8b7d8dc579f774d159bd76e3fb229c2e04a497213eb562
+Prototype: /home/runner/.bisellium-evidence/W-864-spec-3774/prototype.mbox sha256:a08ce5947038eb40abfeeed0fa04dcc87b1dccbe22fffde72cc132fc71ccea9b (git format-patch of master 4660186c..spec-3774/W-864, two commits, the row red then its behaviour) for /home/runner/.bisellium-scratch/w864-spec-3774/clone, branch spec-3774/W-864, head a18bc1a181dd88627df6aa47d9021c9d5e06395e, tree 634f9ce7b319dd7afad2713af7c1d9154e9960a9
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-864-spec-3774/ unless absolute; produced by its scripts/; the route-3802 outputs are in /home/runner/.bisellium-evidence/W-864-resign-3803/.
+Signed at: master 4660186cef35291ebeb113059448e0c18fdfd060
+Gate log: /home/runner/.bisellium-evidence/W-864-spec-3774/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-864-spec-3774/promise-ledger.md
+
+## Findings
+
+1. advisory — **the whole change is three files:** the table's readers are v1-walk.ts, the served spec, the node rows and the count reader, which holds no number of its own; the count's readers are the node rows; the handoff's 1/9 line is the clerk's — check: census.out, W-864.md:23
+2. advisory — **the red:** W-576-b2 fails at its declared pin by `ERR_ASSERTION` on the row commit (W-576-b3 at its count line in the same output) and passes on behaviour 1's commit; the three rows pass at the base; the served S2 row is the merge queue's web-e2e, a limit — check: reds.log, W-864.md:25
+3. advisory — **no other S2 placeholder:** W-503's sub-step asserts two shipped headings and passed three times in run 52918829552; W-555's is real (its behaviour 6) — check: W-864.md:24
+4. advisory — **kills:** K1 to K4 each fail the red command at a pinned assertion; K0, the unmutated tip, passes — check: kills.log
+5. advisory — **flipped rows:** two, W-576-b2 and W-576-b3, both named in Acceptance and edited by the row commit; W-576-b1 holds at the probe; no other node file reads the table or the count — check: flips.log, census.out, W-864.md:78
+6. advisory — **the class:** W-503 (S2, S7), W-504 (S7), W-546 (S4) and W-697 (S5) are done and still pending; only S2 passes while marked; the class goes to the owed WALK-pending check rule, not a row here — check: census.out, W-864.md:11, class-census.out
+7. advisory — **ledger, admission, declared reds, contract:** promise ledger 0 problems; the admission, now `ready`'s whole brief block (readBriefLimit, briefAdmissionProblems, readRedOrder, declaredRedProblems; scripts/admission.mts, the round-1 script kept as scripts/admission-r1.mts), 0 problems at 1 behaviour with red order declared on revision 2 and 1 problem (no red order) on revision 1; declaredRedProblems 0; contract digests unchanged by the revision — check: ledger-check.out, /home/runner/.bisellium-evidence/W-864-resign-3803/admission-after.out, /home/runner/.bisellium-evidence/W-864-resign-3803/admission-before.out, declared-reds-check.out, /home/runner/.bisellium-evidence/W-864-resign-3803/after.out
+8. advisory — **the base and the record:** built on master 4660186c; the record is on master 0d5a36274 (the records commit, #1463, studio/ and docs/ only); the mbox replays onto it (`git am -3`, 2 commits, packages/ and apps/ identical to the scratch tip's, no source outside studio/ and docs/ moved) and the `verdict --check` proof ran on a temp clone of master 0d5a36274 with the brief copied in — check: setup.log, finalize.out, temp-clone.out, verdict-check-signed.out
+9. advisory — **the pre-sign gate:** scripts/gate.sh, run once by a ladder-runner, writes the Gate log line's file; result: exit 0, 3 rows each exit 0 (check, typecheck, the v1-walk node rows) in 1.0 minutes at base 4660186c, tree 634f9ce7 (the series' tree), series sha256:a08ce594, the clone clean after; gate.log sha256:9f824b57db8087ba4b6a847b3466ce54d32668234e48c7e01a34dc7d5cf284d8 — check: gate.log, gate-run/gate.run.out
+10. advisory — **stated limits, not guarantees (D-076 E):** isPending, walkProblem, walkScore, the count reader, the spec's marked, mark and pend, startServed and Playwright are reused unchanged and not promised — check: W-864.md:36
+11. advisory — **the fixture census by Codex is not run** (order 3774: no codex call); the kept run census (flips.sh) and grep census (census.sh) stand in — check: flips.log, census.out
+
+## Verdict
+
+passed — for the engineering-architect seat (`claude-opus-5-5`), W-864 spec revision 2 (revision 1 plus the red order line, route 3802), prototyped on master 4660186c; one behaviour red at its declared pin and green on its stage, K0 to K4 as declared, `check` exit 0 at the tip; the pre-sign gate exit 0 at the series' tree (finding 9).

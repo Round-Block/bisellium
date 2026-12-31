@@ -1,0 +1,60 @@
+# behaviour: 1
+# command: node --test-reporter=tap --import tsx packages/core/src/v1-walk.test.ts
+# exit: 1
+# at: 2026-12-31T12:11:15.364Z
+# sella: engineering-builder.W-864
+# tree: tree:284c05e37b51f5ebe6b8256aa6bef363df8b777c
+# ticket: {"opus":"W-864","step":"reds","action":"red","round":1,"actor":"builder","studio":"studio","head":"1a1562eec85338e95b944179a8aaf3517f861060","brief":"d90041bbd7d2dcd1cf2aa92a819306923917a343","at":"2026-12-31T12:11:06.750Z"}
+
+TAP version 13
+# Subtest: W-576-b1 the walk spec is one case per step, each marked by its row
+ok 1 - W-576-b1 the walk spec is one case per step, each marked by its row
+  ---
+  duration_ms: 21.580104
+  type: 'test'
+  ...
+# Subtest: W-576-b2 k is read from the table
+not ok 2 - W-576-b2 k is read from the table
+  ---
+  duration_ms: 5.284907
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-864/packages/core/src/v1-walk.test.ts:1:3942'
+  failureType: 'testCodeFailure'
+  error: 'the count at landing is 2 of 9: 1 of 9'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-864/packages/core/src/v1-walk.test.ts:93:10)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-576-b3 the reader prints k and names S5's failing half
+not ok 3 - W-576-b3 the reader prints k and names S5's failing half
+  ---
+  duration_ms: 468.383158
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-864/packages/core/src/v1-walk.test.ts:3:25'
+  failureType: 'testCodeFailure'
+  error: 'the reader prints the count line: 0 v1 walk: 1 of 9 steps green'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-864/packages/core/src/v1-walk.test.ts:158:12)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 1
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 805.491392

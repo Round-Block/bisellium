@@ -1,0 +1,27 @@
+# opus: W-864
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-6.2-sol
+# session: 01a2cc41-8abe-70c3-963b-f1cd2dfc94e0
+# outcome: passed
+# at: 2026-12-31T13:24:59.538Z
+# tree: tree:6456b10f469954b29be479f5856a969876f56c48
+# brief: briefs/W-864.md blob:d90041bbd7d2dcd1cf2aa92a819306923917a343
+# ticket: {"opus":"W-864","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":"studio","head":"cdce00ec7e89e3fd3efd51113440f0ff99767084","brief":"d90041bbd7d2dcd1cf2aa92a819306923917a343","at":"2026-12-31T13:24:51.201Z"}
+
+## Findings
+
+1. advisory — `evidence-build/build/p2.mbox:4` The signed prototype’s `fix(W-864): behaviour 1` subject triggers the replay refusal in `packages/cli/src/prototype-replay.ts:62`. The builder fallback preserved the prototype’s source trees at both the red and the fix. [severity: S3] [class: process×prototype-patch-subject-not-replayable] — check: packages/cli/src/next-branch.test.ts
+2. advisory — `evidence-build/ready-3800/s05-ready.out:1` The original signing admission let the missing red-order declaration reach `ready`, which refused it. Round 3 signed the one-line correction at brief:73 with identical contract digests, and `ready` then passed on the corrected blob. [severity: S3] [class: spec×sign-check-skips-ready-admission] — check: packages/cli/src/red-order.test.ts
+3. advisory — `packages/core/src/v1-walk.test.ts:75` W-576-b1 checks the pairing between the pending list and the `expect(`/`pend(` tokens at brief:25, brief:30 and brief:48. Its assertion at line 80 rejects the mismatch after `subSteps` extracts the bodies, and the owned diff confirms both heading assertions retain their original locators, messages and matchers. [severity: S4] [class: mechanism×unpinned-by-test] — check: packages/core/src/v1-walk.test.ts
+4. advisory — `packages/core/src/v1-walk.ts:72` Brief:47 combines the shipped-table lookup and the scoring validation. The served mark reads the shipped constant, while `walkScore` rejects malformed table input through `walkProblem` and the count reader returns exit 2. [severity: S4] [class: spec×input-domain-missing-or-unenforceable] — check: packages/core/src/v1-walk.test.ts
+5. advisory — `scripts/v1-walk-count.ts:49` The reader’s 2-of-9 claim at brief:32, brief:60 and brief:78 applies to the shipped table, which W-576-b3 selects by clearing `BISELLIUM_WALK_TABLE`. An explicit well-formed override is scored as supplied, and the separate passing S5 fixture pins 3 of 9. [severity: S4] [class: spec×promise-unattainable-under-accepted-domain] — check: packages/core/src/v1-walk.test.ts
+6. advisory — `.github/workflows/ci.yml:186` The browser evidence described at brief:25, brief:30, brief:37 and brief:80 is due on the source merge-group commit because `test:serve` skips the pull-request event. The table keeps S8 marked through S3–S7, and the browser run still owes the shared-session outcome at brief:38 and any failure attribution at brief:92. [severity: S4] [class: spec×stale-citation-residue] — check: scripts/ci-scope.test.mjs
+7. advisory — `studio/briefs/W-864.md:3` The draft status and filing account predate the signatures and the records-only move to `201c603e`. The overlap claim at brief:84 also exceeds the cited census, whose §E records zero owned walk-path entries for both named briefs. [severity: S4] [class: spec×stale-citation-residue] — check: none: compare the brief’s status, base and overlap claims with the signature headers, base diff and owned path slots
+8. advisory — `AGENTS.md:70` The trailers on `1a1562ee`, `2a8cde94`, `6312cc9c` and `e21f3f03` name the model and omit the writing sella, `engineering-builder.W-864`. All nine commits carry the required role author and committer identity, and the red and handoff records identify the builder seat. [severity: S4] [class: records×commit-trailer-missing-sella] — check: none: validate commit trailer seat attribution against the build record
+
+## Verdict
+
+The nine commits change only the three owned source paths and seven studio records, unmark S2, and move the landing count to 2 of 9. The declared red precedes the fix, the kill and flipped-row evidence matches the built source, and all five light gates pass at the reviewed tree, with the full suite and served browser acceptance still due downstream.
+VERDICT: PASS

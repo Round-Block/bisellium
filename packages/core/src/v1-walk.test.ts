@@ -90,8 +90,8 @@ test("W-576-b2 k is read from the table", async () => {
   const walk = mod.WALK!;
   const score = mod.walkScore!;
   const at = score(walk);
-  assert.ok(at.green === 1 && at.total === 9, `the count at landing is 1 of 9: ${at.green} of ${at.total}`);
-  assert.ok(at.s5.bar === "not run", "the count at landing is 1 of 9: S5's bar is not run");
+  assert.ok(at.green === 2 && at.total === 9, `the count at landing is 2 of 9: ${at.green} of ${at.total}`);
+  assert.ok(at.s5.bar === "not run", "the count at landing is 2 of 9: S5's bar is not run");
   const s2to7 = ["S2", "S3", "S4", "S6", "S7"];
   const open = emptied(walk, s2to7);
   assert.ok(score(open).green === 1 + 5, `emptying S2..S7 turns S8 green: S5 still pending, ${score(open).green}`);
@@ -155,7 +155,7 @@ test("W-576-b3 the reader prints k and names S5's failing half", async () => {
   const cwd = mkdtempSync(join(tmpdir(), "w576-b3-"));
   try {
     const plain = reader(cwd, ["--studio", "studio"]);
-    assert.ok(plain.status === 0 && plain.out[0] === "v1 walk: 1 of 9 steps green", `the reader prints the count line: ${plain.status} ${plain.out[0]}`);
+    assert.ok(plain.status === 0 && plain.out[0] === "v1 walk: 2 of 9 steps green", `the reader prints the count line: ${plain.status} ${plain.out[0]}`);
     assert.ok(plain.out[1] === "S5: table pending W-697, W-372, W-557, W-308; bar not run: S5's row is pending", `the reader names the failing S5 half: ${plain.out[1]}`);
     const s5empty = emptied(mod.WALK!, ["S5"]);
     stub(cwd, 1);
@@ -169,7 +169,7 @@ test("W-576-b3 the reader prints k and names S5's failing half", async () => {
     assert.ok(other.out[1] === "S5: table empty; bar not run: exit 3", `the reader names the failing S5 half: ${other.out[1]}`);
     stub(cwd, 0);
     const met = reader(cwd, ["--studio", "studio"], s5empty);
-    assert.ok(met.status === 0 && met.out[0] === "v1 walk: 2 of 9 steps green" && met.out.length === 1, `the reader names the failing S5 half: met ${met.out.join(" | ")}`);
+    assert.ok(met.status === 0 && met.out[0] === "v1 walk: 3 of 9 steps green" && met.out.length === 1, `the reader names the failing S5 half: met ${met.out.join(" | ")}`);
     const malformed = reader(cwd, ["--studio", "studio"], mod.WALK!.slice(0, 8));
     assert.ok(malformed.status === 2 && /^v1 walk: refused: \S.*$/.test(malformed.out[0] ?? ""), `the reader refuses a malformed table, exit 2: ${malformed.status} ${malformed.out[0]}`);
     const unreadable = reader(cwd, ["--studio", "studio"], "{ not json");
