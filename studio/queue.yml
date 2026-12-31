@@ -66,6 +66,8 @@ queues:
     # s368 D-320: W-857 (new bug, found by W-555's build review round 1, older than W-555) ranked directly after W-844; does not block W-555; W-414's milestone; task M7/2; meet 3222, route w555-fix-route-3223 item 4; producer's call (flow)
     # s390 D-328 item 1 (meet 3463, 3-1): W-859 ranked directly ahead of W-857, which it blocks (W-857's light gates time out on next-spec.test.ts at the 600 s default); producer's sequencing, production.md §2
     # s359 D-314 item 5: W-788's entry moved up to directly after W-844, ahead of the forge entries (W-764, W-849, W-823, W-852, W-848), which keep their relative order; W-732 stays behind them
+    # s414 clerk order 3768 (meet 3765: web-e2e red on master blocks every source PR): W-864 ranked directly ahead of W-860, which it blocks; greenlit at filing
+      - { opus: W-864, says: "Walk step S2 reads green; meet 3765: web-e2e red on master blocks every source PR; engineering-lead; bug; greenlit at filing" }
     # s402 D-039, Patron ruling 12-29 (state update 2495): W-857 done (c7600e1a, merge e50ae370); W-860 (seat upgrade) ranked directly ahead of W-788, which it blocks, and E1 names it; W-788, building on its branch, reads over (advisory); producer's sequencing, production.md §2
       - { opus: W-860, says: "Codex seats move to gpt-6.2-sol, gpt-6.1-terra, gpt-6.3-astra; the 5.6 ids are retired; blocks every Sol review and W-788's fix check; Patron ruling 12-29; ops-lead kits, engineering-lead code; bug" }
       - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
