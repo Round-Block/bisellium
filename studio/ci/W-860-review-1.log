@@ -1,0 +1,21 @@
+# opus: W-860
+# phase: build
+# round: 1
+# sella: qa-lead
+# model: gpt-6.2-sol
+# session: 01a2c898-d4e4-7572-b339-98b0dfb293cc
+# outcome: passed
+# at: 2026-12-31T00:17:00.705Z
+# tree: tree:d34e45f764d0727301fc8fe7fb1cd30bfd441490
+# brief: briefs/W-860.md blob:abf91389cd481eb80be238823a84d5a0e616947b
+# ticket: {"opus":"W-860","step":"review","action":"verdict-build","round":1,"actor":"censor","studio":"studio","head":"2d1b6c3f017e7cfa16c3d8310c49e174b344f2dd","brief":"abf91389cd481eb80be238823a84d5a0e616947b","at":"2026-12-31T00:16:50.982Z"}
+
+## Findings
+1. advisory — packages/cli/src/w860.test.ts:168 The alias fixtures give the main checkout and the spec owner identical tables, so they would still pass if `next` read the wrong manifest. Use different tables to verify that a retired-id verdict follows the spec owner before branching, in a usable worktree, through the unlistable `ci/` fallback, and from the committed ref when the worktree is unavailable. [severity: S3] [class: tests×ruled-case-uncovered] — check: packages/cli/src/w860.test.ts
+2. advisory — packages/cli/src/w860.test.ts:231 The exact-model row uses a table with no entry for the reviewer’s current id, so it also passes if alias lookup takes precedence over an exact match. Add a valid table mapping the current id elsewhere and assert that the current-id verdict still advances. [severity: S3] [class: tests×ruled-case-uncovered] — check: packages/cli/src/w860.test.ts
+3. advisory — packages/cli/src/w860.test.ts:302 The tier assertion only excludes the three retired ids, so deleting or misassigning `mid`, `high`, or `escalation` would pass. Assert each tier’s exact successor. [severity: S3] [class: tests×ruled-case-uncovered] — check: packages/cli/src/w860.test.ts
+4. advisory — studio/briefs/W-860.md:177 The round-4 answer marks the status correction complete while brief:3 still says “written and not signed.” Its `spec_seats.since` citation points to blank line 139, and the date appears at brief:143. [severity: S4] [class: spec×stale-citation-residue] — check: none: verify closure citations against the signed brief and its signature log
+
+## Verdict
+At `2d1b6c3f`, the source and roster match the signed prototype, all three branch reds fail at their declared assertions, and all 16 light gates pass for the reviewed source tree. The full CI run is pending.
+VERDICT: PASS
