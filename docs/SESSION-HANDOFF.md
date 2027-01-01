@@ -68,13 +68,13 @@ Sol reviews: interim host /opt/bisellium-interim (D-270 s154) till W-751 (D-270 
 Patron items unanswered: managed-settings gaps; sitting 2560 "Patron-only"; D-281 "written as patron" (2585: D-300, ok till W-788 stage2); 2121: slot, boot cap, W-157 slice, W-817 lift, receipts key; archive retention+cost; veto windows D-319(+am.1)/320; installed guard at 300k (2166).
 
 Owed filings: W-381 kill-rule; pre-write(L-434/439); W-466 gate(L-443); W-580 re-rank/W-763; W-771; W-813(L-469); rec-commit(2733/W-831); W-775 scope-ext(2733); W-825 amend(W-518); input-dom census(ops,2745); cause-seat tbl; L-542/L-543; D-313(W-381,W-518); set-aside; retro OVERDUE; 3146 discharge/greenlit; W-157 child(3150); seat-window(L-568); next.ts halted-skip(3182); s367(W-844 refused; L-490,L-577; W-414/W-249 cap): 2156; s372: W-414(L-610)/W-638, s373: W-717 appends await verb; meet 3631: W-769, hosted-CI, W-823 amend.
-Also owed (D-301, D-304, s305, s310; W-781/W-820): 2150; s406-s419: 2541, 2551, 2559, 2574, 2585, 2599, 2617, 2630, 2651, 2678, 2705, 2716.
+Also owed (D-301, D-304, s305, s310; W-781/W-820): 2150; s406-s419: 2541, 2551, 2559, 2574, 2585, 2599, 2617, 2630, 2651, 2678, 2705, 2716, 2737.
 
 Owed work: W-783 (routes 2493-2500, meet 2502); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
-Next (s420):
-0. State 2716. W-864 MERGED (#1465, 138efb32), main at it; done waits on W-865 merge (L-702). First: landing land-clone-3822 settled? W-865: kit ghfix-spec-3785 rebased, gate failed once; order 3820's diagnosis ends first, then gate once, sign, Sol spec review, branch (Patron run-branch.sh), build, PR: road A, enqueue POLLS=140 (L-707, L-708). Then both dones. Owed: 2716. Never npm ci/install in main.
-1. Order: W-864, W-865, W-860, W-866, W-788, W-861, W-862, W-863, W-721; W-732; halt owed (meet 3721): W-764, W-849, W-852, W-848. Slot: W-799>W-856 (D-318/319), W-831 waits; W-801 behind W-732. E2: W-157, else W-074. E1 names W-864, then W-860.
+Next (s421):
+0. State 2745. W-865 signed r1; route 3837=A, fix 3841; params/instant./round/record/branch=Patron run-branch.sh/build/PR road A/enqueue POLLS=140/dones W-864+W-865/W-860 pr. Meet 3839: E1: W-865, E2: W-866 interim; W-867 filed greenlit high. W-866 draft parked; stop: no dispatch for a laneless opus till merge. Owed: 2716 + 2737. Never npm ci/install in main.
+1. Order: W-864, W-865, W-860, W-867, W-866, W-788, W-861, W-862, W-863, W-721; W-732; halt owed (meet 3721): W-764, W-849, W-852, W-848. Slot: W-799>W-856 (D-318/319), W-831 waits; W-801 behind W-732. W-157 (else W-074) left E2, ranked. E1: W-865, E2: W-866 (meet 3839).
 2. Frozen: W-843 W-835 W-836 W-837 W-838 W-839 W-840 W-833 W-841 W-763 W-773 W-750 W-767 W-754 W-781 W-825 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-751 W-824 W-822 W-780 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831 W-817 W-810 W-789 W-518 W-771 W-785 W-776 W-772 W-775 W-777 W-778 W-854 W-855 W-787. Unranked: W-782 W-783. W-520: freed (D-318, W-799 slot); owed records+census.
 Greenlit: W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
 W-286 W-291 W-324 W-356 W-378 W-391 W-437 W-481 W-482 W-500 W-506 W-510 W-511 W-513 W-514 W-516 W-519 W-529 W-534 W-535 W-536 W-537 W-540 W-544 W-545 W-548 W-549 W-551 W-553 W-554 W-556 W-557 W-559 W-560 W-561 W-564 W-565 W-567 W-569 W-570 W-574 W-575 W-577 W-578 W-579 W-580 W-581 W-584 W-585 W-587 W-588 W-590 W-593 W-594 W-595 W-596 W-597 W-598 W-599 W-600 W-602 W-605 W-606 W-607 W-609 W-611 W-612 W-613 W-615 W-644.
@@ -82,4 +82,4 @@ W-636 W-662 W-665 W-681 W-682 W-646 W-649 W-650 W-651 W-652 W-653 W-654 W-656 W-
 W-284 W-051 W-683 W-684 W-685 W-686 W-687 W-688 W-689 W-690 W-691 W-692 W-693 W-694 W-695 W-696 W-698.
 W-709 W-716 W-717 W-718 W-722 W-725 W-249 W-068 W-739 W-740 W-742 W-743 W-749 W-724 W-726
 W-092 W-148 W-202 W-216 W-285 W-294 W-295 W-321 W-329 W-357 W-359 W-367 W-385 W-387 W-388 W-389 W-397 W-441 W-447 W-475 W-515 W-524 W-634 W-637 W-638 W-639 W-640 W-641 W-642 W-643 W-674 W-701 W-703 W-705 W-706 W-707 W-708 W-710 W-711 W-713 W-715 W-719 W-728 W-729 W-731 W-733 W-734 W-736 W-737 W-744 W-745 W-746 W-747 W-748 W-752 W-753 W-755 W-756 W-758. W-762. W-765 W-766 W-768 W-769.
-W-821 W-846 W-847 W-850 W-851 W-853 W-250 W-856 W-858 W-860 W-861 W-862 W-863 W-864 W-865 W-866
+W-821 W-846 W-847 W-850 W-851 W-853 W-250 W-856 W-858 W-860 W-861 W-862 W-863 W-864 W-865 W-866 W-867
