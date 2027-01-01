@@ -72,8 +72,8 @@ Also owed (D-301, D-304, s305, s310; W-781/W-820): 2150; s406-s419: 2541, 2551, 
 
 Owed work: W-783 (routes 2493-2500, meet 2502); audit-2431 36/251; W-798 kit+spec; W-780 spec; W-739/W-756 stage2.
 
-Next (s421):
-0. State 2745. W-865 signed r1; route 3837=A, fix 3841; params/instant./round/record/branch=Patron run-branch.sh/build/PR road A/enqueue POLLS=140/dones W-864+W-865/W-860 pr. Meet 3839: E1: W-865, E2: W-866 interim; W-867 filed greenlit high. W-866 draft parked; stop: no dispatch for a laneless opus till merge. Owed: 2716 + 2737. Never npm ci/install in main.
+Next (s422):
+0. State 2761. handoff-check/review/land(3861/3860); W-865 LOW: architect cites note(3853), builder params+instant(3856,LABEL+SEAT_ROOT), Sol round+record; branch=run-branch.sh/build/PR roadA/dones W-864+W-865/W-860 pr. Kit ok(3841/3852). W-866 clones ok(3858/2760): decision, probes, re-draft owed. No lane=no dispatch till W-867. Owed 2716+2737+2756. Never npm ci/install in main.
 1. Order: W-864, W-865, W-860, W-867, W-866, W-788, W-861, W-862, W-863, W-721; W-732; halt owed (meet 3721): W-764, W-849, W-852, W-848. Slot: W-799>W-856 (D-318/319), W-831 waits; W-801 behind W-732. W-157 (else W-074) left E2, ranked. E1: W-865, E2: W-866 (meet 3839).
 2. Frozen: W-843 W-835 W-836 W-837 W-838 W-839 W-840 W-833 W-841 W-763 W-773 W-750 W-767 W-754 W-781 W-825 W-807 W-808 W-812 W-813 W-798 W-809 W-811 W-751 W-824 W-822 W-780 W-802 W-801 W-800 W-796 W-790 W-803 W-791 W-805 W-814 W-815 W-816 W-818 W-826 W-827 W-828 W-832 W-829 W-830 W-831 W-817 W-810 W-789 W-518 W-771 W-785 W-776 W-772 W-775 W-777 W-778 W-854 W-855 W-787. Unranked: W-782 W-783. W-520: freed (D-318, W-799 slot); owed records+census.
 Greenlit: W-169 W-183 W-185 W-242 W-245 W-254 W-261 W-281 W-283 W-289 W-290 W-301 W-304 W-308 W-331 W-332 W-349 W-363 W-372 W-374 W-380 W-383 W-394 W-395 W-399 W-400 W-401 W-414 W-429 W-431 W-432 W-434 W-439 W-440 W-453 W-455 W-458 W-460 W-464 W-469 W-470 W-476 W-478 W-480 W-616 W-617 W-618 W-620 W-621 W-622 W-521 W-522 W-623 W-624 W-625 W-626 W-627 W-628 W-631 W-632.
