@@ -7,8 +7,9 @@ queues:
   # The W-724 brief still has /home/edckt prefixes.
   # Open defect: filed as W-752.
   engineering:
+    # s421 meet 3839 item 1 (3-0; Patron 2026-12-31 "Everything needs a lane"): INTERIM until the lane-enforcement opus merges. E1 names W-865 (the gate every merge waits on); W-864 (merged, its done waits on W-865) and W-860 (built, its PR waits on W-865) wait on E1 behind it and still read "over", since a comment is not parsed; E2 names W-866; W-157 (idle, spec held) leaves E2 and stays ranked
     # s417 producer's call (flow; precedent s385 meet 3400): E1 names W-864 (spec signed, Sol spec r2 PASS; next under the gh stand-in held it at branch: no free lane); W-860, building on its branch and waiting only on its PR, which W-864 unblocks, reads over; at W-864's done the row returns to E1: W-860
-    lanes: { E1: W-864, E2: W-157, UI0: W-721 }
+    lanes: { E1: W-865, E2: W-866, UI0: W-721 }
     # s396 D-328 item 1, D-326 item 1: W-859 done (3e7ee7d2, merge e490286f); E1 names W-857, next in the engineering order
     # s390 D-328 item 1 (meet 3463, 3-1): E1 takes W-859 (blocks W-857); W-857 is already branched, build held, and returns to E1 when W-859 is done
     # s388 D-326 item 1: W-844 done (455e40a7, merge 801b1958); E1 names W-857, next in the engineering order
@@ -73,6 +74,8 @@ queues:
       - { opus: W-865, says: "Merge gate misreads the box's gh 2.45.0 (identifyPr, readChecks); D-039 high severity, seen twice (routes 3781, 3783); engineering-lead; bug; task M6/3; file-s417-3790; greenlit at filing" }
     # s402 D-039, Patron ruling 12-29 (state update 2495): W-857 done (c7600e1a, merge e50ae370); W-860 (seat upgrade) ranked directly ahead of W-788, which it blocks, and E1 names it; W-788, building on its branch, reads over (advisory); producer's sequencing, production.md §2
       - { opus: W-860, says: "Codex seats move to gpt-6.2-sol, gpt-6.1-terra, gpt-6.3-astra; the 5.6 ids are retired; blocks every Sol review and W-788's fix check; Patron ruling 12-29; ops-lead kits, engineering-lead code; bug" }
+    # s421 kit file-s421-3842 (meet 3839, 3-0 high D-039; order by pairwise majority): W-867 ranked directly after W-860, ahead of W-866; greenlit at filing
+      - { opus: W-867, says: "No work without a lane: chain field extends W-068; check blocks a laneless in-flight opus; next names no step for one; meet 3839; engineering-lead; task M8/3; greenlit at filing" }
     # s417 kit file-s417-3790 (routes 3778, 3779, 3783): W-866 ranked directly after W-860; greenlit at filing
       - { opus: W-866, says: "Land and branch run off linked worktrees; sandbox keeps .git/worktrees read-only (probe 3784); behind the gh fix (route 3783); engineering-lead; bug; task M6/2; file-s417-3790; greenlit at filing" }
       - { opus: W-788, says: "hooks' install follows master; D-300 remover as Standing first run; size M; CODEOWNERS in Files owned; ops-lead; meet 2570 B3, C1(b), 2581, 2585." }
