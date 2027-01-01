@@ -109,8 +109,9 @@ const BEHAVIOURS = "Behaviours to test";
 const SECTIONS = ["Intent", "Files owned", "Interfaces", BEHAVIOURS, "Acceptance", "Out of scope"];
 const LIGHT_SECTIONS = ["Intent", "Files owned", BEHAVIOURS, "Acceptance"];
 const PAST_READY = new Set(["building", "verifying", "review", "done"]);
-/** W-162: the one model the spec reviewer may be. Another codex model is not close enough. */
-const REVIEWER_MODEL = "gpt-5.6-sol";
+/** W-162: the one model the spec reviewer may be. Another codex model is not close enough. W-860 (Patron 2026-12-29): gpt-5.6-sol
+ *  was retired for the account; gpt-6.2-sol took the seat (a log recorded on the old id reads through model_aliases). */
+const REVIEWER_MODEL = "gpt-6.2-sol";
 
 type Dict = Record<string, unknown>;
 const isDict = (v: unknown): v is Dict => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -242,6 +243,8 @@ interface SpecReviewer {
   sella: string;
   model: string;
   design: string;
+  /** W-860: `bisellium.yml#model_aliases` as ladderStep read it, the one read, where the sequence is judged; absent is no alias */
+  aliases?: ReadonlyMap<string, string>;
 }
 /** Where the ordered architect/reviewer sequence of a source stands (only with a reviewer configured). */
 type SpecGate = { kind: "signature" } | { kind: "review"; signature: string; brief: string } | { kind: "failed"; review: string; failed: string[] } | { kind: "ready"; review: string } | { kind: "keeps"; review: string; fixes: string[] } | { kind: "split"; failed: string[] } | { kind: "ceiling"; count: number; ceiling: number } | { kind: "ceiling-meet"; line: string } | { kind: "invalid" };
@@ -260,7 +263,7 @@ const declared = (list: unknown, id: string): Dict[] => (Array.isArray(list) ? l
 
 /**
  * W-162: the one reader of `bisellium.yml#spec_reviewer`. Absent keeps today's ladder; anything else must name one
- * declared, live codex agent on exactly `gpt-5.6-sol` who is not the design magister, or `next` holds at `spec`.
+ * declared, live codex agent on exactly `gpt-6.2-sol` (W-860) who is not the design magister, or `next` holds at `spec`.
  * The trunk record's state says whether the gate still applies: `greenlit` yes, a PAST_READY state passed it at `ready`.
  * W-424: past ready, a kind: ui opus's signer is the seat its record says signed at ready (`signedAtReady`), so a spec signed
  * before the UI pair (D-091) or while D-098 A had removed it is not ordered again; callers pass the trunk's probationes.
@@ -408,6 +411,28 @@ function readSpecSignature(text: string, id: string, round: number, design: stri
 }
 
 /**
+ * W-860 (Patron 2026-12-29, D-150 B): `bisellium.yml#model_aliases`, a retired model id mapped to the id that took its seat. A spec
+ * review recorded on the retired id reads as recorded on its successor, so an opus in flight keeps the reviews its seat gave; a
+ * write never names a retired id (modelRefusal reads the seat's row). Absent: no alias. Anything but a mapping of non-blank ids,
+ * none mapped to itself and none both a retired id and a successor, is the error. Route 3666 (the cut): ladderStep reads it once,
+ * only where a spec-review sequence is judged, and reads the error as no table (the empty map, the base's exact-model reading).
+ */
+export function readModelAliases(manifest: unknown): { aliases: Map<string, string> } | { error: string } {
+  const t = isDict(manifest) ? manifest["model_aliases"] : undefined;
+  if (t === undefined) return { aliases: new Map() };
+  const bad = (why: string): { error: string } => ({ error: `bisellium.yml#model_aliases: ${why}` });
+  if (!isDict(t)) return bad("must be a mapping of retired model id to the id that took its seat");
+  const aliases = new Map<string, string>();
+  for (const [from, to] of Object.entries(t)) {
+    if (!/^\S+$/.test(from) || typeof to !== "string" || !/^\S+$/.test(to)) return bad(`${JSON.stringify(from)}: each entry maps a non-blank model id to a non-blank model id`);
+    if (from === to) return bad(`${from} maps to itself`);
+    aliases.set(from, to);
+  }
+  for (const to of aliases.values()) if (aliases.has(to)) return bad(`${to} is both a retired id and a successor; map each retired id to the live one`);
+  return { aliases };
+}
+
+/**
  * A spec review: strict syntax, the configured reviewer and exact model, `passed` or `failed`, findings that agree with it.
  * W-297 (D-086 A): `keeps` names each standing blocker (`<log> #<n>`) of a failed review whose every standing blocker carries
  * `[design: keeps]`; otherwise it is empty.
@@ -417,7 +442,9 @@ function readSpecReview(text: string, id: string, round: number, reviewer: SpecR
   if ("error" in p) return p;
   const problem = specLogProblem(p, rel, round, reviewer.sella, brief, ["phase", "round", "sella", "model", "outcome"], roster);
   if (problem !== undefined) return { error: problem };
-  if (p.headers.get("model")![0] !== reviewer.model) return { error: `${rel}: the header "# model:" must be ${reviewer.model}, exactly` };
+  // W-860: the reviewer's own id first; another recorded id reads only when model_aliases (ladderStep's one read) maps it to it
+  const recorded = p.headers.get("model")![0]!;
+  if (recorded !== reviewer.model && reviewer.aliases?.get(recorded) !== reviewer.model) return { error: `${rel}: the header "# model:" must be ${reviewer.model}, exactly` };
   const outcome = p.headers.get("outcome")![0];
   if (outcome !== "passed" && outcome !== "failed") return { error: `${rel}: a review's outcome must be exactly passed or failed` };
   if (outcome === "passed" && standingBlocker(p)) return { error: `${rel}: outcome passed beside a standing blocking finding` };
@@ -1390,7 +1417,12 @@ function ladderStep(f: Facts, notes: [string, string][]): Derived {
   const records = [f.trunkRecord, owner.record];
   const lane = records.every((r) => r !== undefined && isNativeOpusKind(r["kind"]) && r["kind"] !== "ui");
   const fast = gate.reviewer !== undefined && lane && (f.tip === undefined ? lightIn(f.work, id) : lightIn(f.branch, id) && lightIn(gitSrc(f.repo, `refs/heads/opus/${id}`, f.treeRel), id));
-  const reviewer = fast ? undefined : gate.reviewer;
+  // W-860 (route 3666, the cut): the one read of bisellium.yml#model_aliases, only where a spec-review sequence is judged; it travels
+  // on the reviewer to every reader. A malformed table reads as no table: the empty map, so every strict reader, evidence guard,
+  // sequence, delta and ceiling check runs unchanged on the base's exact-model reading (naming the table is the remainder's)
+  const judged = fast ? undefined : gate.reviewer;
+  const aliased = judged === undefined ? undefined : readModelAliases(owner.manifest);
+  const reviewer = judged === undefined ? undefined : { ...judged, aliases: aliased !== undefined && "aliases" in aliased ? aliased.aliases : new Map<string, string>() };
   const admit = lightAdmission(f);
   // W-699 (D-246 item 2): the main checkout's switch, so an off merged to master holds every opus at once
   const delta = readDeltaReview(f.manifest).on;

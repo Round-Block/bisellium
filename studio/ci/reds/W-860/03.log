@@ -1,0 +1,108 @@
+# behaviour: 3
+# command: node --test-reporter=tap --test-name-pattern=^W-860-b3\s --import tsx packages/cli/src/w860.test.ts
+# exit: 1
+# at: 2027-01-01T09:54:58.023Z
+# sella: engineering-builder.W-860
+# tree: tree:dcc7716c648ccb4dda71b3bac491bb9f2cb93a15
+# ticket: {"opus":"W-860","step":"reds","action":"red","round":3,"actor":"builder","studio":"studio","head":"7643f69f1b6ee56174a963ecfca1ea6feee80c9e","brief":"abf91389cd481eb80be238823a84d5a0e616947b","at":"2027-01-01T09:54:45.180Z"}
+
+TAP version 13
+# Subtest: W-860-b3 behaviour 3: the real studio's Codex seats run the ruled 6.x ids, and next and the record verbs order and record on them
+not ok 1 - W-860-b3 behaviour 3: the real studio's Codex seats run the ruled 6.x ids, and next and the record verbs order and record on them
+  ---
+  duration_ms: 59.111288
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-860/packages/cli/src/w860.test.ts:5:615'
+  failureType: 'testCodeFailure'
+  error: |-
+    each live Codex seat runs its ruled id on codex
+    + actual - expected
+    
+      {
+        'design-architect': [
+    +     'gpt-5.6-sol',
+    -     'gpt-6.2-sol',
+          'codex'
+        ],
+        'design-builder': [
+    +     'gpt-5.6-terra',
+    -     'gpt-6.1-terra',
+          'codex'
+        ],
+        'design-lead': [
+    +     'gpt-6-astra',
+    -     'gpt-6.3-astra',
+          'codex'
+        ],
+        'ops-reviewer-security': [
+    +     'gpt-5.6-sol',
+    -     'gpt-6.2-sol',
+          'codex'
+        ],
+        'qa-lead': [
+          'gpt-6.2-sol',
+          'codex'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    design-lead:
+      0: 'gpt-6.3-astra'
+      1: 'codex'
+    design-architect:
+      0: 'gpt-6.2-sol'
+      1: 'codex'
+    design-builder:
+      0: 'gpt-6.1-terra'
+      1: 'codex'
+    qa-lead:
+      0: 'gpt-6.2-sol'
+      1: 'codex'
+    ops-reviewer-security:
+      0: 'gpt-6.2-sol'
+      1: 'codex'
+    qa-reviewer-engineering:
+      0: 'gpt-6.2-sol'
+      1: 'codex'
+  actual:
+    design-lead:
+      0: 'gpt-6-astra'
+      1: 'codex'
+    design-architect:
+      0: 'gpt-5.6-sol'
+      1: 'codex'
+    design-builder:
+      0: 'gpt-5.6-terra'
+      1: 'codex'
+    qa-lead:
+      0: 'gpt-6.2-sol'
+      1: 'codex'
+    ops-reviewer-security:
+      0: 'gpt-5.6-sol'
+      1: 'codex'
+    qa-reviewer-engineering:
+      0: 'gpt-6.2-sol'
+      1: 'codex'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-860/packages/cli/src/w860.test.ts:299:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: W-860-b3 behaviour 3: a round that resumes a session begun on the retired id records the new id, in the same seat and session (D-150 B)
+ok 2 - W-860-b3 behaviour 3: a round that resumes a session begun on the retired id records the new id, in the same seat and session (D-150 B)
+  ---
+  duration_ms: 48.520755
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128.859187

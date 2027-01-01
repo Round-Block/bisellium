@@ -1,0 +1,36 @@
+# opus: W-860
+# phase: spec
+# round: 4
+# sella: qa-reviewer-engineering
+# model: gpt-6.2-sol
+# session: 01a2c285-f4a1-73f2-bebe-bbd250212781
+# outcome: failed
+# at: 2026-12-30T02:47:40.791Z
+# tree: tree:a69acb19c19b9b0f436431cfbd9c36ece2494f83
+# brief: briefs/W-860.md blob:0638aa00e3caa4001c387f8846f25e8c884b4078
+# ticket: {"opus":"W-860","step":"spec","action":"verdict-spec","round":4,"actor":"spec-reviewer","studio":"studio","head":"d8300be5067b287bb7ac23676947785c2bf45891","brief":"0638aa00e3caa4001c387f8846f25e8c884b4078","at":"2026-12-30T02:47:20.809Z"}
+
+## Findings
+
+1. blocking — packages/cli/src/next.ts:455, brief:36 `specPassedCurrent` requires the newest log to be a passed reviewer verdict. Reached by round 2 #2’s class, that rule sends valid, already-ready specs back to `spec` when an operator replaces the alias map with a scalar. My `deriveNext` probes returned `reds` with the ruled map and `spec bisellium.yml#model_aliases` with the scalar for keeps-only, D-061 split, W-699 delta and W-834 ceiling approvals. The split, delta and ceiling cases also reproduced on the committed-branch fallback. [severity: S1] [design: changes] [trigger: an ordinary malformed manifest edit after ready on an existing approval route] Replace the currentness definition with “Recognize every existing route that established approval for the current brief, including keeps-only, split, delta and ceiling. Require a valid alias table when the spec is outstanding or reopened.” Update the class census at brief:128 to cover those approval routes and the worktree and committed-ref readers. [class: spec×promise-unattainable-under-accepted-domain] — check: packages/cli/src/w860.test.ts
+
+2. blocking — packages/cli/src/next.ts:1450, brief:34 The malformed-table fallback clears `reviewer`, skips `wtChanges` and strict review validation, then switches to the committed signature. Reached by round 2 #2’s class, a real-worktree `gather` plus `deriveNext` probe returned `spec held` for an edited tracked verdict and for a second uncommitted verdict without a new signature under the ruled map, but `reds named` for both under a scalar. A committed duplicate `# outcome:` also advanced under the scalar after the header reader retained its last value. [severity: S1] [design: keeps] [trigger: an accidental tracked-log edit or extra verdict during a malformed manifest edit] Add “The fallback preserves pending, ignored and unreadable evidence guards, strict non-model log checks and sequence checks. Use the same evidence source to establish currentness and advance the rung.” [class: spec×promise-unattainable-under-accepted-domain] — check: packages/cli/src/w860.test.ts
+
+3. advisory — studio/briefs/W-860.md:59 The new currentness check also reads the branch’s state and spec gate, the worktree listing, and the brief and verdict headers from the selected source. The Input domain only describes the alias map and the model header. [severity: S4] [trigger: ordinary worktree or committed-ref fallback] Add separate entries naming those inputs, their valid domains, and the rejecting functions that preserve the strict evidence boundary. [class: spec×input-without-named-rejector] — check: none: compare the input table with every read in `specPassedCurrent`
+
+4. advisory — studio/briefs/W-860.md:143 The route cites the alias-table date for `spec_seats.since`. `rg` showed `2026-11-01T04:24:32.000Z` under `spec_seats`. The brief also retains its pre-sign status at line 3. [severity: S4] [trigger: carrying signing-time text into the recorded review] Replace the date at brief:143 with `2026-11-01T04:24:32.000Z` and the status at brief:3 with “Revision 4 signed in `ci/W-860-spec-3.log` on `d8300be5`.” [class: spec×stale-citation-residue] — check: none: compare the route dates and status to the committed manifest and signature
+
+## Closed list
+
+spec×promise-unattainable-under-accepted-domain
+
+## Earlier findings
+
+- ci/W-860-spec-2.log #1: closed — `flips.log` accounts for all 93 candidates without selectors, the clean reruns reconcile the harness failures, and Acceptance names the 62 recorded flips plus the recovered W-704-b4 row. The eight previously omitted rows failed at the probe and my tip selector passed all eight.
+- ci/W-860-spec-2.log #2: open — The ordinary passed-review cases reached `reds` on the usable worktree and committed-ref fallback, and the reopened scalar and outstanding list and chain held at `spec`; the same scalar still walks back specs approved through keeps-only, split, delta or ceiling.
+
+## Verdict
+
+The signed series and all eleven mutation checks reproduced, including K5’s diagnostic and reopened hold, K10’s three past-ready failures and K11’s engineering-order mismatch, but the fallback still rejects valid approvals and skips evidence guards.
+
+VERDICT: FAIL

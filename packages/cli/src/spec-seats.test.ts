@@ -21,7 +21,7 @@ after(() => {
 
 const SINCE = "2026-11-01T12:00:00.000Z";
 const SR = "spec-reviewer";
-const SOL = "gpt-5.6-sol";
+const SOL = "gpt-6.2-sol";
 const OPUS_MODEL = "claude-opus-5-5";
 const SEATS_TEXT = [
   "spec_seats:",

@@ -1,0 +1,41 @@
+# opus: W-860
+# phase: spec
+# round: 1
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-29T15:40:23.759Z
+# tree: tree:a69acb19c19b9b0f436431cfbd9c36ece2494f83
+# brief: briefs/W-860.md blob:9fa60e3f17f035ddc76ad166880724f89cb24291
+# contract: intent:bb2f8b5c8fc84179 behaviours:d26c3f6e892122f2 domain:7fc8c518a9815f74 interfaces:671ff6d5156d5b7b limits:856449a6715b2719 files:52240d7f15801ee2 other:799be70abc2aa4fe
+# ticket: {"opus":"W-860","step":"spec","action":"verdict-spec","round":1,"actor":"architect","studio":"studio","head":"a0cfac092b053bdd34b8c55e800216e9115c1edd","brief":"9fa60e3f17f035ddc76ad166880724f89cb24291","at":"2026-12-29T15:40:09.653Z"}
+
+# W-860 spec signature, round 1 (engineering-architect, claude-opus-5-5), revision 3 after leads' meet 3644 (D-335), written for order 3648, completed for order 3650 after the passed pre-sign gate
+
+Brief: /home/runner/.bisellium-evidence/W-860-spec-r3-3648/W-860.md (revision 3) sha256:714b97fb05fdf3e21da486d27ea7eb0539508da71f3b86be6e1c69f89b94a047; copied unchanged to the main checkout's studio/briefs/W-860.md before the signature is recorded (ladder-brief-sign.md)
+Prototype: /home/runner/.bisellium-evidence/W-860-spec-r3-3648/prototype.mbox sha256:d9ddcc77e790ad24ab0944a9e2ea53b3ccb9976af51e5d4d8ebf60668078d0f5 (git format-patch of master a0cfac09..spec-3648/W-860, six commits, three rows red then their behaviours: revision 2's series applied by `git am -3`, the manifest hunk merged onto the moved row) for /home/runner/.bisellium-scratch/w860-spec-3648/clone, branch spec-3648/W-860, head cd6714725bd10f1004ca944109d1c968e7cfd77d, tree 76a3c811937ae2984fe9186f7ff3c7fe3261bdba
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-860-spec-r3-3648/ unless absolute; produced by its scripts/.
+Signed at: master a0cfac092b053bdd34b8c55e800216e9115c1edd
+Gate log: /home/runner/.bisellium-evidence/W-860-spec-r3-3648/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-860-spec-r3-3648/promise-ledger.md
+
+## Findings
+
+1. advisory — **the cut:** slice 1 is what next and the record verbs read (next.ts, verdict.ts, studio/bisellium.yml, record-review.sh and the rows that pin them); the texts are slice 2, the Codex call's spelling and codex-ro's watch slice 3, each named in Out of scope with what it carries — check: W-860.md:23
+2. advisory — **three reds, one at a time:** each red fails at its declared pin by `ERR_ASSERTION` on its red commit and passes on its behaviour's commit; each earlier red command passes at each later red commit; behaviour 1's passes at the base — check: reds.log, pins.out
+3. advisory — **kills:** K1 to K9 each fail their behaviour's command at the pin pins.out names; K0, the unmutated tip, passes all three — check: kills.log, pins.out
+4. advisory — **old ids on records:** check reads no recorded model id against a seat; next's readSpecReview admits a retired id model_aliases maps to the reviewer's; verdict and review stay strict; the real officina's in-flight spec reviews on gpt-5.6-sol read as gpt-6.2-sol's at the tip — check: old-logs.out, W-860.md:24
+5. advisory — **D-150 B's resumed round, probed:** a round resuming a session recorded on gpt-5.6-sol records gpt-6.2-sol in the same seat and session (W-860-b3); probe 3642 resumed W-857's finished session 01a2bd20 on gpt-6.2-sol (RESUMED, exit 0, same id, a model-mismatch warning only); a later refused resume takes a fresh session by the verbs with `verdict --session-reason` (meet 3641 item 1) — check: W-860.md:25, W-860.md:127
+6. advisory — **the effort flag (decision 3):** `-c model_reasoning_effort` stays, as a limit (deprecated, not removed, on 0.180.0; `--effort` on `exec resume` unprobed); slice 3 — check: W-860.md:27
+7. advisory — **the integrity watch (decision 4):** codex-ro is not on master; option (a), exclude plugins/cache, is recommended over (b), a config flag; slice 3, the risk a limit — check: W-860.md:28
+8. advisory — **flipped rows:** the run census at the source-only probe finds 55 rows failing, every one named in Acceptance and green at the tip; next-spec.test.ts ran its 21 reachable row ids by selector, never whole — check: flips.log, tip-checks.log, W-860.md:114
+9. advisory — **ledger, admission, declared reds, contract:** promise ledger 0 problems; admission 0 problems at 3 behaviours; declaredRedProblems 0 — check: ledger-check.out, admission.out, declared-reds-check.out, contract.out
+10. advisory — **the base and the source tree:** master a0cfac09 is the Patron's one line on dba401d0 (qa-reviewer-engineering's row to gpt-6.2-sol, D-335); revision 2's six commits applied by `git am -3`, the manifest hunk merged onto the moved row (six seat rows now); the tip's tree equals revision 2's tip's, and outside studio/bisellium.yml every commit's patch-id is revision 2's (source-diff.out); the grep census is revision 1's, read at /home/runner/.bisellium-evidence/W-860-spec-3637/; the `verdict --check` proof ran on a temp clone of master a0cfac09 — check: setup.log, build.out, source-diff.out, temp-clone.out, verdict-check.out
+11. advisory — **the pre-sign gate:** scripts/gate.sh, run once by a ladder-runner, writes the Gate log line's file; result: exit 0, 40 rows each exit 0 in 47.9 minutes at base a0cfac09, tree 76a3c811 (the series' tree), series sha256:d9ddcc77, the clone clean after — check: gate.log, gate-run/gate.exit, gate-run/gate.run.out
+12. advisory — **stated limits, not guarantees (D-076 E):** modelRefusal, seatRoute, aliasLiveUse, readSellaAliases, readSequence, codexModels, readSpecSeats, the shim's callArgs and codexProfile, next's perform rungs and the count, delta and ceiling readers are reused unchanged and not promised — check: W-860.md:44
+13. advisory — **the fixture census by Codex is not run** (order 3648: no codex call); the kept run census (flips.sh, rerun here on master a0cfac09) and revision 1's grep census (census.sh) stand in — check: flips.log, /home/runner/.bisellium-evidence/W-860-spec-3637/census.out
+14. advisory — **the route of meet 3644 (D-335), and the window:** master's next orders this spec review from the collegium route on qa-reviewer-engineering's row, gpt-6.2-sol since a0cfac09 (route-base.out); next.ts:313's fixed id is the legacy route's only; the build review runs on gpt-6.2-sol, recorded by `verdict` and `review` on next's tickets against the W-860 worktree's studio; a fix check needed, or a rung naming no ticket, goes to a meet; until this lands spec reviews recorded on gpt-5.6-sol do not read (13 opera, D-335), and model_aliases closes it (old-logs.out) — check: W-860.md:130, W-860.md:49
+
+## Verdict
+
+passed — for the engineering-architect seat (`claude-opus-5-5`), W-860 spec revision 3 on master a0cfac09; three behaviours red at their declared pins and green on their stages, K0 to K9 as declared, `check` exit 0 at the tip; the pre-sign gate exit 0 at the series' tree (finding 11); the ladder route is finding 14's.

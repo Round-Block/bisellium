@@ -968,7 +968,7 @@ export const stagedPaths = (w: World): string => git(w.repo, ["diff", "--cached"
 // newest signature. Rows are selectable with --test-name-pattern=W-162-b<n>.
 // ---------------------------------------------------------------------------
 export const SR = "spec-reviewer";
-export const SR_MODEL = "gpt-5.6-sol";
+export const SR_MODEL = "gpt-6.2-sol";
 export const SR_ROW = `  - { id: ${SR}, collegium: qa, kind: agent, model: ${SR_MODEL}, harness: codex }`;
 export const QA_ROW = "  - { id: qa-lead, collegium: qa, kind: agent }";
 export const BUDGET = ["--budget", "100000"];

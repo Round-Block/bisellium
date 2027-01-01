@@ -18,9 +18,9 @@ sellae:
   # W-452 (D-150 C): the engineering spec signer; spec_seats.legacy_signer, so it signs every opus started before spec_seats.since.
   - { id: engineering-architect, collegium: engineering, kind: agent, model: claude-opus-5-5 }
   # D-260, D-262 A: the design magister (ui-lead folded in): gives the UI input and holds the delegated UI rulings.
-  - { id: design-lead, collegium: design, kind: agent, model: gpt-6-astra, harness: codex }
+  - { id: design-lead, collegium: design, kind: agent, model: gpt-6.3-astra, harness: codex }
   # D-091 A, D-262 A: the design spec signer (kind: ui and design specs), never ruling on its own spec.
-  - { id: design-architect, collegium: design, kind: agent, model: gpt-5.6-sol, harness: codex }
+  - { id: design-architect, collegium: design, kind: agent, model: gpt-6.2-sol, harness: codex }
   - { id: engineering-lead, collegium: engineering, kind: agent, model: claude-opus-5-5 }
   # W-089: seats are templates, not enumerated builders — one row per build
   # tier, instance identity minted at dispatch as `<seat>.<opus-id>`
@@ -28,9 +28,9 @@ sellae:
   # rows below are retired tombstones: kept declared so every record that
   # ever named one stays readable and blocking-clean, refused as a live
   # dispatch target. W-704 (D-243 items 1-2): a Codex build is a route of the one builder seat.
-  - { id: engineering-builder, collegium: engineering, kind: agent, model: claude-sonnet-5, routes: [ { model: gpt-5.6-sol, harness: codex } ] }
+  - { id: engineering-builder, collegium: engineering, kind: agent, model: claude-sonnet-5, routes: [ { model: gpt-6.2-sol, harness: codex } ] }
   # D-099 B: the kind: ui builder.
-  - { id: design-builder, collegium: design, kind: agent, model: gpt-5.6-terra, harness: codex }
+  - { id: design-builder, collegium: design, kind: agent, model: gpt-6.1-terra, harness: codex }
   - { id: builder-a, collegium: engineering, kind: agent, model: claude-sonnet-5, retired: true }
   - { id: builder-b, collegium: engineering, kind: agent, model: claude-sonnet-5, retired: true }
   - { id: builder-c, collegium: engineering, kind: agent, model: claude-sonnet-5, retired: true }
@@ -38,7 +38,7 @@ sellae:
   - { id: builder-sol, collegium: engineering, kind: agent, model: gpt-5.6-sol, harness: codex, retired: true }
   - { id: qa-lead, collegium: qa, kind: agent, model: gpt-6.2-sol, harness: codex }
   # SPLIT 2 (D-148): the security reviewer is an ops seat.
-  - { id: ops-reviewer-security, collegium: ops, kind: agent, model: gpt-5.6-sol, harness: codex }
+  - { id: ops-reviewer-security, collegium: ops, kind: agent, model: gpt-6.2-sol, harness: codex }
   # W-162 (D-046): the live seat `spec_reviewer` names; exactly this model, never the design magister.
   - { id: qa-reviewer-engineering, collegium: qa, kind: agent, model: gpt-6.2-sol, harness: codex }
   # D-091 A: the UI lane's spec reviewer, distinct from its Codex signer.
@@ -48,6 +48,10 @@ sellae:
   - { id: pre-reviewer, collegium: qa, kind: agent, model: gpt-5.6-terra, harness: codex, retired: true }
   - { id: ops-lead, collegium: ops, kind: agent, model: claude-opus-5-5 }
   - { id: production-guest, collegium: production, kind: human }
+# W-860 (Patron 2026-12-29, state update 2495): the Codex seats' retired ids and the ids that took them. A spec review recorded on
+# a retired id reads as its successor's (next); a write names the seat's own model (modelRefusal). The retired tombstones and the
+# old ids' alias routings below keep the ids they ran on (D-150 B: the seat stays, its model id cannot).
+model_aliases: { gpt-5.6-sol: gpt-6.2-sol, gpt-5.6-terra: gpt-6.1-terra, gpt-6-astra: gpt-6.3-astra }
 # W-704 (W-531, D-241): the role contract's table. Every old id reads as its seat forever and runs live, with a notice,
 # until live_until (or past it while an opus at or below last_opus is in flight); a permanent name (D-262 B) is the
 # seat's own, interchangeable with its id. An entry's model and harness are the routing the old id ran on.
@@ -154,9 +158,9 @@ standing_rules:
   - "Before structural screen changes, verify against the dossier's touchpoint mapping."
 tiers:
   - { id: fast, model: gpt-5.6-luna }
-  - { id: mid, model: gpt-5.6-terra }
-  - { id: high, model: gpt-5.6-sol }
-  - { id: escalation, model: gpt-6-astra }
+  - { id: mid, model: gpt-6.1-terra }
+  - { id: high, model: gpt-6.2-sol }
+  - { id: escalation, model: gpt-6.3-astra }
   - { id: build, model: claude-sonnet-5 }
   - { id: review, model: claude-opus-5-5 }
 munera:

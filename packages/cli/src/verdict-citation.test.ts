@@ -322,7 +322,7 @@ test("W-348-b3 behaviour 3: on a kind ui opus the configured UI signer alone owe
     manifest,
     readFileSync(manifest, "utf8")
       .replace("collegia:\n", "collegia:\n  - { id: design, name: Design, magister: architect }\n  - { id: qa, name: QA, magister: qa-lead }\n")
-      .replace("sellae:\n", "sellae:\n  - { id: architect, collegium: design, kind: agent, model: claude-opus-5-5, harness: claude-code }\n  - { id: ui-architect, collegium: design, kind: agent, model: gpt-5.6-sol, harness: codex }\n  - { id: ui-spec-reviewer, collegium: qa, kind: agent, model: claude-opus-5-5, harness: claude-code }\n") +
+      .replace("sellae:\n", "sellae:\n  - { id: architect, collegium: design, kind: agent, model: claude-opus-5-5, harness: claude-code }\n  - { id: ui-architect, collegium: design, kind: agent, model: gpt-6.2-sol, harness: codex }\n  - { id: ui-spec-reviewer, collegium: qa, kind: agent, model: claude-opus-5-5, harness: claude-code }\n") +
       "ui_spec_signer: ui-architect\nui_spec_reviewer: ui-spec-reviewer\n",
   );
   writeFileSync(join(dir, "opera", "W-300.md"), readFileSync(join(dir, "opera", "W-300.md"), "utf8").replace("kind: feature", "kind: ui"));

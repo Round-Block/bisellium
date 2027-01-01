@@ -1,0 +1,47 @@
+# opus: W-860
+# phase: spec
+# round: 5
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2026-12-30T08:57:15.372Z
+# tree: tree:a69acb19c19b9b0f436431cfbd9c36ece2494f83
+# brief: briefs/W-860.md blob:abf91389cd481eb80be238823a84d5a0e616947b
+# contract: intent:b9e10b85d7e80347 behaviours:b9498d878155ca4f domain:bd78a5a1a5dd1cca interfaces:7d03ca6649c0d584 limits:52930d11ae1cb2d0 files:52240d7f15801ee2 other:7bc48ed11258ba44
+# ticket: {"opus":"W-860","step":"spec","action":"verdict-spec","round":5,"actor":"architect","studio":"studio","head":"bb2a7cfc064665ea38825ea9acc40903c6d9b831","brief":"abf91389cd481eb80be238823a84d5a0e616947b","at":"2026-12-30T08:56:53.239Z"}
+
+# W-860 spec signature, round 5 (engineering-architect, claude-opus-5-5), revision 5, the cut of route 3666 after the round-4 Sol review, orders 3669, 3677 and 3678
+
+Brief: /home/runner/.bisellium-evidence/W-860-spec-r5-3669/W-860.md (revision 5) sha256:31bbeb0a1adfbd53134ece6dea3431e5b5893de2a85a1921f53ef854e977040f; placed unchanged at main's studio/briefs/W-860.md
+Prototype: /home/runner/.bisellium-evidence/W-860-spec-r5-3669/prototype.mbox sha256:35b9382907c803e2978c13ea184a93d2a334837ee1af8110bfc1f310b4acabaf (git format-patch of master d8300be5..spec-3669/W-860, six commits) for /home/runner/.bisellium-scratch/w860-spec-3669/clone, branch spec-3669/W-860, head f1b6f8436fb23340071b9e191bd004e6b0d17697, tree c2b131a5b27ae2c1b0850a53848029f0165bf767
+Evidence: paths in Findings are relative to /home/runner/.bisellium-evidence/W-860-spec-r5-3669/ unless absolute; produced by its scripts/.
+Signed at: master d8300be5067b287bb7ac23676947785c2bf45891
+Gate log: /home/runner/.bisellium-evidence/W-860-spec-r5-3669/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-860-spec-r5-3669/promise-ledger.md
+
+## Findings
+
+1. advisory — **the cut (route 3666, meet 3667):** slice 1 keeps b1, b3 and the alias reading; a malformed model_aliases reads as no table, every strict reader unchanged; naming it is W-861 — check: W-860.md:36
+2. advisory — **three reds, one at a time:** each fails at its declared pins by `ERR_ASSERTION` on its red commit and passes on its behaviour's commit; each earlier red passes at each later red commit; behaviour 1's passes at the base — check: reds.log, pins.out
+3. advisory — **kills:** K1 to K4, K6 to K9 and K11 to K13 fail at the pins pins.out names (K6 at the chain whose first hop names the reviewer, K12 at the malformed rows, K13 at the partly bad table); K5 and K10 retired with the hold; K0 passes — check: kills.log, kills-k11.log, pins.out
+4. advisory — **the limit's row (meet 3667 item 2 (iii)):** a retired-id pass between two failures on the reviewer's id: the ruled table orders a review, a scalar table stands the split; the limit says so, no "never stands" claim — check: item4-row.out, W-860.md:36
+5. advisory — **old ids on records:** next's readSpecReview admits a retired id the table, read once where the sequence is judged, maps to the reviewer's; the writes stay strict; the main checkout's in-flight reviews on gpt-5.6-sol read at the tip — check: old-logs.out, W-860.md:24
+6. advisory — **D-150 B's resumed round, probed:** same seat and session, the new id (W-860-b3; probe 3642 RESUMED); a refused resume takes a fresh session by `verdict --session-reason` — check: W-860.md:25
+7. advisory — **the effort flag and the integrity watch:** slice 3, each a limit — check: W-860.md:27, W-860.md:28
+8. advisory — **flipped rows:** the whole-file census at the source-only probe (93 candidate files) finds 63 flips (62 by flips.rows, 1 its detached base hid), each named and green at the tip; a clean rerun at the probe hides no flip — check: flips.log, red-at-base.log, probe-clean.log, probe-clean2.log, tip-checks.log, W-860.md:123
+9. advisory — **ledger, admission, declared reds, contract:** 0 problems each — check: ledger-check.out, admission.out, declared-reds-check.out, contract.out
+10. advisory — **base and series:** master d8300be5; revision 4's six commits by `git am -3`, behaviour 2's row and fix re-made in next.ts and w860.test.ts alone, every other patch-id revision 4's; `verdict --check` on a temp clone with rounds 1 to 4 copied in — check: setup.log, build.out, source-diff.out, verdict-check.out
+11. advisory — **the pre-sign gate:** scripts/gate.sh, run once by a ladder-runner; result: exit 0, 40 rows each exit 0 in 47.5 minutes at base d8300be5, tree c2b131a5, clone clean after — check: gate.log, gate-run/gate.exit, gate-run/gate.run.out
+12. advisory — **stated limits (D-076 E):** the reused readers and next's perform rungs are not promised — check: W-860.md:44
+13. advisory — **the route of meet 3644 (D-335):** master's next orders this review from qa-reviewer-engineering's row, gpt-6.2-sol; a fix check, or a rung naming no ticket, goes to a meet — check: route-base.out, W-860.md:145
+14. advisory — **moved digests and the road (meets 3667, 3676):** against ci/W-860-spec-3.log's contract the moved digests are intent, behaviours, domain, interfaces, limits, other; on a temp copy with a scratch round-5 signature master's next takes the branch step, no ceiling, ceiling-ruling, required-fixes or model line, no review ordered, with the ceiling off too; that it stands by the D-061 §4 road at next.ts:625 is read from the code, next prints the branch rung's why; the 13 D-335 opera are back at their rungs, next W-764 prints its ceiling line — check: moved-digests.out, road-dry.out, road-dry-ceiling-off.out, road-dry-negative.out, held13-dry.out, w764-dry.out
+15. advisory — **round 4 answered:** 1 and 2 deleted with the fallback and carried to W-861, 3 closed, 4 fixed — check: W-860.md:170
+
+## Earlier findings
+
+- ci/W-860-spec-4.log #1: closed — specPassedCurrent and its one-road reading are deleted (route 3666, the cut); a malformed table reads as no table on every approval road, round 4's keeps-only and split cases replayed on the worktree and the committed ref (W-860-b2); naming the table carries to W-861 — W-860.md:174
+- ci/W-860-spec-4.log #2: closed — the fallback is deleted: the reviewer is never cleared, so every evidence guard runs; the edited, extra and duplicate verdicts replayed hold as with no table (W-860-b2); carried to W-861 — W-860.md:175
+
+## Verdict
+
+passed — for the engineering-architect seat (`claude-opus-5-5`), W-860 spec revision 5 on master d8300be5, round 5 of the spec record; three behaviours red at their declared pins and green on their stages, the kills as declared, `check` exit 0 at the tip; the pre-sign gate exit 0 at the series' tree (finding 11); round 4's blockers are closed in Earlier findings.

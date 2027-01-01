@@ -1,0 +1,91 @@
+# behaviour: 2
+# command: node --test-reporter=tap --test-name-pattern=^W-860-b2\s --import tsx packages/cli/src/w860.test.ts
+# exit: 1
+# at: 2026-12-30T10:10:29.737Z
+# sella: engineering-builder.W-860
+# tree: tree:c325103668c85c0f2379c2c7b63f130f051d5f82
+# ticket: {"opus":"W-860","step":"reds","action":"red","round":2,"actor":"builder","studio":"studio","head":"dd3dfa1dec6dd011db594d3949c76e127667fc02","brief":"abf91389cd481eb80be238823a84d5a0e616947b","at":"2026-12-30T10:10:15.141Z"}
+
+TAP version 13
+# Subtest: W-860-b2 a scalar table past ready: an old-id review walks back with the base's message
+ok 1 - W-860-b2 a scalar table past ready: an old-id review walks back with the base's message
+  ---
+  duration_ms: 197.478637
+  type: 'test'
+  ...
+# Subtest: W-860-b2 round 4's findings replayed: a malformed table changes nothing on the worktree or the committed ref
+ok 2 - W-860-b2 round 4's findings replayed: a malformed table changes nothing on the worktree or the committed ref
+  ---
+  duration_ms: 389.868732
+  type: 'test'
+  ...
+# Subtest: W-860-b2 a malformed table drops a retired-id pass from the sequence: the split stands where the ruled table orders a review
+not ok 3 - W-860-b2 a malformed table drops a retired-id pass from the sequence: the split stands where the ruled table orders a review
+  ---
+  duration_ms: 12.300575
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-860/packages/cli/src/w860.test.ts:4:925'
+  failureType: 'testCodeFailure'
+  error: |-
+    the ruled table orders a review and a scalar table stands the split: W-900 is greenlit and the spec gate is not recorded passed on the branch / W-900 is greenlit and the spec gate is not recorded passed on the branch
+    + actual - expected
+    
+      [
+    -   'spec',
+        'ready',
+    +   'ready'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'spec'
+    1: 'ready'
+  actual:
+    0: 'ready'
+    1: 'ready'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-860/packages/cli/src/w860.test.ts:220:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: W-860-b2 behaviour 2: a spec review recorded on a retired id reads as its successor's through model_aliases, and a malformed table reads as no table
+not ok 4 - W-860-b2 behaviour 2: a spec review recorded on a retired id reads as its successor's through model_aliases, and a malformed table reads as no table
+  ---
+  duration_ms: 1.787949
+  type: 'test'
+  location: '/home/runner/agents/bisellium/.worktrees/W-860/packages/cli/src/w860.test.ts:4:1802'
+  failureType: 'testCodeFailure'
+  error: |-
+    a passed review recorded on gpt-5.6-sol reads as the gpt-6.2-sol reviewer's, so the spec reaches ready: ci/W-900-spec-2.log: the header "# model:" must be gpt-6.2-sol, exactly
+    
+    'spec' !== 'ready'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'ready'
+  actual: 'spec'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/agents/bisellium/.worktrees/W-860/packages/cli/src/w860.test.ts:226:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 2
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1313.379817

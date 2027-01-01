@@ -1,0 +1,38 @@
+# opus: W-860
+# phase: spec
+# round: 6
+# sella: engineering-architect
+# model: claude-opus-5-5
+# outcome: passed
+# at: 2027-01-01T10:45:42.455Z
+# tree: tree:85279c5f98fab28168b07dfc4649099a18b90d55
+# brief: briefs/W-860.md blob:c243baa83e2509092f593bcfdfc1406e5807fa75
+# contract: intent:b9e10b85d7e80347 behaviours:b9498d878155ca4f domain:bd78a5a1a5dd1cca interfaces:7d03ca6649c0d584 limits:52930d11ae1cb2d0 files:52240d7f15801ee2 other:7bc48ed11258ba44
+# ticket: {"opus":"W-860","step":"spec","action":"verdict-spec","round":6,"actor":"architect","studio":"studio","head":"dcc6934a00759714d92c3899ac8ad755192622a1","brief":"c243baa83e2509092f593bcfdfc1406e5807fa75","at":"2027-01-01T10:45:22.986Z"}
+
+# W-860 spec signature, round 6 (engineering-architect, claude-opus-5-5), revision 5 with one Acceptance note for the rebase onto master fa5de7ea, order 3938, by leads' meet 3926 item 1 and D-343
+
+Brief: /home/runner/agents/bisellium/.worktrees/W-860/studio/briefs/W-860.md sha256:9a6b1568c8462aa58dda14a709d52c9eeb1d2901f363419ce23b2323743a4643 (revision 5, sha256:31bbeb0a1adfbd53134ece6dea3431e5b5893de2a85a1921f53ef854e977040f, with line 127 only changed: a blank line in Acceptance became the note)
+Prototype: /home/runner/.bisellium-evidence/W-860-spec-r5-3669/prototype.mbox sha256:35b9382907c803e2978c13ea184a93d2a334837ee1af8110bfc1f310b4acabaf (unchanged, the brief's Prototype line unchanged)
+Evidence: /home/runner/.bisellium-evidence/W-860-accnote-3938/ (digests.mts -> digests-pre.out, digests.out; ledger-check.sh -> ledger-check.out); round 5's evidence stands in /home/runner/.bisellium-evidence/W-860-spec-r5-3669/.
+Signed at: master fa5de7ea0108477fcf51fd26855cf7e5eb26c11f, opus/W-860 head dcc6934a00759714d92c3899ac8ad755192622a1 in the bridged clone /home/runner/agents/bisellium/.worktrees/W-860
+Gate log: /home/runner/.bisellium-evidence/W-860-spec-r5-3669/gate.log
+Promise ledger: /home/runner/.bisellium-evidence/W-860-spec-r5-3669/promise-ledger.md
+
+## Findings
+
+1. advisory — **the edit is the Acceptance note only (meet 3926 item 1, D-343):** one bullet at brief line 127, inside `## Acceptance`, in the brief's own Acceptance form (a bold-lead bullet); it takes the place of a blank line, so no brief line moves and every `brief:<n>` the round-5 ledger cites (32 to 40, 59 to 69, 145) still names its line. It records the new base, what ad2557171 changed on master, red 3's row 1 still failing at its declared pin and row 2 now green, the old and the new 03.log with their commits and sha256, and why the contract did not move — check: W-860.md:127, /home/runner/.bisellium-evidence/W-860-accnote-3938/digests.out
+2. advisory — **every contract digest equal:** brief-contract.ts's contractDigests on HEAD's brief and on the edited brief give intent:b9e10b85d7e80347 behaviours:b9498d878155ca4f domain:bd78a5a1a5dd1cca interfaces:7d03ca6649c0d584 limits:52930d11ae1cb2d0 files:52240d7f15801ee2 other:7bc48ed11258ba44, all seven equal, and equal to ci/W-860-spec-5.log's `# contract:`; only line 127 changed, 178 lines before and after — check: /home/runner/.bisellium-evidence/W-860-accnote-3938/digests.out
+3. advisory — **the road:** with `spec: { delta_review: on, review_ceiling: 2 }`, a re-signature of the same contract resets nothing (next.ts:483), so round 5's standing stands and no Sol spec review is ordered or counted; not run through a dry next here (a limit), round 5's road-dry.out is the last such run — check: next.ts:483, /home/runner/.bisellium-evidence/W-860-spec-r5-3669/road-dry.out
+4. advisory — **admission and ledger on the edited brief:** readBriefAdmission 0 problems, the same 11 Input domain rows, behaviour 3's one declared failing pin ("each live Codex seat runs its ruled id on codex"), one Class census line; verdict.ts's promiseLedgerProblems with round 5's ledger 0 problems, on a temp clone of the bridged clone at dcc6934a — check: /home/runner/.bisellium-evidence/W-860-accnote-3938/digests.out, /home/runner/.bisellium-evidence/W-860-accnote-3938/ledger-check.out
+5. advisory — **red 3 on the new base, read from its logs:** the new 03.log (recorded at 7643f69f1, the twin of 55cb92910, committed alone in 638ae188e, sha256:43db2e40) exits 1 with `not ok 1` at row 1's declared pin by ERR_ASSERTION and `ok 2` for the resumed-round row; the old 03.log (at 55cb92910, in 3b8c94880, kept at f1d7519b, sha256:5b1fef75) exits 1 with both rows `not ok`; the range-diff differs only in the b3 row commit, its log commit and feat b3, where the qa-lead line is now master's — check: studio/ci/reds/W-860/03.log, /home/runner/.bisellium-evidence/W-860-certify-fail-3914/recorded-red-03.log, /home/runner/.bisellium-evidence/W-860-rebase-3936/real-notes/real-rangediff.txt
+6. advisory — **stated limit, the words the note supersedes:** behaviour 3's lines that the resumed-round row fails at the red commit (W-860.md:112 to 114) and Files owned's qa-lead row in this series (W-860.md:77) describe the old base 79cf4593; they are digest-pinned and unchanged by the meet's ruling, and the note states the new base's reading; the pre-sign gate and the prototype are round 5's, not rerun on fa5de7ea — check: W-860.md:77, W-860.md:112, W-860.md:127
+
+## Earlier findings
+
+- ci/W-860-spec-4.log #1: closed — unchanged since round 5: specPassedCurrent and its one-road reading are deleted (route 3666, the cut); a malformed table reads as no table on every approval road (W-860-b2) — W-860.md:174
+- ci/W-860-spec-4.log #2: closed — unchanged since round 5: the fallback is deleted, the reviewer is never cleared, so every evidence guard runs (W-860-b2) — W-860.md:175
+
+## Verdict
+
+passed — for the engineering-architect seat (`claude-opus-5-5`), W-860 spec revision 5 with the rebase note in Acceptance, on master fa5de7ea, round 6 of the spec record; the edit is the Acceptance note only, by leads' meet 3926 and D-343; every contract digest equals round 5's, so the signature stands on round 5's road with no Sol spec round.

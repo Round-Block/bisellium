@@ -115,7 +115,7 @@ const MANIFEST = [
   "",
 ].join("\n");
 const QA_ROW = "  - { id: qa-lead, collegium: qa, kind: agent }";
-const SR_ROW = "  - { id: spec-reviewer, collegium: qa, kind: agent, model: gpt-5.6-sol, harness: codex }";
+const SR_ROW = "  - { id: spec-reviewer, collegium: qa, kind: agent, model: gpt-6.2-sol, harness: codex }";
 const NO_FINDINGS = "## Findings\nNo findings\n";
 const BLOCKER = "## Findings\n1. blocking brief:7 the Input domain omits a record it reads [design: changes]. check: none: no rule\n";
 const BRIEF_REL = "studio/briefs/W-900.md";
@@ -182,7 +182,7 @@ function specVerdict(w: World, round: number, sella: string, outcome: string, bo
   verb(w.repo, ["verdict", OPUS, "--round", String(round), "--sella", sella, ...(model === undefined ? [] : ["--model", model]), "--outcome", outcome, "--phase", "spec", "--from", from, "--studio", w.studio, "--now", T.spec]);
 }
 const sign = (w: World, round: number): void => specVerdict(w, round, "architect", "passed", NO_FINDINGS);
-const review = (w: World, round: number, outcome: "passed" | "failed"): void => specVerdict(w, round, "spec-reviewer", outcome, outcome === "passed" ? NO_FINDINGS : BLOCKER, "gpt-5.6-sol");
+const review = (w: World, round: number, outcome: "passed" | "failed"): void => specVerdict(w, round, "spec-reviewer", outcome, outcome === "passed" ? NO_FINDINGS : BLOCKER, "gpt-6.2-sol");
 const landed = (w: World): void => commit(w.repo, "spec: signed and reviewed");
 function specNext(w: World): Out {
   const r = spawnSync(process.execPath, ["--import", TSX, MAIN, "next", OPUS, "--budget", "100000", "--repo", w.repo, "--studio", w.studio, "--now", NOW_ISO], { cwd: w.repo, env: envFor(w), encoding: "utf8", timeout: 120_000, maxBuffer: 16 * 1024 * 1024 });
@@ -229,7 +229,7 @@ test("W-704-b4 behaviour 4: the real roster is {collegium}-{role}, every old id 
   const now = new Date("2026-12-01T00:00:00Z"); // before live_until (studio/bisellium.yml), so the notice reads live
   for (const name of PERMANENT) assert.deepEqual(native.enterSeat(STUDIO, m, name, now), { id: OLD_IDS[name], notice: `sella "${name}" is now "${OLD_IDS[name]}"; this write records "${OLD_IDS[name]}"` }, `${name} is an ordinary alias on this branch; permanence returns in W-725`);
   const lead = m.sellae.find((r) => r.id === "design-lead");
-  assert.deepEqual([lead?.model, lead?.harness], ["gpt-6-astra", "codex"], "design-lead runs gpt-6-astra on codex");
+  assert.deepEqual([lead?.model, lead?.harness], ["gpt-6.3-astra", "codex"], "design-lead runs gpt-6.3-astra on codex");
   assert.equal(m.collegia.find((c) => c.id === "design")?.magister, "design-lead", "design-lead is the design magister");
   const qa = m.sellae.find((r) => r.id === "qa-lead");
   assert.deepEqual([qa?.model, qa?.harness, qa?.routes], ["gpt-6.2-sol", "codex", undefined], "qa-lead's row is plain Sol on Codex, no routes (D-269 s109)");
