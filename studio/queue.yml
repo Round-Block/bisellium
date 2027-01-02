@@ -73,7 +73,6 @@ queues:
     # s417 kit file-s417-3790 (routes 3781, 3783, 3788): W-865 ranked directly after W-864; greenlit at filing
       - { opus: W-865, says: "Merge gate misreads the box's gh 2.45.0 (identifyPr, readChecks); D-039 high severity, seen twice (routes 3781, 3783); engineering-lead; bug; task M6/3; file-s417-3790; greenlit at filing" }
     # s402 D-039, Patron ruling 12-29 (state update 2495): W-857 done (c7600e1a, merge e50ae370); W-860 (seat upgrade) ranked directly ahead of W-788, which it blocks, and E1 names it; W-788, building on its branch, reads over (advisory); producer's sequencing, production.md §2
-      - { opus: W-860, says: "Codex seats move to gpt-6.2-sol, gpt-6.1-terra, gpt-6.3-astra; the 5.6 ids are retired; blocks every Sol review and W-788's fix check; Patron ruling 12-29; ops-lead kits, engineering-lead code; bug" }
     # s427 D-344 (a) (meet 3949, 4-0) + (b) (Patron s426): W-868 ranked directly after W-860, ahead of W-867; D-314 process slot ahead of W-799, then W-856; branches after W-860 and W-865 land; greenlit at filing
       - { opus: W-868, says: "Pr rung and land replay in-flight reds on the rebased tree (D-344 a, d); process slot ahead of W-799 (D-344 b); branches after W-860, W-865; engineering-lead; task M8/3; greenlit at filing" }
     # s421 kit file-s421-3842 (meet 3839, 3-0 high D-039; order by pairwise majority): W-867 ranked directly after W-860, ahead of W-866; greenlit at filing
